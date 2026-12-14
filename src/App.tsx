@@ -72,7 +72,8 @@ export default function App(){
     if(!current||depth>=current.depth)analysisCandidates.set(multipv,{candidate,depth,...(scoreKind==='mate'?{mate:side==='w'?rawScore:-rawScore}:{})});
     const candidates=[...analysisCandidates.entries()].sort((a,b)=>a[0]-b[0]).map(([,entry])=>entry.candidate);
     if(displayGame.fen()===requestedFen&&reviewPly===requestedPly){
-     const best=analysisCandidates.get(1);\n     setAnalysis({engine:'stockfish',depth,nodes,score:best?.candidate.score??scoreWhite,...(best?.mate!==undefined?{mate:best.mate}:{}),candidates});
+     const best=analysisCandidates.get(1);
+     setAnalysis({engine:'stockfish',depth,nodes,score:best?.candidate.score??scoreWhite,...(best?.mate!==undefined?{mate:best.mate}:{}),candidates});
      if(candidates[0])setHintSquares([candidates[0].from,candidates[0].to]);
     }
     return;
