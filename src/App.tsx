@@ -44,7 +44,7 @@ export default function App(){
   setAnalyzing(true);setAnalysis(null);setHintSquares([]);setNotice('Stockfish 19 Lite WASM hazırlanıyor…');
   let completed=false;
   const worker=new Worker('/stockfish/stockfish-19-lite-single.js');
-  const analysisCandidates=new Map<number,{candidate:{from:Square;to:Square;promotion?:string;san:string;score:number;pv:string[]};depth:number}>();
+  const analysisCandidates=new Map<number,{candidate:{from:Square;to:Square;promotion?:string;san:string;score:number;pv:string[]};depth:number;mate?:number}>();
   worker.onmessage=(event:MessageEvent<string>)=>{
    const line=String(event.data??'').trim();
    if(line==='uciok'){worker.postMessage('setoption name MultiPV value 3');worker.postMessage('isready');return;}
@@ -69,10 +69,10 @@ export default function App(){
     if(!first)return;
     const candidate={...first,san:pv[0],score:scoreWhite,pv};
     const current=analysisCandidates.get(multipv);
-    if(!current||depth>=current.depth)analysisCandidates.set(multipv,{candidate,depth});
+    if(!current||depth>=current.depth)analysisCandidates.set(multipv,{candidate,depth,...(scoreKind==='mate'?{mate:side==='w'?rawScore:-rawScore}:{})});
     const candidates=[...analysisCandidates.entries()].sort((a,b)=>a[0]-b[0]).map(([,entry])=>entry.candidate);
     if(displayGame.fen()===requestedFen&&reviewPly===requestedPly){
-     setAnalysis({engine:'stockfish',depth,nodes,score:candidates[0]?.score??scoreWhite,...(scoreKind==='mate'?{mate:side==='w'?rawScore:-rawScore}:{}),candidates});
+     const best=analysisCandidates.get(1);\n     setAnalysis({engine:'stockfish',depth,nodes,score:best?.candidate.score??scoreWhite,...(best?.mate!==undefined?{mate:best.mate}:{}),candidates});
      if(candidates[0])setHintSquares([candidates[0].from,candidates[0].to]);
     }
     return;
