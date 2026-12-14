@@ -17,6 +17,11 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Automatic local save and manual restore from this device
 - Responsive dark interface for desktop and mobile
 
+## Controls and accessibility
+
+- Optional move sound effects can be switched on or off from the game panel.
+- Keyboard shortcuts: `N` starts a new game, `U` undoes a move, `F` flips the board, and `Space` pauses/resumes a timed game. Shortcuts are ignored while typing in form fields.
+
 ## Computer opponent
 
 The built-in opponent searches legal positions with alpha-beta minimax and a material/mobility evaluation. It runs in a Web Worker so the board remains responsive while it thinks. This is a lightweight local opponent, not Stockfish; its strength is intentionally limited and the difficulty setting controls search depth.
