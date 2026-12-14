@@ -1,6 +1,6 @@
 # CHECKMATE ARENA
 
-**Current version: 0.13.0**
+**Current version: 0.14.0**
 
 CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite and chess.js.
 
@@ -52,7 +52,7 @@ npm run dev
 
 Create a production build with `npm run build`.
 
-## Release notes (0.13.0)
+## Release notes (0.14.0)
 
 Archived games now support move-by-move review. Selecting a move reconstructs the exact board position, with navigation controls and a return-to-game action. The review mode prevents accidental moves while studying a saved game. The app remains account-free for local play.
 
@@ -75,3 +75,18 @@ Online multiplayer is not included in this client-only build. Any future Stockfi
 ## Review report limitations
 
 The full-game report uses the lightweight local search engine at a deliberately fast depth. Its move labels and quality score are approximate and are not the same formula or accuracy output as Chess.com Game Review. For stronger conclusions, integrate a separately licensed, properly attributed Stockfish WebAssembly distribution and provide its corresponding source/license notices.
+
+
+## Stockfish 19 Lite WASM analysis (0.14.0)
+
+The **Analyze position** action now uses the Stockfish 19 Lite single-threaded WebAssembly engine in a local browser Worker. The Lite engine assets are copied from the pinned `stockfish@19.0.2` npm package into `public/stockfish` during the production build. The approximately 1.8 MB JS/WASM pair is loaded on demand, so it does not block the initial app shell. Single-threaded mode avoids requiring cross-origin isolation headers and works with ordinary static hosting.
+
+- UCI protocol initialization and readiness handshake
+- MultiPV output (up to three candidate lines)
+- Depth, node count, principal variation and centipawn/mate display
+- Engine runs locally in the browser; no account or analysis server is required
+- Same-origin engine assets can be cached by the existing service worker after first load
+
+**Scope:** Stockfish currently powers single-position analysis only. The computer opponent and full-game review still use CHECKMATE ARENA's separate lightweight local engine. Their results must not be described as Stockfish output.
+
+Stockfish and the distributed Stockfish.js build are GPL-3.0 licensed. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the included engine license copied to `public/stockfish/Copying.txt`. The upstream source for the exact engine release is linked there. Keep the engine's license and source notices with redistributed builds.
