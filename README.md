@@ -117,4 +117,4 @@ Arkadaş maçları, eşleştirme ve dereceli oyunlar ayrı bir güvenli sunucu g
 
 ## 0.16.1 — StackBlitz dependency installation
 
-The full `stockfish` npm package contains several engine variants, including two approximately 94 MB full-engine WASM files. CHECKMATE ARENA uses only the 1.8 MB Lite single-threaded engine, so the app no longer installs the full npm package. Its two required engine assets are downloaded directly from the pinned 19.0.2 release CDN and verified by SHA-256. This keeps StackBlitz dependency installation substantially smaller. If the optional postinstall download is unavailable, the app shell can still start; computer play and Stockfish analysis require those engine assets.
+The full `stockfish` npm package contains several engine variants, including two approximately 94 MB full-engine WASM files. CHECKMATE ARENA uses only the 1.8 MB Lite single-threaded engine, so it now uses a small package containing only those required assets. The postinstall script copies the files locally and verifies their upstream SHA-256 hashes. This keeps StackBlitz dependency installation substantially smaller.
