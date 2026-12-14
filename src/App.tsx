@@ -52,5 +52,5 @@ export default function App(){
  {showImport&&<div className="import-panel"><label htmlFor="pgn-input">PGN metnini yapıştır</label><textarea id="pgn-input" value={pgnText} onChange={e=>setPgnText(e.target.value)} placeholder={'[Event "Friendly Match"]\n\n1. e4 e5 2. Nf3 Nc6'}/><button onClick={importPgn} disabled={!pgnText.trim()}>Oyunu yükle</button></div>}
  <div className="moves-section"><div className="section-title"><h3>Hamle geçmişi</h3><span>{history.length} yarım hamle</span></div><div className="moves-list">{rows.length?<table><tbody>{rows.map(row=><tr key={row.number}><td>{row.number}.</td><td>{row.white}</td><td>{row.black??'…'}</td></tr>)}</tbody></table>:<div className="empty-moves"><span>♙</span><b>İlk hamleni yap</b><small>Hamlelerin burada listelenecek.</small></div>}</div></div>
  <div className="notation-tip"><span>✦</span><p>{notice} · Otomatik kayıt açık.</p></div></aside></section>
- <footer><span>© 2026 CHECKMATE ARENA</span><span>♞ <b>OYUNUNU GELİŞTİR.</b></span><span>İLK SÜRÜM · 0.2.0</span></footer></main>;
+ <footer><span>© 2026 CHECKMATE ARENA</span><span>♞ <b>OYUNUNU GELİŞTİR.</b></span><span>SÜRÜM · 0.3.0</span></footer></main>;
 }
