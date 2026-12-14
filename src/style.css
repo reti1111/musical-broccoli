@@ -28,3 +28,7 @@
 
 /* Local game archive */
 .archive-card{margin-top:16px;padding:12px;background:#111914;border:1px solid #2b382e;border-radius:8px}.archive-list{display:grid;gap:6px;margin-top:10px;max-height:185px;overflow:auto}.archive-list button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border:1px solid #2d3a30;border-radius:6px;background:#1b261e;color:#dce8d6;text-align:left;cursor:pointer}.archive-list button:hover{border-color:#8ebd62}.archive-list b,.archive-list small{display:block}.archive-list b{font-size:9px}.archive-list small{margin-top:3px;color:#8fa18f;font-size:8px}.archive-list strong{font-size:9px;color:#b7ef74;white-space:nowrap}
+
+
+/* Board themes */
+.board.board-classic .square.light{background:#f0d9b5}.board.board-classic .square.dark{background:#b58863}.board.board-classic .square.last-move.light{background:#f6e58d}.board.board-classic .square.last-move.dark{background:#c9b458}.board.board-blue .square.light{background:#d8e8ef}.board.board-blue .square.dark{background:#628da7}.board.board-blue .square.last-move.light{background:#b8d8e7}.board.board-blue .square.last-move.dark{background:#8db6c9}.board.board-classic .light .coordinate{color:#8d6346}.board.board-classic .dark .coordinate{color:#f4e4d2}.board.board-blue .light .coordinate{color:#4d7187}.board.board-blue .dark .coordinate{color:#e5f2f7}
