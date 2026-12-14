@@ -1,5 +1,7 @@
 # CHECKMATE ARENA
 
+**Current version: 0.12.0**
+
 CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite and chess.js.
 
 ## Current features
@@ -10,6 +12,7 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Legal chess moves with click/tap and drag-and-drop
 - Check, checkmate, stalemate, draw detection and pawn promotion
 - Move history, undo, new game and board rotation
+- Archived-game review: click any move to jump to that position; navigate to first, previous, next and final move, then return to the full game
 - Local computer opponent powered by a improved local alpha-beta engine running in a Web Worker
 - Three computer difficulty levels: Beginner, Intermediate and Strong
 - Choose to play as White or Black against the computer
@@ -46,6 +49,12 @@ npm run dev
 ```
 
 Create a production build with `npm run build`.
+
+## Release notes (0.12.0)
+
+Archived games now support move-by-move review. Selecting a move reconstructs the exact board position, with navigation controls and a return-to-game action. The review mode prevents accidental moves while studying a saved game. The app remains account-free for local play.
+
+See [the Chess.com feature audit and roadmap](docs/CHESSCOM_AUDIT_AND_ROADMAP.md) for the product comparison and planned milestones.
 
 ## Engine notes (0.10.0)\n\nThe local search now includes PVS, LMR, killer/history heuristics and a deeper five-ply analysis request. This improves search efficiency and move ordering, but the reported depth is still shallow compared with modern chess engines. Scores are approximate evaluations, not centipawn-accurate Stockfish output.\n\n## Future milestones
 
