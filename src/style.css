@@ -110,3 +110,22 @@ footer{margin-left:0}
 .captured-pieces span{font-size:16px;line-height:1;color:#d8e1d4;opacity:.86}
 .material-edge{margin-left:auto;color:#b7ef74;font-size:10px;font-weight:800}
 @media(max-width:520px){.capture-tray{padding-left:48px;min-height:20px}.capture-label{font-size:6px}.captured-pieces span{font-size:14px}}
+
+
+/* v0.9.0: analysis board and engine lines */
+.analysis-trigger{border-color:#557448!important;color:#c8f29a!important}
+.analysis-panel{margin-top:12px;padding:13px;background:linear-gradient(145deg,#1b2920,#121a15);border:1px solid #49613f;border-radius:9px}
+.analysis-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.analysis-heading b,.analysis-heading small{display:block}
+.analysis-heading b{font-size:10px;letter-spacing:1.2px;color:#dff0d6}
+.analysis-heading small{margin-top:4px;font-size:8px;color:#8fa18f}
+.analysis-heading button,.analysis-line button{border:1px solid #435743;border-radius:6px;padding:6px 9px;background:#202d23;color:#cfe4c6;font-size:8px;font-weight:700;cursor:pointer}
+.evaluation-row{display:flex;align-items:center;gap:10px;margin:12px 0;padding:10px;border-radius:7px;background:#0d1510}
+.evaluation-row strong{font:800 23px Manrope,sans-serif;color:#c8f29a;font-variant-numeric:tabular-nums}
+.evaluation-row span{font-size:8px;line-height:1.5;color:#a2b1a4}
+.analysis-lines{display:grid;gap:7px}
+.analysis-line{display:grid;grid-template-columns:18px 38px 44px minmax(0,1fr) auto;align-items:center;gap:7px;padding:8px;border:1px solid #2e3e32;border-radius:6px;background:#18231b}
+.analysis-rank{color:#849487;font-size:8px}.analysis-line>b{color:#e1ebdf;font-size:10px}.analysis-score{color:#b9ed83;font-size:9px;font-weight:800;font-variant-numeric:tabular-nums}
+.analysis-line small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9cac9f;font-size:8px}
+.analysis-disclaimer{margin:10px 0 0;color:#829186;font-size:8px;line-height:1.6}
+@media(max-width:520px){.analysis-line{grid-template-columns:16px 30px 38px minmax(0,1fr)}.analysis-line button{grid-column:2/-1;justify-self:start}.evaluation-row{align-items:flex-start;flex-direction:column;gap:3px}}
