@@ -141,3 +141,11 @@ footer{margin-left:0}
 .move-jump:hover{background:#293b2d}
 .move-jump.move-current{background:#526f3f;color:#fff;font-weight:800;box-shadow:inset 0 0 0 1px #a5d77d}
 .moves-list tr td{vertical-align:middle}
+
+/* Full-game review */
+.review-report{background:var(--panel,#171d26);border:1px solid var(--line,#303b49);border-radius:14px;padding:14px;margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.review-progress{height:7px;background:rgba(128,145,165,.18);border-radius:99px;overflow:hidden}.review-progress span{display:block;height:100%;background:var(--accent,#8abf79);transition:width .2s}
+.review-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.review-summary>div{background:rgba(128,145,165,.09);padding:10px;border-radius:9px;display:flex;flex-direction:column;gap:5px;min-width:0}.review-summary small,.review-chart-title{font-size:10px;letter-spacing:.06em;color:var(--muted,#9aa7b6);font-weight:700}.review-summary b{font-size:20px}
+.review-chart-wrap{padding:10px;background:rgba(128,145,165,.07);border-radius:10px}.review-chart{display:block;width:100%;height:100px;color:var(--accent,#8abf79);overflow:visible}.review-chart-legend{display:flex;justify-content:space-between;font-size:10px;color:var(--muted,#9aa7b6)}
+.review-move-list{display:flex;flex-direction:column;gap:5px;max-height:260px;overflow:auto}.review-move-row{display:grid;grid-template-columns:32px 42px 1fr;align-items:center;gap:7px;padding:8px;background:rgba(128,145,165,.07);border-radius:8px}.review-move-row small{grid-column:2/4;color:var(--muted,#9aa7b6);font-size:11px}.review-ply{color:var(--muted,#9aa7b6);font-size:11px}.review-classification{justify-self:end;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;background:rgba(128,145,165,.14)}
+@media(max-width:520px){.review-summary{grid-template-columns:1fr 1fr}.review-summary>div:last-child{grid-column:1/-1}.review-move-row{grid-template-columns:28px 38px 1fr;gap:5px}.review-move-row small{font-size:10px}}
