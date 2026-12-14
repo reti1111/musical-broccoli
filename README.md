@@ -2,12 +2,12 @@
 
 CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite and chess.js.
 
-## Current features
+## Current features\n\n- Analysis board with iterative local search, quiescence search, transposition table and up to three candidate lines (not Stockfish)\n- Position evaluation, principal variation display, search depth and node count
 
 - Legal chess moves with click/tap and drag-and-drop
 - Check, checkmate, stalemate, draw detection and pawn promotion
 - Move history, undo, new game and board rotation
-- Local computer opponent powered by a lightweight minimax engine running in a Web Worker
+- Local computer opponent powered by a improved local alpha-beta engine running in a Web Worker
 - Three computer difficulty levels: Beginner, Intermediate and Strong
 - Choose to play as White or Black against the computer
 - Time controls: unlimited, 1+0, 3+2, 5+3, 10+0 and 15+10
@@ -44,7 +44,7 @@ npm run dev
 
 Create a production build with `npm run build`.
 
-## Future milestones
+## Future milestones\n\n- Stockfish WASM integration with license notices and deeper engine analysis\n- Move-by-move review with blunder, mistake, inaccuracy and brilliant-move classifications\n- Evaluation graph, move navigation and opening database
 
 - Stockfish-powered analysis and best-move suggestions
 - Opening explorer and curated daily puzzles
