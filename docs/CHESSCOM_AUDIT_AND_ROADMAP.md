@@ -125,3 +125,11 @@ Bu belge bir denetim ve yol haritasıdır; gelecekteki maddeler uygulanmış öz
 - Bilgisayar rakibi ve tam oyun raporu henüz Stockfish kullanmaz. Bu kapsam ayrımı arayüzde ve README'de açıkça belirtilir.
 - Çok iş parçacıklı motor yerine single-threaded Lite seçilmiştir: COOP/COEP başlıklarına ihtiyaç duymaz, statik hostlarda daha kolay çalışır ve yaklaşık 1.8 MB boyutundadır.
 - Motorun GPL-3.0 yükümlülükleri için kaynak ve lisans bağlantıları `THIRD_PARTY_NOTICES.md` içinde tutulur.
+
+
+## 9. 0.15.0 teslimatı
+
+- 18 temel açılışın ECO kodu, tanınan SAN dizisi, kısa planı ve devam önerileriyle yerel açılış gezgini.
+- Günlük döngüyle seçilen bulmaca ve mevcut bulmacalarda zorluk/puan/tema etiketleri. Bulmaca havuzu hâlen küçük; daha geniş ve doğrulanmış bir havuz sonraki teslimattır.
+- Tam oyun raporunda açılış, oyun ortası ve oyun sonu için ayrı yaklaşık performans özeti. Sınıflandırma hızlı yerel motorun kayıp tahminine dayanır; resmî doğruluk değildir.
+- Gerçek zamanlı arkadaş maçları bu istemci-only mimaride etkinleştirilmedi. Güvenli sunucu, oturum yönetimi, hamle doğrulama, yeniden bağlanma ve moderasyon gereksinimleri ayrı mimari belgede tanımlanır.
