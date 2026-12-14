@@ -1,78 +1,50 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = dirname(fileURLToPath(import.meta.url));
+const packageRoot = join(root, '..', 'node_modules', '@hum2a', 'stockfish-studio');
+const engineRoot = join(packageRoot, 'engine');
 const destination = join(root, '..', 'public', 'stockfish');
 const required = process.argv.includes('--required');
-const base = 'https://cdn.jsdelivr.net/npm/stockfish@19.0.2';
 
 const files = [
   {
     name: 'stockfish-19-lite-single.js',
-    url: base + '/bin/stockfish-19-lite-single.js',
-    size: 28360,
-    sha256: '2ecba87750dc4dbd47085c1975610980f0cedba87ebab2e47a91f43ba5c3404c',
+    source: join(engineRoot, 'stockfish-19-lite-single.js'),
+    size: 28230,
+    sha256: 'ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a',
   },
   {
     name: 'stockfish-19-lite-single.wasm',
-    url: base + '/bin/stockfish-19-lite-single.wasm',
+    source: join(engineRoot, 'stockfish-19-lite-single.wasm'),
     size: 1845971,
     sha256: 'ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de',
   },
-  {
-    name: 'Copying.txt',
-    url: base + '/Copying.txt',
-    minimumSize: 30000,
-    licenseText: true,
-  },
+  { name: 'Copying.txt', source: join(packageRoot, 'LICENSE'), minimumSize: 30000 },
+  { name: 'NOTICE.txt', source: join(packageRoot, 'NOTICE'), minimumSize: 1000 },
 ];
-
-async function download(file) {
-  const target = join(destination, file.name);
-  try {
-    const existing = await readFile(target);
-    const valid = file.sha256
-      ? createHash('sha256').update(existing).digest('hex') === file.sha256
-      : existing.length >= (file.minimumSize ?? 1);
-    if (valid) return;
-  } catch {
-    // The file has not been downloaded yet.
-  }
-
-  let lastError;
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
-    try {
-      const response = await fetch(file.url, { signal: AbortSignal.timeout(45000) });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      const bytes = Buffer.from(await response.arrayBuffer());
-      if (file.size && bytes.length !== file.size) {
-        throw new Error('Unexpected file size: ' + bytes.length);
-      }
-      if (file.sha256) {
-        const digest = createHash('sha256').update(bytes).digest('hex');
-        if (digest !== file.sha256) throw new Error('SHA-256 integrity check failed');
-      }
-      if (file.licenseText && !bytes.toString('utf8', 0, 80).includes('GNU GENERAL PUBLIC LICENSE')) {
-        throw new Error('Downloaded license text did not match GPL header');
-      }
-      if (bytes.length < (file.minimumSize ?? 1)) throw new Error('Downloaded file is unexpectedly small');
-      await writeFile(target, bytes);
-      console.log('Prepared ' + file.name + ' (' + bytes.length.toLocaleString() + ' bytes).');
-      return;
-    } catch (error) {
-      lastError = error;
-    }
-  }
-  throw new Error('Could not prepare ' + file.name + ': ' + String(lastError));
-}
 
 try {
   await mkdir(destination, { recursive: true });
-  for (const file of files) await download(file);
-  console.log('Stockfish 19 Lite assets are ready (only the 1.8 MB Lite engine is downloaded).');
+  for (const file of files) {
+    const bytes = await readFile(file.source);
+    if (file.size && bytes.length !== file.size) {
+      throw new Error(file.name + ' has unexpected size: ' + bytes.length);
+    }
+    if (file.minimumSize && bytes.length < file.minimumSize) {
+      throw new Error(file.name + ' is unexpectedly small');
+    }
+    if (file.sha256) {
+      const digest = createHash('sha256').update(bytes).digest('hex');
+      if (digest !== file.sha256) throw new Error(file.name + ' SHA-256 integrity check failed');
+    }
+    await copyFile(file.source, join(destination, file.name));
+    console.log('Prepared ' + file.name + ' (' + bytes.length.toLocaleString() + ' bytes).');
+  }
+  console.log('Stockfish 19 Lite assets are ready. Only the 1.8 MB single-threaded engine is included.');
 } catch (error) {
   if (required) throw error;
-  console.warn('Stockfish assets were not downloaded during dependency installation. The app preview can still start; computer play and engine analysis need a successful asset download. ' + String(error));
+  console.warn('Stockfish assets could not be prepared during postinstall. The app shell can still start; computer play and Stockfish analysis require the engine files. ' + String(error));
 }
