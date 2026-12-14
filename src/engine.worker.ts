@@ -47,7 +47,7 @@ function quiescence(game: Chess, alpha: number, beta: number, ply: number): numb
   if(ply>=4)return stand;
   if(stand>=beta)return beta;
   if(stand>alpha)alpha=stand;
-  const captures=game.moves({verbose:true}).filter(m=>m.captured||m.promotion);
+  const captures=game.isCheck()?game.moves({verbose:true}):game.moves({verbose:true}).filter(m=>m.captured||m.promotion);
   for(const move of moveOrder(captures)){
     const next=new Chess(game.fen());next.move({from:move.from,to:move.to,promotion:move.promotion});
     const score=-quiescence(next,-beta,-alpha,ply+1);
@@ -111,7 +111,7 @@ context.onmessage=(event)=>{
     const chosen=finalCandidates[0];
     if(mode==='analysis'){
       const scoreWhite=chosen.score*(color==='w'?1:-1);
-      context.postMessage({analysis:{depth:maxDepth,nodes,score:scoreWhite,candidates:finalCandidates.map(c=>({from:c.move.from,to:c.move.to,...(c.move.promotion?{promotion:c.move.promotion}:{}),san:c.move.san,score:c.score,pv:toSanLine(fen,c.pv)}))}});
+      context.postMessage({analysis:{depth:maxDepth,nodes,score:scoreWhite,candidates:finalCandidates.map(c=>({from:c.move.from,to:c.move.to,...(c.move.promotion?{promotion:c.move.promotion}:{}),san:c.move.san,score:c.score*(color==='w'?1:-1),pv:toSanLine(fen,c.pv)}))}});
     }else context.postMessage(chosen?{move:{from:chosen.move.from,to:chosen.move.to,...(chosen.move.promotion?{promotion:chosen.move.promotion}:{})}}:{});
   }catch{context.postMessage({});}
 };
