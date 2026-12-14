@@ -18,7 +18,8 @@ export default function App(){
  const [pgnText,setPgnText]=useState(''),[showImport,setShowImport]=useState(false),[hydrated,setHydrated]=useState(false);
  const [vsComputer,setVsComputer]=useState(false),[humanColor,setHumanColor]=useState<Color>('w'),[aiDepth,setAiDepth]=useState(2),[thinking,setThinking]=useState(false),[soundEnabled,setSoundEnabled]=useState(true);
  const [boardTheme,setBoardTheme]=useState<'forest'|'classic'|'blue'>('forest');
- const [hinting,setHinting]=useState(false),[hintSquares,setHintSquares]=useState<Square[]>([]);\n const [analysis,setAnalysis]=useState<{depth:number;nodes:number;score:number;candidates:{from:Square;to:Square;promotion?:string;san:string;score:number;pv:string[]}[]} | null>(null),[analyzing,setAnalyzing]=useState(false);
+ const [hinting,setHinting]=useState(false),[hintSquares,setHintSquares]=useState<Square[]>([]);
+ const [analysis,setAnalysis]=useState<{depth:number;nodes:number;score:number;candidates:{from:Square;to:Square;promotion?:string;san:string;score:number;pv:string[]}[]} | null>(null),[analyzing,setAnalyzing]=useState(false);
  const [puzzleMode,setPuzzleMode]=useState(false),[puzzleIndex,setPuzzleIndex]=useState(0),[puzzleSolved,setPuzzleSolved]=useState(false);
  const [archive,setArchive]=useState<Array<{id:number;pgn:string;result:string;date:string;moves:number;outcome?:'win'|'loss'|'draw';mode?:'computer'|'local';color?:Color}>>(()=>{try{return JSON.parse(localStorage.getItem('checkmate-arena-archive-v1')||'[]');}catch{return [];}});
  const lastTick=useRef(Date.now()),preset=presets[timePreset];
