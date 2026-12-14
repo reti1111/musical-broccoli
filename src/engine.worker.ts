@@ -1,7 +1,9 @@
 import { Chess, type Square, type Color, type Move } from 'chess.js';
-type Request={fen:string;depth:number;color:Color;mode?:'play'|'hint'|'analysis'};
+type ReviewMove={from:Square;to:Square;promotion?:string};
+type Request={fen:string;depth:number;color:Color;mode?:'play'|'hint'|'analysis'|'review';moves?:ReviewMove[]};
 type Candidate={from:Square;to:Square;promotion?:string;san:string;score:number;pv:string[]};
-type Reply={move?:{from:Square;to:Square;promotion?:string};analysis?:{depth:number;nodes:number;score:number;candidates:Candidate[]}};
+type ReviewEntry={ply:number;san:string;color:Color;bestSan:string;loss:number;evalWhite:number;label:string};
+type Reply={move?:{from:Square;to:Square;promotion?:string};analysis?:{depth:number;nodes:number;score:number;candidates:Candidate[]};review?:{entries:ReviewEntry[];nodes:number};reviewProgress?:{done:number;total:number}};
 type Entry={depth:number;score:number;flag:'exact'|'lower'|'upper';best?:string};
 const ctx=self as unknown as {onmessage:((e:MessageEvent<Request>)=>void)|null;postMessage:(m:Reply)=>void};
 const values:Record<string,number>={p:100,n:320,b:335,r:500,q:900,k:20000};
@@ -36,7 +38,30 @@ function search(g:Chess,d:number,a:number,b:number,ply:number):{score:number;pv:
  const flag=best<=oa?'upper':best>=ob?'lower':'exact';tt.set(k,{depth:d,score:best,flag,best:pv[0]?key(pv[0]):undefined});if(tt.size>100000)tt.clear();return{score:best,pv};
 }
 function sanLine(fen:string,pv:Move[]){const g=new Chess(fen),out:string[]=[];for(const m of pv){try{const x=g.move({from:m.from,to:m.to,promotion:m.promotion});if(!x)break;out.push(x.san);}catch{break;}}return out;}
-ctx.onmessage=e=>{const{fen,depth,color,mode='play'}=e.data;try{const g=new Chess(fen),root=g.moves({verbose:true});if(!root.length){ctx.postMessage({});return;}tt.clear();history.clear();killers.forEach(x=>x.splice(0));nodes=0;let bests:{move:Move;score:number;pv:Move[]}[]=[],preferred:string|undefined;const max=Math.max(1,Math.min(mode==='analysis'?5:3,depth));
+ctx.onmessage=e=>{const{fen,depth,color,mode='play',moves=[]}=e.data;try{const g=new Chess(fen);tt.clear();history.clear();killers.forEach(x=>x.splice(0));nodes=0;
+ if(mode==='review'){
+  const entries:ReviewEntry[]=[];const total=moves.length;const searchDepth=Math.max(1,Math.min(2,depth));
+  for(let index=0;index<total;index++){
+   if(g.isGameOver())break;
+   const legal=g.moves({verbose:true});let bestScore=-INF,bestSan='';
+   for(const candidate of legal){
+    const child=new Chess(g.fen());child.move({from:candidate.from,to:candidate.to,...(candidate.promotion?{promotion:candidate.promotion}:{})});
+    const score=-search(child,searchDepth-1,-INF,INF,1).score;
+    if(score>bestScore){bestScore=score;bestSan=candidate.san;}
+   }
+   const requested=moves[index],played=legal.find(m=>m.from===requested.from&&m.to===requested.to&&(m.promotion??undefined)===(requested.promotion??undefined));
+   if(!played)break;
+   const mover=played.color,after=new Chess(g.fen());after.move({from:played.from,to:played.to,...(played.promotion?{promotion:played.promotion}:{})});
+   const actualScore=-search(after,searchDepth-1,-INF,INF,1).score;
+   const loss=Math.max(0,Math.min(5000,bestScore-actualScore));
+   const label=loss<=18?'En iyi':loss<=55?'İyi':loss<=120?'Hata':loss<=250?'Büyük hata':'Ciddi hata';
+   entries.push({ply:index+1,san:played.san,color:mover,bestSan,loss,evalWhite:actualScore*(mover==='w'?1:-1),label});
+   g.move({from:played.from,to:played.to,...(played.promotion?{promotion:played.promotion}:{})});
+   if(index%2===1||index===total-1)ctx.postMessage({reviewProgress:{done:index+1,total}});
+  }
+  ctx.postMessage({review:{entries,nodes}});return;
+ }
+ const root=g.moves({verbose:true});if(!root.length){ctx.postMessage({});return;}let bests:{move:Move;score:number;pv:Move[]}[]=[],preferred:string|undefined;const max=Math.max(1,Math.min(mode==='analysis'?5:3,depth));
  for(let d=1;d<=max;d++){const candidates=[];for(const m of order([...root],preferred)){const n=new Chess(fen);n.move({from:m.from,to:m.to,promotion:m.promotion});const r=search(n,d-1,-INF,INF,1);candidates.push({move:m,score:-r.score,pv:[m,...r.pv]});}candidates.sort((x,y)=>y.score-x.score);bests=candidates.slice(0,mode==='analysis'?3:1);preferred=bests[0]?key(bests[0].move):undefined;}
  const best=bests[0];if(mode==='analysis'&&best)ctx.postMessage({analysis:{depth:max,nodes,score:best.score*(color==='w'?1:-1),candidates:bests.map(c=>({from:c.move.from,to:c.move.to,...(c.move.promotion?{promotion:c.move.promotion}:{}),san:c.move.san,score:c.score*(color==='w'?1:-1),pv:sanLine(fen,c.pv)}))}});else if(best)ctx.postMessage({move:{from:best.move.from,to:best.move.to,...(best.move.promotion?{promotion:best.move.promotion}:{})}});else ctx.postMessage({});
  }catch{ctx.postMessage({});}};
