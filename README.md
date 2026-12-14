@@ -7,12 +7,19 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Legal chess moves with click/tap and drag-and-drop
 - Check, checkmate, stalemate, draw detection and pawn promotion
 - Move history, undo, new game and board rotation
+- Local computer opponent powered by a lightweight minimax engine running in a Web Worker
+- Three computer difficulty levels: Beginner, Intermediate and Strong
+- Choose to play as White or Black against the computer
 - Time controls: unlimited, 1+0, 3+2, 5+3, 10+0 and 15+10
 - Pause/resume and flag-fall detection
 - Import games from PGN and positions from FEN
 - Export games as PGN and copy current FEN
 - Automatic local save and manual restore from this device
 - Responsive dark interface for desktop and mobile
+
+## Computer opponent
+
+The built-in opponent searches legal positions with alpha-beta minimax and a material/mobility evaluation. It runs in a Web Worker so the board remains responsive while it thinks. This is a lightweight local opponent, not Stockfish; its strength is intentionally limited and the difficulty setting controls search depth.
 
 ## Run locally
 
@@ -23,12 +30,11 @@ npm run dev
 
 Create a production build with `npm run build`.
 
-## Next milestones
+## Future milestones
 
-- Local Stockfish engine for playing against the computer
-- Analysis board with evaluation and best-move suggestions
-- Opening explorer and daily puzzles
-- Game review and move-quality annotations
-- Online friend matches (requires a secure real-time backend)
+- Stockfish-powered analysis and best-move suggestions
+- Opening explorer and curated daily puzzles
+- Move-quality review and annotations
+- Online friend matches, requiring a secure real-time backend and matchmaking service
 
-The engine, analysis, puzzles and online multiplayer are not implemented yet. Any Stockfish integration must preserve its applicable open-source license and source notices.
+Online multiplayer is not included in this client-only build. Any future Stockfish integration must preserve its applicable open-source license and source notices.
