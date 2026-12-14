@@ -1,6 +1,6 @@
 # CHECKMATE ARENA
 
-**Current version: 0.16.0**
+**Current version: 0.16.1**
 
 CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite and chess.js.
 
@@ -79,7 +79,7 @@ The full-game report uses the lightweight local search engine at a deliberately 
 
 ## Stockfish 19 Lite WASM analysis (0.14.0)
 
-The **Analyze position** action now uses the Stockfish 19 Lite single-threaded WebAssembly engine in a local browser Worker. The Lite engine assets are copied from the pinned `stockfish@19.0.2` npm package into `public/stockfish` during the production build. The approximately 1.8 MB JS/WASM pair is loaded on demand, so it does not block the initial app shell. Single-threaded mode avoids requiring cross-origin isolation headers and works with ordinary static hosting.
+The **Analyze position** action now uses the Stockfish 19 Lite single-threaded WebAssembly engine in a local browser Worker. Only the two required Lite engine files and GPL notice are downloaded from the pinned Stockfish.js 19.0.2 release CDN into `public/stockfish`; the large full-engine binaries are not installed. Their SHA-256 hashes and file sizes are verified before use. The approximately 1.8 MB JS/WASM pair is prepared after dependency installation and loaded on demand, so it does not block the initial app shell. Single-threaded mode avoids requiring cross-origin isolation headers and works with ordinary static hosting.
 
 - UCI protocol initialization and readiness handshake
 - MultiPV output (up to three candidate lines)
@@ -113,3 +113,8 @@ Arkadaş maçları, eşleştirme ve dereceli oyunlar ayrı bir güvenli sunucu g
 - Motor ayrı Web Worker içinde çalışır; arama sırasında ana arayüz iş parçacığını meşgul etmez.
 - Tek konum analizi zaten Stockfish kullanıyordu; tam oyun incelemesi bu sürümde hâlâ hızlı yerel motordadır.
 - Stockfish 19 Lite GPL lisans metni ve üçüncü taraf bildirimleri korunur.
+
+
+## 0.16.1 — StackBlitz dependency installation
+
+The full `stockfish` npm package contains several engine variants, including two approximately 94 MB full-engine WASM files. CHECKMATE ARENA uses only the 1.8 MB Lite single-threaded engine, so it now uses a small package containing only those required assets. The postinstall script copies the files locally and verifies their upstream SHA-256 hashes. This keeps StackBlitz dependency installation substantially smaller.
