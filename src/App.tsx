@@ -65,7 +65,7 @@ export default function App() {
         <div className="player-strip opponent"><div className="avatar dark-avatar">♚</div><div className="player-meta"><b>Siyah</b><small>{game.turn()==='b'?'Hamle sırası':'Rakip'}</small></div><div className="clock">—:—</div></div>
         <div className="board-frame"><div className="board" role="grid" aria-label="Satranç tahtası">
           {board.map(square=>{
-            const piece=game.get(square) as Piece;const fi=files.indexOf(square[0]);const rank=Number(square[1]);const light=(fi+rank)%2===0;
+            const piece=game.get(square) as Piece;const fi=files.indexOf(square[0]);const rank=Number(square[1]);const light=(fi+rank)%2===1;
             const isSelected=selected===square;const isTarget=targets.includes(square);const isLast=lastMove?.from===square||lastMove?.to===square;const isCheck=piece?.type==='k'&&piece.color===game.turn()&&game.isCheck();
             return <button key={square} role="gridcell" aria-label={`${square}${piece?` ${piece.color==='w'?'beyaz':'siyah'} ${piece.type}`:''}`} className={`square ${light?'light':'dark'} ${isSelected?'selected':''} ${isLast?'last-move':''} ${isCheck?'in-check':''}`} onClick={()=>chooseSquare(square)} onDragOver={e=>e.preventDefault()} onDrop={e=>onDrop(e,square)}>
               {fi===(orientation==='w'?0:7)&&<span className="coordinate rank-coordinate">{rank}</span>}
