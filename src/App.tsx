@@ -116,7 +116,7 @@ export default function App(){
   const startFen=reviewBaseFen||headers.FEN||new Chess().fen();
   setReviewReport(null);setReviewProgress(0);setReviewRunning(true);setNotice('Oyun inceleniyor: her hamle yerel motorla karşılaştırılıyor…');
   const worker=new Worker(new URL('./engine.worker.ts',import.meta.url),{type:'module'});
-  worker.onmessage=(event:MessageEvent<{reviewProgress?:{done:number;total:number};review?:{entries:{ply:number;san:string;color:Color;bestSan:string;loss:number;evalWhite:number;label:string}[];nodes:number}}>)=>{
+  worker.onmessage=(event:MessageEvent<{reviewProgress?:{done:number;total:number};review?:{entries:{ply:number;san:string;color:Color;bestSan:string;loss:number;evalWhite:number;label:string;phase:'Açılış'|'Oyun ortası'|'Oyun sonu'}[];nodes:number}}>)=>{
    if(event.data.reviewProgress){setReviewProgress(Math.round(event.data.reviewProgress.done/Math.max(1,event.data.reviewProgress.total)*100));return;}
    if(event.data.review){setReviewReport(event.data.review);setReviewProgress(100);setReviewRunning(false);setNotice('Oyun incelemesi tamamlandı. Değerlendirmeler hızlı yerel motora dayanır; kesin turnuva analizi değildir.');}
    else{setReviewRunning(false);setNotice('Oyun incelemesi tamamlanamadı.');}
