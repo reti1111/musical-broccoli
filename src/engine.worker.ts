@@ -12,8 +12,20 @@ function evaluate(game: Chess, ai: Color): number {
   if (game.isCheckmate()) return game.turn() === ai ? -100000 : 100000;
   if (game.isDraw()) return 0;
   let score = 0;
-  for (const row of game.board()) for (const piece of row) {
-    if (piece) score += (piece.color === ai ? 1 : -1) * values[piece.type];
+  const board = game.board();
+  for (let rank = 0; rank < 8; rank++) for (let file = 0; file < 8; file++) {
+    const piece = board[rank][file];
+    if (!piece) continue;
+    const sign = piece.color === ai ? 1 : -1;
+    const relativeRank = piece.color === 'w' ? 7 - rank : rank;
+    const centerDistance = Math.abs(3.5 - file) + Math.abs(3.5 - rank);
+    let positional = 0;
+    if (piece.type === 'p') positional = relativeRank * 7 + (3.5 - Math.abs(3.5 - file)) * 2;
+    else if (piece.type === 'n') positional = (7 - centerDistance) * 8;
+    else if (piece.type === 'b') positional = (7 - centerDistance) * 4;
+    else if (piece.type === 'q') positional = (7 - centerDistance) * 2;
+    else if (piece.type === 'k' && game.history().length > 20) positional = (7 - centerDistance) * 3;
+    score += sign * (values[piece.type] + positional);
   }
   // A small mobility term helps avoid passive positions without overpowering material.
   const mobility = game.moves().length;
@@ -23,10 +35,12 @@ function evaluate(game: Chess, ai: Color): number {
 }
 
 function orderMoves(moves: Move[]): Move[] {
-  return moves.sort((a, b) =>
-    (Number(!!b.captured) * 10 + Number(!!b.promotion) * 8) -
-    (Number(!!a.captured) * 10 + Number(!!a.promotion) * 8)
-  );
+  return moves.sort((a, b) => {
+    const score = (move: Move) =>
+      (move.captured ? values[move.captured] * 10 - values[move.piece] : 0) +
+      (move.promotion ? values[move.promotion] : 0);
+    return score(b) - score(a);
+  });
 }
 
 function search(game: Chess, depth: number, alpha: number, beta: number, ai: Color): number {
