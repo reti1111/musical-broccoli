@@ -18,7 +18,7 @@ function evaluate(g:Chess):number{
 }
 function order(ms:Move[],preferred?:string,ply=0){return ms.sort((a,b)=>score(b)-score(a));function score(m:Move){const k=key(m);if(k===preferred)return 2e6;if(m.san.includes('#'))return 1.9e6;if(m.promotion)return 1.5e6+values[m.promotion];if(m.captured)return 1e6+values[m.captured]*16-values[m.piece];if(killers[ply]?.[0]===k)return 8e5;if(killers[ply]?.[1]===k)return 7e5;return history.get(m.color+m.from+m.to)??0;}}
 function qsearch(g:Chess,a:number,b:number,ply:number):number{
- nodes++;if(g.isGameOver())return g.isCheckmate()?-MATE+ply:0;const check=g.isCheck(),stand=check?-INF:evaluate(g);if(ply>=8)return stand;
+ nodes++;if(g.isGameOver())return g.isCheckmate()?-MATE+ply:0;const check=g.isCheck(),stand=check?-INF:evaluate(g);if(ply>=8)return check?evaluate(g):stand;
  if(!check){if(stand>=b)return b;if(stand>a)a=stand;}
  const ms=g.moves({verbose:true}),tactical=check?ms:ms.filter(m=>m.captured||m.promotion||m.san.includes('+'));
  for(const m of order(tactical,undefined,ply)){const n=new Chess(g.fen());n.move({from:m.from,to:m.to,promotion:m.promotion});const v=-qsearch(n,-b,-a,ply+1);if(v>=b)return b;if(v>a)a=v;}return a;
