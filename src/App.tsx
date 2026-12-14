@@ -78,7 +78,7 @@ export default function App(){
    }
    if(line.startsWith('bestmove ')){
     finishedSearch=true;
-    const token=line.split(/\\s+/)[1];
+    const token=line.split(/\s+/)[1];
     if(token&&token!=='(none)'&&token!=='0000'&&game.fen()===fen){
      const move={from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})};
      const next=new Chess(fen);
@@ -104,7 +104,7 @@ export default function App(){
    if(line==='uciok'){worker.postMessage('setoption name Skill Level value 12');worker.postMessage('isready');return;}
    if(line==='readyok'){worker.postMessage('position fen '+requestedFen);worker.postMessage('go depth 12');return;}
    if(line.startsWith('bestmove ')){
-    done=true;const token=line.split(/\\s+/)[1];
+    done=true;const token=line.split(/\s+/)[1];
     if(token&&token!=='(none)'&&token!=='0000'&&game.fen()===requestedFen){
      const from=token.slice(0,2) as Square,to=token.slice(2,4) as Square;
      setHintSquares([from,to]);setNotice('Stockfish önerisi: '+from.toUpperCase()+' → '+to.toUpperCase()+'.');
