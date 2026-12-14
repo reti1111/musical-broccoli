@@ -4,7 +4,7 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 
 ## Current features
 
-- Analysis board with iterative local search, quiescence search, transposition table and up to three candidate lines (not Stockfish)
+- Analysis board with iterative deepening, transposition table, quiescence search, Principal Variation Search, Late Move Reductions, killer/history move ordering and up to three candidate lines (local engine; not Stockfish)
 - Position evaluation, principal variation display, search depth and node count
 
 - Legal chess moves with click/tap and drag-and-drop
@@ -36,7 +36,7 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 
 ## Computer opponent
 
-The built-in opponent searches legal positions with alpha-beta minimax and a material/mobility evaluation. It runs in a Web Worker so the board remains responsive while it thinks. This is a lightweight local opponent, not Stockfish; its strength is intentionally limited and the difficulty setting controls search depth.
+The built-in opponent searches legal positions in a Web Worker using alpha-beta negamax, iterative deepening, quiescence search, transposition-table bounds, Principal Variation Search, Late Move Reductions, killer moves, history heuristics and move ordering. This is a custom local engine, not Stockfish. Its playing strength is still limited compared with established tournament engines; deeper search does not make it equivalent to Stockfish.
 
 ## Run locally
 
@@ -47,7 +47,7 @@ npm run dev
 
 Create a production build with `npm run build`.
 
-## Future milestones
+## Engine notes (0.10.0)\n\nThe local search now includes PVS, LMR, killer/history heuristics and a deeper five-ply analysis request. This improves search efficiency and move ordering, but the reported depth is still shallow compared with modern chess engines. Scores are approximate evaluations, not centipawn-accurate Stockfish output.\n\n## Future milestones
 
 - Stockfish WASM integration with license notices and deeper engine analysis
 - Move-by-move review with blunder, mistake, inaccuracy and brilliant-move classifications
