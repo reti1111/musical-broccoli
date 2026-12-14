@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -29,7 +29,11 @@ const files = [
 try {
   await mkdir(destination, { recursive: true });
   for (const file of files) {
-    const bytes = await readFile(file.source);
+    const sourceBytes = await readFile(file.source);
+    // The npm tarball normalizes the worker script to CRLF; restore upstream LF bytes before hash verification.
+    const bytes = file.name.endsWith('.js')
+      ? Buffer.from(sourceBytes.toString('utf8').replace(/\\r\\n/g, '\\n'))
+      : sourceBytes;
     if (file.size && bytes.length !== file.size) {
       throw new Error(file.name + ' has unexpected size: ' + bytes.length);
     }
@@ -40,7 +44,7 @@ try {
       const digest = createHash('sha256').update(bytes).digest('hex');
       if (digest !== file.sha256) throw new Error(file.name + ' SHA-256 integrity check failed');
     }
-    await copyFile(file.source, join(destination, file.name));
+    await writeFile(join(destination, file.name), bytes);
     console.log('Prepared ' + file.name + ' (' + bytes.length.toLocaleString() + ' bytes).');
   }
   console.log('Stockfish 19 Lite assets are ready. Only the 1.8 MB single-threaded engine is included.');
