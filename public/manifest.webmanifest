@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "CHECKMATE ARENA",
+  "short_name": "Chess Arena",
+  "description": "Hesap açmadan satranç oyna, analiz et ve taktik çalış.",
+  "lang": "tr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111714",
+  "theme_color": "#111714",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "/chess-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
