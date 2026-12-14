@@ -46,7 +46,7 @@ export default function App(){
    setAnalyzing(false);worker.terminate();
   };
   worker.onerror=()=>{setAnalyzing(false);setNotice('Analiz motoru başlatılamadı.');worker.terminate();};
-  worker.postMessage({fen:requestedFen,depth:4,color:side,mode:'analysis'});
+  worker.postMessage({fen:requestedFen,depth:5,color:side,mode:'analysis'});
  }
  function fmt(ms:number){const t=Math.ceil(ms/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
  function refresh(next:Chess,move?:{from:Square;to:Square},mover?:Color){playMoveSound();setAnalysis(null);setAnalyzing(false);setGame(next);setHistory(next.history());setLastMove(move??null);setHintSquares([]);setSelected(null);setTargets([]);setPromotion(null);if(mover&&preset.minutes)setClocks(c=>({...c,[mover]:c[mover]+preset.increment*1000}));setNotice(next.isCheckmate()?'Şah mat! Oyun tamamlandı.':next.isCheck()?'Şah! Şahı güvene al.':'Hamle tamamlandı.');}
