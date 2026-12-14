@@ -18,6 +18,8 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Local archive of the latest 20 completed games, with replay for review
 - Tactical training with two interactive checkmate-in-one puzzles
 - Mini lessons covering forks, pins and open files
+- Curated opening guide for the Italian Game, London System and Sicilian Defense
+- Three board themes: Forest, Classic and Ocean, saved locally
 - Responsive dark interface for desktop and mobile
 
 ## Controls and accessibility
