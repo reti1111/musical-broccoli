@@ -16,3 +16,7 @@
 .time-controls select:focus,.import-panel textarea:focus{outline:2px solid #b7ef7466;outline-offset:1px}
 .status-card:has(b:first-child){transition:background .2s}
 @media(max-width:520px){.time-controls{grid-template-columns:1fr 1fr}.time-controls label{font-size:7px}}
+
+
+/* Version 0.4: sound and keyboard shortcut affordances */
+.shortcut-hint{margin-top:11px;padding:9px 10px;border:1px solid #2b382e;border-radius:7px;background:#111914;color:#8c9b8f;font-size:9px;line-height:1.8}.shortcut-hint kbd{display:inline-block;min-width:17px;padding:1px 4px;margin:0 2px;border:1px solid #465746;border-bottom-width:2px;border-radius:4px;background:#202b23;color:#dce5d3;text-align:center;font:700 9px 'DM Sans',sans-serif}.control-row button[aria-pressed=true]{border-color:#68894f;color:#c7f18f}
