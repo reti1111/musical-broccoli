@@ -1,6 +1,6 @@
 # CHECKMATE ARENA
 
-**Current version: 0.14.0**
+**Current version: 0.16.0**
 
 CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite and chess.js.
 
@@ -15,7 +15,7 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Check, checkmate, stalemate, draw detection and pawn promotion
 - Move history, undo, new game and board rotation
 - Archived-game review: click any move to jump to that position; navigate to first, previous, next and final move, then return to the full game
-- Local computer opponent powered by a improved local alpha-beta engine running in a Web Worker
+- Computer opponent powered by Stockfish 19 Lite single-threaded WebAssembly in a dedicated browser Worker, with three selectable strength presets
 - Three computer difficulty levels: Beginner, Intermediate and Strong
 - Choose to play as White or Black against the computer
 - Time controls: unlimited, 1+0, 3+2, 5+3, 10+0 and 15+10
@@ -28,7 +28,7 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Mini lessons covering forks, pins and open files
 - Curated opening guide for the Italian Game, London System and Sicilian Defense
 - Three board themes: Forest, Classic and Ocean, saved locally
-- Local engine move hints with highlighted source and destination squares (not Stockfish)
+- Stockfish-powered move hints with highlighted source and destination squares
 - Captured-piece trays and live material advantage display during games
 - Keyboard shortcut H to request a move hint
 - Local performance dashboard showing completed games and recorded computer-game results
@@ -41,7 +41,7 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 
 ## Computer opponent
 
-The built-in opponent searches legal positions in a Web Worker using alpha-beta negamax, iterative deepening, quiescence search, transposition-table bounds, Principal Variation Search, Late Move Reductions, killer moves, history heuristics and move ordering. This is a custom local engine, not Stockfish. Its playing strength is still limited compared with established tournament engines; deeper search does not make it equivalent to Stockfish.
+The computer opponent now uses Stockfish 19 Lite single-threaded WebAssembly in a dedicated browser Worker. The three difficulty presets configure Stockfish skill level and search depth. The worker keeps engine computation off the main UI thread. Stockfish validates its own legal move search; the app applies the returned UCI move through `chess.js` before updating the board. The engine runs locally and does not send positions to a game server.
 
 ## Install on mobile / offline mode\n\nCHECKMATE ARENA is also configured as an installable Progressive Web App (PWA). Open the deployed site in a supported browser and use the browser menu's **Install app** or **Add to Home Screen** option. No account or Google Play listing is required. The service worker caches the app shell and same-origin assets after they have been visited; the first visit still requires an internet connection.\n\n## Run locally
 
@@ -103,3 +103,13 @@ Stockfish and the distributed Stockfish.js build are GPL-3.0 licensed. See [THIR
 ## Çevrimiçi maçların kapsamı
 
 Arkadaş maçları, eşleştirme ve dereceli oyunlar ayrı bir güvenli sunucu gerektirir. Sunucu olmadan gerçek zamanlı maç varmış gibi davranılmayacaktır. Yerel oyun, analiz ve arşiv hesapsız çalışmaya devam eder.
+
+
+## 0.16.0 — Stockfish bilgisayar rakibi
+
+- Bilgisayara karşı oyunlarda özel alpha-beta rakibi yerine Stockfish 19 Lite WASM kullanılır.
+- Başlangıç, Orta ve Güçlü seviyeleri Stockfish Skill Level ve arama derinliğini ayarlar.
+- Hamle ipuçları da Stockfish 19 Lite üzerinden üretilir.
+- Motor ayrı Web Worker içinde çalışır; arama sırasında ana arayüz iş parçacığını meşgul etmez.
+- Tek konum analizi zaten Stockfish kullanıyordu; tam oyun incelemesi bu sürümde hâlâ hızlı yerel motordadır.
+- Stockfish 19 Lite GPL lisans metni ve üçüncü taraf bildirimleri korunur.

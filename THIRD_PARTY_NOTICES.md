@@ -17,4 +17,4 @@ The build copies these package assets into `public/stockfish/`:
 - `stockfish-19-lite-single.wasm`
 - `Copying.txt`
 
-The Stockfish analysis feature runs locally in the browser after the assets have been downloaded. No analysis position is sent to an application server.
+Stockfish powers single-position analysis, move hints, and the computer opponent. All engine searches run locally in browser Web Workers after the assets have been downloaded. No position or game is sent to an application server.
