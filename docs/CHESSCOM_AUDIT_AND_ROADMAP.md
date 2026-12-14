@@ -1,6 +1,6 @@
 # CHECKMATE ARENA — Chess.com özellik denetimi ve geliştirme planı
 
-Denetim tarihi: 2026-12-14  
+Denetim tarihi: 2026-12-14 · güncelleme: Stockfish WASM 0.14.0  
 İncelenen uygulama: React + TypeScript + Vite + chess.js, istemci tarafında çalışan CHECKMATE ARENA.
 
 Bu belge Chess.com'un ürün deneyimini ve herkese açık yardım belgelerinde açıklanan özelliklerini referans alır. Amaç Chess.com'un marka kimliğini, görsellerini veya özel uygulama kodunu kopyalamak değil; benzer satranç iş akışlarını özgün bir arayüzle sunmaktır.
@@ -46,7 +46,7 @@ Kaynaklar:
 |---|---|---|
 | Oyun inceleme | Arşivden oyun açılabiliyor; hamleye göre gezinme yoktu | Hamleye tıklama ve önceki/sonraki konum gezinmesi eklendi |
 | Game Review | Tam oyun motor incelemesi yok | Her hamle için motor değerlendirmesi, grafik, kalite sınıfları ve açıklama |
-| Motor | Özel yerel motor; Stockfish değil | Lisans bildirimleriyle Stockfish WASM seçeneği |
+| Motor | Özel yerel rakip ve oyun inceleme motoru; tek konum analizi artık Stockfish 19 Lite WASM | Daha derin analiz, oyun incelemesine Stockfish entegrasyonu ve isteğe bağlı güç ayarı |
 | Açılış gezgini | Üç kısa rehber | ECO tanıma, hamle ağacı ve güvenilir oyun verisi |
 | Bulmacalar | İki sabit pozisyon | Doğrulanmış, temalı ve derecelendirilmiş bulmaca havuzu |
 | Öğrenme | Üç mini ders | Etkileşimli dersler, alıştırmalar ve ilerleme |
@@ -74,11 +74,12 @@ Kaynaklar:
 6. Varyantları inceleme ve PGN yorumları.
 
 ### B — Motor ve açılışlar
-1. Stockfish WASM entegrasyonu için lisans ve paket değerlendirmesi.
-2. Motor derinliği, süre ve Multi-PV ayarları.
-3. Açılış/ECO tanıma.
-4. Açılış gezgini ve güvenilir oyun verisi.
-5. Kişisel açılış repertuvarı.
+1. Stockfish 19 Lite WASM ile tek konum analizi (0.14.0 uygulandı).
+2. Stockfish'i tam oyun incelemesine ve bilgisayar rakibine entegre etme.
+3. Motor derinliği, süre ve Multi-PV ayarlarını kullanıcıya açma.
+4. Açılış/ECO tanıma.
+5. Açılış gezgini ve lisansı/veri kaynağı doğrulanmış oyun verisi.
+6. Kişisel açılış repertuvarı.
 
 ### C — Antrenman
 1. Daha büyük ve doğrulanmış bulmaca seti.
@@ -115,3 +116,12 @@ Bu belge bir denetim ve yol haritasıdır; gelecekteki maddeler uygulanmış öz
 - Motorun gerçek gücü ve sınırları doğru etiketlenir; özel motor Stockfish diye tanıtılmaz.
 - Çevrimiçi özellikler sunucu güvenliği ve moderasyon tamamlanmadan yayımlanmaz.
 - Tasarım özgün kalır; Chess.com'un markası veya özel görselleri kopyalanmaz.
+
+
+## 8. Stockfish WASM teslimatı (0.14.0)
+
+- `stockfish@19.0.2` sabit sürüm olarak eklenir; build aşamasında Lite single-threaded JS/WASM ve GPL lisans metni `public/stockfish/` klasörüne kopyalanır.
+- Tek konum analizi UCI Worker ile Stockfish kullanır; üç adaya kadar MultiPV varyantı, derinlik, düğüm sayısı, değerlendirme ve SAN ana varyantı gösterilir.
+- Bilgisayar rakibi ve tam oyun raporu henüz Stockfish kullanmaz. Bu kapsam ayrımı arayüzde ve README'de açıkça belirtilir.
+- Çok iş parçacıklı motor yerine single-threaded Lite seçilmiştir: COOP/COEP başlıklarına ihtiyaç duymaz, statik hostlarda daha kolay çalışır ve yaklaşık 1.8 MB boyutundadır.
+- Motorun GPL-3.0 yükümlülükleri için kaynak ve lisans bağlantıları `THIRD_PARTY_NOTICES.md` içinde tutulur.
