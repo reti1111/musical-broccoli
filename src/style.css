@@ -149,3 +149,21 @@ footer{margin-left:0}
 .review-chart-wrap{padding:10px;background:rgba(128,145,165,.07);border-radius:10px}.review-chart{display:block;width:100%;height:100px;color:var(--accent,#8abf79);overflow:visible}.review-chart-legend{display:flex;justify-content:space-between;font-size:10px;color:var(--muted,#9aa7b6)}
 .review-move-list{display:flex;flex-direction:column;gap:5px;max-height:260px;overflow:auto}.review-move-row{display:grid;grid-template-columns:32px 42px 1fr;align-items:center;gap:7px;padding:8px;background:rgba(128,145,165,.07);border-radius:8px}.review-move-row small{grid-column:2/4;color:var(--muted,#9aa7b6);font-size:11px}.review-ply{color:var(--muted,#9aa7b6);font-size:11px}.review-classification{justify-self:end;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;background:rgba(128,145,165,.14)}
 @media(max-width:520px){.review-summary{grid-template-columns:1fr 1fr}.review-summary>div:last-child{grid-column:1/-1}.review-move-row{grid-template-columns:28px 38px 1fr;gap:5px}.review-move-row small{font-size:10px}}
+
+/* 0.15.0 — opening explorer, daily puzzles and phase report */
+.daily-puzzle-button{width:100%;margin:12px 0 8px;padding:11px;border:1px solid #789a53;border-radius:8px;background:linear-gradient(110deg,#263b26,#1c2a20);color:#d8f2bd;font-size:11px;font-weight:800;cursor:pointer}
+.daily-puzzle-button:hover{border-color:#b7ef74;background:#30452d}
+.opening-explorer-result{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin-top:10px;padding:12px;border:1px solid #344b35;border-radius:8px;background:#111914}
+.opening-explorer-result>b{font-size:12px}.opening-explorer-result>span{font-size:10px;color:#b7ef74;font-weight:800}.opening-explorer-result>p,.opening-explorer-result>small{grid-column:1/-1;margin:0;color:#9aab9d;font-size:10px;line-height:1.5}
+.opening-reference-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.opening-reference-list>div{display:flex;flex-direction:column;gap:3px;padding:8px;border:1px solid #2a382d;border-radius:6px;background:#151f18}
+.opening-reference-list b{font-size:9px;color:#d8e5d7}.opening-reference-list small{font-size:8px;color:#849487;line-height:1.4}
+.phase-performance{margin:14px 0;padding:13px;border:1px solid #344438;border-radius:9px;background:#111914}
+.phase-performance>b{font-size:9px;letter-spacing:1.2px;color:#b7ef74}
+.phase-performance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.phase-performance-grid>div{display:flex;flex-direction:column;gap:5px;padding:9px;border-radius:7px;background:#1b271e}
+.phase-performance-grid small{font-size:8px;color:#91a18f;font-weight:800}
+.phase-performance-grid strong{font:800 17px Manrope;color:#e3eedf}
+.phase-performance-grid span{font-size:8px;color:#9aa99b;line-height:1.4}
+.phase-performance>p{margin:10px 0 0;font-size:9px;color:#859487;line-height:1.5}
+@media(max-width:520px){.opening-reference-list{grid-template-columns:1fr}.phase-performance-grid{grid-template-columns:1fr}}

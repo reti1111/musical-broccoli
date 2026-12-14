@@ -90,3 +90,16 @@ The **Analyze position** action now uses the Stockfish 19 Lite single-threaded W
 **Scope:** Stockfish currently powers single-position analysis only. The computer opponent and full-game review still use CHECKMATE ARENA's separate lightweight local engine. Their results must not be described as Stockfish output.
 
 Stockfish and the distributed Stockfish.js build are GPL-3.0 licensed. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the included engine license copied to `public/stockfish/Copying.txt`. The upstream source for the exact engine release is linked there. Keep the engine's license and source notices with redistributed builds.
+
+
+## 0.15.0 — Açılış gezgini ve oyun evresi raporu
+
+- ECO kodlarıyla 18 temel açılış için yerel tanıma ve kısa plan/öneri bilgisi.
+- Oynanan hamle dizisine göre en uzun eşleşen açılış varyantını tanıma.
+- Günlük bulmaca seçimi (günlük döngü) ve mevcut bulmacalarda zorluk/puan/tema etiketleri.
+- Tam oyun raporunda açılış, oyun ortası ve oyun sonu için ayrı yaklaşık performans özeti.
+- Açılış ve bulmaca verileri istemcide tutulur; bu sürümde çevrimiçi oyun verisi veya gerçek oyuncu istatistikleri taklit edilmez.
+
+## Çevrimiçi maçların kapsamı
+
+Arkadaş maçları, eşleştirme ve dereceli oyunlar ayrı bir güvenli sunucu gerektirir. Sunucu olmadan gerçek zamanlı maç varmış gibi davranılmayacaktır. Yerel oyun, analiz ve arşiv hesapsız çalışmaya devam eder.
