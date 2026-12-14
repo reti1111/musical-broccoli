@@ -15,6 +15,7 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Import games from PGN and positions from FEN
 - Export games as PGN and copy current FEN
 - Automatic local save and manual restore from this device
+- Local archive of the latest 20 completed games, with replay for review
 - Tactical training with two interactive checkmate-in-one puzzles
 - Mini lessons covering forks, pins and open files
 - Responsive dark interface for desktop and mobile
