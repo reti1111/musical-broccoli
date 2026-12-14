@@ -1,10 +1,12 @@
 # CHECKMATE ARENA
 
-**Current version: 0.12.0**
+**Current version: 0.13.0**
 
 CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite and chess.js.
 
 ## Current features
+
+- Full-game local review: per-move comparison against the local engine, approximate move-quality labels, evaluation trend chart and a clearly marked local quality indicator
 
 - Analysis board with iterative deepening, transposition table, quiescence search, Principal Variation Search, Late Move Reductions, killer/history move ordering and up to three candidate lines (local engine; not Stockfish)
 - Position evaluation, principal variation display, search depth and node count
@@ -50,7 +52,7 @@ npm run dev
 
 Create a production build with `npm run build`.
 
-## Release notes (0.12.0)
+## Release notes (0.13.0)
 
 Archived games now support move-by-move review. Selecting a move reconstructs the exact board position, with navigation controls and a return-to-game action. The review mode prevents accidental moves while studying a saved game. The app remains account-free for local play.
 
@@ -68,3 +70,8 @@ See [the Chess.com feature audit and roadmap](docs/CHESSCOM_AUDIT_AND_ROADMAP.md
 - Online friend matches, requiring a secure real-time backend and matchmaking service
 
 Online multiplayer is not included in this client-only build. Any future Stockfish integration must preserve its applicable open-source license and source notices.
+
+
+## Review report limitations
+
+The full-game report uses the lightweight local search engine at a deliberately fast depth. Its move labels and quality score are approximate and are not the same formula or accuracy output as Chess.com Game Review. For stronger conclusions, integrate a separately licensed, properly attributed Stockfish WebAssembly distribution and provide its corresponding source/license notices.
