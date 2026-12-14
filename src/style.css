@@ -129,3 +129,15 @@ footer{margin-left:0}
 .analysis-line small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9cac9f;font-size:8px}
 .analysis-disclaimer{margin:10px 0 0;color:#829186;font-size:8px;line-height:1.6}
 @media(max-width:520px){.analysis-line{grid-template-columns:16px 30px 38px minmax(0,1fr)}.analysis-line button{grid-column:2/-1;justify-self:start}.evaluation-row{align-items:flex-start;flex-direction:column;gap:3px}}
+
+/* Game review navigation */
+.review-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 9px;padding:9px;background:#111a14;border:1px solid #40563b;border-radius:7px}
+.review-toolbar>b{font-size:8px;letter-spacing:.7px;color:#c9edaa}
+.review-stepper{display:flex;gap:4px}
+.review-stepper button,.review-return{border:1px solid #435743;border-radius:5px;padding:6px 8px;background:#202d23;color:#d5e6cf;font-size:9px;font-weight:700;cursor:pointer}
+.review-stepper button:disabled{opacity:.35;cursor:not-allowed}
+.review-return{background:#33482c;border-color:#63864d;color:#e6f4dd}
+.move-jump{border:0;border-radius:4px;padding:4px 7px;background:transparent;color:#d7e3d6;font:inherit;cursor:pointer}
+.move-jump:hover{background:#293b2d}
+.move-jump.move-current{background:#526f3f;color:#fff;font-weight:800;box-shadow:inset 0 0 0 1px #a5d77d}
+.moves-list tr td{vertical-align:middle}
