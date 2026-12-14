@@ -38,7 +38,7 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 
 The built-in opponent searches legal positions in a Web Worker using alpha-beta negamax, iterative deepening, quiescence search, transposition-table bounds, Principal Variation Search, Late Move Reductions, killer moves, history heuristics and move ordering. This is a custom local engine, not Stockfish. Its playing strength is still limited compared with established tournament engines; deeper search does not make it equivalent to Stockfish.
 
-## Run locally
+## Install on mobile / offline mode\n\nCHECKMATE ARENA is also configured as an installable Progressive Web App (PWA). Open the deployed site in a supported browser and use the browser menu's **Install app** or **Add to Home Screen** option. No account or Google Play listing is required. The service worker caches the app shell and same-origin assets after they have been visited; the first visit still requires an internet connection.\n\n## Run locally
 
 ```bash
 npm install
