@@ -133,3 +133,12 @@ Bu belge bir denetim ve yol haritasıdır; gelecekteki maddeler uygulanmış öz
 - Günlük döngüyle seçilen bulmaca ve mevcut bulmacalarda zorluk/puan/tema etiketleri. Bulmaca havuzu hâlen küçük; daha geniş ve doğrulanmış bir havuz sonraki teslimattır.
 - Tam oyun raporunda açılış, oyun ortası ve oyun sonu için ayrı yaklaşık performans özeti. Sınıflandırma hızlı yerel motorun kayıp tahminine dayanır; resmî doğruluk değildir.
 - Gerçek zamanlı arkadaş maçları bu istemci-only mimaride etkinleştirilmedi. Güvenli sunucu, oturum yönetimi, hamle doğrulama, yeniden bağlanma ve moderasyon gereksinimleri ayrı mimari belgede tanımlanır.
+
+
+## 10. 0.17.0 — Bot Arena ve varyant teslimatı
+
+- 24 özgün bot profili, Stockfish Skill Level ve arama derinliği ile yapılandırılır. Güç etiketleri yaklaşık seviyelerdir; Chess.com kişiliklerinin veya gerçek oyuncuların kopyası değildir.
+- chessops 0.15.2 ile sekiz varyantta yerel iki kişilik oyun: Chess960, Crazyhouse, King of the Hill, 3-Check, Atomic, Antichess, Horde ve Racing Kings.
+- Varyant oyunları için motor bot desteği bu sürümde yoktur; standart satranç botları Stockfish kullanır.
+- Ana sayfada bot arenası ve varyantlar için doğrudan giriş kartları.
+- chessops GPL-3.0-or-later yükümlülükleri üçüncü taraf bildirimlerine eklendi.
