@@ -137,7 +137,7 @@ Bu belge bir denetim ve yol haritasıdır; gelecekteki maddeler uygulanmış öz
 
 ## 11. 0.18.0 — Bot motoru ve arena iyileştirmesi
 
-- Stockfish Worker URL'si Vite taban yolu üzerinden çözülür; farklı yayın yollarında mutlak kök yoluna bağımlılık kaldırılır.
+- Stockfish Worker URL'si Vite modülünün URL'sine göre çözülür; farklı yayın yollarında sabit kök yoluna bağımlılık kaldırılır.
 - UCI yanıtları satır satır işlenir; motor başlatma, hazır olma, arama, en iyi hamle, hata ve zaman aşımı durumları yönetilir.
 - Bot hamlesi chess.js ile tekrar doğrulanır; geçersiz veya eski konumdan gelen hamle uygulanmaz.
 - Bot araması mobil performans için sınırlı `movetime` kullanır.
