@@ -263,3 +263,13 @@ footer{margin-left:0}
 @media(max-width:1050px){.variant-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.variant-game-grid{grid-template-columns:1fr;max-width:650px;margin:auto}.variant-content{padding:22px 14px 45px}.variant-topbar{padding:0 14px}.variant-info-panel{margin-top:0}.variant-square .variant-piece{font-size:clamp(25px,8vw,55px)}}
 @media(max-width:520px){.variant-card-grid{grid-template-columns:1fr}.variant-card{min-height:94px}.variant-topbar{gap:8px}.variant-back{padding:8px;font-size:9px}.variant-brand{font-size:10px}.variant-mode-label{font-size:7px}.variant-content{padding:18px 10px 35px}.variant-intro{align-items:flex-start}.variant-intro h1{font-size:28px}}
+
+
+/* 0.18.0 — bot arena interaction and accessible focus */
+.bot-feature-card{cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.bot-feature-card:hover{transform:translateY(-3px);border-color:#8fbf68;box-shadow:0 14px 32px #0004}
+.bot-feature-card:focus-visible,.bot-selector>select:focus-visible{outline:2px solid #b7ef74;outline-offset:3px}
+.bot-profile-card{min-width:0}
+.bot-profile-card>div{min-width:0}
+.bot-profile-card b,.bot-profile-card small,.bot-profile-card em{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.bot-feature-card{transition:none}.bot-feature-card:hover{transform:none}}
