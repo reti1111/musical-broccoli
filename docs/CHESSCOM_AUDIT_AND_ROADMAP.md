@@ -135,9 +135,18 @@ Bu belge bir denetim ve yol haritasıdır; gelecekteki maddeler uygulanmış öz
 - Gerçek zamanlı arkadaş maçları bu istemci-only mimaride etkinleştirilmedi. Güvenli sunucu, oturum yönetimi, hamle doğrulama, yeniden bağlanma ve moderasyon gereksinimleri ayrı mimari belgede tanımlanır.
 
 
+## 11. 0.18.0 — Bot motoru ve arena iyileştirmesi
+
+- Stockfish Worker URL'si Vite modülünün URL'sine göre çözülür; farklı yayın yollarında sabit kök yoluna bağımlılık kaldırılır.
+- UCI yanıtları satır satır işlenir; motor başlatma, hazır olma, arama, en iyi hamle, hata ve zaman aşımı durumları yönetilir.
+- Bot hamlesi chess.js ile tekrar doğrulanır; geçersiz veya eski konumdan gelen hamle uygulanmaz.
+- Bot araması mobil performans için sınırlı `movetime` kullanır.
+- Bot kataloğu 24 profilden 50 özgün profile çıkarıldı. Güç etiketleri tahminidir, Elo ölçümü değildir.
+- Ana sayfadaki Botlarla oyna kartı bilgisayara karşı oyun modunu doğrudan etkinleştirir.
+
 ## 10. 0.17.0 — Bot Arena ve varyant teslimatı
 
-- 24 özgün bot profili, Stockfish Skill Level ve arama derinliği ile yapılandırılır. Güç etiketleri yaklaşık seviyelerdir; Chess.com kişiliklerinin veya gerçek oyuncuların kopyası değildir.
+- 50 özgün bot profili, Stockfish Skill Level ve arama derinliği ile yapılandırılır. Güç etiketleri yaklaşık seviyelerdir; Chess.com kişiliklerinin veya gerçek oyuncuların kopyası değildir.
 - chessops 0.15.2 ile sekiz varyantta yerel iki kişilik oyun: Chess960, Crazyhouse, King of the Hill, 3-Check, Atomic, Antichess, Horde ve Racing Kings.
 - Varyant oyunları için motor bot desteği bu sürümde yoktur; standart satranç botları Stockfish kullanır.
 - Ana sayfada bot arenası ve varyantlar için doğrudan giriş kartları.

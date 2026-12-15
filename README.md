@@ -1,6 +1,6 @@
 # CHECKMATE ARENA
 
-**Current version: 0.17.0**
+**Current version: 0.18.0**
 
 CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite and chess.js.
 
@@ -120,9 +120,15 @@ Arkadaş maçları, eşleştirme ve dereceli oyunlar ayrı bir güvenli sunucu g
 The full `stockfish` npm package contains several engine variants, including two approximately 94 MB full-engine WASM files. CHECKMATE ARENA uses only the 1.8 MB Lite single-threaded engine, so it now uses a small package containing only those required assets. The postinstall script copies the files locally and verifies their upstream SHA-256 hashes. This keeps StackBlitz dependency installation substantially smaller.
 
 
+## 0.18.0 — Bot motoru, 50 rakip profili ve arayüz iyileştirmeleri
+
+- Bot motoru için taban-yolunu dikkate alan Worker URL'si, UCI satır ayrıştırma, yasal hamle doğrulaması, hata mesajları ve zaman aşımı eklendi.
+- Bot hamle süresi mobil cihazlarda daha dengeli olacak şekilde sınırlandı; bot arayüzü 50 özgün profile genişletildi.
+- Ana sayfadaki Botlarla oyna kartı artık doğrudan bilgisayara karşı oyun modunu açar.
+
 ## 0.17.0 — Bot Arena, varyantlar ve ana sayfa
 
-- 24 özgün bilgisayar rakibi profili; yeni başlayanlardan usta seviyesine kadar farklı yaklaşık güç ayarları ve tematik oyun tarzı etiketleri. Tüm profiller aynı Stockfish motorunu kullanır; etiketler ayrı eğitilmiş kişilik modelleri veya gerçek oyuncu taklitleri değildir.
+- 50 özgün bilgisayar rakibi profili; yeni başlayanlardan usta seviyesine kadar farklı yaklaşık güç ayarları ve tematik oyun tarzı etiketleri. Tüm profiller aynı Stockfish motorunu kullanır; etiketler ayrı eğitilmiş kişilik modelleri veya gerçek oyuncu taklitleri değildir.
 - Botlar Stockfish 19 Lite WebAssembly motorunu kullanır. Profil puanları gerçek Elo değildir; motor beceri seviyesi ve arama derinliği için yaklaşık etiketlerdir.
 - Chessops ile Chess960, Crazyhouse, King of the Hill, Three-check, Atomic, Antichess, Horde ve Racing Kings varyantlarında yerel iki kişilik oyun.
 - Varyant tahtası için yasal hamle üretimi, hamle geçmişi, geri alma, yeni oyun ve Crazyhouse taş bırakma desteği.

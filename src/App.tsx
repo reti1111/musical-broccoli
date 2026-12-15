@@ -34,7 +34,37 @@ const BOT_PROFILES:BotProfile[]=[
  {id:'titan-2650',name:'Titan',rating:2650,group:'Usta seviyesi',style:'Maksimum direnç',description:'Bu katalogdaki en güçlü ayarlardan biriyle oynar.',skill:20,depth:15,avatar:'♚'},
  {id:'eclipse-2750',name:'Eclipse',rating:2750,group:'Usta seviyesi',style:'Zorlayıcı',description:'En yüksek motor ayarlarına yakın, ciddi bir antrenman rakibi.',skill:20,depth:16,avatar:'✦'}
 ];
-const BOT_GROUPS=['Yeni başlayanlar','Kulüp oyuncuları','Usta adayları','Usta seviyesi'];
+const EXTRA_BOTS:BotProfile[]=[
+ {id:'alev-600',name:'Alev',rating:600,group:'Özel rakipler',style:'Keskin taktikler',description:'Fırsat bulduğunda aktif taş oyunu ve basit taktikler arar.',skill:2,depth:8,avatar:'♞'},
+ {id:'poyraz-750',name:'Poyraz',rating:750,group:'Özel rakipler',style:'Hızlı gelişim',description:'Merkezi ele geçirip taşlarını hızlıca oyuna sokmaya çalışır.',skill:3,depth:8,avatar:'♟'},
+ {id:'nil-900',name:'Nil',rating:900,group:'Özel rakipler',style:'Sağlam yapı',description:'Piyon yapısını korur ve gereksiz risklerden kaçınır.',skill:4,depth:9,avatar:'♙'},
+ {id:'kuzey-1050',name:'Kuzey',rating:1050,group:'Özel rakipler',style:'Kontra atak',description:'Rakibin tehditlerine karşı aktif karşı oyun arar.',skill:5,depth:9,avatar:'♜'},
+ {id:'lodos-1150',name:'Lodos',rating:1150,group:'Özel rakipler',style:'Açık hatlar',description:'Açık merkezleri ve kale aktivitesini tercih eder.',skill:6,depth:9,avatar:'♖'},
+ {id:'defne-1250x',name:'Defne II',rating:1250,group:'Özel rakipler',style:'Pozisyonel',description:'Zayıf karelere ve uzun vadeli piyon hedeflerine odaklanır.',skill:7,depth:10,avatar:'♗'},
+ {id:'atlas-1350x',name:'Atlas II',rating:1350,group:'Özel rakipler',style:'Taktik baskı',description:'Çift saldırı ve taş koordinasyonu arar.',skill:8,depth:10,avatar:'♘'},
+ {id:'nehir-1450',name:'Nehir',rating:1450,group:'Özel rakipler',style:'Esnek savunma',description:'Rakibin planına göre savunma düzenini değiştirir.',skill:9,depth:10,avatar:'♝'},
+ {id:'koral-1550',name:'Koral',rating:1550,group:'Özel rakipler',style:'Gambit oyunu',description:'İnisiyatif ve gelişim avantajı için keskin devam yolları arar.',skill:10,depth:11,avatar:'♛'},
+ {id:'safir-1650',name:'Safir',rating:1650,group:'Özel rakipler',style:'Teknik oyun',description:'Avantajlı oyun sonlarını dikkatle dönüştürmeye çalışır.',skill:11,depth:11,avatar:'♚'},
+ {id:'mercan-1750',name:'Mercan',rating:1750,group:'Özel rakipler',style:'Merkez baskısı',description:'Merkez piyonları ve aktif hafif taşlarla alan kazanır.',skill:12,depth:11,avatar:'♞'},
+ {id:'doruk-1850',name:'Doruk',rating:1850,group:'Özel rakipler',style:'Hesapçı',description:'Zorlayıcı hamleleri ve somut varyantları önceler.',skill:13,depth:12,avatar:'♜'},
+ {id:'sarp-1950',name:'Sarp',rating:1950,group:'Özel rakipler',style:'Saldırı',description:'Şah güvenliğini ve saldırı fırsatlarını birlikte değerlendirir.',skill:14,depth:12,avatar:'♛'},
+ {id:'lalin-2050',name:'Lalin',rating:2050,group:'Özel rakipler',style:'Çok yönlü',description:'Açılış, oyun ortası ve oyun sonunda dengeli kararlar arar.',skill:15,depth:12,avatar:'♕'},
+ {id:'barlas-2150',name:'Barlas',rating:2150,group:'Özel rakipler',style:'Savunma uzmanı',description:'Tehditleri önceden karşılamaya ve zayıflıkları azaltmaya çalışır.',skill:16,depth:13,avatar:'♖'},
+ {id:'yaman-2250',name:'Yaman',rating:2250,group:'Özel rakipler',style:'Dinamik',description:'Taş aktivitesi ve inisiyatif karşılığında yapısal risk alabilir.',skill:17,depth:13,avatar:'♘'},
+ {id:'alara-2350',name:'Alara',rating:2350,group:'Özel rakipler',style:'Hassas hesap',description:'Taktik ve konumsal değerlendirmeyi birlikte kullanır.',skill:18,depth:13,avatar:'♗'},
+ {id:'evren-2450',name:'Evren',rating:2450,group:'Özel rakipler',style:'Oyun sonu',description:'Sadeleştirme ve şah aktivitesini önemser.',skill:18,depth:14,avatar:'♔'},
+ {id:'barin-2550',name:'Barın',rating:2550,group:'Özel rakipler',style:'Baskı kuran',description:'Uzun süreli baskı ve taşların uyumuyla rakibi zorlar.',skill:19,depth:14,avatar:'♜'},
+ {id:'leyla-2650',name:'Leyla',rating:2650,group:'Özel rakipler',style:'Keskin varyantlar',description:'Karmaşık pozisyonlarda hesaplama gücünü kullanır.',skill:19,depth:14,avatar:'♛'},
+ {id:'kaanx-2750',name:'Kaan X',rating:2750,group:'Özel rakipler',style:'Üst seviye denge',description:'Hata payını azaltan güçlü ve dengeli bir rakip.',skill:20,depth:15,avatar:'♚'},
+ {id:'orionx-2850',name:'Orion X',rating:2850,group:'Özel rakipler',style:'Derin analiz',description:'Daha uzun hesaplama süresiyle güçlü devam yolları arar.',skill:20,depth:15,avatar:'✦'},
+ {id:'vega-2950',name:'Vega',rating:2950,group:'Özel rakipler',style:'Maksimum güç',description:'Bu katalogdaki en yüksek motor ayarlarından birini kullanır.',skill:20,depth:16,avatar:'♞'},
+ {id:'nova-x-3000',name:'Nova X',rating:3000,group:'Özel rakipler',style:'Hassas taktik',description:'Zorlayıcı konumlarda güçlü motor hesaplaması sunar.',skill:20,depth:16,avatar:'✦'},
+ {id:'zenit-3100',name:'Zenit',rating:3100,group:'Özel rakipler',style:'Elit rakip',description:'Yüksek zorlukta, ciddi antrenman için tasarlanmış profil.',skill:20,depth:16,avatar:'♛'},
+ {id:'zirve-3200',name:'Zirve',rating:3200,group:'Özel rakipler',style:'En yüksek ayar',description:'Stockfish Lite için mevcut en yüksek profil ayarlarını kullanır.',skill:20,depth:16,avatar:'♚'}
+];
+const ALL_BOTS=[...BOT_PROFILES,...EXTRA_BOTS];
+const BOT_GROUPS=['Yeni başlayanlar','Kulüp oyuncuları','Usta adayları','Usta seviyesi','Özel rakipler'];
+function createStockfishWorker(){return new Worker(`${import.meta.env.BASE_URL}stockfish/stockfish-19-lite-single.js`);}
 type VariantId='chess960'|'crazyhouse'|'kingofthehill'|'3check'|'atomic'|'antichess'|'horde'|'racingkings';
 const VARIANT_CARDS:{id:VariantId;name:string;tag:string;description:string;icon:string}[]=[
  {id:'chess960',name:'Chess960',tag:'Rastgele başlangıç',description:'Arka sıradaki taşların dizilişi her oyunda değişir.',icon:'🎲'},
@@ -86,61 +116,74 @@ export default function App(){
  const [reviewBaseFen,setReviewBaseFen]=useState(''),[reviewMoves,setReviewMoves]=useState<Array<{from:Square;to:Square;promotion?:string}>>([]),[reviewPly,setReviewPly]=useState<number|null>(null);
  const [puzzleMode,setPuzzleMode]=useState(false),[puzzleIndex,setPuzzleIndex]=useState(0),[puzzleSolved,setPuzzleSolved]=useState(false);
  const [archive,setArchive]=useState<Array<{id:number;pgn:string;result:string;date:string;moves:number;outcome?:'win'|'loss'|'draw';mode?:'computer'|'local';color?:Color}>>(()=>{try{return JSON.parse(localStorage.getItem('checkmate-arena-archive-v1')||'[]');}catch{return [];}});
- const selectedBot=BOT_PROFILES.find(bot=>bot.id===selectedBotId)??BOT_PROFILES[0];
+ const selectedBot=ALL_BOTS.find(bot=>bot.id===selectedBotId)??BOT_PROFILES[0];
  const lastTick=useRef(Date.now()),preset=presets[timePreset];
  const board=useMemo(()=>{const ranks=orientation==='w'?['8','7','6','5','4','3','2','1']:['1','2','3','4','5','6','7','8'];const cols=orientation==='w'?files:[...files].reverse();return ranks.flatMap(rank=>cols.map(file=>(file+rank) as Square));},[orientation]);
  const displayGame=useMemo(()=>{if(reviewPly===null)return game;const preview=new Chess(reviewBaseFen||undefined);for(const move of reviewMoves.slice(0,reviewPly)){try{preview.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});}catch{break;}}return preview;},[game,reviewPly,reviewBaseFen,reviewMoves]);
  const turnName=displayGame.turn()==='w'?'Beyaz':'Siyah',finished=game.isGameOver()||!!flagged;
  const status=thinking?'BİLGİSAYAR DÜŞÜNÜYOR…':reviewPly!==null?'OYUN İNCELEMESİ · '+(reviewPly===0?'Başlangıç konumu':reviewPly+'. yarım hamle'):flagged?(flagged==='w'?'Beyaz':'Siyah')+' süresi doldu · '+(flagged==='w'?'Siyah':'Beyaz')+' kazandı':displayGame.isCheckmate()?'ŞAH MAT · '+(displayGame.turn()==='w'?'Siyah':'Beyaz')+' kazandı':displayGame.isStalemate()?'PAT · Berabere':displayGame.isDraw()?'BERABERE':displayGame.isCheck()?turnName+' şah altında':turnName+' oynuyor';
- useEffect(()=>{try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const data=JSON.parse(raw),restored=new Chess();if(data.pgn)restored.loadPgn(data.pgn);setGame(restored);setHistory(restored.history());setTimePreset(Number.isInteger(data.timePreset)&&data.timePreset>=0&&data.timePreset<presets.length?data.timePreset:0);setClocks(data.clocks??{w:0,b:0});setOrientation(data.orientation??'w');setVsComputer(Boolean(data.vsComputer));setHumanColor(data.humanColor==='b'?'b':'w');setAiDepth([1,2,3].includes(data.aiDepth)?data.aiDepth:2);setSelectedBotId(BOT_PROFILES.some(bot=>bot.id===data.selectedBotId)?data.selectedBotId:'efe-250');setSoundEnabled(data.soundEnabled!==false);setBoardTheme(['forest','classic','blue'].includes(data.boardTheme)?data.boardTheme:'forest');}}catch{/* ignore an invalid local save */}finally{setHydrated(true);}},[]);
+ useEffect(()=>{try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const data=JSON.parse(raw),restored=new Chess();if(data.pgn)restored.loadPgn(data.pgn);setGame(restored);setHistory(restored.history());setTimePreset(Number.isInteger(data.timePreset)&&data.timePreset>=0&&data.timePreset<presets.length?data.timePreset:0);setClocks(data.clocks??{w:0,b:0});setOrientation(data.orientation??'w');setVsComputer(Boolean(data.vsComputer));setHumanColor(data.humanColor==='b'?'b':'w');setAiDepth([1,2,3].includes(data.aiDepth)?data.aiDepth:2);setSelectedBotId(ALL_BOTS.some(bot=>bot.id===data.selectedBotId)?data.selectedBotId:'efe-250');setSoundEnabled(data.soundEnabled!==false);setBoardTheme(['forest','classic','blue'].includes(data.boardTheme)?data.boardTheme:'forest');}}catch{/* ignore an invalid local save */}finally{setHydrated(true);}},[]);
  useEffect(()=>{if(!history.length||paused||finished||preset.minutes===0){lastTick.current=Date.now();return;}const timer=window.setInterval(()=>{const now=Date.now(),elapsed=Math.max(0,now-lastTick.current);lastTick.current=now;setClocks(c=>({...c,[game.turn()]:Math.max(0,c[game.turn()]-elapsed)}));},100);return()=>window.clearInterval(timer);},[game,history.length,paused,finished,preset.minutes]);
  useEffect(()=>{if(history.length&&preset.minutes>0&&!paused&&!finished&&clocks[game.turn()]<=0)setFlagged(game.turn());},[clocks,game,history.length,paused,finished,preset.minutes]);
  useEffect(()=>{if(!hydrated)return;try{localStorage.setItem(STORAGE_KEY,JSON.stringify({pgn:game.pgn(),timePreset,clocks,orientation,vsComputer,humanColor,aiDepth,selectedBotId,soundEnabled,boardTheme}));}catch{/* storage unavailable */}},[hydrated,game,timePreset,clocks,orientation,vsComputer,humanColor,aiDepth,soundEnabled,boardTheme]);
  useEffect(()=>{if(!game.isGameOver()||!history.length||puzzleMode)return;const pgn=game.pgn();setArchive(current=>{if(current[0]?.pgn===pgn)return current;const result=game.isCheckmate()?(game.turn()==='w'?'Siyah kazandı':'Beyaz kazandı'):'Berabere';const winner=game.isCheckmate()?(game.turn()==='w'?'b':'w') as Color:null;const outcome:'win'|'loss'|'draw'|undefined=!winner?'draw':vsComputer?(winner===humanColor?'win':'loss'):undefined;const entry={id:Date.now(),pgn,result,date:new Date().toLocaleDateString('tr-TR'),moves:history.length,outcome,mode:vsComputer?'computer':'local' as 'computer'|'local',color:vsComputer?humanColor:undefined};const next=[entry,...current].slice(0,20);try{localStorage.setItem('checkmate-arena-archive-v1',JSON.stringify(next));}catch{/* storage unavailable */}return next;});},[game,history.length,puzzleMode]);
  useEffect(()=>{
   if(!vsComputer||game.turn()===humanColor||paused||finished||promotion){setThinking(false);return;}
-  setThinking(true);setNotice('Stockfish 19 Lite hamle hesaplıyor…');
+  setThinking(true);setNotice(selectedBot.name+' düşünüyor · Stockfish 19 Lite…');
   const fen=game.fen();
-  const worker=new Worker('/stockfish/stockfish-19-lite-single.js');
-  const skillLevel=selectedBot.skill;
-  const searchDepth=selectedBot.depth;
-  let finishedSearch=false;
+  let worker:Worker;
+  try{worker=createStockfishWorker();}
+  catch(error){setThinking(false);setNotice('Bot başlatılamadı: '+String(error));return;}
+  const skillLevel=Math.max(0,Math.min(20,selectedBot.skill));
+  const searchDepth=Math.max(7,Math.min(16,selectedBot.depth));
+  let finishedSearch=false,startedSearch=false;
+  const timeout=window.setTimeout(()=>{
+   if(finishedSearch)return;
+   finishedSearch=true;worker.terminate();setThinking(false);
+   setNotice('Bot motoru zaman aşımına uğradı. Motor dosyaları yüklenememiş olabilir; oyunu yeniden başlatıp tekrar dene.');
+  },20000);
+  const finish=()=>{window.clearTimeout(timeout);worker.terminate();setThinking(false);};
   worker.onmessage=(event:MessageEvent<string>)=>{
-   const line=String(event.data??'').trim();
-   if(line==='uciok'){
-    worker.postMessage('setoption name Skill Level value '+skillLevel);
-    worker.postMessage('setoption name Move Overhead value 100');
-    worker.postMessage('isready');
-    return;
-   }
-   if(line==='readyok'){
-    worker.postMessage('ucinewgame');
-    worker.postMessage('position fen '+fen);
-    worker.postMessage('go depth '+searchDepth);
-    return;
-   }
-   if(line.startsWith('bestmove ')){
-    finishedSearch=true;
-    const token=line.split(/\s+/)[1];
-    if(token&&token!=='(none)'&&token!=='0000'&&game.fen()===fen){
-     const move={from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})};
-     const next=new Chess(fen);
-     try{const played=next.move(move);refresh(next,{from:played.from as Square,to:played.to as Square},played.color);}
-     catch{setNotice('Stockfish hamlesi uygulanamadı; yasal hamle kontrolü başarısız.');}
-    }else if(token==='(none)'||token==='0000')setNotice('Bu konumda yasal hamle kalmadı.');
-    setThinking(false);worker.terminate();
+   const messages=String(event.data??'').split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
+   for(const line of messages){
+    if(line==='uciok'){
+     worker.postMessage('setoption name Skill Level value '+skillLevel);
+     worker.postMessage('setoption name Move Overhead value 80');
+     worker.postMessage('isready');continue;
+    }
+    if(line==='readyok'&&!startedSearch){
+     startedSearch=true;worker.postMessage('ucinewgame');
+     worker.postMessage('position fen '+fen);
+     worker.postMessage('go movetime '+Math.min(4200,Math.max(700,searchDepth*220)));
+     continue;
+    }
+    if(line.startsWith('bestmove ')){
+     if(finishedSearch)return;
+     finishedSearch=true;const token=line.split(/\s+/)[1];
+     if(token&&token!=='(none)'&&token!=='0000'&&game.fen()===fen){
+      const move={from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})};
+      const next=new Chess(fen);
+      try{const played=next.move(move);refresh(next,{from:played.from as Square,to:played.to as Square},played.color);}
+      catch{setNotice('Botun hamlesi yasal hamle kontrolünden geçemedi.');}
+     }else if(token==='(none)'||token==='0000')setNotice('Bu konumda botun oynayabileceği yasal hamle kalmadı.');
+     finish();return;
+    }
    }
   };
-  worker.onerror=()=>{if(!finishedSearch){setThinking(false);setNotice('Stockfish başlatılamadı. Sayfayı yenileyip tekrar dene.');}worker.terminate();};
-  worker.postMessage('uci');
-  return()=>worker.terminate();
+  worker.onerror=(event:ErrorEvent)=>{
+   if(!finishedSearch){finishedSearch=true;setNotice('Stockfish yüklenemedi: '+(event.message||'Worker veya WASM dosyası açılamadı.'));finish();}
+  };
+  worker.onmessageerror=()=>{if(!finishedSearch){finishedSearch=true;setNotice('Bot motorundan okunamayan bir mesaj geldi.');finish();}};
+  try{worker.postMessage('uci');}
+  catch(error){finishedSearch=true;setNotice('Bot başlatılamadı: '+String(error));finish();}
+  return()=>{window.clearTimeout(timeout);worker.terminate();};
  },[game,vsComputer,humanColor,aiDepth,selectedBotId,paused,finished,promotion]);
  function playMoveSound(){if(!soundEnabled)return;try{const AudioCtor=window.AudioContext||(window as typeof window & {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;if(!AudioCtor)return;const ctx=new AudioCtor(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=520;gain.gain.setValueAtTime(0.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.055,ctx.currentTime+0.012);gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.11);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.12);osc.onended=()=>void ctx.close();}catch{/* audio is optional */}}
  useEffect(()=>{const onKey=(event:KeyboardEvent)=>{const target=event.target as HTMLElement|null;if(target&&(['INPUT','TEXTAREA','SELECT'].includes(target.tagName)||target.isContentEditable))return;if(event.altKey||event.ctrlKey||event.metaKey)return;const key=event.key.toLowerCase();if(key==='n'){event.preventDefault();newGame();}else if(key==='u'){event.preventDefault();undo();}else if(key==='f'){event.preventDefault();setOrientation(o=>o==='w'?'b':'w');setSelected(null);setTargets([]);}else if(key==='h'){event.preventDefault();requestHint();}else if(key===' '&&preset.minutes>0&&history.length&&!finished){event.preventDefault();setPaused(p=>!p);}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[preset.minutes,history.length,finished,vsComputer,humanColor,game,paused,thinking,hinting,puzzleMode]);
  function requestHint(){
   if(finished||paused||thinking||hinting||puzzleMode||(vsComputer&&game.turn()!==humanColor))return;
   setHinting(true);setHintSquares([]);const requestedFen=game.fen();
-  const worker=new Worker('/stockfish/stockfish-19-lite-single.js');
+  const worker=createStockfishWorker();
   let done=false;
   worker.onmessage=(event:MessageEvent<string>)=>{
    const line=String(event.data??'').trim();
@@ -163,7 +206,7 @@ export default function App(){
   const requestedFen=displayGame.fen(),side=displayGame.turn(),requestedPly=reviewPly;
   setAnalyzing(true);setAnalysis(null);setHintSquares([]);setNotice('Stockfish 19 Lite WASM hazırlanıyor…');
   let completed=false;
-  const worker=new Worker('/stockfish/stockfish-19-lite-single.js');
+  const worker=createStockfishWorker();
   const analysisCandidates=new Map<number,{candidate:{from:Square;to:Square;promotion?:string;san:string;score:number;pv:string[]};depth:number;mate?:number}>();
   worker.onmessage=(event:MessageEvent<string>)=>{
    const line=String(event.data??'').trim();
@@ -234,7 +277,7 @@ export default function App(){
  function changePreset(value:number){setReviewReport(null);setReviewBaseFen('');setAnalysis(null);setPuzzleMode(false);setPuzzleSolved(false);setTimePreset(value);const p=presets[value];setClocks({w:p.minutes*60000,b:p.minutes*60000});setGame(new Chess());setHistory([]);setFlagged(null);setPaused(false);setLastMove(null);setNotice('Süre ayarı değişti. Yeni oyun başladı.');}
  function onDrop(e:DragEvent<HTMLButtonElement>,target:Square){e.preventDefault();const from=e.dataTransfer.getData('text/plain') as Square;if(!from||game.get(from)?.color!==game.turn()||paused||finished||thinking||(vsComputer&&game.turn()!==humanColor))return;if(game.moves({square:from,verbose:true}).some(m=>m.to===target))attemptMove(from,target);else chooseSquare(target);}
  function exportPgn(){const blob=new Blob([game.pgn()||'[Event "CHECKMATE ARENA"]\n\n*'],{type:'application/x-chess-pgn'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='checkmate-arena-game.pgn';a.click();URL.revokeObjectURL(url);setNotice('PGN dosyası indirildi.');}
- function importPgn(){try{setReviewReport(null);setReviewBaseFen('');setAnalysis(null);const next=new Chess(),source=pgnText.trim(),parts=source.split(/\\s+/);if(parts.length===6&&source.includes('/'))next.load(source);else next.loadPgn(source);setGame(next);setHistory(next.history());const last=next.history({verbose:true}).at(-1);setLastMove(last?{from:last.from,to:last.to}:null);setFlagged(null);setPaused(false);if(preset.minutes)setClocks({w:preset.minutes*60000,b:preset.minutes*60000});setShowImport(false);setNotice('PGN veya FEN konumu yüklendi.');}catch{setNotice('PGN okunamadı. Metni kontrol edip tekrar dene.');}}
+ function importPgn(){try{setReviewReport(null);setReviewBaseFen('');setAnalysis(null);const next=new Chess(),source=pgnText.trim(),parts=source.split(/\s+/);if(parts.length===6&&source.includes('/'))next.load(source);else next.loadPgn(source);setGame(next);setHistory(next.history());const last=next.history({verbose:true}).at(-1);setLastMove(last?{from:last.from,to:last.to}:null);setFlagged(null);setPaused(false);if(preset.minutes)setClocks({w:preset.minutes*60000,b:preset.minutes*60000});setShowImport(false);setNotice('PGN veya FEN konumu yüklendi.');}catch{setNotice('PGN okunamadı. Metni kontrol edip tekrar dene.');}}
  async function copyFen(){try{await navigator.clipboard.writeText(game.fen());setNotice('Mevcut konumun FEN kodu panoya kopyalandı.');}catch{setNotice('FEN kopyalanamadı. Tarayıcı izinlerini kontrol et.');}}
  function openArchivedGame(pgn:string){try{setReviewReport(null);setReviewRunning(false);setAnalysis(null);const next=new Chess();next.loadPgn(pgn);const replay=new Chess();replay.loadPgn(pgn);const moves=replay.history({verbose:true}).map(m=>({from:m.from as Square,to:m.to as Square,...(m.promotion?{promotion:m.promotion}:{})}));while(replay.undo()){}setReviewBaseFen(replay.fen());setReviewMoves(moves);setReviewPly(moves.length);setPuzzleMode(false);setPuzzleSolved(false);setGame(next);setHistory(next.history());const last=next.history({verbose:true}).at(-1);setLastMove(last?{from:last.from,to:last.to}:null);setSelected(null);setTargets([]);setFlagged(null);setPaused(true);setNotice('Arşivden oyun açıldı. İnceleme için saat duraklatıldı.');}catch{setNotice('Arşiv kaydı açılamadı.');}}
  function startPuzzle(index:number){setReviewPly(null);setAnalysis(null);const puzzle=PUZZLES[index];const next=new Chess(puzzle.fen);setPuzzleIndex(index);setPuzzleMode(true);setPuzzleSolved(false);setVsComputer(false);setGame(next);setHistory([]);setOrientation('w');setSelected(null);setTargets(next.moves({verbose:true}).map(m=>m.to));setLastMove(null);setPromotion(null);setFlagged(null);setPaused(false);setThinking(false);setNotice('Bulmaca: '+puzzle.theme+'. En iyi hamleyi bul.');}
@@ -255,13 +298,13 @@ export default function App(){
  return <main className="app-shell">
  <header className="topbar"><a className="brand" href="#home"><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> ARENA</span></span></a><nav className="top-links" aria-label="Hızlı bağlantılar"><a href="#game-board">Oyna</a><a href="#training-hub">Bulmacalar</a><a href="#opening-guide">Öğren</a><a href="#archive">Arşiv</a><a href="#stats">İstatistik</a></nav><div className="top-actions"><span className="online-dot"/> <span className="top-label">SATranç MERKEZİ · BETA</span></div></header>
  <div className="site-grid">
- <aside className="side-nav"><div className="side-nav-label">MENÜ</div><a className="nav-item active" href="#home"><span>⌂</span> Ana sayfa</a><a className="nav-item" href="#game-board"><span>♟</span> Oyna & botlar</a><a className="nav-item" href="#variant-hub"><span>♜</span> Varyantlar</a><a className="nav-item" href="#training-hub"><span>♞</span> Bulmacalar</a><a className="nav-item" href="#opening-guide"><span>▤</span> Öğren</a><a className="nav-item" href="#archive"><span>◷</span> Oyun arşivi</a><a className="nav-item" href="#stats"><span>▥</span> İstatistikler</a><div className="side-nav-divider"/><div className="side-nav-label">HESABIN</div><div className="nav-note"><b>Yerel oyuncu</b><small>Oyunların bu cihazda saklanır.</small></div><div className="side-nav-footer">CHECKMATE ARENA<br/><span>v0.17.0 · Ücretsiz oyun alanı</span></div></aside>
+ <aside className="side-nav"><div className="side-nav-label">MENÜ</div><a className="nav-item active" href="#home"><span>⌂</span> Ana sayfa</a><a className="nav-item" href="#game-board"><span>♟</span> Oyna & botlar</a><a className="nav-item" href="#variant-hub"><span>♜</span> Varyantlar</a><a className="nav-item" href="#training-hub"><span>♞</span> Bulmacalar</a><a className="nav-item" href="#opening-guide"><span>▤</span> Öğren</a><a className="nav-item" href="#archive"><span>◷</span> Oyun arşivi</a><a className="nav-item" href="#stats"><span>▥</span> İstatistikler</a><div className="side-nav-divider"/><div className="side-nav-label">HESABIN</div><div className="nav-note"><b>Yerel oyuncu</b><small>Oyunların bu cihazda saklanır.</small></div><div className="side-nav-footer">CHECKMATE ARENA<br/><span>v0.18.0 · Ücretsiz oyun alanı</span></div></aside>
  <div className="main-content">
  <section className="home-dashboard" id="home">
   <div className="welcome-row"><div><p className="eyebrow">SATRANÇ MERKEZİNE HOŞ GELDİN</p><h1>Bugün hangi hamleyi <em>yapacaksın?</em></h1><p className="hero-copy">Oyna, taktiklerini geliştir ve kendi oyun yolculuğunu takip et.</p></div><div className="welcome-piece">♞</div></div>
   <div className="home-feature-grid">
    <a className="home-play-card" href="#game-board"><div className="feature-kicker">♟ HEMEN BAŞLA</div><h2>Satranç oyna</h2><p>Hızlı maç başlat veya aynı cihazda arkadaşınla oyna.</p><span className="feature-cta">OYUNA GİT <b>→</b></span><div className="feature-board-art" aria-hidden="true"><span>♜♞♝♛</span><span>♟♟♟♟</span><span>♙♙♙♙</span><span>♖♘♗♕</span></div></a>
-   <a className="home-puzzle-card bot-feature-card" href="#game-board"><div className="feature-kicker">♚ RAKİBİNİ SEÇ</div><h2>Botlarla oyna</h2><p>24 özgün rakip profili, başlangıçtan usta seviyesine kadar.</p><span className="feature-cta">BOT ARENASI <b>→</b></span><div className="puzzle-art">♞</div></a>
+   <a className="home-puzzle-card bot-feature-card" href="#game-board" onClick={()=>{setVsComputer(true);setThinking(false);setGame(new Chess());setHistory([]);setOrientation(humanColor);setSelected(null);setTargets([]);setLastMove(null);setFlagged(null);setPaused(false);setNotice("Bot arenası hazır. Rakibini seç ve oyna.");}}><div className="feature-kicker">♚ RAKİBİNİ SEÇ</div><h2>Botlarla oyna</h2><p>50 özgün rakip profili, başlangıçtan en yüksek motor ayarına kadar.</p><span className="feature-cta">BOT ARENASI <b>→</b></span><div className="puzzle-art">♞</div></a>
    <a className="home-puzzle-card" href="#training-hub"><div className="feature-kicker">✦ ZİHNİNİ ÇALIŞTIR</div><h2>Taktik bulmacaları</h2><p>Mat fikirlerini keşfet, hesaplama becerini geliştir.</p><span className="feature-cta">BULMACALARA GİT <b>→</b></span><div className="puzzle-art">♛</div></a>
   </div>
   <div className="home-lower-grid">
@@ -283,7 +326,7 @@ export default function App(){
  </div><aside className="side-panel"><div className="panel-heading"><div><p className="eyebrow">CANLI OYUN</p><h2>Oyun paneli</h2></div><span className="live-pill"><i/> {finished?'TAMAMLANDI':'AKTİF'}</span></div>
  <div className="status-card"><span className="status-icon">♟</span><div><small>OYUN DURUMU</small><b>{status}</b></div></div>
  <div className="time-controls"><label htmlFor="opponent-mode">OYUN MODU</label><select id="opponent-mode" value={vsComputer?'computer':'local'} onChange={e=>{const enabled=e.target.value==='computer';setVsComputer(enabled);setThinking(false);setOrientation(enabled?humanColor:'w');setGame(new Chess());setHistory([]);setSelected(null);setTargets([]);setLastMove(null);setFlagged(null);setPaused(false);setClocks({w:preset.minutes*60000,b:preset.minutes*60000});setNotice('Yeni oyun başladı.');}}><option value="local">İki kişi · Aynı cihaz</option><option value="computer">Bilgisayara karşı</option></select></div>
- {vsComputer&&<><div className="time-controls"><label htmlFor="human-side">SENİN RENGİN</label><select id="human-side" value={humanColor} onChange={e=>{const color=e.target.value as Color;setHumanColor(color);setOrientation(color);setGame(new Chess());setHistory([]);setLastMove(null);setFlagged(null);setPaused(false);setClocks({w:preset.minutes*60000,b:preset.minutes*60000});setNotice('Yeni bilgisayar maçı hazır.');}}><option value="w">Beyaz</option><option value="b">Siyah</option></select></div><div className="bot-selector"><div className="bot-selector-heading"><span>♚</span><div><b>BOT ARENASI</b><small>Tarzını seç, maça başla</small></div><strong>24 BOT</strong></div><label htmlFor="bot-profile">RAKİP PROFİLİ</label><select id="bot-profile" value={selectedBotId} onChange={e=>setSelectedBotId(e.target.value)}>{BOT_GROUPS.map(group=><optgroup key={group} label={group}>{BOT_PROFILES.filter(bot=>bot.group===group).map(bot=><option key={bot.id} value={bot.id}>{bot.name} · ≈{bot.rating}</option>)}</optgroup>)}</select><div className="bot-profile-card"><span className="bot-avatar">{selectedBot.avatar}</span><div><b>{selectedBot.name}</b><small>Yaklaşık güç {selectedBot.rating} · {selectedBot.group}</small><em>{selectedBot.style}</em></div></div><p className="bot-description">{selectedBot.description}</p><p className="bot-disclaimer">Puanlar ölçülmüş Elo değildir. Profiller özgün tematik etiketlerdir; tümü aynı Stockfish motorunu kullanır ve yalnızca Skill Level ile arama derinliği bakımından farklılaşır. Gerçek oyuncu veya Chess.com botu taklidi değildir.</p></div></>}
+ {vsComputer&&<><div className="time-controls"><label htmlFor="human-side">SENİN RENGİN</label><select id="human-side" value={humanColor} onChange={e=>{const color=e.target.value as Color;setHumanColor(color);setOrientation(color);setGame(new Chess());setHistory([]);setLastMove(null);setFlagged(null);setPaused(false);setClocks({w:preset.minutes*60000,b:preset.minutes*60000});setNotice('Yeni bilgisayar maçı hazır.');}}><option value="w">Beyaz</option><option value="b">Siyah</option></select></div><div className="bot-selector"><div className="bot-selector-heading"><span>♚</span><div><b>BOT ARENASI</b><small>Tarzını seç, maça başla</small></div><strong>50 BOT</strong></div><label htmlFor="bot-profile">RAKİP PROFİLİ</label><select id="bot-profile" value={selectedBotId} onChange={e=>setSelectedBotId(e.target.value)}>{BOT_GROUPS.map(group=><optgroup key={group} label={group}>{ALL_BOTS.filter(bot=>bot.group===group).map(bot=><option key={bot.id} value={bot.id}>{bot.name} · ≈{bot.rating}</option>)}</optgroup>)}</select><div className="bot-profile-card"><span className="bot-avatar">{selectedBot.avatar}</span><div><b>{selectedBot.name}</b><small>Yaklaşık güç {selectedBot.rating} · {selectedBot.group}</small><em>{selectedBot.style}</em></div></div><p className="bot-description">{selectedBot.description}</p><p className="bot-disclaimer">Puanlar ölçülmüş Elo değildir. 50 profil özgün isim ve oyun tarzları kullanır; hepsi Stockfish 19 Lite motoruyla oynar. Zorluk, motor beceri seviyesi ve sınırlı düşünme süresiyle yaklaşık ayarlanır. Gerçek oyuncu veya Chess.com botu taklidi değildir.</p></div></>}
  {puzzleMode?<div className="training-card puzzle-active" id="training-hub"><div className="training-heading"><span>♟</span><div><b>TAKTİK ANTRENMANI</b><small>Bulmaca {puzzleIndex+1} / {PUZZLES.length} · {PUZZLES[puzzleIndex].theme}</small></div></div><p>{puzzleSolved?PUZZLES[puzzleIndex].explanation:'Beyazın hamlesi. Tek hamlede matı bulabilir misin?'}</p><div className="training-actions">{puzzleSolved&&<button onClick={()=>startPuzzle((puzzleIndex+1)%PUZZLES.length)}>Sonraki bulmaca →</button>}<button className="training-quiet" onClick={exitPuzzle}>Antrenmandan çık</button></div></div>:<div className="training-card" id="training-hub"><div className="training-heading"><span>♟</span><div><b>ANTRENMAN MERKEZİ</b><small>Hesaplama becerini geliştir</small></div></div><button className="daily-puzzle-button" onClick={()=>startPuzzle(dailyPuzzleIndex)}>✦ Günün bulmacası · {PUZZLES[dailyPuzzleIndex].difficulty} · {PUZZLES[dailyPuzzleIndex].rating}</button><div className="puzzle-list">{PUZZLES.map((p,i)=><button key={p.title} onClick={()=>startPuzzle(i)}><span><b>{p.title}</b><small>{p.theme} · {p.difficulty} · {p.rating} puan</small></span><strong>Çöz →</strong></button>)}</div><details className="lesson-details"><summary>Mini dersler · Satranç temelleri</summary><div><b>1. Çatal</b><p>Tek bir taşın aynı anda iki veya daha fazla rakip taşa saldırmasıdır. At çatalları özellikle etkilidir.</p><b>2. Açmaz</b><p>Bir taşın hareket etmesi hâlinde arkasındaki daha değerli taşın veya şahın saldırıya açık kalmasıdır.</p><b>3. Açık hat</b><p>Önünde piyon bulunmayan dikey hatları kale ve vezirlerle kullanarak baskı kur.</p></div></details><details className="lesson-details" id="opening-guide"><summary>Açılış rehberi · temel sistemler</summary><div><b>İtalyan Açılışı</b><p>1. e4 e5 2. Af3 Ac6 3. Fc4. Merkez ve hızlı gelişim hedeflenir.</p><b>Londra Sistemi</b><p>1. d4 ve ardından Ff4. Sağlam, plan odaklı bir beyaz düzenidir.</p><b>Sicilya Savunması</b><p>1. e4 c5. Siyah merkezde asimetrik oyun ve karşı oyun arar.</p></div></details><details className="lesson-details" id="opening-explorer"><summary>Açılış gezgini · ECO tanıma</summary><div className="opening-explorer-result"><b>{matchedOpening?matchedOpening.name:'Henüz tanınan bir açılış yok'}</b><span>{matchedOpening?matchedOpening.eco:'İlk hamlelerden sonra açılış otomatik tanınır.'}</span><p>{matchedOpening?matchedOpening.idea:'Merkez piyonlarını sürerek veya taş geliştirerek oyuna başla.'}</p>{matchedOpening&&<><small>Önerilen devam: {matchedOpening.next.join(' · ')}</small><small>Tanıma: oynanan SAN hamlelerinin açılış dizisiyle eşleşmesi</small></>}</div><div className="opening-reference-list">{OPENINGS.map(opening=><div key={opening.eco+opening.name}><b>{opening.name}</b><small>{opening.eco} · {opening.moves.join(' ')}</small></div>)}</div></details></div>}
  <div className="time-controls"><label htmlFor="time-control">SÜRE KONTROLÜ</label><select id="time-control" value={timePreset} onChange={e=>changePreset(Number(e.target.value))}>{presets.map((p,i)=><option key={p.label} value={i}>{p.label}</option>)}</select></div>
 <div className="time-controls"><label htmlFor="board-theme">TAHTA TEMASI</label><select id="board-theme" value={boardTheme} onChange={e=>setBoardTheme(e.target.value as 'forest'|'classic'|'blue')}><option value="forest">Orman</option><option value="classic">Klasik</option><option value="blue">Okyanus</option></select></div>
@@ -296,5 +339,5 @@ export default function App(){
  <div className="archive-card" id="archive"><div className="section-title"><h3>Oyun arşivi</h3><span>Son {archive.length} oyun</span></div>{archive.length?<div className="archive-list">{archive.map(item=><button key={item.id} onClick={()=>openArchivedGame(item.pgn)}><span><b>{item.result}</b><small>{item.date} · {Math.ceil(item.moves/2)} hamle</small></span><strong>İncele →</strong></button>)}</div>:<div className="archive-empty">Henüz tamamlanmış oyun yok. Bir maç bitirdiğinde kayıtların burada görünecek.</div>}</div>
  <div className="notation-tip"><span>✦</span><p>{notice} · Otomatik kayıt açık.</p></div></aside></section>
  </div></div>
- <footer><span>© 2026 CHECKMATE ARENA</span><span>♞ <b>OYUNUNU GELİŞTİR.</b></span><span>SÜRÜM · 0.17.0</span></footer></main>;
+ <footer><span>© 2026 CHECKMATE ARENA</span><span>♞ <b>OYUNUNU GELİŞTİR.</b></span><span>SÜRÜM · 0.18.0</span></footer></main>;
 }
