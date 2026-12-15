@@ -144,7 +144,7 @@ export default function App(){
   },20000);
   const finish=()=>{window.clearTimeout(timeout);worker.terminate();setThinking(false);};
   worker.onmessage=(event:MessageEvent<string>)=>{
-   const messages=String(event.data??'').split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean);
+   const messages=String(event.data??'').split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
    for(const line of messages){
     if(line==='uciok'){
      worker.postMessage('setoption name Skill Level value '+skillLevel);
@@ -159,7 +159,7 @@ export default function App(){
     }
     if(line.startsWith('bestmove ')){
      if(finishedSearch)return;
-     finishedSearch=true;const token=line.split(/\\s+/)[1];
+     finishedSearch=true;const token=line.split(/\s+/)[1];
      if(token&&token!=='(none)'&&token!=='0000'&&game.fen()===fen){
       const move={from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})};
       const next=new Chess(fen);
@@ -277,7 +277,7 @@ export default function App(){
  function changePreset(value:number){setReviewReport(null);setReviewBaseFen('');setAnalysis(null);setPuzzleMode(false);setPuzzleSolved(false);setTimePreset(value);const p=presets[value];setClocks({w:p.minutes*60000,b:p.minutes*60000});setGame(new Chess());setHistory([]);setFlagged(null);setPaused(false);setLastMove(null);setNotice('Süre ayarı değişti. Yeni oyun başladı.');}
  function onDrop(e:DragEvent<HTMLButtonElement>,target:Square){e.preventDefault();const from=e.dataTransfer.getData('text/plain') as Square;if(!from||game.get(from)?.color!==game.turn()||paused||finished||thinking||(vsComputer&&game.turn()!==humanColor))return;if(game.moves({square:from,verbose:true}).some(m=>m.to===target))attemptMove(from,target);else chooseSquare(target);}
  function exportPgn(){const blob=new Blob([game.pgn()||'[Event "CHECKMATE ARENA"]\n\n*'],{type:'application/x-chess-pgn'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='checkmate-arena-game.pgn';a.click();URL.revokeObjectURL(url);setNotice('PGN dosyası indirildi.');}
- function importPgn(){try{setReviewReport(null);setReviewBaseFen('');setAnalysis(null);const next=new Chess(),source=pgnText.trim(),parts=source.split(/\\s+/);if(parts.length===6&&source.includes('/'))next.load(source);else next.loadPgn(source);setGame(next);setHistory(next.history());const last=next.history({verbose:true}).at(-1);setLastMove(last?{from:last.from,to:last.to}:null);setFlagged(null);setPaused(false);if(preset.minutes)setClocks({w:preset.minutes*60000,b:preset.minutes*60000});setShowImport(false);setNotice('PGN veya FEN konumu yüklendi.');}catch{setNotice('PGN okunamadı. Metni kontrol edip tekrar dene.');}}
+ function importPgn(){try{setReviewReport(null);setReviewBaseFen('');setAnalysis(null);const next=new Chess(),source=pgnText.trim(),parts=source.split(/\s+/);if(parts.length===6&&source.includes('/'))next.load(source);else next.loadPgn(source);setGame(next);setHistory(next.history());const last=next.history({verbose:true}).at(-1);setLastMove(last?{from:last.from,to:last.to}:null);setFlagged(null);setPaused(false);if(preset.minutes)setClocks({w:preset.minutes*60000,b:preset.minutes*60000});setShowImport(false);setNotice('PGN veya FEN konumu yüklendi.');}catch{setNotice('PGN okunamadı. Metni kontrol edip tekrar dene.');}}
  async function copyFen(){try{await navigator.clipboard.writeText(game.fen());setNotice('Mevcut konumun FEN kodu panoya kopyalandı.');}catch{setNotice('FEN kopyalanamadı. Tarayıcı izinlerini kontrol et.');}}
  function openArchivedGame(pgn:string){try{setReviewReport(null);setReviewRunning(false);setAnalysis(null);const next=new Chess();next.loadPgn(pgn);const replay=new Chess();replay.loadPgn(pgn);const moves=replay.history({verbose:true}).map(m=>({from:m.from as Square,to:m.to as Square,...(m.promotion?{promotion:m.promotion}:{})}));while(replay.undo()){}setReviewBaseFen(replay.fen());setReviewMoves(moves);setReviewPly(moves.length);setPuzzleMode(false);setPuzzleSolved(false);setGame(next);setHistory(next.history());const last=next.history({verbose:true}).at(-1);setLastMove(last?{from:last.from,to:last.to}:null);setSelected(null);setTargets([]);setFlagged(null);setPaused(true);setNotice('Arşivden oyun açıldı. İnceleme için saat duraklatıldı.');}catch{setNotice('Arşiv kaydı açılamadı.');}}
  function startPuzzle(index:number){setReviewPly(null);setAnalysis(null);const puzzle=PUZZLES[index];const next=new Chess(puzzle.fen);setPuzzleIndex(index);setPuzzleMode(true);setPuzzleSolved(false);setVsComputer(false);setGame(next);setHistory([]);setOrientation('w');setSelected(null);setTargets(next.moves({verbose:true}).map(m=>m.to));setLastMove(null);setPromotion(null);setFlagged(null);setPaused(false);setThinking(false);setNotice('Bulmaca: '+puzzle.theme+'. En iyi hamleyi bul.');}
