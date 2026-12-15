@@ -64,7 +64,7 @@ const EXTRA_BOTS:BotProfile[]=[
 ];
 const ALL_BOTS=[...BOT_PROFILES,...EXTRA_BOTS];
 const BOT_GROUPS=['Yeni başlayanlar','Kulüp oyuncuları','Usta adayları','Usta seviyesi','Özel rakipler'];
-function createStockfishWorker(){return new Worker(new URL(`${import.meta.env.BASE_URL}stockfish/stockfish-19-lite-single.js`,window.location.href));}
+function createStockfishWorker(){return new Worker(new URL('../stockfish/stockfish-19-lite-single.js',import.meta.url));}
 type VariantId='chess960'|'crazyhouse'|'kingofthehill'|'3check'|'atomic'|'antichess'|'horde'|'racingkings';
 const VARIANT_CARDS:{id:VariantId;name:string;tag:string;description:string;icon:string}[]=[
  {id:'chess960',name:'Chess960',tag:'Rastgele başlangıç',description:'Arka sıradaki taşların dizilişi her oyunda değişir.',icon:'🎲'},
