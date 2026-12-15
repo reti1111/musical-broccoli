@@ -183,7 +183,7 @@ export default function App(){
  function requestHint(){
   if(finished||paused||thinking||hinting||puzzleMode||(vsComputer&&game.turn()!==humanColor))return;
   setHinting(true);setHintSquares([]);const requestedFen=game.fen();
-  const worker=new Worker('/stockfish/stockfish-19-lite-single.js');
+  const worker=createStockfishWorker();
   let done=false;
   worker.onmessage=(event:MessageEvent<string>)=>{
    const line=String(event.data??'').trim();
@@ -206,7 +206,7 @@ export default function App(){
   const requestedFen=displayGame.fen(),side=displayGame.turn(),requestedPly=reviewPly;
   setAnalyzing(true);setAnalysis(null);setHintSquares([]);setNotice('Stockfish 19 Lite WASM hazırlanıyor…');
   let completed=false;
-  const worker=new Worker('/stockfish/stockfish-19-lite-single.js');
+  const worker=createStockfishWorker();
   const analysisCandidates=new Map<number,{candidate:{from:Square;to:Square;promotion?:string;san:string;score:number;pv:string[]};depth:number;mate?:number}>();
   worker.onmessage=(event:MessageEvent<string>)=>{
    const line=String(event.data??'').trim();
@@ -304,7 +304,7 @@ export default function App(){
   <div className="welcome-row"><div><p className="eyebrow">SATRANÇ MERKEZİNE HOŞ GELDİN</p><h1>Bugün hangi hamleyi <em>yapacaksın?</em></h1><p className="hero-copy">Oyna, taktiklerini geliştir ve kendi oyun yolculuğunu takip et.</p></div><div className="welcome-piece">♞</div></div>
   <div className="home-feature-grid">
    <a className="home-play-card" href="#game-board"><div className="feature-kicker">♟ HEMEN BAŞLA</div><h2>Satranç oyna</h2><p>Hızlı maç başlat veya aynı cihazda arkadaşınla oyna.</p><span className="feature-cta">OYUNA GİT <b>→</b></span><div className="feature-board-art" aria-hidden="true"><span>♜♞♝♛</span><span>♟♟♟♟</span><span>♙♙♙♙</span><span>♖♘♗♕</span></div></a>
-   <a className="home-puzzle-card bot-feature-card" href="#game-board"><div className="feature-kicker">♚ RAKİBİNİ SEÇ</div><h2>Botlarla oyna</h2><p>50 özgün rakip profili, başlangıçtan en yüksek motor ayarına kadar.</p><span className="feature-cta">BOT ARENASI <b>→</b></span><div className="puzzle-art">♞</div></a>
+   <a className="home-puzzle-card bot-feature-card" href="#game-board" onClick={()=>{setVsComputer(true);setThinking(false);setGame(new Chess());setHistory([]);setOrientation(humanColor);setSelected(null);setTargets([]);setLastMove(null);setFlagged(null);setPaused(false);setNotice("Bot arenası hazır. Rakibini seç ve oyna.");}}><div className="feature-kicker">♚ RAKİBİNİ SEÇ</div><h2>Botlarla oyna</h2><p>50 özgün rakip profili, başlangıçtan en yüksek motor ayarına kadar.</p><span className="feature-cta">BOT ARENASI <b>→</b></span><div className="puzzle-art">♞</div></a>
    <a className="home-puzzle-card" href="#training-hub"><div className="feature-kicker">✦ ZİHNİNİ ÇALIŞTIR</div><h2>Taktik bulmacaları</h2><p>Mat fikirlerini keşfet, hesaplama becerini geliştir.</p><span className="feature-cta">BULMACALARA GİT <b>→</b></span><div className="puzzle-art">♛</div></a>
   </div>
   <div className="home-lower-grid">
