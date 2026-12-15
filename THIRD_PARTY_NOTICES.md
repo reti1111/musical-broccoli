@@ -18,3 +18,13 @@ The postinstall/build script copies these pinned assets into `public/stockfish/`
 - `Copying.txt`
 
 Stockfish powers single-position analysis, move hints, and the computer opponent. All engine searches run locally in browser Web Workers after the assets have been downloaded. No position or game is sent to an application server.
+
+
+## chessops 0.15.2
+
+- Project uses the unmodified `chessops` package for variant rules and legal move generation.
+- Upstream: https://github.com/niklasf/chessops
+- Package version: 0.15.2
+- License: GNU General Public License v3.0 or later (GPL-3.0-or-later).
+- Supported modes used here: Chess960-compatible castling, Crazyhouse, King of the Hill, Three-check, Atomic, Antichess, Horde and Racing Kings.
+- Keep this notice and the upstream license with redistributed builds.
