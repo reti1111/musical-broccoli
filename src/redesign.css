@@ -1,0 +1,196 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&family=Manrope:wght@500;600;700;800&display=swap');
+
+:root{
+  font-family:'Inter',sans-serif;
+  font-optical-sizing:auto;
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+  --green:#b7ef74;
+  --green-strong:#c8f58c;
+  --panel:#18221c;
+  --panel-raised:#202c23;
+  --line:#344438;
+  --muted:#a0aea2;
+}
+body{font-family:'Inter',sans-serif;font-weight:500;letter-spacing:-.01em}
+button,select,textarea{font-family:'Inter',sans-serif}
+.app-shell{max-width:1640px;padding-inline:clamp(16px,2.6vw,42px)}
+.topbar{height:74px;gap:22px}
+.brand{font-size:15px;letter-spacing:.045em}
+.brand-mark{width:39px;height:39px;font-size:25px;border-radius:11px}
+.top-links{gap:clamp(14px,2vw,30px);margin-left:clamp(12px,2vw,32px)}
+.top-links a{font-size:13px;font-weight:650}
+.top-actions{font-size:11px;letter-spacing:.1em}
+.site-grid{grid-template-columns:224px minmax(0,1fr);gap:clamp(20px,2.4vw,36px)}
+.side-nav{top:88px;padding-top:26px}
+.side-nav-label{font-size:10px;letter-spacing:.14em}
+.nav-item{gap:13px;padding:12px 13px;font-size:13px;font-weight:650;border-radius:9px}
+.nav-item span{font-size:18px}
+.nav-note b{font-size:12px}.nav-note small{font-size:10px}
+.side-nav-footer{font-size:9px}
+.main-content{padding-top:30px}
+.welcome-row{padding:10px 0 28px}
+.welcome-row h1{font-size:clamp(30px,3.2vw,44px);letter-spacing:-.045em;line-height:1.13}
+.welcome-row .hero-copy{font-size:14px;line-height:1.6}
+.eyebrow{font-size:10px;letter-spacing:.16em}
+.home-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.home-play-card,.home-puzzle-card{min-height:230px;padding:24px;border-radius:15px}
+.home-play-card h2,.home-puzzle-card h2{font-size:clamp(20px,1.8vw,26px);letter-spacing:-.035em}
+.home-play-card p,.home-puzzle-card p{max-width:260px;font-size:13px;line-height:1.6}
+.feature-kicker{font-size:10px;letter-spacing:.13em}
+.feature-cta{font-size:10px}
+.home-lower-grid{gap:12px}
+.home-shortcut{padding:13px;border-radius:11px}
+.home-shortcut b,.home-stat-card b{font-size:12px}
+.home-shortcut small,.home-stat-card small{font-size:10px}
+.section-heading-row h2{font-size:25px}
+.section-heading-row p:not(.eyebrow){font-size:13px;line-height:1.55}
+.variant-card{min-height:132px;padding:15px;border-radius:12px}
+.variant-card-copy b{font-size:13px}
+.variant-card-copy small{font-size:9px}
+.variant-card-copy em{font-size:11px;line-height:1.5}
+.stats-strip{gap:12px}
+.stats-strip>div{padding:15px;border-radius:11px}
+.stats-strip small{font-size:10px;letter-spacing:.045em}
+.stats-strip b{font-size:25px}
+.game-layout{grid-template-columns:minmax(0, min(66%, 820px)) minmax(330px,1fr);gap:clamp(18px,2.3vw,32px);align-items:start;scroll-margin-top:90px}
+.board-frame{padding:10px;border-radius:15px}
+.board{border-radius:7px}
+.piece{font-size:clamp(34px,5.4vw,72px)}
+.player-strip{height:62px;gap:13px;padding-inline:9px}
+.avatar{width:40px;height:40px;font-size:27px;border-radius:11px}
+.player-meta b{font-size:14px;font-weight:750}
+.player-meta small{font-size:11px}
+.clock{font-size:17px;min-width:82px;padding:9px 13px}
+.capture-tray{font-size:12px;min-height:26px}
+.capture-label{font-size:9px}
+.captured-pieces span{font-size:18px}
+.side-panel{padding:22px;border-radius:15px}
+.panel-heading h2{font-size:23px}
+.live-pill{font-size:9px}
+.status-card{padding:15px;border-radius:11px}
+.status-card small{font-size:10px}
+.status-card b{font-size:13px;line-height:1.4}
+.time-controls{padding:12px;border-radius:10px}
+.time-controls label,.import-panel label{font-size:9px;letter-spacing:.09em}
+.time-controls select{font-size:12px;min-height:40px}
+.bot-selector{padding:15px;border-radius:11px}
+.bot-selector-heading b{font-size:12px}
+.bot-selector-heading small{font-size:10px}
+.bot-selector>label{font-size:9px}
+.bot-selector>select{height:42px;font-size:12px}
+.bot-profile-card{padding:12px}
+.bot-profile-card b{font-size:14px}
+.bot-profile-card small{font-size:10px}
+.bot-profile-card em,.bot-description{font-size:11px;line-height:1.55}
+.bot-disclaimer{font-size:9px;line-height:1.55}
+.training-card{padding:15px;border-radius:11px}
+.training-heading b{font-size:11px}
+.training-heading small{font-size:10px}
+.daily-puzzle-button{font-size:12px}
+.puzzle-list button span b{font-size:12px}
+.puzzle-list button span small{font-size:10px}
+.puzzle-list button strong{font-size:10px}
+.lesson-details summary{font-size:11px}
+.lesson-details b{font-size:12px}
+.lesson-details p,.training-card>p{font-size:11px;line-height:1.6}
+.primary-button{height:48px;font-size:13px}
+.control-row{gap:9px;margin-top:9px}
+.control-row button{height:42px;font-size:18px;border-radius:9px}
+.control-row button span{font-size:11px}
+.shortcut-hint{font-size:10px;line-height:1.9}
+.moves-section{margin-top:24px}
+.section-title h3{font-size:14px}
+.section-title span{font-size:10px}
+.moves-list{height:220px}
+.moves-list table{font-size:12px}
+.moves-list td{padding:9px 11px}
+.empty-moves b{font-size:12px}
+.empty-moves small{font-size:10px}
+.notation-tip p{font-size:11px;line-height:1.6}
+.archive-card{padding:14px;border-radius:10px}
+.archive-list b{font-size:11px}
+.archive-list small{font-size:10px}
+.archive-list strong{font-size:10px}
+.archive-empty{font-size:11px}
+footer{font-size:9px;padding-top:30px}
+button,a,select{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--green-strong);outline-offset:3px}
+.game-panel-actions{display:flex;align-items:center;gap:9px}
+.fullscreen-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 10px;border:1px solid #4c6744;border-radius:8px;background:#253529;color:#d8efc9;cursor:pointer;transition:background .15s,border-color .15s}
+.fullscreen-button:hover{background:#304631;border-color:var(--green)}
+.fullscreen-button span{font-size:17px;line-height:1}
+.fullscreen-button b{font-size:9px;letter-spacing:.06em}
+.game-layout:fullscreen,.game-layout.is-fullscreen{
+  width:100vw;height:100dvh;max-width:none;margin:0;padding:clamp(12px,2vw,28px);
+  overflow:auto;background:#0b100e;color:#eef2ed;z-index:1000;
+  grid-template-columns:minmax(0, min(66vw, calc(100dvh - 100px))) minmax(320px, min(34vw, 540px));
+  gap:clamp(16px,2vw,30px);align-content:center;justify-content:center;align-items:center;
+}
+.game-layout:fullscreen .board-column,.game-layout.is-fullscreen .board-column{min-width:0;max-height:100%;display:flex;flex-direction:column;justify-content:center}
+.game-layout:fullscreen .board-frame,.game-layout.is-fullscreen .board-frame{max-height:calc(100dvh - 150px);aspect-ratio:1;padding:8px}
+.game-layout:fullscreen .board,.game-layout.is-fullscreen .board{height:100%;width:auto;max-width:100%;margin:auto;aspect-ratio:1}
+.game-layout:fullscreen .piece,.game-layout.is-fullscreen .piece{font-size:clamp(30px, min(5vw, 8vh), 76px)}
+.game-layout:fullscreen .side-panel,.game-layout.is-fullscreen .side-panel{max-height:calc(100dvh - 24px);overflow:auto}
+.game-layout:fullscreen .player-strip,.game-layout.is-fullscreen .player-strip{height:48px}
+.game-layout:fullscreen .capture-tray,.game-layout.is-fullscreen .capture-tray{min-height:19px}
+.game-layout:fullscreen .moves-list,.game-layout.is-fullscreen .moves-list{height:clamp(90px,18vh,190px)}
+.game-layout:fullscreen{padding:18px;background:#0b100e}
+.game-layout:fullscreen::backdrop{background:#0b100e}
+@media(max-width:1100px){
+ .site-grid{grid-template-columns:190px minmax(0,1fr);gap:20px}
+ .game-layout{grid-template-columns:minmax(0,1fr);max-width:780px;margin-inline:auto}
+ .game-layout:fullscreen,.game-layout.is-fullscreen{grid-template-columns:minmax(0, min(70vw, calc(100dvh - 90px))) minmax(280px,1fr);max-width:none}
+}
+@media(max-width:800px){
+ .app-shell{padding-inline:16px}
+ .topbar{height:66px;position:relative}
+ .site-grid{display:block}
+ .side-nav{position:relative;top:auto;min-height:0;flex-direction:row;align-items:center;gap:4px;overflow-x:auto;padding:9px 0;border-right:0;border-bottom:1px solid #253229}
+ .side-nav-label,.side-nav-divider,.nav-note,.side-nav-footer{display:none}
+ .nav-item{flex:none;white-space:nowrap;padding:10px 12px;font-size:11px}
+ .nav-item span{display:inline;width:auto}
+ .main-content{padding-top:20px}
+ .home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-play-card,.home-puzzle-card{min-height:195px}
+ .game-layout:fullscreen,.game-layout.is-fullscreen{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:100dvh;overflow:auto;align-content:start;padding:12px}
+ .game-layout:fullscreen .board-column,.game-layout.is-fullscreen .board-column{width:min(100%,min(72vh,620px));margin:auto}
+ .game-layout:fullscreen .board-frame,.game-layout.is-fullscreen .board-frame{max-height:none;width:100%;aspect-ratio:1}
+ .game-layout:fullscreen .board,.game-layout.is-fullscreen .board{width:100%;height:auto}
+ .game-layout:fullscreen .side-panel,.game-layout.is-fullscreen .side-panel{width:min(100%,680px);max-height:none;margin:auto;overflow:visible}
+}
+@media(max-width:560px){
+ .app-shell{padding-inline:10px}
+ .topbar{height:60px;gap:8px}
+ .brand{font-size:11px;gap:7px}
+ .brand-mark{width:30px;height:30px;font-size:20px}
+ .top-links{gap:9px;margin-left:auto}
+ .top-links a{font-size:9px}
+ .top-actions{display:none}
+ .welcome-row h1{font-size:27px;max-width:300px}
+ .welcome-row .hero-copy{font-size:12px}
+ .welcome-piece{width:48px;height:48px;font-size:31px}
+ .home-feature-grid{grid-template-columns:1fr}
+ .home-play-card,.home-puzzle-card{min-height:175px;padding:18px}
+ .home-lower-grid{grid-template-columns:1fr 1fr}
+ .home-stat-card{grid-column:1/-1}
+ .nav-item{padding:9px 10px;font-size:10px}
+ .nav-item span{display:none}
+ .game-layout{gap:12px}
+ .side-panel{padding:14px}
+ .panel-heading h2{font-size:20px}
+ .fullscreen-button{min-height:32px;padding-inline:8px}
+ .fullscreen-button b{font-size:8px}
+ .live-pill{padding:6px;font-size:7px}
+ .player-strip{height:46px}
+ .avatar{width:32px;height:32px;font-size:22px}
+ .player-meta b{font-size:12px}
+ .player-meta small{font-size:9px}
+ .clock{font-size:14px;min-width:66px;padding:7px 9px}
+ .board-frame{padding:5px}
+ .piece{font-size:clamp(25px,8.5vw,42px)}
+ .game-layout:fullscreen .board-column,.game-layout.is-fullscreen .board-column{width:min(100%,calc(100vw - 20px))}
+ .game-layout:fullscreen,.game-layout.is-fullscreen{padding:8px}
+ .game-layout:fullscreen .side-panel,.game-layout.is-fullscreen .side-panel{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
