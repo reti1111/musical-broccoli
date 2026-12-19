@@ -44,6 +44,7 @@ export default function AnalysisStudio({onBack}:Props){
  const [multiPv,setMultiPv]=useState(()=>loadSettings().multiPv);
  const [analyzing,setAnalyzing]=useState(false);
  const [candidates,setCandidates]=useState<Candidate[]>([]);
+ const [uiSettings,setUiSettings]=useState(()=>loadSettings());
  const [analysisStatus,setAnalysisStatus]=useState('Henüz analiz yapılmadı.');
  const [variations,setVariations]=useState<Variation[]>(()=>{try{return JSON.parse(localStorage.getItem(VARIATION_KEY)||'[]');}catch{return [];}});
  const [activeVariation,setActiveVariation]=useState<Variation|null>(null);
@@ -63,6 +64,7 @@ export default function AnalysisStudio({onBack}:Props){
   workerRef.current?.terminate();workerRef.current=null;setAnalyzing(false);
  };
  useEffect(()=>()=>{if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);workerRef.current?.terminate();workerRef.current=null;},[]);
+ useEffect(()=>{const refresh=()=>setUiSettings(loadSettings());window.addEventListener('checkmate-settings-change',refresh);return()=>window.removeEventListener('checkmate-settings-change',refresh);},[]);
  useEffect(()=>{try{localStorage.setItem(VARIATION_KEY,JSON.stringify(variations));}catch{/* Storage quota or privacy mode. */}},[variations]);
  useEffect(()=>{try{localStorage.setItem('checkmate-arena-analysis-notes-v1',JSON.stringify(savedNotes));}catch{/* Storage can be unavailable. */}},[savedNotes]);
  useEffect(()=>{setNote(savedNotes[fen]??'');},[fen,savedNotes]);
@@ -179,7 +181,10 @@ export default function AnalysisStudio({onBack}:Props){
        const row=Math.floor(index/8),file=index%8,light=(row+file)%2===0;
        const last=activeVariation?false:(game.history({verbose:true}).at(-1)?.from===square||game.history({verbose:true}).at(-1)?.to===square);
        const chosen=selected===square;
-       return <button key={square} type="button" className={'analysis-square '+(light?'light':'dark')+(chosen?' selected':'')+(last?' last':'')} aria-label={square+(editMode?'':actualPiece?' '+actualPiece.color+' '+actualPiece.type:'')} onClick={()=>handleSquare(square)}>
+       const bestUci=candidates[0]?.uci?.[0]??'';
+       const engineFrom=uiSettings.showEngineArrows&&bestUci.slice(0,2)===square;
+       const engineTo=uiSettings.showEngineArrows&&bestUci.slice(2,4)===square;
+       return <button key={square} type="button" className={'analysis-square '+(light?'light':'dark')+(chosen?' selected':'')+(last?' last':'')+(engineFrom?' engine-from':'')+(engineTo?' engine-to':'')} aria-label={square+(editMode?'':actualPiece?' '+actualPiece.color+' '+actualPiece.type:'')} onClick={()=>handleSquare(square)}>
         {file===0&&<small className="analysis-coordinate rank">{8-row}</small>}
         {row===7&&<small className="analysis-coordinate file">{FILES[file]}</small>}
         {glyph&&<span className={'analysis-piece '+(editMode?(piece===piece.toUpperCase()?'white':'black'):(actualPiece?.color==='w'?'white':'black'))}>{glyph}</span>}
@@ -209,6 +214,7 @@ export default function AnalysisStudio({onBack}:Props){
      </div>
      <div className="analysis-run-row"><button className="study-primary" onClick={startAnalysis} disabled={analyzing||editMode||!!activeVariation}> {analyzing?'Analiz ediliyor…':'Analizi başlat'}</button><button className="study-secondary" onClick={()=>{stopAnalysis();setAnalysisStatus('Analiz durduruldu.');}} disabled={!analyzing}>Durdur</button></div>
      <p className="analysis-status">{analysisStatus}</p>
+     {uiSettings.showEvaluationBar&&candidates[0]&&<><div className="analysis-eval-bar" role="img" aria-label={'Beyaz değerlendirmesi '+scoreText(candidates[0])}><span className="white-fill" style={{width:(50+Math.max(-1000,Math.min(1000,candidates[0].score))/20)+'%'}}/><span className="black-fill" style={{width:(50-Math.max(-1000,Math.min(1000,candidates[0].score))/20)+'%'}}/></div><div className="analysis-eval-caption"><span>Beyaz</span><b>{scoreText(candidates[0])}</b><span>Siyah</span></div></>}
      <div className="analysis-candidates">{candidates.map(candidate=><article key={candidate.rank} className="analysis-candidate"><div className="candidate-heading"><b>#{candidate.rank} · {scoreText(candidate)}</b><small>Derinlik {candidate.depth}</small></div><p>{candidate.pv.join(' ')}</p><button onClick={()=>saveVariation(candidate)}>Varyantı kaydet</button></article>)}</div>
     </section>
     <section className="analysis-card">
