@@ -5,7 +5,7 @@ type ChessComProfile = { username: string; name?: string; title?: string; avatar
 type ChessComStats = Record<string, { last?: { rating?: number } }>;
 type SavedLinks = {
   lichess?: { username: string; title?: string; linkedAt: string };
-  chesscom?: { username: string; name?: string; title?: string; verified: boolean; verifiedAt?: string; linkedAt: string };
+  chesscom?: { username: string; name?: string; originalName?: string; title?: string; verified: boolean; verifiedAt?: string; linkedAt: string };
 };
 
 const LINKS_KEY = 'checkmate-arena-linked-accounts-v1';
@@ -13,7 +13,7 @@ const TOKEN_KEY = 'checkmate-arena-lichess-session-token-v1';
 const STATE_KEY = 'checkmate-arena-lichess-oauth-state-v1';
 const VERIFIER_KEY = 'checkmate-arena-lichess-pkce-verifier-v1';
 const LICHESS = 'https://lichess.org';
-const CLIENT_ID = 'checkmate-arena';
+const CLIENT_ID = 'checkmate-arena-reti1111';
 
 function readLinks(): SavedLinks {
   try { return JSON.parse(localStorage.getItem(LINKS_KEY) || '{}') as SavedLinks; }
@@ -243,6 +243,7 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
       const record = {
         username: profile.username,
         name: profile.name,
+        originalName: previous?.originalName ?? profile.name,
         title: profile.title,
         verified: previous?.verified ?? false,
         ...(previous?.verifiedAt ? { verifiedAt: previous.verifiedAt } : {}),
@@ -275,7 +276,7 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
       const verifiedAt = new Date().toISOString();
       setLinks(updateLinks(current => ({
         ...current,
-        chesscom: { username: latest.username, name: latest.name, title: latest.title, verified: true, verifiedAt, linkedAt: current.chesscom?.linkedAt ?? verifiedAt },
+        chesscom: { username: latest.username, name: latest.name, originalName: current.chesscom?.originalName, title: latest.title, verified: true, verifiedAt, linkedAt: current.chesscom?.linkedAt ?? verifiedAt },
       })));
       setChessProfile(latest);
       setChallenge('');
@@ -338,7 +339,7 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
             <button className="account-verify-button" onClick={() => void verifyChessCom()} disabled={!challenge || busy !== ''}>{busy === 'verify' ? 'Kontrol ediliyor…' : 'Kodu doğrula'}</button>
             <small>Not: PubAPI önbelleği nedeniyle değişiklik 12 saate kadar gecikebilir. Doğrulamadan sonra görünen adını eski hâline döndürebilirsin.</small>
           </div>}
-          {chessVerified && <div className="verified-note">✓ Sahiplik kanıtı {links.chesscom?.verifiedAt ? new Date(links.chesscom.verifiedAt).toLocaleString('tr-TR') : ''} tarihinde alındı. Görünen adını geri yükleyebilirsin.</div>}
+          {chessVerified && <div className="verified-note">✓ Sahiplik kanıtı {links.chesscom?.verifiedAt ? new Date(links.chesscom.verifiedAt).toLocaleString('tr-TR') : ''} tarihinde alındı. Görünen adını {links.chesscom?.originalName ? '“' + links.chesscom.originalName + '” olarak geri yükleyebilirsin.' : 'eski hâline geri yükleyebilirsin.'}</div>}
           <div className="account-actions"><a href={profileUrl(chessProfile.username)} target="_blank" rel="noreferrer">Profili aç ↗</a><button className="account-quiet" onClick={() => void loadChessProfile(chessProfile.username, false)} disabled={busy !== ''}>Profili yenile</button><button className="account-danger" onClick={disconnectChessCom}>Bağlantıyı kaldır</button></div>
         </> : <>
           <p className="account-description">Kullanıcı adını girerek herkese açık profili ve mevcut derecelerini görüntüle. Bu API ile Chess.com hesabına giriş yapılamaz veya hamle gönderilemez.</p>
