@@ -23,5 +23,6 @@ export default function PageTabs({ activePage, onNavigate }: { activePage: AppPa
         onClick={() => onNavigate(item.id)}
       ><span aria-hidden="true">{item.icon}</span>{item.label}</button>)}
     </div>
+    <div className="app-page-tabs-meta"><a href="./privacy.html">Gizlilik</a><a href="./terms.html">Koşullar</a></div>
   </nav>;
 }
