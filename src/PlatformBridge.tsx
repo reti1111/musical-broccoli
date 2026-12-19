@@ -127,7 +127,9 @@ export default function PlatformBridge({ accounts, onImportGames }: {
   const [lastSync, setLastSync] = useState<Record<string, SyncRecord>>(() => readSyncRecords());
   const syncing = useRef(false);
   const mounted = useRef(true);
+  const importGamesRef = useRef(onImportGames);
   const sourceSignature = accounts.map(syncKey).sort().join('|');
+  useEffect(() => { importGamesRef.current = onImportGames; }, [onImportGames]);
 
   const syncAll = useCallback(async (force = false) => {
     if (syncing.current || accounts.length === 0) return;
@@ -147,7 +149,7 @@ export default function PlatformBridge({ accounts, onImportGames }: {
           const result = source.provider === 'lichess'
             ? await loadLichessGames(source.username)
             : await loadChessComGames(source.username);
-          const imported = onImportGames(result);
+          const imported = importGamesRef.current(result);
           addedTotal += imported.added;
           duplicateTotal += imported.duplicates;
           collected.push(...result);
@@ -179,7 +181,7 @@ export default function PlatformBridge({ accounts, onImportGames }: {
       syncing.current = false;
       if (mounted.current) setLoading(false);
     }
-  }, [accounts, sourceSignature, onImportGames]);
+  }, [accounts, sourceSignature]);
 
   useEffect(() => {
     mounted.current = true;
