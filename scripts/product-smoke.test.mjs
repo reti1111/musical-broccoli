@@ -123,7 +123,8 @@ test('external platform games are imported into the local archive and deduplicat
   const bridge = read('src/PlatformBridge.tsx');
   const records = read('src/RecordsCenter.tsx');
   assert.ok(app.includes('function importExternalGames'));
-  assert.ok(app.includes('externalKey:item.provider+\':\'+item.id'));
+  assert.ok(app.includes("const key=item.provider+':'+item.id"));
+  assert.ok(app.includes('externalKey:key'));
   assert.ok(app.includes('onImportGames={importExternalGames}'));
   assert.ok(accounts.includes('onImportGames={onImportGames}'));
   assert.ok(bridge.includes('importGamesRef.current(result)'));
