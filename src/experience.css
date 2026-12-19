@@ -429,3 +429,8 @@ html[data-move-input="click"] .piece{cursor:pointer}
  .account-ratings small{font-size:7px}
  .account-security-note{display:grid}
 }
+
+.app-page-tabs-meta{display:flex;align-items:center;gap:12px;margin-left:auto;flex:none}
+.app-page-tabs-meta a{color:#87998a;font-size:9px;text-decoration:none;white-space:nowrap}
+.app-page-tabs-meta a:hover{color:#c6ddb9}
+@media(max-width:760px){.app-page-tabs-meta{display:none}}
