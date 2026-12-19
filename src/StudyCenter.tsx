@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import studyJson from './studyData.json';
+import { loadSettings } from './settingsStore';
 
 type Lesson={id:string;title:string;category:string;minutes:number;summary:string;content:string;task:string};
 type Track={id:string;level:string;label:string;description:string;lessons:Lesson[]};
@@ -37,6 +38,7 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
  const [librarySearch,setLibrarySearch]=useState(''),[libraryCategory,setLibraryCategory]=useState('Tümü');
  const [selectedTopic,setSelectedTopic]=useState<{category:string;title:string;detail:string}|null>(null);
  const [completed,setCompleted]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]');}catch{return [];}});
+ const [studySettings,setStudySettings]=useState(()=>loadSettings());
  const [openingSearch,setOpeningSearch]=useState(''),[openingFilter,setOpeningFilter]=useState('Tümü'),[openingId,setOpeningId]=useState('italian');
  const [linePly,setLinePly]=useState(0),[customFen,setCustomFen]=useState<string|null>(null);
  const [selectedSquare,setSelectedSquare]=useState<Square|null>(null),[targets,setTargets]=useState<Square[]>([]);
@@ -50,7 +52,9 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
  const activeTrack=tracks.find(track=>track.id===trackId)??tracks[0];
  const selectedLesson=activeTrack.lessons.find(lesson=>lesson.id===lessonId)??activeTrack.lessons[0];
  const opening=DATA.openings.find(item=>item.id===openingId)??DATA.openings[0];
- useEffect(()=>{try{localStorage.setItem(STORE_KEY,JSON.stringify(completed));}catch{/* Storage may be unavailable. */}},[completed]);
+ useEffect(()=>{const refresh=()=>setStudySettings(loadSettings());window.addEventListener('checkmate-settings-change',refresh);return()=>window.removeEventListener('checkmate-settings-change',refresh);},[]);
+ useEffect(()=>{if(!studySettings.autoSaveStudy)return;try{localStorage.setItem(STORE_KEY,JSON.stringify(completed));}catch{/* Storage may be unavailable. */}},[completed,studySettings.autoSaveStudy]);
+ useEffect(()=>{if(!studySettings.coachEnabled&&tab==='coach')setTab('paths');},[studySettings.coachEnabled,tab]);
  useEffect(()=>{setLinePly(0);setCustomFen(null);setSelectedSquare(null);setTargets([]);setPendingPromotion(null);setOpeningNotice('Devam hamlelerini incele veya tahtada yasal hamleler dene.');},[openingId]);
  const currentOpeningGame=useMemo(()=>{
   if(customFen){try{return new Chess(customFen);}catch{/* Fall back to the guided line. */}}
@@ -121,7 +125,7 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
    <div className="study-progress-card"><strong>{doneCount}/{totalLessons}</strong><span>Tamamlanan ders</span><div className="study-progress"><i style={{width:(doneCount/Math.max(1,totalLessons)*100)+'%'}}/></div></div>
   </section>
   <nav className="study-tabs" aria-label="Akademi bölümleri">
-   {([{id:'paths',label:'Öğrenme yolu',icon:'◈'},{id:'library',label:'Ders kütüphanesi',icon:'▤'},{id:'openings',label:'25 önemli açılış',icon:'♞'},{id:'coach',label:'Eğitmen',icon:'✦'}] as {id:Tab;label:string;icon:string}[]).map(item=><button key={item.id} className={tab===item.id?'active':''} onClick={()=>switchTab(item.id)}><span>{item.icon}</span>{item.label}</button>)}
+   {([{id:'paths',label:'Öğrenme yolu',icon:'◈'},{id:'library',label:'Ders kütüphanesi',icon:'▤'},{id:'openings',label:'25 önemli açılış',icon:'♞'},...(studySettings.coachEnabled?[{id:'coach' as Tab,label:'Eğitmen',icon:'✦'}]:[])] as {id:Tab;label:string;icon:string}[]).map(item=><button key={item.id} className={tab===item.id?'active':''} onClick={()=>switchTab(item.id)}><span>{item.icon}</span>{item.label}</button>)}
   </nav>
   {tab==='paths'&&<section className="study-content">
    <div className="study-section-heading"><div><p className="eyebrow">DÖRT KADEMELİ MÜFREDAT</p><h2>Öğrenme yolun</h2><p>Her seviye bir öncekini geliştirir. İstediğin derse doğrudan geçebilirsin.</p></div><span className="study-count">{doneCount} ders tamamlandı</span></div>
@@ -130,7 +134,7 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
     <div className="study-main-panel">
      <div className="study-track-intro"><span className="study-level-tag">{activeTrack.level}</span><h3>{activeTrack.label}</h3><p>{activeTrack.description}</p></div>
      <div className="study-lesson-grid">{activeTrack.lessons.map((lesson,index)=><button key={lesson.id} onClick={()=>setLessonId(lesson.id)} className={'study-lesson-card '+(lessonId===lesson.id?'selected':'')}><span className="study-lesson-number">{completed.includes(lesson.id)?'✓':String(index+1).padStart(2,'0')}</span><span className="study-lesson-copy"><b>{lesson.title}</b><small>{lesson.category} · {lesson.minutes} dk</small><em>{lesson.summary}</em></span><span className="study-lesson-arrow">→</span></button>)}</div>
-     <article className="study-lesson-detail"><div className="study-detail-kicker">{selectedLesson.category} · {selectedLesson.minutes} dakika</div><h3>{selectedLesson.title}</h3><p>{selectedLesson.content}</p><div className="study-task-box"><b>ÇALIŞMA GÖREVİ</b><span>{selectedLesson.task}</span></div><div className="study-detail-actions"><button className="study-primary" onClick={completeLesson}>{completed.includes(selectedLesson.id)?'Tamamlandı · Geri al':'Dersi tamamladım'}</button><button className="study-secondary" onClick={()=>{setCoachQuestion('Bu konuyu nasıl çalışmalıyım?');setCoachAnswer('Önce '+selectedLesson.title+' konusunun temel fikrini bul. '+selectedLesson.task);setTab('coach');}}>Eğitmene sor ✦</button></div></article>
+     <article className="study-lesson-detail"><div className="study-detail-kicker">{selectedLesson.category} · {selectedLesson.minutes} dakika</div><h3>{selectedLesson.title}</h3><p>{selectedLesson.content}</p><div className="study-task-box"><b>ÇALIŞMA GÖREVİ</b><span>{selectedLesson.task}</span></div><div className="study-detail-actions"><button className="study-primary" onClick={completeLesson}>{completed.includes(selectedLesson.id)?'Tamamlandı · Geri al':'Dersi tamamladım'}</button>{studySettings.coachEnabled&&<button className="study-secondary" onClick={()=>{setCoachQuestion('Bu konuyu nasıl çalışmalıyım?');setCoachAnswer('Önce '+selectedLesson.title+' konusunun temel fikrini bul. '+selectedLesson.task);setTab('coach');}}>Eğitmene sor ✦</button>}</div></article>
     </div>
    </div>
   </section>}
@@ -158,11 +162,11 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
       <p className="study-board-note">{openingNotice}</p>
      </div>
      <div className="study-opening-ideas"><article><small>ANA FİKİR</small><p>{opening.idea}</p></article><article><small>BEYAZIN PLANI</small><p>{opening.plan}</p></article><article><small>SİYAHIN PLANI</small><p>{opening.blackPlan}</p></article><article><small>SIK YAPILAN HATA</small><p>{opening.mistake}</p></article></div>
-     <div className="study-coach-inline"><span>✦</span><div><b>Eğitmen notu</b><p>{opening.level==='Başlangıç'?'Bu açılışta hamle ezberi yerine merkez, gelişim ve şah güvenliği üçlüsünü kontrol et.':'Her hamle öncesi rakibin merkez kırışını, taş aktivitesini ve zayıf karelerini değerlendir.'}</p></div><button onClick={()=>{setCoachQuestion(opening.name+' için planım ne olmalı?');setCoachAnswer(opening.name+': '+opening.idea+' Beyaz planı: '+opening.plan+' Siyah planı: '+opening.blackPlan);setTab('coach');}}>Sor</button></div>
+     {studySettings.coachEnabled&&<div className="study-coach-inline"><span>✦</span><div><b>Eğitmen notu</b><p>{opening.level==='Başlangıç'?'Bu açılışta hamle ezberi yerine merkez, gelişim ve şah güvenliği üçlüsünü kontrol et.':'Her hamle öncesi rakibin merkez kırışını, taş aktivitesini ve zayıf karelerini değerlendir.'}</p></div><button onClick={()=>{setCoachQuestion(opening.name+' için planım ne olmalı?');setCoachAnswer(opening.name+': '+opening.idea+' Beyaz planı: '+opening.plan+' Siyah planı: '+opening.blackPlan);setTab('coach');}}>Sor</button></div>}
     </div>
    </div>
   </section>}
-  {tab==='coach'&&<section className="study-content">
+  {tab==='coach'&&studySettings.coachEnabled&&<section className="study-content">
    <div className="study-section-heading"><div><p className="eyebrow">KİŞİSEL ÇALIŞMA REHBERİ</p><h2>Satranç eğitmenin</h2><p>Seviyene ve hedeflerine göre yerel çalışma planı ve konu açıklamaları.</p></div><span className="study-count">Çevrimdışı çalışır</span></div>
    <div className="study-coach-layout">
     <div className="study-coach-card"><div className="study-coach-avatar">♞</div><div><span className="study-level-tag">CHECKMATE COACH</span><h3>Bugün ne geliştirmek istiyorsun?</h3><p>Bu eğitmen, uygulamanın kendi ders ve açılış içeriğinden rehberlik üretir. Harici bir yapay zekâ servisine oyun verisi göndermez.</p></div>
