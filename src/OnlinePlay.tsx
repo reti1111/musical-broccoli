@@ -1,0 +1,172 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Chess, type Square } from 'chess.js';
+import type { Session } from '@supabase/supabase-js';
+import { supabase } from './supabase';
+import './online.css';
+
+type Profile = { id: string; username: string; display_name: string; rating_bullet: number; rating_blitz: number; rating_rapid: number; rating_classical: number };
+type GameRow = { id: string; white_player_id: string; black_player_id: string; status: string; current_fen: string; pgn: string | null; result: string | null; termination: string | null; time_control_seconds: number; increment_seconds: number; white_clock_ms: number | null; black_clock_ms: number | null; started_at: string; last_move_at: string | null };
+type QueueResult = { status: 'waiting' | 'matched' | 'already_playing' | 'left'; game_id?: string; color?: string };
+const TIMES = [{label:'1 + 0',seconds:60,increment:0},{label:'3 + 2',seconds:180,increment:2},{label:'5 + 3',seconds:300,increment:3},{label:'10 + 0',seconds:600,increment:0},{label:'15 + 10',seconds:900,increment:10}];
+const PIECES: Record<string,string> = {wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+const files = ['a','b','c','d','e','f','g','h'];
+function formatClock(ms:number){const safe=Math.max(0,ms);return Math.floor(safe/60000)+':'+String(Math.floor(safe/1000)%60).padStart(2,'0');}
+function messageOf(error:unknown){return error instanceof Error?error.message:'İşlem tamamlanamadı. Tekrar dene.';}
+
+export default function OnlinePlay(){
+ const [session,setSession]=useState<Session|null>(null),[profile,setProfile]=useState<Profile|null>(null);
+ const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[username,setUsername]=useState('');
+ const [authMode,setAuthMode]=useState<'signin'|'signup'>('signup'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [timeIndex,setTimeIndex]=useState(1),[rated,setRated]=useState(true),[queueState,setQueueState]=useState<'idle'|'waiting'|'matched'>('idle');
+ const [gameRow,setGameRow]=useState<GameRow|null>(null),[selected,setSelected]=useState<Square|null>(null),[targets,setTargets]=useState<Square[]>([]);
+ const [now,setNow]=useState(Date.now()),[flipping,setFlipping]=useState(false);
+
+ const refreshProfile=useCallback(async(userId:string)=>{
+   const {data,error:profileError}=await supabase.from('profiles').select('*').eq('id',userId).maybeSingle();
+   if(profileError)throw profileError;
+   if(!data)throw new Error('Oyuncu profili henüz oluşmadı. Biraz bekleyip yeniden giriş yap.');
+   setProfile(data as Profile);
+ },[]);
+ const refreshGame=useCallback(async(gameId:string)=>{
+   const {data,error:gameError}=await supabase.from('games').select('*').eq('id',gameId).maybeSingle();
+   if(gameError)throw gameError;
+   if(data)setGameRow(data as GameRow);
+ },[]);
+ useEffect(()=>{
+   let alive=true;
+   void supabase.auth.getSession().then(async({data})=>{
+     if(!alive)return;setSession(data.session);
+     if(data.session){try{await refreshProfile(data.session.user.id);}catch(e){setError(messageOf(e));}}
+   });
+   const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{
+     setSession(next);
+     if(!next){setProfile(null);setGameRow(null);setQueueState('idle');}
+     else window.setTimeout(()=>{void refreshProfile(next.user.id).catch(e=>setError(messageOf(e)));},0);
+   });
+   return()=>{alive=false;subscription.unsubscribe();};
+ },[refreshProfile]);
+ useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),250);return()=>window.clearInterval(timer);},[]);
+
+ const chess=useMemo(()=>{try{return new Chess(gameRow?.current_fen);}catch{return new Chess();}},[gameRow?.current_fen]);
+ const myColor=gameRow&&session?(gameRow.white_player_id===session.user.id?'w':'b'):null;
+ const myTurn=!!gameRow&&!!myColor&&chess.turn()===myColor&&gameRow.status==='in_progress';
+ const whiteClock=gameRow?Math.max(0,(gameRow.white_clock_ms??gameRow.time_control_seconds*1000)-(chess.turn()==='w'&&gameRow.status==='in_progress'?now-new Date(gameRow.last_move_at??gameRow.started_at).getTime():0)):0;
+ const blackClock=gameRow?Math.max(0,(gameRow.black_clock_ms??gameRow.time_control_seconds*1000)-(chess.turn()==='b'&&gameRow.status==='in_progress'?now-new Date(gameRow.last_move_at??gameRow.started_at).getTime():0)):0;
+
+ useEffect(()=>{
+   if(!gameRow?.id)return;
+   const channel=supabase.channel('veyra-game-'+gameRow.id).on('postgres_changes',{event:'*',schema:'public',table:'games',filter:'id=eq.'+gameRow.id},payload=>{
+     if(payload.new && 'id' in payload.new)setGameRow(payload.new as GameRow);
+   }).subscribe();
+   return()=>{void supabase.removeChannel(channel);};
+ },[gameRow?.id]);
+
+ useEffect(()=>{
+   if(queueState!=='waiting'||!session)return;
+   let active=true;
+   const check=async()=>{
+     const {data,error:lookupError}=await supabase.from('games').select('*').or('white_player_id.eq.'+session.user.id+',black_player_id.eq.'+session.user.id).eq('status','in_progress').limit(1).maybeSingle();
+     if(!active)return;
+     if(lookupError){setError(lookupError.message);return;}
+     if(data){setGameRow(data as GameRow);setQueueState('matched');setNotice('Rakibin bulundu. İyi oyunlar!');}
+   };
+   void check();
+   const timer=window.setInterval(()=>void check(),2500);
+   return()=>{active=false;window.clearInterval(timer);};
+ },[queueState,session]);
+
+ async function submitAuth(event:React.FormEvent){
+   event.preventDefault();setBusy(true);setError('');setNotice('');
+   try{
+     if(authMode==='signup'){
+       if(username.trim().length<3)throw new Error('Kullanıcı adı en az 3 karakter olmalı.');
+       const {data,error:signUpError}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{username:username.trim(),display_name:username.trim()}}});
+       if(signUpError)throw signUpError;
+       if(!data.session)setNotice('Hesap oluşturma isteği gönderildi. E-posta doğrulaması gerekiyorsa gelen kutunu kontrol et; sonra giriş yap.');
+       else setNotice('Veyra hesabın oluşturuldu. Çevrim içi oyuna hazırsın!');
+     }else{
+       const {error:signInError}=await supabase.auth.signInWithPassword({email:email.trim(),password});
+       if(signInError)throw signInError;
+       setNotice('Giriş başarılı. İyi oyunlar!');
+     }
+   }catch(e){setError(messageOf(e));}finally{setBusy(false);}
+ }
+ async function joinQueue(){
+   if(!session||!profile)return;
+   setBusy(true);setError('');setNotice('');
+   try{
+     const selectedTime=TIMES[timeIndex];
+     const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'join_queue',time_control_seconds:selectedTime.seconds,increment_seconds:selectedTime.increment,rated}});
+     if(invokeError)throw invokeError;
+     const result=data as QueueResult;
+     if(result.status==='matched'||result.status==='already_playing'){
+       if(!result.game_id)throw new Error('Sunucu maç kimliği döndürmedi.');
+       await refreshGame(result.game_id);setQueueState('matched');setNotice('Rakibin bulundu. Maç başladı!');
+     }else{setQueueState('waiting');setNotice('Rakip aranıyor. Bu ekranı açık tut; eşleşme otomatik kontrol ediliyor.');}
+   }catch(e){setError(messageOf(e));}finally{setBusy(false);}
+ }
+ async function leaveQueue(){
+   if(!session)return;
+   setBusy(true);
+   try{const {error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'leave_queue'}});if(invokeError)throw invokeError;setQueueState('idle');setNotice('Eşleştirme kuyruğundan ayrıldın.');}
+   catch(e){setError(messageOf(e));}finally{setBusy(false);}
+ }
+ async function playMove(from:Square,to:Square){
+   if(!gameRow||!myTurn)return;
+   const trial=new Chess(gameRow.current_fen);
+   let move;
+   try{move=trial.move({from,to,promotion:'q'});}catch{return;}
+   if(!move)return;
+   setSelected(null);setTargets([]);setBusy(true);setError('');
+   try{
+     const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'submit_move',game_id:gameRow.id,uci:move.from+move.to+(move.promotion??'')}});
+     if(invokeError)throw invokeError;
+     await refreshGame(gameRow.id);
+   }catch(e){setError(messageOf(e));await refreshGame(gameRow.id).catch(()=>undefined);}finally{setBusy(false);}
+ }
+ function clickSquare(square:Square){
+   if(!myTurn||busy)return;
+   const piece=chess.get(square);
+   if(selected&&targets.includes(square)){void playMove(selected,square);return;}
+   if(piece&&piece.color===myColor){setSelected(square);setTargets(chess.moves({square,verbose:true}).map(m=>m.to));}
+   else{setSelected(null);setTargets([]);}
+ }
+ async function signOut(){await leaveQueue().catch(()=>undefined);await supabase.auth.signOut();setNotice('Veyra hesabından çıkış yapıldı.');}
+ const boardSquares=files.flatMap(file=>Array.from({length:8},(_,i)=>file+(i+1) as Square));
+ const orderedSquares=flipping?boardSquares.slice().reverse():boardSquares.slice().reverse();
+ const opponentId=gameRow&&session?(gameRow.white_player_id===session.user.id?gameRow.black_player_id:gameRow.white_player_id):'';
+ const statusLabel=gameRow?.status==='completed'?(gameRow.result==='1/2-1/2'?'Berabere':gameRow.result==='1-0'?'Beyaz kazandı':'Siyah kazandı'):gameRow?.status==='aborted'?'Oyun iptal edildi':myTurn?'Hamle sende':'Rakibin hamlesi';
+
+ return <main className="online-shell">
+  <header className="online-header"><div><p className="online-kicker">VEYRA CHESS · REALTIME ARENA</p><h1>Çevrim içi satranç</h1><p>Yerel oyunların ve bot maçların hesap gerektirmez. Hesap yalnızca çevrim içi maçlar için kullanılır.</p></div><span className="online-mark">♞</span></header>
+  {error&&<div className="online-alert error" role="alert">{error}</div>}
+  {notice&&<div className="online-alert" role="status">{notice}</div>}
+  {!session?<section className="online-auth-card">
+   <div className="online-card-heading"><span>◎</span><div><h2>{authMode==='signup'?'Veyra hesabı oluştur':'Hesabına giriş yap'}</h2><p>Çevrim içi rakip bulmak ve maçlarını bulutta saklamak için.</p></div></div>
+   <form onSubmit={submitAuth} className="online-form">
+    {authMode==='signup'&&<label>Oyuncu adı<input value={username} onChange={e=>setUsername(e.target.value)} minLength={3} maxLength={24} autoComplete="nickname" required placeholder="Örn. VeyraKnight"/></label>}
+    <label>E-posta<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required placeholder="ornek@email.com"/></label>
+    <label>Parola<input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} autoComplete={authMode==='signup'?'new-password':'current-password'} required placeholder="En az 8 karakter"/></label>
+    <button className="online-primary" disabled={busy}>{busy?'İşleniyor…':authMode==='signup'?'Hesap oluştur':'Giriş yap'}</button>
+   </form>
+   <button className="online-text-button" onClick={()=>{setAuthMode(v=>v==='signup'?'signin':'signup');setError('');setNotice('');}}>{authMode==='signup'?'Zaten hesabın var mı? Giriş yap':'Hesabın yok mu? Kayıt ol'}</button>
+   <p className="online-footnote">Bu hesap VEYRA CHESS içindir; Chess.com veya Lichess hesabınla aynı değildir. Parolanı başka yerde kullandığın parolayla aynı seçme.</p>
+  </section>:<section className="online-content">
+   <div className="online-profile-bar"><div><small>VEYRA OYUNCUSU</small><b>{profile?.display_name??session.user.email}</b><span>@{profile?.username??'yükleniyor'}</span></div><button className="online-text-button" onClick={()=>void signOut()}>Çıkış yap</button></div>
+   {!gameRow||gameRow.status!=='in_progress'?<div className="online-match-card">
+    <div><p className="online-kicker">HIZLI EŞLEŞTİRME</p><h2>Rakibini bul</h2><p>Benzer süre kontrolü ve puan aralığıyla otomatik eşleş.</p></div>
+    <label>Süre kontrolü<select value={timeIndex} onChange={e=>setTimeIndex(Number(e.target.value))} disabled={queueState==='waiting'}>{TIMES.map((t,i)=><option key={t.label} value={i}>{t.label}</option>)}</select></label>
+    <label className="online-toggle"><input type="checkbox" checked={rated} onChange={e=>setRated(e.target.checked)} disabled={queueState==='waiting'}/> Dereceli maç</label>
+    {queueState==='waiting'?<button className="online-secondary" onClick={()=>void leaveQueue()} disabled={busy}>Kuyruktan ayrıl</button>:<button className="online-primary" onClick={()=>void joinQueue()} disabled={busy||!profile}>{busy?'Bağlanıyor…':'Rakip ara'}</button>}
+   </div>:<div className="online-game-card">
+    <div className="online-game-top"><div><p className="online-kicker">CANLI MAÇ</p><h2>{statusLabel}</h2><small>{TIMES.find(t=>t.seconds===gameRow.time_control_seconds)?.label??gameRow.time_control_seconds+' sn'} · {gameRow.rated?'Dereceli':'Derecesiz'}</small></div><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');}}>Maç panelini kapat</button></div>
+    <div className="online-board-layout"><div className="online-board-column">
+      <div className="online-player"><span>Rakip · {opponentId.slice(0,8)}</span><b className={chess.turn()==='b'?'clock-active':''}>{formatClock(blackClock)}</b></div>
+      <div className="online-board">{orderedSquares.map(square=>{const piece=chess.get(square);const isLight=(files.indexOf(square[0])+Number(square[1]))%2===1;return <button key={square} className={'online-square '+(isLight?'light':'dark')+(selected===square?' selected':'')+(targets.includes(square)?' target':'')} onClick={()=>clickSquare(square)} aria-label={square}>{piece&&<span className={piece.color==='w'?'white-piece':'black-piece'}>{PIECES[piece.color+piece.type]}</span>}</button>;})}</div>
+      <div className="online-player"><span>{profile?.display_name??'Sen'} · {myColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()==='w'?'clock-active':''}>{formatClock(whiteClock)}</b></div>
+    </div><aside className="online-game-info"><div><small>OYUN DURUMU</small><b>{statusLabel}</b></div><div><small>HAMLE SAYISI</small><b>{chess.history().length}</b></div><div><small>SON HAMLE</small><b>{chess.history().slice(-1)[0]??'—'}</b></div><button className="online-secondary" onClick={()=>setFlipping(v=>!v)}>Tahtayı çevir</button></aside></div>
+    <p className="online-footnote">Hamleler sunucuda chess.js ile doğrulanır. Tarayıcı bağlantısı kesilirse aynı hesaptan tekrar açıp aktif maçı yeniden yükleyebilirsin.</p>
+   </div>}
+  </section>}
+ </main>;
+}
