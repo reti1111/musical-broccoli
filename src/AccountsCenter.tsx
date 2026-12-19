@@ -276,18 +276,20 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
       setChessProfile(profile);
       setChessStats(stats);
       const previous = readLinks().chesscom;
+      const sameProfile = previous?.username.toLowerCase() === profile.username.toLowerCase();
+      const linkedAt = sameProfile ? previous?.linkedAt ?? new Date().toISOString() : new Date().toISOString();
       const record = {
         username: profile.username,
         name: profile.name,
-        originalName: previous?.originalName ?? profile.name,
+        originalName: sameProfile ? previous?.originalName ?? profile.name : profile.name,
         title: profile.title,
-        verified: previous?.verified ?? false,
-        ...(previous?.verifiedAt ? { verifiedAt: previous.verifiedAt } : {}),
-        linkedAt: previous?.linkedAt ?? new Date().toISOString(),
+        verified: sameProfile ? previous?.verified ?? false : false,
+        ...(sameProfile && previous?.verifiedAt ? { verifiedAt: previous.verifiedAt } : {}),
+        linkedAt,
       };
       setLinks(updateLinks(current => ({ ...current, chesscom: record })));
       setChessUsername(profile.username);
-      if (previous && previous.username.toLowerCase() !== profile.username.toLowerCase()) {
+      if (!sameProfile) {
         setChallenge('');
         localStorage.removeItem(CHALLENGE_KEY);
       }
