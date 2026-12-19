@@ -1,3 +1,11 @@
+## 0.23.4 — Archive search and portability
+
+- Add search across archived game result, date and PGN move text.
+- Add result and game-mode filters with a one-click reset.
+- Add individual PGN downloads and a combined PGN archive export for the latest 20 local games.
+- Refine navigation labels to use clearer product language: Study Guide, Analysis Desk and Game Archive.
+- Keep online broadcast, matchmaking and server features out of the client until a real service is implemented.
+
 ## 0.23.3 — Comprehensive settings control centre
 
 - Rebuild Settings Center with ten searchable categories: general, board, game, sound, engine/analysis, coach, accessibility, shortcuts, privacy/data and diagnostics.
