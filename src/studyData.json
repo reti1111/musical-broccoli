@@ -540,6 +540,28 @@
       "plan": "Nbd2, Re1 ve e4 ile merkez kur; sonra f4 fikrini değerlendir.",
       "blackPlan": "Merkezde ...c5 veya ...d4 ile alan kazan; gelişimini tamamla.",
       "mistake": "Merkez kurulmadan otomatik f4 saldırısına başlamak."
+    },
+    {
+      "id": "vienna",
+      "eco": "C25",
+      "name": "Viyana Açılışı",
+      "side": "Beyaz",
+      "level": "Başlangıç",
+      "moves": [
+        "e4",
+        "e5",
+        "Nc3",
+        "Nc6",
+        "f4",
+        "exf4",
+        "Nf3",
+        "g5",
+        "d4"
+      ],
+      "idea": "Merkezde alan ve aktif gelişim karşılığında keskin oyun.",
+      "plan": "Nf3 ve d4 ile merkezi aç; gelişim hızını ve şah güvenliğini kontrol et.",
+      "blackPlan": "Piyon üstünlüğünü korurken gelişimini tamamla; şah güvenliğini ihmal etme.",
+      "mistake": "Gambit piyonunu korumak uğruna gelişimi durdurmak."
     }
   ],
   "tracks": [
