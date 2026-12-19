@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import PlatformBridge from './PlatformBridge';
 
 type LichessAccount = { id: string; username: string; title?: string; perfs?: Record<string, { rating?: number; games?: number }> };
 type ChessComProfile = { username: string; name?: string; title?: string; avatar?: string; url?: string; followers?: number };
@@ -226,7 +227,7 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
   function choosePrimary(provider: 'lichess' | 'chesscom') {
     const updated = updateLinks(current => ({ ...current, primary: provider }));
     setLinks(updated);
-    setNotice((provider === 'lichess' ? 'Lichess' : 'Chess.com') + ' CHECKMATE ARENA ana hesabın olarak ayarlandı.');
+    setNotice((provider === 'lichess' ? 'Lichess' : 'Chess.com') + ' VEYRA ana hesabın olarak ayarlandı.');
   }
 
   function createChessChallenge() {
@@ -413,15 +414,16 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
     {error && <div className="account-error" role="alert">{error}</div>}
     <div className="account-notice" role="status">{notice}</div>
     {(links.lichess || links.chesscom) && <section className="account-primary-card">
-      <div><p className="eyebrow">CHECKMATE ARENA KİMLİĞİ</p><h2>Ana hesabın</h2><p>Bu seçim yalnızca bu cihazdaki CHECKMATE ARENA profil görünümünü belirler. Lichess ve Chess.com hesaplarını birleştirmez veya oyunlarını senkronize etmez.</p></div>
+      <div><p className="eyebrow">VEYRA PLAYER IDENTITY</p><h2>Ana hesabın</h2><p>Bağlı ve doğrulanmış platformlardan hangisinin Veyra profilinde ana kimliğin olacağını seç. Bu tercih Veyra içindeki profil önceliğini belirler; dış platform hesaplarını birleştirmez.</p></div>
       {primaryProvider ? <div className="account-primary-current"><span className="account-primary-symbol">{primaryProvider === 'lichess' ? '♞' : '♟'}</span><div><small>ŞU ANKİ ANA HESAP</small><b>@{primaryUsername}</b><strong>{primaryProvider === 'lichess' ? 'Lichess · OAuth doğrulandı' : 'Chess.com · Sahiplik doğrulandı'}</strong></div></div> : <p className="account-primary-warning">Ana hesap seçmek için önce Lichess’i OAuth ile bağla veya Chess.com sahipliğini doğrula.</p>}
       {links.lichess && chessVerified ? <div className="account-primary-options"><label htmlFor="primary-account-select">Ana hesap sağlayıcısı</label><select id="primary-account-select" value={primaryProvider ?? 'lichess'} onChange={event => choosePrimary(event.target.value as 'lichess' | 'chesscom')}><option value="lichess">Lichess · @{links.lichess.username}</option><option value="chesscom">Chess.com · @{links.chesscom?.username}</option></select></div> : links.lichess && links.chesscom && !chessVerified ? <p className="account-primary-hint">İki profil de eklendi. Chess.com sahipliği doğrulanınca ana hesap seçimi açılacak.</p> : null}
     </section>}
+    {primaryProvider && primaryUsername && <PlatformBridge provider={primaryProvider} username={primaryUsername} />}
     <section className="account-explainer">
       <h2>Bağlantıların sınırları</h2>
       <div><b>Lichess</b><p>OAuth ile kimlik doğrulanır. Bu sürüm hesabı tanır ve performans özetini okur; canlı oyunlara hamle göndermez.</p></div>
       <div><b>Chess.com</b><p>PubAPI salt okunurdur. Profil ve istatistik sunar; platform adına işlem yapma izni vermez. Sahiplik doğrulaması, profil koduyla isteğe bağlı olarak yapılır. PubAPI önbelleği nedeniyle doğrulama kodunun görünmesi 12 saate kadar gecikebilir.</p></div>
-      <small>Bağlantı kayıtları bu cihazda saklanır; CHECKMATE ARENA için ayrı bir kullanıcı hesabı veya bulut senkronizasyonu henüz yoktur. Chess.com ile resmî ortaklık veya bağlılık bulunmaz.</small>
+      <small>Bağlantı kayıtları bu cihazda saklanır; Veyra bulut hesabı ve cihazlar arası senkronizasyon henüz etkin değildir. Chess.com ile resmî ortaklık veya bağlılık bulunmaz.</small>
     </section>
     <footer className="study-footer"><span>CHECKMATE ARENA · HESAPLAR</span><span>Verilerin ve izinlerin kontrolü sende.</span></footer>
   </main>;
