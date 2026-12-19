@@ -1,6 +1,0 @@
-node_modules
-dist
-.DS_Store
-*.local
-# Generated Stockfish engine assets (copied from npm during build)
-public/stockfish/

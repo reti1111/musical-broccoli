@@ -4,9 +4,17 @@ import App from './App';
 import './style.css';
 import './redesign.css';
 
+// Resolve the worker and its scope from Vite's configured base path.
+// This supports both root hosting and deployments under a project sub-path.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((error) => {
+    const appBase = new URL(import.meta.env.BASE_URL, window.location.href);
+    const serviceWorkerUrl = new URL('sw.js', appBase);
+
+    navigator.serviceWorker.register(serviceWorkerUrl, {
+      scope: appBase.pathname,
+      updateViaCache: 'none',
+    }).catch((error) => {
       console.warn('Offline support could not be enabled:', error);
     });
   });
