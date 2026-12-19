@@ -3,12 +3,12 @@ import { Chess } from 'chess.js';
 import studyData from './studyData.json';
 type OpeningRecord={id:string;eco:string;name:string;moves:string[]};
 const OPENING_RECORDS=studyData.openings as OpeningRecord[];
-type ArchiveEntry={id:number;pgn:string;result:string;date:string;moves:number;outcome?:'win'|'loss'|'draw';mode?:'computer'|'local';color?:'w'|'b';flagged?:'w'|'b'};
+type ArchiveEntry={id:number;pgn:string;result:string;date:string;moves:number;outcome?:'win'|'loss'|'draw';mode?:'computer'|'local'|'external';color?:'w'|'b';flagged?:'w'|'b';provider?:'lichess'|'chesscom';externalKey?:string};
 
 export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry[];onOpenGame:(pgn:string,flagged?:'w'|'b')=>void}){
  const [query,setQuery]=useState('');
  const [resultFilter,setResultFilter]=useState<'all'|'win'|'loss'|'draw'>('all');
- const [modeFilter,setModeFilter]=useState<'all'|'computer'|'local'>('all');
+ const [modeFilter,setModeFilter]=useState<'all'|'computer'|'local'|'external'>('all');
  const wins=archive.filter(item=>item.outcome==='win').length;
  const losses=archive.filter(item=>item.outcome==='loss').length;
  const draws=archive.filter(item=>item.outcome==='draw').length;
@@ -33,7 +33,7 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
  });
  const topOpenings=[...openingStats.values()].sort((a,b)=>b.games-a.games).slice(0,5);
  const filtered=archive.filter(item=>{
-  const haystack=[item.result,item.date,item.pgn,item.mode==='computer'?'bilgisayar':'yerel'].join(' ').toLocaleLowerCase('tr-TR');
+  const haystack=[item.result,item.date,item.pgn,item.mode==='computer'?'bilgisayar':item.mode==='external'?(item.provider==='lichess'?'lichess':'chess.com'):'yerel'].join(' ').toLocaleLowerCase('tr-TR');
   return (!query.trim()||haystack.includes(query.trim().toLocaleLowerCase('tr-TR')))
    &&(resultFilter==='all'||item.outcome===resultFilter)
    &&(modeFilter==='all'||item.mode===modeFilter);
@@ -50,7 +50,7 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
   <section className="study-hero"><div><p className="eyebrow">PERFORMANSIN VE GEÇMİŞİN</p><h1>Oyun <em>defterin.</em></h1><p>Tamamlanan maçlarını ara, filtrele, yeniden incele veya PGN olarak dışa aktar.</p></div><div className="account-shield" aria-hidden="true">◷</div></section>
   <div className="records-metrics">
    <div><small>TAMAMLANAN OYUN</small><b>{played}</b><span>Bu cihazdaki kayıtlar</span></div>
-   <div><small>GALİBİYET</small><b>{wins}</b><span>Bilgisayara karşı kayıtlı kazanımlar</span></div>
+   <div><small>GALİBİYET</small><b>{wins}</b><span>Kayıtlı kazanımlar</span></div>
    <div><small>MAĞLUBİYET</small><b>{losses}</b><span>Kayıtlı kayıplar</span></div>
    <div><small>BERABERLİK</small><b>{draws}</b><span>Kayıtlı beraberlikler</span></div>
    <div><small>GALİBİYET ORANI</small><b>{wins+losses?winRate+'%':'—'}</b><span>Beraberlikler hariç</span></div>
@@ -66,17 +66,17 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
    <div className="records-filters">
     <input aria-label="Arşivde ara" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Rakip, tarih veya hamlelerde ara…"/>
     <select aria-label="Sonuca göre filtrele" value={resultFilter} onChange={event=>setResultFilter(event.target.value as typeof resultFilter)}><option value="all">Tüm sonuçlar</option><option value="win">Galibiyet</option><option value="loss">Mağlubiyet</option><option value="draw">Beraberlik</option></select>
-    <select aria-label="Oyun türüne göre filtrele" value={modeFilter} onChange={event=>setModeFilter(event.target.value as typeof modeFilter)}><option value="all">Tüm oyun türleri</option><option value="computer">Bilgisayara karşı</option><option value="local">Yerel oyun</option></select>
+    <select aria-label="Oyun türüne göre filtrele" value={modeFilter} onChange={event=>setModeFilter(event.target.value as typeof modeFilter)}><option value="all">Tüm oyun türleri</option><option value="computer">Bilgisayara karşı</option><option value="local">Yerel oyun</option><option value="external">Dış platform</option></select>
     {(query||resultFilter!=='all'||modeFilter!=='all')&&<button className="records-clear-filters" onClick={()=>{setQuery('');setResultFilter('all');setModeFilter('all');}}>Filtreleri temizle</button>}
    </div>
    {filtered.length?<div className="records-list">{filtered.map(item=><article className="records-item" key={item.id}>
      <div className={'records-result '+(item.outcome||'local')}>{item.outcome==='win'?'KAZANÇ':item.outcome==='loss'?'KAYIP':item.outcome==='draw'?'BERABERE':'OYUN'}</div>
-     <div className="records-item-main"><b>{item.result}</b><small>{item.date} · {Math.ceil(item.moves/2)} hamle · {item.mode==='computer'?'Bilgisayara karşı':'Yerel oyun'}</small></div>
+     <div className="records-item-main"><b>{item.result}</b><small>{item.date} · {Math.ceil(item.moves/2)} hamle · {item.mode==='computer'?'Bilgisayara karşı':item.mode==='external'?(item.provider==='lichess'?'Lichess':'Chess.com')+' · Dış platform':'Yerel oyun'}</small></div>
      <button onClick={()=>onOpenGame(item.pgn,item.flagged)}>Oyunu incele →</button>
      <button className="records-export-one" aria-label="Bu oyunu PGN indir" title="PGN indir" onClick={()=>exportOne(item)}>↓ PGN</button>
    </article>)}</div>:<div className="records-empty"><span>♙</span><b>{archive.length?'Filtrelerle eşleşen oyun bulunamadı.':'Henüz kayıtlı maçın yok.'}</b><p>{archive.length?'Arama kelimesini veya filtreleri değiştir.':'Bir oyun tamamladığında buraya eklenir. Arşiv bu cihazda tutulur.'}</p></div>}
   </section>
-  <div className="records-footnote">Bu istatistikler yalnızca bu tarayıcıdaki en son 20 tamamlanmış oyuna dayanır. Arşiv PGN dışa aktarımı taşınabilir bir yedek sağlar; çevrimiçi maçlar veya Lichess / Chess.com oyunları bu sürümde otomatik içe aktarılmaz.</div>
+  <div className="records-footnote">Bu istatistikler yalnızca bu tarayıcıdaki en son 20 tamamlanmış oyuna dayanır. Arşiv bu cihazda tutulur. Lichess ve Chess.com oyunlarını Hesaplar sayfasından içe aktarabilirsin; bulut eşitleme henüz etkin değildir.</div>
   <footer className="study-footer"><span>ARENA · OYUN ARŞİVİ</span><span>Her maç yeni bir ders.</span></footer>
  </main>;
 }
