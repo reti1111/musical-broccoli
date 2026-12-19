@@ -1,6 +1,6 @@
 # VEYRA CHESS
 
-**Current version: 0.23.6**
+**Current version: 0.24.0**
 
 VEYRA CHESS is a responsive chess web app built with React, TypeScript, Vite, chess.js and chessops. Standard games, variant games, computer play and analysis run locally in the browser. No account is required for local use.
 
@@ -57,10 +57,11 @@ VEYRA CHESS is a responsive chess web app built with React, TypeScript, Vite, ch
 - Chess.com account ownership can be checked with a one-time code in the public profile name field; the pending code is saved for up to 24 hours and tied to the exact linked username so a page refresh does not lose the verification flow.
 - The verification screen distinguishes a public profile from verified ownership, explains the PubAPI cache delay (up to 12 hours), and clears the pending challenge after success or unlinking.
 - When both Lichess and Chess.com ownership are verified, choose either provider as the VEYRA CHESS primary identity. The choice is stored locally and does not merge external accounts or sync games.
-- The Veyra Platform Bridge uses the selected primary provider to retrieve up to eight recent public games from the Lichess game export API or Chess.com PubAPI archives. Games can be opened on the source platform or copied as PGN for import into Veyra Analysis. Chess.com requests use a JSONP fallback where browser CORS blocks normal JSON requests.
-- The primary-account selector appears when both providers are connected and Chess.com ownership is verified. The selected provider becomes the source for the Platform Bridge; it does not replace Veyra's own future player identity.
+- The primary-account selector appears when both providers are connected and Chess.com ownership is verified. It controls Veyra's local profile priority; it does not merge the external accounts.
+- Veyra Platform Bridge automatically checks both linked Lichess and ownership-verified Chess.com archives when the Accounts screen is opened, then rechecks at 12-hour intervals while that screen is open. Requests are sequential and limited to 50 recent PGN games per provider per sync.
+- Imported games are saved into the local Veyra archive, tagged with their source provider, and deduplicated by the external game ID. The archive remains on this browser/device; this is not cloud synchronization.
+- Chess.com requests use a JSONP fallback where browser CORS blocks normal JSON requests. Lichess requests respect sequential access and report rate-limit errors for retry.
 - No Chess.com password, Lichess password, or Chess.com session is requested. A public Chess.com profile lookup alone is not treated as proof of ownership.
-- External account metadata is stored locally in this browser. The bridge reads public game archives on demand; it does not yet create a VEYRA CHESS cloud account, automatically import games into the archive, synchronize ratings, or enable online matchmaking on those platforms.
 
 ## Computer opponents and strength labels
 
@@ -72,7 +73,7 @@ The 50 bot profiles are presets that configure the same Stockfish Lite engine wi
 - The full-game review report uses a separate, deliberately fast local search engine. Its centipawn loss estimates and labels are approximate; use the dedicated Stockfish analysis board for deeper position analysis.
 - Variant modes are local two-player games in this release; Stockfish bot play is for standard chess.
 - The Lite Stockfish build is single-threaded. Search depth and elapsed time depend on the device.
-- Local games and archives are stored in the browser on the current device. There is no VEYRA CHESS cloud account, cloud sync or online matchmaking in this client-only release. Linked Lichess and Chess.com profiles are read-only integrations, with the Lichess identity authorized separately.
+- Local games and imported external archives are stored in the browser on the current device. There is no VEYRA CHESS cloud account, cross-device sync or Veyra online matchmaking in this client-only release. Chess.com PubAPI is read-only; the bridge cannot submit moves to Chess.com. Lichess offers separate Board API capabilities, but those require appropriate OAuth scopes, a secure server-side integration and strict fair-play compliance; no engine assistance is integrated into external Lichess games.
 
 ## Publish VEYRA CHESS as a website
 
@@ -134,3 +135,14 @@ The verified workstreams, release gates, external-service prerequisites, and ASH
 ## Detailed product review
 
 See [docs/PRODUCT_GAP_AUDIT_0.21.md](docs/PRODUCT_GAP_AUDIT_0.21.md) for the current feature inventory, verified gaps, optimization priorities, release acceptance criteria and the research references used for comparison.
+
+
+### Automatic external archive sync (0.24.0)
+- Sync both connected providers independently; Chess.com is included only after profile ownership verification.
+- Automatically check on entry to the Accounts page, retry when the page becomes visible, and recheck every 12 hours while the page remains open.
+- Store per-account sync timestamps locally and deduplicate imported games by provider plus external game ID.
+- Import up to 50 recent PGNs per provider in a sequential request flow; users can still trigger a manual sync.
+- Automatic checks do not run while the browser is closed and do not provide cloud backup.
+
+### Online play — infrastructure prerequisite
+Real-time Veyra matches need a backend for identity, matchmaking, server-authoritative legal moves, clocks, reconnection and abuse controls. GitHub Pages is static hosting and cannot provide that server. Chess.com PubAPI does not permit submitting moves, so a Veyra match cannot directly use Chess.com players or games. The Lichess Board API is a separate integration with its own authorization and fair-play restrictions. Online matchmaking is not advertised as available until the backend is configured and tested with two independent browsers.
