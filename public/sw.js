@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'checkmate-arena-';
-const CACHE_NAME = 'checkmate-arena-shell-v0.20.0';
+const CACHE_NAME = 'checkmate-arena-shell-v0.21.0';
 const APP_BASE = new URL('.', self.registration.scope);
 const INDEX_URL = new URL('index.html', APP_BASE).href;
 const APP_SHELL = ['', 'index.html', 'manifest.webmanifest', 'chess-icon.svg']

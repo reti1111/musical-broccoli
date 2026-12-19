@@ -1,6 +1,6 @@
 # CHECKMATE ARENA
 
-**Current version: 0.20.0**
+**Current version: 0.21.0**
 
 CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite, chess.js and chessops. Standard games, variant games, computer play and analysis run locally in the browser. No account is required for local use.
 
@@ -30,6 +30,14 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Installable PWA with an offline app shell after the first successful online visit.
 - The service worker follows Vite's configured base path and only removes older CHECKMATE ARENA caches; unrelated origin caches are left untouched.
 
+### Reliability and regression checks
+- Clock-fall results are saved in the local archive and retain their finished state when replayed.
+- Computer-game undo reverses the last complete human/bot turn.
+- Variant pawn promotion offers queen, rook, bishop and knight.
+- Analysis workers have cancellation, error handling and bounded timeouts.
+- The automated core-rules suite runs with `npm test`; GitHub Actions runs it before the production build.
+- Destructive game changes request confirmation when an unfinished game contains moves.
+
 ## Computer opponents and strength labels
 
 The 50 bot profiles are presets that configure the same Stockfish Lite engine with different Skill Level and search-time settings. Their displayed rating bands are approximate difficulty labels, not measured Elo ratings and not separate trained chess personalities. The engine validates moves; the app checks the returned UCI move with chess.js before applying it.
@@ -51,6 +59,12 @@ npm install
 npm run dev
 ~~~
 
+Run the chess-rule regression suite with:
+
+~~~bash
+npm test
+~~~
+
 Create a production build:
 
 ~~~bash
@@ -66,3 +80,8 @@ The bundled Stockfish.js Lite engine and chessops are GPL-licensed components. T
 ## Product scope
 
 Online friend matches, matchmaking, ranked play, clubs and tournaments require a secure backend, server-side move validation, account/session handling and moderation. They are not simulated in this client-only build. The interface is an original chess product and does not use Chess.com's private code, trademarks or proprietary artwork.
+
+
+## Detailed product review
+
+See [docs/PRODUCT_GAP_AUDIT_0.21.md](docs/PRODUCT_GAP_AUDIT_0.21.md) for the current feature inventory, verified gaps, optimization priorities, release acceptance criteria and the research references used for comparison.

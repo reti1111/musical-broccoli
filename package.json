@@ -1,13 +1,14 @@
 {
   "name": "checkmate-arena",
   "private": true,
-  "version": "0.20.0",
+  "version": "0.21.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && node scripts/copy-stockfish.mjs --required && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "postinstall": "node scripts/copy-stockfish.mjs"
+    "postinstall": "node scripts/copy-stockfish.mjs",
+    "test": "node --test scripts/sanity-check.test.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

@@ -9,3 +9,18 @@
 - Version the app-shell cache so updated deployments refresh the offline shell.
 - Bring package and README version metadata into agreement.
 - Correct the documented Stockfish.js Lite release to 19.0.1, which matches the pinned worker size and SHA-256 verification values.
+
+
+## 0.21.0 — Gameplay reliability and regression protection
+
+- Archive games that end on the clock; preserve which side flagged so replaying the archive does not accidentally reopen a finished timed game.
+- Make the game status and archive outcome account for insufficient material on a flag.
+- In computer games, undo the complete player/bot turn so the human can retry the position.
+- Add an explicit underpromotion chooser to variant games (queen, rook, bishop or knight).
+- Stop analysis workers when the position/game is replaced; add startup errors, message errors and timeouts for hints, position analysis and full-game review.
+- Limit position analysis to a bounded search time and reduce repeated UI updates from MultiPV output.
+- Reduce clock state updates from ten times per second to four times per second while calculating elapsed time from timestamps.
+- Ask before replacing an unfinished game with a new game, clock change, imported PGN/FEN, puzzle or archived game.
+- Keep PGN object URLs alive briefly after the download click to avoid premature revocation.
+- Add automated regression checks for core chess.js rules and run them in GitHub Actions before the production build.
+- Add a detailed product gap audit and acceptance criteria for the next milestones.
