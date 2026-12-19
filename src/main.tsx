@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './style.css';
 import './redesign.css';
+import './experience.css';
 
 // Resolve the worker and its scope from Vite's configured base path.
 // This supports both root hosting and deployments under a project sub-path.
@@ -23,5 +24,3 @@ if ('serviceWorker' in navigator) {
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode><App /></React.StrictMode>,
 );
-
-import './experience.css';
