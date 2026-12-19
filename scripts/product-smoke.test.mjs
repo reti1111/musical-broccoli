@@ -55,6 +55,18 @@ test('dual-linked accounts can choose one verified primary identity', () => {
   assert.ok(accounts.includes('Lichess ve Chess.com hesaplarını birleştirmez'));
 });
 
+test('Veyra Platform Bridge reads public game archives for the selected primary account', () => {
+  const accounts = read('src/AccountsCenter.tsx');
+  const bridge = read('src/PlatformBridge.tsx');
+  assert.ok(accounts.includes("import PlatformBridge from './PlatformBridge'"));
+  assert.ok(accounts.includes('<PlatformBridge provider={primaryProvider} username={primaryUsername} />'));
+  assert.ok(bridge.includes('lichess.org/api/games/user/'));
+  assert.ok(bridge.includes('api.chess.com/pub/player/'));
+  assert.ok(bridge.includes('pgnInJson=true'));
+  assert.ok(bridge.includes('PGN kopyala'));
+  assert.ok(bridge.includes('Dış platform puanları Veyra Elo puanı değildir'));
+});
+
 test('settings centre exposes the full control categories and local backup safeguards', () => {
   const settings = read('src/SettingsCenter.tsx');
   const store = read('src/settingsStore.ts');
