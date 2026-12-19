@@ -31,17 +31,42 @@ async function loadLichessGames(username: string): Promise<ImportedGame[]> {
   }).filter(game => game.pgn);
 }
 
+async function chessComJson<T>(url: string): Promise<T> {
+  try {
+    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error(response.status === 429 ? 'Chess.com istek sınırına ulaşıldı. Daha sonra yeniden dene.' : 'Chess.com oyun arşivi alınamadı.');
+    return await response.json() as T;
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    return await new Promise<T>((resolve, reject) => {
+      const callback = '__veyraChessCom_' + Math.random().toString(36).slice(2);
+      const target = new URL(url);
+      target.searchParams.set('callback', callback);
+      const script = document.createElement('script');
+      const globals = window as unknown as Record<string, ((payload: T) => void) | undefined>;
+      const timer = window.setTimeout(() => finish(new Error('Chess.com arşiv isteği zaman aşımına uğradı.')), 12000);
+      const finish = (failure?: Error, payload?: T) => {
+        window.clearTimeout(timer);
+        delete globals[callback];
+        script.remove();
+        if (failure) reject(failure);
+        else resolve(payload as T);
+      };
+      globals[callback] = payload => finish(undefined, payload);
+      script.onerror = () => finish(new Error('Chess.com oyun arşivi şu anda okunamadı.'));
+      script.src = target.toString();
+      document.head.appendChild(script);
+    });
+  }
+}
+
 async function loadChessComGames(username: string): Promise<ImportedGame[]> {
-  const headers = { Accept: 'application/json' };
-  const archivesResponse = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(username)}/games/archives`, { headers });
-  if (!archivesResponse.ok) throw new Error(archivesResponse.status === 429 ? 'Chess.com istek sınırına ulaşıldı. Daha sonra yeniden dene.' : 'Chess.com oyun arşivi alınamadı.');
-  const archiveData = await archivesResponse.json() as { archives?: string[] };
+  const archiveData = await chessComJson<{ archives?: string[] }>(`https://api.chess.com/pub/player/${encodeURIComponent(username)}/games/archives`);
   const latestArchives = (archiveData.archives ?? []).slice(-2).reverse();
   const games: ImportedGame[] = [];
   for (const archiveUrl of latestArchives) {
-    const archiveResponse = await fetch(archiveUrl, { headers });
-    if (!archiveResponse.ok) continue;
-    const archive = await archiveResponse.json() as { games?: Array<{ url?: string; pgn?: string; end_time?: number; time_class?: string; white?: { username?: string; result?: string }; black?: { username?: string; result?: string } }> };
+    let archive: { games?: Array<{ url?: string; pgn?: string; end_time?: number; time_class?: string; white?: { username?: string; result?: string }; black?: { username?: string; result?: string } }> };
+    try { archive = await chessComJson<typeof archive>(archiveUrl); } catch { continue; }
     for (const game of (archive.games ?? []).slice().reverse()) {
       if (!game.pgn) continue;
       const white = game.white?.username ?? 'Beyaz';
