@@ -117,6 +117,10 @@ The bundled Stockfish.js Lite engine and chessops are GPL-licensed components. T
 Online friend matches, matchmaking, ranked play, clubs and tournaments require a secure backend, server-side move validation, account/session handling and moderation. They are not simulated in this client-only build. The interface is an original chess product and does not use Chess.com's private code, trademarks or proprietary artwork.
 
 
+## Next development cycle (0.24)
+
+The verified workstreams, release gates, external-service prerequisites, and ASHINA 8.8.8 archive review are documented in [docs/ROADMAP_0.24.md](docs/ROADMAP_0.24.md). The roadmap distinguishes browser-only work from online-play and cloud features that require a backend.
+
 ## Detailed product review
 
 See [docs/PRODUCT_GAP_AUDIT_0.21.md](docs/PRODUCT_GAP_AUDIT_0.21.md) for the current feature inventory, verified gaps, optimization priorities, release acceptance criteria and the research references used for comparison.
