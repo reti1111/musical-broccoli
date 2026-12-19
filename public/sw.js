@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'checkmate-arena-';
-const CACHE_NAME = 'checkmate-arena-shell-v0.23.0';
+const CACHE_NAME = 'veyra-chess-shell-v0.23.5';
 const APP_BASE = new URL('.', self.registration.scope);
 const INDEX_URL = new URL('index.html', APP_BASE).href;
 const APP_SHELL = ['', 'index.html', 'manifest.webmanifest', 'chess-icon.svg']
@@ -44,7 +44,7 @@ self.addEventListener('fetch', (event) => {
         return response;
       } catch {
         const cachedIndex = await caches.match(INDEX_URL);
-        return cachedIndex || new Response('CHECKMATE ARENA çevrimdışı. Uygulamayı önce çevrimiçiyken açın.', {
+        return cachedIndex || new Response('VEYRA CHESS çevrimdışı. Uygulamayı önce çevrimiçiyken açın.', {
           status: 503,
           headers: { 'Content-Type': 'text/plain; charset=utf-8' },
         });
