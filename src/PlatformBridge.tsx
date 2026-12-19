@@ -24,7 +24,8 @@ async function loadLichessGames(username: string): Promise<ImportedPlatformGame[
     const white = game.players?.white?.user?.name ?? 'Beyaz';
     const black = game.players?.black?.user?.name ?? 'Siyah';
     const userColor = white.toLowerCase() === username.toLowerCase() ? 'w' : black.toLowerCase() === username.toLowerCase() ? 'b' : undefined;
-    const outcome = !game.winner ? (game.status === 'draw' ? 'draw' : undefined) : game.winner === userColor ? 'win' : userColor ? 'loss' : undefined;
+    const winnerColor = game.winner === 'white' ? 'w' : game.winner === 'black' ? 'b' : undefined;
+    const outcome = !winnerColor ? (game.status === 'draw' ? 'draw' : undefined) : userColor ? (winnerColor === userColor ? 'win' : 'loss') : undefined;
     return {
       id: game.id ?? String(index), provider: 'lichess' as const,
       title: `${white} – ${black}`,
