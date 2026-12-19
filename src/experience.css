@@ -320,3 +320,12 @@ html[data-move-input="click"] .piece{cursor:pointer}
  .top-links{overflow-x:auto;max-width:62vw}.top-links a{font-size:9px;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){.study-lesson-card,.study-opening-options>button,.study-tabs button{transition:none}}
+
+
+/* Analysis arrows and evaluation scale */
+.analysis-board-wrap{isolation:isolate}
+.analysis-engine-arrow{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);z-index:4;pointer-events:none;overflow:visible}
+.analysis-engine-arrow line{stroke:#b7ef74;stroke-width:2.8;stroke-linecap:round;opacity:.9;filter:drop-shadow(0 1px 2px #172019)}
+.analysis-eval-bar{display:flex;gap:0}
+.analysis-eval-bar .white-fill{display:block;height:100%;background:linear-gradient(90deg,#f0f1e7,#cbd7bf)}
+.analysis-eval-bar .black-fill{display:block;height:100%;background:linear-gradient(90deg,#4b564e,#1d2821)}
