@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Chess } from 'chess.js';
+
+test('standard starting position uses the canonical FEN', () => {
+  const game = new Chess();
+  assert.equal(
+    game.fen(),
+    'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+  );
+});
+
+test('legal opening moves preserve SAN and turn order', () => {
+  const game = new Chess();
+  for (const san of ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5']) game.move(san);
+  assert.deepEqual(game.history(), ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5']);
+  assert.equal(game.turn(), 'b');
+});
+
+test('illegal moves are rejected instead of silently changing the board', () => {
+  const game = new Chess();
+  assert.throws(() => game.move('e5'));
+  assert.equal(game.history().length, 0);
+});
+
+test('checkmate and stalemate are distinguished', () => {
+  const mate = new Chess();
+  for (const san of ['f3', 'e5', 'g4', 'Qh4#']) mate.move(san);
+  assert.equal(mate.isCheckmate(), true);
+
+  const stalemate = new Chess('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1');
+  assert.equal(stalemate.isStalemate(), true);
+  assert.equal(stalemate.isCheckmate(), false);
+});
+
+test('castling updates both king and rook squares', () => {
+  const game = new Chess('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');
+  game.move('O-O');
+  assert.equal(game.get('g1')?.type, 'k');
+  assert.equal(game.get('f1')?.type, 'r');
+  assert.equal(game.get('e1'), null);
+  assert.equal(game.get('h1'), null);
+});
+
+test('en passant removes the captured pawn from its original square', () => {
+  const game = new Chess();
+  for (const san of ['e4', 'a6', 'e5', 'd5']) game.move(san);
+  const capture = game.move('exd6');
+  assert.equal(capture.captured, 'p');
+  assert.equal(game.get('d5'), null);
+  assert.equal(game.get('d6')?.type, 'p');
+});
+
+test('promotion allows an underpromotion to a knight', () => {
+  const game = new Chess('7k/P7/8/8/8/8/8/7K w - - 0 1');
+  const move = game.move({ from: 'a7', to: 'a8', promotion: 'n' });
+  assert.equal(move.promotion, 'n');
+  assert.equal(game.get('a8')?.type, 'n');
+});
+
+test('PGN round-trip reconstructs the exact final position', () => {
+  const game = new Chess();
+  for (const san of ['d4', 'Nf6', 'c4', 'e6', 'Nc3', 'Bb4']) game.move(san);
+  const restored = new Chess();
+  restored.loadPgn(game.pgn());
+  assert.equal(restored.fen(), game.fen());
+  assert.deepEqual(restored.history(), game.history());
+});
+
+test('threefold repetition is detected after the same position occurs three times', () => {
+  const game = new Chess();
+  for (const san of ['Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1', 'Ng8']) game.move(san);
+  assert.equal(game.isThreefoldRepetition(), true);
+});
+
+test('king versus king and one bishop is insufficient material', () => {
+  const game = new Chess('8/8/8/8/8/8/4k3/4K1B1 w - - 0 1');
+  assert.equal(game.isInsufficientMaterial(), true);
+});
