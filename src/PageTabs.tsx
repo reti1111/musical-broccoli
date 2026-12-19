@@ -1,0 +1,27 @@
+export type AppPage = 'home' | 'play' | 'academy' | 'openings' | 'coach' | 'analysis' | 'accounts' | 'settings';
+
+const PAGE_ITEMS: { id: AppPage; label: string; icon: string }[] = [
+  { id: 'home', label: 'Ana sayfa', icon: '⌂' },
+  { id: 'play', label: 'Oyna', icon: '♟' },
+  { id: 'academy', label: 'Akademi', icon: '▤' },
+  { id: 'openings', label: 'Açılışlar', icon: '♘' },
+  { id: 'coach', label: 'Eğitmen', icon: '✦' },
+  { id: 'analysis', label: 'Analiz', icon: '⌕' },
+  { id: 'accounts', label: 'Hesaplar', icon: '◎' },
+  { id: 'settings', label: 'Ayarlar', icon: '⚙' },
+];
+
+export default function PageTabs({ activePage, onNavigate }: { activePage: AppPage; onNavigate: (page: AppPage) => void }) {
+  return <nav className="app-page-tabs" aria-label="CHECKMATE ARENA sayfaları">
+    <div className="app-page-tabs-brand"><span>♞</span><b>ARENA</b></div>
+    <div className="app-page-tabs-list">
+      {PAGE_ITEMS.map(item => <button
+        type="button"
+        key={item.id}
+        className={activePage === item.id ? 'app-page-tab active' : 'app-page-tab'}
+        aria-current={activePage === item.id ? 'page' : undefined}
+        onClick={() => onNavigate(item.id)}
+      ><span aria-hidden="true">{item.icon}</span>{item.label}</button>)}
+    </div>
+  </nav>;
+}
