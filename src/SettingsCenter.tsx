@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { applySettings, DEFAULT_SETTINGS, loadSettings, saveSettings, type AppSettings } from './settingsStore';
+import { useState, type ReactNode } from 'react';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, type AppSettings } from './settingsStore';
 
 type Props={onBack:()=>void};
 type Section='appearance'|'board'|'game'|'analysis'|'coach'|'data';
@@ -37,7 +37,7 @@ export default function SettingsCenter({onBack}:Props){
   setNotice('Ders ilerlemesi ve analiz çalışma verileri silindi. Sayfayı yenilediğinde temiz başlayacak.');
  };
  const toggle=(key:'compactMode'|'reducedMotion'|'showCoordinates'|'showLegalMoves'|'showLastMove'|'moveSounds'|'captureSounds'|'animations'|'confirmNewGame'|'confirmModeChanges'|'showEvaluationBar'|'showEngineArrows'|'coachEnabled'|'coachHints'|'coachFeedback'|'autoSaveStudy')=><button type="button" role="switch" aria-checked={settings[key]} className={'setting-switch '+(settings[key]?'on':'')} onClick={()=>update(key,!settings[key])}><i/></button>;
- const row=(title:string,description:string,control:React.ReactNode)=><div className="setting-row"><div><b>{title}</b><small>{description}</small></div>{control}</div>;
+ const row=(title:string,description:string,control:ReactNode)=><div className="setting-row"><div><b>{title}</b><small>{description}</small></div>{control}</div>;
  return <main className="app-shell settings-shell">
   <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#settings" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> SETTINGS</span></span></a><span className="study-version">KİŞİSEL TERCİHLER</span></header>
   <section className="study-hero"><div><p className="eyebrow">OYUN DENEYİMİNİ KİŞİSELLEŞTİR</p><h1>Ayarlar <em>merkezi.</em></h1><p>Görünümden motora, tahtadan eğitmene kadar tercihlerini düzenle.</p></div><button className="settings-reset" onClick={reset}>↺ Varsayılanlar</button></section>
