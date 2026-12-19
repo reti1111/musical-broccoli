@@ -2,7 +2,8 @@
 
 ## 0.23.0 — Website-ready navigation and external accounts
 
-- Add browser-style persistent page tabs with dedicated Home, Play, Academy, Openings, Coach, Analysis, Accounts and Settings routes.
+- Add browser-style persistent page tabs with dedicated Home, Play, Variants, Academy, Openings, Coach, Analysis, Records, Accounts and Settings routes.
+- Move the variants catalogue and game archive/performance summary into their own screens.
 - Synchronize navigation with the URL hash and browser Back/Forward history; primary navigation no longer jumps down the home page.
 - Add a dedicated Accounts Center with Lichess OAuth 2.0 Authorization Code + PKCE identity verification.
 - Keep Lichess access credentials in session storage and provide a disconnect/revocation action.
