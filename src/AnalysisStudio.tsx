@@ -164,6 +164,9 @@ export default function AnalysisStudio({onBack}:Props){
   const anchor=document.createElement('a');anchor.href=url;anchor.download='checkmate-analysis.pgn';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
  };
  const saveNote=()=>{setSavedNotes(current=>({...current,[fen]:note}));setNotice('Bu pozisyonun notu yerel olarak kaydedildi.');};
+ const bestUci=candidates[0]?.uci?.[0]??'';
+ const bestFrom=bestUci.length>=4?{x:(FILES.indexOf(bestUci[0])+.5)*12.5,y:(8-Number(bestUci[1])+.5)*12.5}:null;
+ const bestTo=bestUci.length>=4?{x:(FILES.indexOf(bestUci[2])+.5)*12.5,y:(8-Number(bestUci[3])+.5)*12.5}:null;
  return <main className="app-shell analysis-shell">
   <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#analysis" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> ANALYSIS</span></span></a><span className="study-version">STOCKFISH 19 LITE · WASM</span></header>
   <section className="study-hero"><div><p className="eyebrow">ANALİZ TAHTASI 2.0</p><h1>Konumunu <em>incele.</em></h1><p>Pozisyon kur, FEN yükle, motorla hesapla ve alternatif çizgilerini sakla.</p></div><div className="analysis-engine-status"><i className={analyzing?'busy':''}/><span>{analyzing?'Motor çalışıyor':'Yerel motor hazır'}</span></div></section>
@@ -192,6 +195,7 @@ export default function AnalysisStudio({onBack}:Props){
        </button>;
       })}
      </div>
+     {uiSettings.showEngineArrows&&bestFrom&&bestTo&&!editMode&&!activeVariation&&<svg className="analysis-engine-arrow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="analysis-arrow-head" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 z" fill="#b7ef74"/></marker></defs><line x1={bestFrom.x} y1={bestFrom.y} x2={bestTo.x} y2={bestTo.y} markerEnd="url(#analysis-arrow-head)"/></svg>}
      {promotion&&<div className="analysis-promotion"><b>Piyon hangi taşa dönüşsün?</b>{(['q','r','b','n'] as const).map(piece=><button key={piece} onClick={()=>choosePromotion(piece)}>{GLYPHS[promotion.color==='w'?piece.toUpperCase():piece]}</button>)}</div>}
     </div>
     <div className="analysis-move-strip"><span>{moves.length} yarım hamle</span><div><button onClick={undo} disabled={!past.length||!!activeVariation||editMode}>Geri al</button><button onClick={()=>{setActiveVariation(null);setPreviewPly(0);}}>Ana konum</button></div></div>
