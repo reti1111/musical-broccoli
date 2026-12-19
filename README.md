@@ -123,6 +123,7 @@ Online friend matches, matchmaking, ranked play, clubs and tournaments require a
 - Search the latest 20 local archived games by result, date or PGN move text.
 - Filter by win/loss/draw and computer/local mode.
 - Export one game or the full local archive as PGN for portability.
+- Show a personal opening summary by matching archived PGN move prefixes against the curated opening guide; it does not claim master-game statistics.
 
 ## Next development cycle (0.24)
 
