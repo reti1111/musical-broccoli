@@ -1,4 +1,4 @@
-## 0.23.4 — Archive search and personal opening insights
+## 0.23.7 — External archive import\n\n- Chess.com and Lichess archive sync now imports up to 50 valid PGN games directly into the local Veyra archive.\n- Imported games retain their source, source game identifier, player color, and result where available.\n- Re-sync deduplicates games by provider + external game identifier.\n- Archive filters can isolate external-platform games; local archive capacity is raised to 1,000 entries.\n- Cloud identity and real-time matchmaking remain backend-dependent and are not represented as enabled.\n\n## 0.23.4 — Archive search and personal opening insights
 
 - Add search across archived game result, date and PGN move text.
 - Add result and game-mode filters with a one-click reset.
