@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.23.0 — Website-ready navigation and external accounts
+
+- Add browser-style persistent page tabs with dedicated Home, Play, Academy, Openings, Coach, Analysis, Accounts and Settings routes.
+- Synchronize navigation with the URL hash and browser Back/Forward history; primary navigation no longer jumps down the home page.
+- Add a dedicated Accounts Center with Lichess OAuth 2.0 Authorization Code + PKCE identity verification.
+- Keep Lichess access credentials in session storage and provide a disconnect/revocation action.
+- Add Chess.com public profile and rating lookup through the read-only PubAPI, with an optional one-time profile-name ownership check.
+- Clearly distinguish a public Chess.com profile lookup from verified ownership and explain API cache delays and read-only limits.
+- Add responsive Accounts Center styling and separate security explanations for both integrations.
+- Add a GitHub Pages build-and-deploy workflow that runs the regression suite before publishing.
+- Bump the app and offline service-worker cache to 0.23.0 and document deployment and account-linking limitations.
+
+# Changelog
+
 ## 0.20.0 — PWA deployment and release metadata
 
 - Resolve service-worker registration from Vite's configured base path instead of hard-coding the site root.
