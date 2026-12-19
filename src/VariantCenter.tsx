@@ -14,7 +14,7 @@ const variants:{id:VariantId;name:string;tag:string;description:string;icon:stri
 export default function VariantCenter({onSelect}:{onSelect:(variant:VariantId)=>void}){
  return <main className="app-shell variant-center-shell">
   <header className="study-topbar"><a className="brand" href="#/variants" onClick={e=>e.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> VARIANTS</span></span></a><span className="study-version">8 OYUN MODU</span></header>
-  <section className="study-hero"><div><p className="eyebrow">SATranç DIŞINDA DA STRATEJİ</p><h1>Varyantını <em>seç.</em></h1><p>Her mod farklı bir hedef sunar. Kuralları incele ve tahtaya geç.</p></div><div className="account-shield" aria-hidden="true">♜</div></section>
+  <section className="study-hero"><div><p className="eyebrow">SATRANÇ DIŞINDA DA STRATEJİ</p><h1>Varyantını <em>seç.</em></h1><p>Her mod farklı bir hedef sunar. Kuralları incele ve tahtaya geç.</p></div><div className="account-shield" aria-hidden="true">♜</div></section>
   <div className="variant-center-grid">{variants.map(item=><article className="variant-center-card" key={item.id}>
     <div className="variant-center-icon">{item.icon}</div><div className="variant-center-copy"><small>{item.tag}</small><h2>{item.name}</h2><p>{item.description}</p><div><b>Hedef</b><span>{item.goal}</span></div></div>
     <button onClick={()=>onSelect(item.id)}>Bu modu oyna <span>→</span></button>
