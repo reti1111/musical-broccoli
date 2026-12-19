@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('all ten product pages are represented in navigation and route parsing', () => {
+test('all eleven product pages are represented in navigation and route parsing', () => {
   const tabs = read('src/PageTabs.tsx');
   const app = read('src/App.tsx');
-  const expected = ['home', 'play', 'variants', 'academy', 'openings', 'coach', 'analysis', 'records', 'accounts', 'settings'];
+  const expected = ['home', 'play', 'online', 'variants', 'academy', 'openings', 'coach', 'analysis', 'records', 'accounts', 'settings'];
   for (const page of expected) {
     assert.ok(tabs.includes("'" + page + "'"), 'Missing navigation page: ' + page);
     assert.ok(app.includes("'" + page + "'"), 'Missing route handling: ' + page);
@@ -157,4 +157,29 @@ test('automatic external archive sync keeps API requests sequential and limits e
   assert.ok(bridge.includes('?max=50&pgnInJson=true'));
   assert.ok(bridge.includes('games.length >= 50'));
   assert.ok(bridge.includes('latestArchives'));
+});
+
+
+test('online arena uses Supabase Auth, matchmaking Edge Function and realtime game updates', () => {
+  const online = read('src/OnlinePlay.tsx');
+  const client = read('src/supabase.ts');
+  const pkg = JSON.parse(read('package.json'));
+  assert.ok(online.includes('supabase.auth.signUp'));
+  assert.ok(online.includes('supabase.auth.signInWithPassword'));
+  assert.ok(online.includes("action:'join_queue'"));
+  assert.ok(online.includes("action:'submit_move'"));
+  assert.ok(online.includes('postgres_changes'));
+  assert.ok(online.includes('chess.js'));
+  assert.equal(pkg.dependencies['@supabase/supabase-js'], '2.120.1');
+  assert.ok(client.includes('sb_publishable_'));
+  assert.ok(!client.includes('service_role'));
+  assert.ok(!client.includes('SUPABASE_SECRET'));
+});
+
+test('online play remains optional and local play is not gated by account login', () => {
+  const app = read('src/App.tsx');
+  const online = read('src/OnlinePlay.tsx');
+  assert.ok(app.includes("if(activePage==='online')"));
+  assert.ok(online.includes('Yerel oyunların ve bot maçların hesap gerektirmez'));
+  assert.ok(app.includes("if(activePage==='play')"));
 });
