@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 
 test('standard starting position uses the canonical FEN', () => {
@@ -76,4 +77,32 @@ test('threefold repetition is detected after the same position occurs three time
 test('king versus king and one bishop is insufficient material', () => {
   const game = new Chess('4k3/8/8/8/8/8/8/4K1B1 w - - 0 1');
   assert.equal(game.isInsufficientMaterial(), true);
+});
+
+
+test('the academy contains exactly 25 distinct opening repertoires', () => {
+  const data = JSON.parse(readFileSync(new URL('../src/studyData.json', import.meta.url), 'utf8'));
+  assert.equal(data.openings.length, 25);
+  assert.equal(new Set(data.openings.map((opening) => opening.id)).size, 25);
+  assert.equal(new Set(data.openings.map((opening) => opening.name)).size, 25);
+});
+
+test('every curated opening main line is legal from the standard starting position', () => {
+  const data = JSON.parse(readFileSync(new URL('../src/studyData.json', import.meta.url), 'utf8'));
+  for (const opening of data.openings) {
+    const game = new Chess();
+    for (const san of opening.moves) {
+      assert.doesNotThrow(
+        () => game.move(san),
+        opening.name + ' (' + opening.eco + ') has an illegal SAN move: ' + san + ' after ' + game.history().join(' '),
+      );
+    }
+  }
+});
+
+test('academy learning paths and searchable themes are populated', () => {
+  const data = JSON.parse(readFileSync(new URL('../src/studyData.json', import.meta.url), 'utf8'));
+  assert.equal(data.tracks.length, 4);
+  assert.ok(data.tracks.reduce((sum, track) => sum + track.lessons.length, 0) >= 25);
+  assert.ok(data.themeGroups.reduce((sum, group) => sum + group.topics.length, 0) >= 50);
 });
