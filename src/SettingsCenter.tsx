@@ -1,101 +1,174 @@
-import { useState, type ReactNode } from 'react';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, type AppSettings } from './settingsStore';
+import { useRef, useState, type ReactNode } from 'react';
+import { DEFAULT_SETTINGS, loadSettings, normalizeSettings, saveSettings, type AppSettings } from './settingsStore';
 
 type Props={onBack:()=>void};
-type Section='appearance'|'board'|'game'|'analysis'|'coach'|'data';
-const SECTIONS:{id:Section;title:string;description:string;icon:string}[]=[
- {id:'appearance',title:'Görünüm',description:'Yazı tipi, boyut ve arayüz',icon:'Aa'},
- {id:'board',title:'Tahta ve taşlar',description:'Tahta teması, koordinatlar ve hamle girişi',icon:'♟'},
- {id:'game',title:'Oyun',description:'Ses, süre ve oyun davranışı',icon:'◷'},
- {id:'analysis',title:'Analiz motoru',description:'Stockfish ve değerlendirme görünümü',icon:'⌕'},
- {id:'coach',title:'Eğitmen',description:'Ders, ipucu ve çalışma tercihleri',icon:'✦'},
- {id:'data',title:'Veri ve gizlilik',description:'Yerel kayıtlar ve yedekleme',icon:'▣'}
+type Section='general'|'board'|'game'|'sound'|'analysis'|'coach'|'accessibility'|'shortcuts'|'privacy'|'advanced';
+type BooleanSetting={ [K in keyof AppSettings]: AppSettings[K] extends boolean?K:never }[keyof AppSettings];
+const SECTIONS:{id:Section;title:string;description:string;icon:string;keywords:string}[]=[
+ {id:'general',title:'Genel ve görünüm',description:'Yazı tipi, ölçek ve arayüz yoğunluğu',icon:'Aa',keywords:'genel görünüm tema font yazı tipi boyut ölçek kompakt arayüz'},
+ {id:'board',title:'Tahta ve taşlar',description:'Tahta teması, koordinatlar ve hamle girişi',icon:'♟',keywords:'tahta satranç taş kare renk koordinat hamle sürükle'},
+ {id:'game',title:'Oyun ve süreler',description:'Yeni oyun, renk, zaman kontrolü ve onaylar',icon:'◷',keywords:'oyun süre saat zaman kontrol renk beyaz siyah yeni oyun onay'},
+ {id:'sound',title:'Ses ve animasyon',description:'Hamle sesleri, ses düzeyi ve hareket',icon:'♫',keywords:'ses efekt ses düzeyi volume animasyon hareket'},
+ {id:'analysis',title:'Motor ve analiz',description:'Stockfish arama derinliği ve değerlendirme',icon:'⌕',keywords:'stockfish motor analiz derinlik süre multipv varyant ok değerlendirme'},
+ {id:'coach',title:'Eğitmen ve öğrenme',description:'İpuçları, geri bildirim ve ilerleme',icon:'✦',keywords:'eğitmen akademi ders ipucu geri bildirim öğrenme'},
+ {id:'accessibility',title:'Erişilebilirlik',description:'Hareket, kontrast, odak ve okunabilirlik',icon:'◉',keywords:'erişilebilirlik kontrast odak hareket azalt yazı'},
+ {id:'shortcuts',title:'Klavye kısayolları',description:'Hızlı kullanım ve klavye kontrolleri',icon:'⌨',keywords:'klavye kısayol tuş shortcut'},
+ {id:'privacy',title:'Gizlilik ve veriler',description:'Yerel depolama, yedekleme ve silme',icon:'▣',keywords:'gizlilik veri depolama yedekleme dışa aktar içe aktar sil'},
+ {id:'advanced',title:'Gelişmiş ve tanılama',description:'Sistem bilgisi, destek ve sıfırlama',icon:'⚙',keywords:'gelişmiş tanılama sistem tarayıcı depolama hata sıfırla'}
 ];
+const APP_PREFIX='checkmate-arena-';
+function downloadJson(name:string,data:unknown){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ const anchor=document.createElement('a');anchor.href=url;anchor.download=name;document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
 export default function SettingsCenter({onBack}:Props){
- const [section,setSection]=useState<Section>('appearance');
+ const [section,setSection]=useState<Section>('general');
  const [settings,setSettings]=useState<AppSettings>(()=>loadSettings());
  const [notice,setNotice]=useState('Değişiklikler bu cihazda otomatik kaydedilir.');
+ const [search,setSearch]=useState('');
+ const [storageBytes,setStorageBytes]=useState(()=>{let size=0;for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i)||'';if(key.startsWith(APP_PREFIX))size+=key.length+(localStorage.getItem(key)||'').length;}return size*2;});
+ const importRef=useRef<HTMLInputElement>(null);
  const update=<K extends keyof AppSettings>(key:K,value:AppSettings[K])=>{
-  setSettings(current=>{const next={...current,[key]:value};saveSettings(next);return next;});
-  setNotice('Ayar kaydedildi.');
+  setSettings(current=>{const next=normalizeSettings({...current,[key]:value});saveSettings(next);return next;});
+  setNotice('✓ Ayar kaydedildi ve uygulamaya uygulandı.');
  };
+ const toggle=(key:BooleanSetting)=><button type="button" role="switch" aria-checked={Boolean(settings[key])} className={'setting-switch '+(settings[key]?'on':'')} onClick={()=>update(key,!settings[key] as AppSettings[typeof key])}><i/></button>;
+ const row=(title:string,description:string,control:ReactNode)=><div className="setting-row"><div><b>{title}</b><small>{description}</small></div>{control}</div>;
+ const select=(value:string,onChange:(value:string)=>void,options:{value:string;label:string}[])=> <select value={value} onChange={event=>onChange(event.target.value)}>{options.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select>;
  const reset=()=>{
-  if(!window.confirm('Tüm tercihler varsayılan değerlere döndürülsün mü?'))return;
-  setSettings(DEFAULT_SETTINGS);saveSettings(DEFAULT_SETTINGS);setNotice('Varsayılan ayarlar yüklendi.');
+  if(!window.confirm('Tüm ayarlar varsayılan değerlere döndürülsün mü? Oyun arşivin ve ders ilerlemen silinmez.'))return;
+  setSettings(DEFAULT_SETTINGS);saveSettings(DEFAULT_SETTINGS);setNotice('Varsayılan tercihler geri yüklendi.');
  };
- const exportBackup=()=>{
-  const data={format:'checkmate-arena-settings-v1',createdAt:new Date().toISOString(),settings};
-  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-  const anchor=document.createElement('a');anchor.href=url;anchor.download='checkmate-arena-settings.json';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
-  setNotice('Ayar yedeği indirildi.');
+ const exportSettings=()=>{downloadJson('checkmate-arena-settings.json',{format:'checkmate-arena-settings-v2',createdAt:new Date().toISOString(),settings});setNotice('Ayar yedeği indirildi.');};
+ const appData=()=>{
+  const data:Record<string,string>={};
+  for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith(APP_PREFIX)){const value=localStorage.getItem(key);if(value!==null)data[key]=value;}}
+  return data;
+ };
+ const exportAll=()=>{const data=appData();downloadJson('checkmate-arena-full-backup.json',{format:'checkmate-arena-full-backup-v1',createdAt:new Date().toISOString(),data});setNotice(Object.keys(data).length+' uygulama verisi yedeklendi. Oturum anahtarları ve tarayıcı verileri bu dosyaya dahil edilmedi.');};
+ const importBackup=async(event:React.ChangeEvent<HTMLInputElement>)=>{
+  const file=event.target.files?.[0];if(!file)return;
+  try{
+   const parsed=JSON.parse(await file.text());
+   if(parsed?.format==='checkmate-arena-settings-v2'||parsed?.format==='checkmate-arena-settings-v1'||parsed?.settings){
+    const next=normalizeSettings(parsed.settings??parsed);saveSettings(next);setSettings(next);setNotice('Ayar yedeği doğrulandı ve içe aktarıldı.');
+   }else if(parsed?.format==='checkmate-arena-full-backup-v1'&&parsed.data&&typeof parsed.data==='object'&&!Array.isArray(parsed.data)){
+    const entries=Object.entries(parsed.data as Record<string,unknown>);
+    if(!entries.length||entries.some(([key,value])=>!key.startsWith(APP_PREFIX)||typeof value!=='string'))throw new Error('Yedek dosyasında geçersiz veya uygulama dışı kayıt var.');
+    if(!window.confirm(entries.length+' CHECKMATE ARENA yerel verisi geri yüklenecek. Mevcut uygulama verileri bu yedekle değiştirilecek. Devam edilsin mi?'))return;
+    for(const key of Object.keys(appData()))localStorage.removeItem(key);
+    for(const [key,value] of entries)localStorage.setItem(key,value as string);
+    window.location.reload();
+   }else throw new Error('Bu dosya desteklenen bir CHECKMATE ARENA yedeği değil.');
+  }catch(error){setNotice('Yedek içe aktarılamadı: '+(error instanceof Error?error.message:'Dosya okunamadı.'));}
+  finally{event.target.value='';}
  };
  const clearStudy=()=>{
-  if(!window.confirm('Yerel ders ilerlemesi, açılış çalışmaları ve analiz varyantları silinsin mi? Oyun arşivin korunur.'))return;
-  localStorage.removeItem('checkmate-arena-study-progress-v1');
-  localStorage.removeItem('checkmate-arena-analysis-variations-v1');
-  localStorage.removeItem('checkmate-arena-analysis-notes-v1');
-  setNotice('Ders ilerlemesi ve analiz çalışma verileri silindi. Sayfayı yenilediğinde temiz başlayacak.');
+  if(!window.confirm('Ders ilerlemesi, açılış çalışmaları, analiz varyantları ve pozisyon notları silinsin mi? Oyun arşivin korunur.'))return;
+  ['checkmate-arena-study-progress-v1','checkmate-arena-analysis-variations-v1','checkmate-arena-analysis-notes-v1'].forEach(key=>localStorage.removeItem(key));
+  setNotice('Ders ve analiz çalışma verileri silindi.');refreshStorage();
  };
- const toggle=(key:'compactMode'|'reducedMotion'|'showCoordinates'|'showLegalMoves'|'showLastMove'|'moveSounds'|'captureSounds'|'animations'|'confirmNewGame'|'confirmModeChanges'|'showEvaluationBar'|'showEngineArrows'|'coachEnabled'|'coachHints'|'coachFeedback'|'autoSaveStudy')=><button type="button" role="switch" aria-checked={settings[key]} className={'setting-switch '+(settings[key]?'on':'')} onClick={()=>update(key,!settings[key])}><i/></button>;
- const row=(title:string,description:string,control:ReactNode)=><div className="setting-row"><div><b>{title}</b><small>{description}</small></div>{control}</div>;
+ const clearAll=()=>{
+  if(!window.confirm('DİKKAT: Bu cihazdaki CHECKMATE ARENA ayarları, oyun arşivi, kayıtlı oyun, ders ilerlemesi, analiz notları ve bağlı profil bilgileri silinecek. Önce tam yedek alman önerilir. Devam edilsin mi?'))return;
+  for(const key of Object.keys(appData()))localStorage.removeItem(key);
+  window.location.reload();
+ };
+ const refreshStorage=()=>{let size=0;for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i)||'';if(key.startsWith(APP_PREFIX))size+=key.length+(localStorage.getItem(key)||'').length;}setStorageBytes(size*2);};
+ const diagnostics=()=>{const report={app:'CHECKMATE ARENA',settingsVersion:'0.23.3',createdAt:new Date().toISOString(),browser:navigator.userAgent,language:navigator.language,online:navigator.onLine,screen:{width:window.screen.width,height:window.screen.height},storage:{estimatedBytes:storageBytes,appKeys:Object.keys(appData()).length},engine:'Stockfish 19 Lite · single-thread WASM',accountTokens:'Excluded from this report'};downloadJson('checkmate-arena-diagnostics.json',report);setNotice('Tanılama raporu indirildi. Kişisel oturum anahtarları rapora eklenmedi.');};
+ const filtered=SECTIONS.filter(item=>(item.title+' '+item.description+' '+item.keywords).toLocaleLowerCase('tr').includes(search.toLocaleLowerCase('tr').trim()));
+ const panelHeading=(eyebrow:string,title:string,description:string)=><div className="settings-panel-heading"><small>{eyebrow}</small><h2>{title}</h2><p>{description}</p></div>;
  return <main className="app-shell settings-shell">
-  <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#settings" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> SETTINGS</span></span></a><span className="study-version">KİŞİSEL TERCİHLER</span></header>
-  <section className="study-hero"><div><p className="eyebrow">OYUN DENEYİMİNİ KİŞİSELLEŞTİR</p><h1>Ayarlar <em>merkezi.</em></h1><p>Görünümden motora, tahtadan eğitmene kadar tercihlerini düzenle.</p></div><button className="settings-reset" onClick={reset}>↺ Varsayılanlar</button></section>
+  <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#settings" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> SETTINGS</span></span></a><span className="study-version">KONTROL MERKEZİ · 0.23.3</span></header>
+  <section className="study-hero settings-hero"><div><p className="eyebrow">OYUN DENEYİMİNİ TAMAMEN KİŞİSELLEŞTİR</p><h1>Ayarlar <em>merkezi.</em></h1><p>Görünüşten oyun kurallarına, analiz motorundan gizlilik ve yedeklemeye kadar bütün tercihlerin tek yerde.</p></div><button className="settings-reset" onClick={reset}>↺ Tüm ayarları sıfırla</button></section>
+  <div className="settings-quick-stats"><div><small>AKTİF TAHTA</small><b>{({forest:'Orman',classic:'Klasik',blue:'Okyanus'} as const)[settings.boardTheme]}</b></div><div><small>YAZI BOYUTU</small><b>{Math.round(settings.fontScale*100)}%</b></div><div><small>ANALİZ DERİNLİĞİ</small><b>{settings.analysisDepth}</b></div><div><small>YEREL VERİ</small><b>{(storageBytes/1024).toFixed(1)} KB</b></div></div>
+  <div className="settings-search"><span>⌕</span><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Ayar ara: tahta, ses, Stockfish, gizlilik, yazı tipi…" aria-label="Ayar bölümlerinde ara"/>{search&&<button onClick={()=>setSearch('')}>Temizle</button>}</div>
   <div className="settings-layout">
-   <nav className="settings-nav" aria-label="Ayar bölümleri">{SECTIONS.map(item=><button key={item.id} className={section===item.id?'active':''} onClick={()=>setSection(item.id)}><span>{item.icon}</span><div><b>{item.title}</b><small>{item.description}</small></div><i>›</i></button>)}</nav>
+   <nav className="settings-nav" aria-label="Ayar bölümleri">{filtered.map(item=><button key={item.id} className={section===item.id?'active':''} onClick={()=>setSection(item.id)}><span>{item.icon}</span><div><b>{item.title}</b><small>{item.description}</small></div><i>›</i></button>)}{!filtered.length&&<p className="settings-no-results">Bu aramayla eşleşen bölüm bulunamadı.</p>}</nav>
    <section className="settings-panel">
-    {section==='appearance'&&<>
-     <div className="settings-panel-heading"><small>ARAYÜZ</small><h2>Görünüm ve tipografi</h2><p>Okunabilirliği ve ekran yoğunluğunu ayarla.</p></div>
-     {row('Yazı tipi','Inter gövde metni ve Manrope başlıklar; sistem yazı tipine de geçebilirsin.',<select value={settings.fontFamily} onChange={event=>update('fontFamily',event.target.value as AppSettings['fontFamily'])}><option value="inter">Inter + Manrope</option><option value="system">Sistem yazı tipi</option></select>)}
-     {row('Yazı boyutu','Arayüz metinlerini küçükten büyüğe ayarla.',<div className="setting-range"><input type="range" min=".9" max="1.2" step=".05" value={settings.fontScale} onChange={event=>update('fontScale',Number(event.target.value))}/><b>{Math.round(settings.fontScale*100)}%</b></div>)}
-     {row('Sıkı arayüz','Daha fazla içerik göstermek için kart boşluklarını azalt.',toggle('compactMode'))}
-     {row('Azaltılmış hareket','Animasyonları azalt; hareket hassasiyetine duyarlı görünüm.',toggle('reducedMotion'))}
+    {section==='general'&&<>
+     {panelHeading('ARAYÜZ VE KİŞİSELLEŞTİRME','Genel görünüm','Okunabilirliği, metin yoğunluğunu ve temel arayüz tercihlerini düzenle.')}
+     {row('Yazı tipi ailesi','Inter + Manrope veya cihazının sistem yazı tipi.',select(settings.fontFamily,v=>update('fontFamily',v as AppSettings['fontFamily']),[{value:'inter',label:'Inter + Manrope'},{value:'system',label:'Sistem yazı tipi'}]))}
+     {row('Yazı boyutu','Tüm uygulama metinlerini ölçeklendir.',<div className="setting-range"><input type="range" min=".85" max="1.3" step=".05" value={settings.fontScale} onChange={event=>update('fontScale',Number(event.target.value))}/><b>{Math.round(settings.fontScale*100)}%</b></div>)}
+     {row('Kompakt arayüz','Kart ve panel boşluklarını azaltarak daha fazla içerik göster.',toggle('compactMode'))}
+     <div className="settings-info-note"><b>Canlı uygulama tercihi</b><span>Yaptığın değişiklikler kaydedilir ve desteklenen ekranlarda anında uygulanır. Bazı sayfalar yeni açıldığında tercihleri yeniden okur.</span></div>
     </>}
     {section==='board'&&<>
-     <div className="settings-panel-heading"><small>TAHTA</small><h2>Tahta ve taşlar</h2><p>Kontrastı, kare bilgilerini ve taş hareketini seç.</p></div>
-     {row('Tahta teması','Orman, klasik veya mavi tahta.',<select value={settings.boardTheme} onChange={event=>update('boardTheme',event.target.value as AppSettings['boardTheme'])}><option value="forest">Orman</option><option value="classic">Klasik</option><option value="blue">Okyanus</option></select>)}
-     {row('Taş görünümü','Unicode taş glifleri için alternatif yazı tipi.',<select value={settings.pieceStyle} onChange={event=>update('pieceStyle',event.target.value as AppSettings['pieceStyle'])}><option value="classic">Klasik</option><option value="minimal">Minimal / sistem</option></select>)}
-     {row('Koordinatlar','Tahtada a–h ve 1–8 kare etiketlerini göster.',toggle('showCoordinates'))}
-     {row('Yasal hedefler','Taş seçildiğinde gidebileceği kareleri göster.',toggle('showLegalMoves'))}
-     {row('Son hamle vurgusu','Bir önceki hamlenin başlangıç ve bitiş karelerini vurgula.',toggle('showLastMove'))}
-     {row('Hamle girişi','Dokunma, sürükleme veya ikisi birden.',<select value={settings.movement} onChange={event=>update('movement',event.target.value as AppSettings['movement'])}><option value="both">Dokunma + sürükle</option><option value="click">Yalnızca dokunma / tıklama</option><option value="drag">Öncelik sürükle</option></select>)}
+     {panelHeading('SATranç TAHTASI','Tahta ve taşlar','Tahta renklerini, kare bilgilerini ve hamle giriş şeklini belirle.')}
+     {row('Tahta teması','Oyun tahtasının renk paleti.',select(settings.boardTheme,v=>update('boardTheme',v as AppSettings['boardTheme']),[{value:'forest',label:'Orman · yeşil'},{value:'classic',label:'Klasik · ahşap'},{value:'blue',label:'Okyanus · mavi'}]))}
+     {row('Taş görünümü','Taş gliflerinin çizim biçimi.',select(settings.pieceStyle,v=>update('pieceStyle',v as AppSettings['pieceStyle']),[{value:'classic',label:'Klasik'},{value:'minimal',label:'Minimal'}]))}
+     {row('Koordinatlar','Tahtanın kenarlarında a–h ve 1–8 koordinatlarını göster.',toggle('showCoordinates'))}
+     {row('Yasal hamle hedefleri','Bir taş seçildiğinde gidebileceği kareleri işaretle.',toggle('showLegalMoves'))}
+     {row('Son hamleyi vurgula','Son hamlenin başlangıç ve bitiş karelerini vurgula.',toggle('showLastMove'))}
+     {row('Hamle girişi','Taşları dokunarak, sürükleyerek veya her iki yöntemle hareket ettir.',select(settings.movement,v=>update('movement',v as AppSettings['movement']),[{value:'both',label:'Dokunma + sürükleme'},{value:'click',label:'Yalnızca dokunma / tıklama'},{value:'drag',label:'Yalnızca sürükleme'}]))}
     </>}
     {section==='game'&&<>
-     <div className="settings-panel-heading"><small>OYUN</small><h2>Oyun davranışı</h2><p>Ses, başlangıç tercihleri ve koruma onayları.</p></div>
-     {row('Hamle sesleri','Hamle yapıldığında ses efekti kullan.',toggle('moveSounds'))}
-     {row('Taş alma sesleri','Taş alındığında ayrı ses efekti kullan.',toggle('captureSounds'))}
-     {row('Tahta animasyonları','Taş hareketleri ve geçiş animasyonları.',toggle('animations'))}
-     {row('Varsayılan süre','Yeni oyunda seçili gelecek zaman kontrolü.',<select value={settings.defaultClock} onChange={event=>update('defaultClock',Number(event.target.value))}><option value={0}>Süresiz</option><option value={1}>1 + 0</option><option value={2}>3 + 2</option><option value={3}>5 + 3</option><option value={4}>10 + 0</option><option value={5}>15 + 10</option></select>)}
-     {row('Varsayılan renk','Bilgisayara karşı yeni oyunda tercih edilen renk.',<select value={settings.defaultColor} onChange={event=>update('defaultColor',event.target.value as 'w'|'b')}><option value="w">Beyaz</option><option value="b">Siyah</option></select>)}
-     {row('Yeni oyun onayı','Devam eden oyunu yeni oyunla değiştirmeden önce sor.',toggle('confirmNewGame'))}
-     {row('Mod değişikliği onayı','Süre, renk veya oyun modu değişince onay iste.',toggle('confirmModeChanges'))}
+     {panelHeading('MAÇ TERCİHLERİ','Oyun ve süreler','Yeni maçlarda kullanılacak başlangıç tercihlerini ve koruma onaylarını ayarla.')}
+     {row('Varsayılan zaman kontrolü','Yeni oyun ekranında başlangıçta seçilecek süre.',select(String(settings.defaultClock),v=>update('defaultClock',Number(v)),[{value:'0',label:'Süresiz'},{value:'1',label:'1 + 0 · Bullet'},{value:'2',label:'3 + 2 · Blitz'},{value:'3',label:'5 + 3 · Blitz'},{value:'4',label:'10 + 0 · Rapid'},{value:'5',label:'15 + 10 · Rapid'}]))}
+     {row('Varsayılan taş rengi','Bilgisayara karşı oyunda tercih edilen taraf.',select(settings.defaultColor,v=>update('defaultColor',v as 'w'|'b'),[{value:'w',label:'Beyaz'},{value:'b',label:'Siyah'}]))}
+     {row('Yeni oyun öncesi onay','Devam eden maçta yeni oyun başlatırken onay iste.',toggle('confirmNewGame'))}
+     {row('Mod değişikliği öncesi onay','Süre veya oyun modu değişirken mevcut maçı korumak için sor.',toggle('confirmModeChanges'))}
+     <div className="settings-info-note"><b>Notasyon ve kurallar</b><span>Satranç kuralları, rok, geçerken alma, terfi, mat ve beraberlik hükümleri ayarlardan kapatılamaz; bunlar oyunun kural motorunun parçasıdır.</span></div>
+    </>}
+    {section==='sound'&&<>
+     {panelHeading('İŞİTSEL DENEYİM','Ses ve animasyon','Hamle seslerini ve hareket efektlerini cihazına göre ayarla.')}
+     {row('Hamle sesi','Normal hamlelerde kısa ses efekti çal.',toggle('moveSounds'))}
+     {row('Taş alma sesi','Taş alındığında ayrı ses efekti kullan.',toggle('captureSounds'))}
+     {row('Ses düzeyi','Uygulamanın ürettiği hamle seslerinin seviyesini ayarla.',<div className="setting-range"><input type="range" min="0" max="100" step="5" value={settings.soundVolume} onChange={event=>update('soundVolume',Number(event.target.value))}/><b>{settings.soundVolume}%</b></div>)}
+     {row('Tahta animasyonları','Taş hareketlerinde ve arayüz geçişlerinde animasyonları kullan.',toggle('animations'))}
+     <div className="settings-info-note"><b>Ses izni</b><span>Sesler harici dosya indirmeden tarayıcıda üretilir. Bazı telefonlarda ilk ses için sayfaya dokunmak gerekebilir. Sistem sessiz modu ayrıca geçerlidir.</span></div>
     </>}
     {section==='analysis'&&<>
-     <div className="settings-panel-heading"><small>STOCKFISH</small><h2>Analiz motoru</h2><p>Analiz stüdyosunda kullanılacak başlangıç değerleri.</p></div>
-     {row('Varsayılan derinlik','Daha derin aramalar daha fazla süre ve işlem gücü ister.',<select value={settings.analysisDepth} onChange={event=>update('analysisDepth',Number(event.target.value))}>{[8,10,12,14,16,18,20].map(v=><option key={v} value={v}>{v}</option>)}</select>)}
-     {row('Varsayılan analiz süresi','Her pozisyon için başlangıç arama süresi.',<select value={settings.analysisSeconds} onChange={event=>update('analysisSeconds',Number(event.target.value))}>{[2,4,8,12,20].map(v=><option key={v} value={v}>{v} saniye</option>)}</select>)}
-     {row('Varyant sayısı','Motorun göstereceği aday çizgi sayısı.',<select value={settings.multiPv} onChange={event=>update('multiPv',Number(event.target.value))}>{[1,2,3,4,5].map(v=><option key={v} value={v}>{v}</option>)}</select>)}
-     {row('Değerlendirme çubuğu','Analiz tahtasında avantaj göstergesi.',toggle('showEvaluationBar'))}
-     {row('Motor okları','Önerilen hamleleri tahta üzerinde oklarla göster.',toggle('showEngineArrows'))}
+     {panelHeading('STOCKFISH 19 LITE','Motor ve analiz','Analiz stüdyosunun başlangıç arama ayarlarını belirle. Daha yüksek değerler cihazı daha fazla zorlayabilir.')}
+     {row('Varsayılan arama derinliği','Motorun hedefleyeceği başlangıç derinliği.',select(String(settings.analysisDepth),v=>update('analysisDepth',Number(v)),[8,10,12,14,16,18,20].map(v=>({value:String(v),label:'Derinlik '+v}))))}
+     {row('Pozisyon başına süre','Tek konum analizinde kullanılacak başlangıç süresi.',select(String(settings.analysisSeconds),v=>update('analysisSeconds',Number(v)),[2,4,8,12,20].map(v=>({value:String(v),label:v+' saniye'}))))}
+     {row('Aday varyant sayısı','Stockfish MultiPV ile aynı anda gösterilecek çizgi sayısı.',select(String(settings.multiPv),v=>update('multiPv',Number(v)),[1,2,3,4,5].map(v=>({value:String(v),label:v+' varyant'}))))}
+     {row('Değerlendirme çubuğu','Analiz tahtasında beyaz/siyah avantaj göstergesini göster.',toggle('showEvaluationBar'))}
+     {row('Motor okları','En iyi motor hamlesini tahta üzerinde okla göster.',toggle('showEngineArrows'))}
+     <div className="settings-info-note"><b>Motor sınırları</b><span>Bu sürüm Stockfish 19 Lite tek iş parçacıklı WASM sürümünü kullanır. İş parçacığı sayısı ve motor türü değiştirilemez. Derinlik ve süre cihazın hızına göre değişen hedeflerdir.</span></div>
     </>}
     {section==='coach'&&<>
-     <div className="settings-panel-heading"><small>CHECKMATE COACH</small><h2>Eğitmen tercihleri</h2><p>Öğrenme ekranının sana nasıl rehberlik edeceğini seç.</p></div>
-     {row('Eğitmeni etkinleştir','Akademi ve açılış ekranlarında eğitmen paneli göster.',toggle('coachEnabled'))}
-     {row('Aşamalı ipuçları','Çözümü hemen vermek yerine kademeli ipucu sun.',toggle('coachHints'))}
-     {row('Hata geri bildirimi','Yanlış cevaplarda kısa açıklama göster.',toggle('coachFeedback'))}
-     {row('Çalışma ilerlemesini kaydet','Ders tamamlamalarını bu cihazda sakla.',toggle('autoSaveStudy'))}
-     <div className="settings-info-note">Eğitmen bu sürümde uygulamaya gömülü Türkçe içerikle çalışan yerel bir rehberdir. İnsan eğitmen veya bulut tabanlı sohbet hizmeti değildir.</div>
+     {panelHeading('AKADEMİ VE GELİŞİM','Eğitmen ve öğrenme','Derslerde ipucu ve geri bildirimin nasıl sunulacağını seç.')}
+     {row('Eğitmeni etkinleştir','Desteklenen öğrenme ekranlarında eğitmen alanını göster.',toggle('coachEnabled'))}
+     {row('Aşamalı ipuçları','Çözümü hemen göstermek yerine kademeli ipucu sun.',toggle('coachHints'))}
+     {row('Hata geri bildirimi','Yanlış cevaplarda kısa açıklama ve yönlendirme göster.',toggle('coachFeedback'))}
+     {row('İlerlemeyi otomatik kaydet','Ders tamamlama durumunu bu cihazda sakla.',toggle('autoSaveStudy'))}
+     <div className="settings-info-note"><b>Eğitmen kapsamı</b><span>Mevcut Coach yerel kurallara ve uygulamadaki Türkçe ders içeriğine dayanır. İnsan eğitmen, çevrimiçi sohbet veya kişiye özel bulut analizi değildir.</span></div>
     </>}
-    {section==='data'&&<>
-     <div className="settings-panel-heading"><small>GİZLİLİK VE DEPOLAMA</small><h2>Veri yönetimi</h2><p>Oyun, ders ve analiz verileri bu tarayıcıda saklanır.</p></div>
-     <div className="settings-info-note"><b>Yerel çalışma modu</b><span>Oyun arşivi, ayarlar, ders ilerlemesi ve kayıtlı varyantlar bu cihazın tarayıcı depolamasındadır. Hesap veya bulut eşitlemesi bu sürümde yoktur.</span></div>
-     {row('Ayar yedeği','Tercihlerini JSON dosyası olarak indir.',<button className="setting-action" onClick={exportBackup}>Yedeği indir</button>)}
-     {row('Ders ve analiz verilerini temizle','Oyun arşivini korur; yalnızca ders ilerlemesi, varyantlar ve notlar silinir.',<button className="setting-danger" onClick={clearStudy}>Çalışma verilerini sil</button>)}
-     <div className="settings-info-note">Oyun arşivini ayrıca dışa aktarmadan tarayıcı verilerini temizleme. Tarayıcı geçmişi/uygulama verisi silinirse yerel kayıtlar kaybolabilir.</div>
+    {section==='accessibility'&&<>
+     {panelHeading('ERİŞİLEBİLİRLİK','Okunabilirlik ve erişim','Hareket hassasiyeti, kontrast ve klavye odağı için tercihleri düzenle.')}
+     {row('Azaltılmış hareket','Arayüz animasyonlarını azalt. Animasyonları kapatmak da bu tercihi etkinleştirir.',toggle('reducedMotion'))}
+     {row('Yüksek kontrast','Arayüz metinleri ve kenarlıklar için daha belirgin kontrast kullan.',toggle('highContrast'))}
+     {row('Belirgin klavye odağı','Tab ile gezinirken odaklanan düğme ve alanların çevresini belirginleştir.',toggle('focusIndicators'))}
+     {row('Büyük metin','Metin ölçeğini erişilebilir bir seviyeye yükselt.',<button className="setting-action" onClick={()=>update('fontScale',Math.min(1.3,Math.round((settings.fontScale+.1)*100)/100))}>Metni büyüt +</button>)}
+     {row('Metni varsayılan boyuta getir','Yazı ölçeğini %100 yap.',<button className="setting-action" onClick={()=>update('fontScale',1)}>%100 yap</button>)}
+     <div className="settings-info-note"><b>Erişilebilirlik notu</b><span>Bu tercihler arayüzün desteklediği alanlara uygulanır. Ekran okuyucu uyumluluğu ve işletim sistemi erişilebilirlik ayarları ayrıca geçerlidir.</span></div>
     </>}
-    <div className="settings-save-state"><span>●</span>{notice}</div>
+    {section==='shortcuts'&&<>
+     {panelHeading('HIZLI KULLANIM','Klavye kısayolları','Oyun ekranında form alanına yazmıyorken kullanabileceğin kısayollar.')}
+     <div className="settings-shortcut-list">{[['N','Yeni oyun'],['U','Son hamleyi geri al'],['F','Tahtayı çevir'],['H','Hamle ipucu iste'],['Space','Zamanlı oyunu duraklat / sürdür']].map(([key,label])=><div key={key}><kbd>{key==='Space'?'BOŞLUK':key}</kbd><span>{label}</span></div>)}</div>
+     <div className="settings-info-note"><b>Kısayol güvenliği</b><span>Metin kutusu, arama alanı veya seçim menüsüne yazarken kısayollar çalışmaz. Tarayıcı ve işletim sistemi bazı tuşları kendi işlevleri için ayırabilir.</span></div>
+    </>}
+    {section==='privacy'&&<>
+     {panelHeading('VERİLERİNİN KONTROLÜ','Gizlilik ve yedekleme','Uygulama verilerini indir, geri yükle veya istediğin çalışma verilerini temizle.')}
+     <div className="settings-info-note"><b>Yerel depolama</b><span>Oyun arşivi, ayarlar, ders ilerlemesi ve analiz notları bu tarayıcıda saklanır. Bu sürümde CHECKMATE ARENA bulut hesabı veya otomatik cihazlar arası eşitleme yoktur. Lichess oturum belirteci ayrı sekme oturumunda tutulur ve dışa aktarılan dosyalara eklenmez.</span></div>
+     {row('Yalnızca ayarları yedekle','Tercihlerini JSON dosyası olarak indir.',<button className="setting-action" onClick={exportSettings}>Ayar yedeği indir</button>)}
+     {row('Tüm uygulama verilerini yedekle','Bu tarayıcıdaki CHECKMATE ARENA yerel kayıtlarını indir; oturum anahtarları hariç.',<button className="setting-action" onClick={exportAll}>Tam yedek indir</button>)}
+     {row('Yedekten geri yükle','Ayar yedeğini veya CHECKMATE ARENA tam yedeğini seç.',<button className="setting-action" onClick={()=>importRef.current?.click()}>Dosya seç</button>)}
+     <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importBackup}/>
+     {row('Ders ve analiz verilerini temizle','Oyun arşivini ve ayarlarını koruyarak çalışma ilerlemesi, varyantlar ve notları sil.',<button className="setting-danger" onClick={clearStudy}>Çalışma verilerini sil</button>)}
+     {row('Tüm uygulama verilerini sil','Ayarlar, oyun arşivi, yerel kayıtlar ve bağlı profil bilgilerini bu cihazdan kaldır.',<button className="setting-danger" onClick={clearAll}>Tüm verileri sil</button>)}
+    </>}
+    {section==='advanced'&&<>
+     {panelHeading('SİSTEM VE DESTEK','Gelişmiş tanılama','Tarayıcı ve uygulama depolama durumunu incele.')}
+     <div className="settings-diagnostics-grid"><div><small>UYGULAMA</small><b>CHECKMATE ARENA 0.23.3</b></div><div><small>ANALİZ MOTORU</small><b>Stockfish 19 Lite · WASM</b></div><div><small>YEREL VERİ</small><b>{(storageBytes/1024).toFixed(1)} KB (yaklaşık)</b></div><div><small>BAĞLANTI</small><b>{navigator.onLine?'Çevrimiçi':'Çevrimdışı'}</b></div><div><small>TARAYICI DİLİ</small><b>{navigator.language}</b></div><div><small>EKRAN</small><b>{window.screen.width} × {window.screen.height}</b></div></div>
+     {row('Depolama miktarını yenile','Uygulamanın kullandığı yerel depolama için yaklaşık değer hesapla.',<button className="setting-action" onClick={()=>{refreshStorage();setNotice('Yerel depolama bilgisi yenilendi.');}}>Yenile</button>)}
+     {row('Tanılama raporu indir','Sorun bildirmek için tarayıcı ve sürüm bilgilerini dışa aktar. Hesap oturum anahtarları eklenmez.',<button className="setting-action" onClick={diagnostics}>Rapor indir</button>)}
+     <div className="settings-info-note"><b>Deneysel ve sunucu gerektiren özellikler</b><span>Çevrimiçi eşleştirme, bulut eşitleme, push bildirimleri ve sunucu hesabı bu tarayıcı sürümünde mevcut değil. Bu nedenle çalışmayan anahtarlar veya sahte seçenekler gösterilmez.</span></div>
+     {row('Tüm ayarları varsayılana döndür','Yalnızca tercihleri sıfırlar; oyun kayıtlarını silmez.',<button className="setting-danger" onClick={reset}>Ayarları sıfırla</button>)}
+    </>}
+    <div className="settings-save-state" role="status"><span>●</span>{notice}</div>
    </section>
   </div>
-  <footer className="study-footer"><span>CHECKMATE ARENA · AYARLAR</span><span>Tercihler otomatik olarak kaydedilir.</span></footer>
+  <footer className="study-footer"><span>CHECKMATE ARENA · AYARLAR MERKEZİ</span><span>Tercihler otomatik kaydedilir · Yerel depolama</span></footer>
  </main>;
 }
