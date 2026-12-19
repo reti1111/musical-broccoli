@@ -6,9 +6,9 @@ const PAGE_ITEMS: { id: AppPage; label: string; icon: string }[] = [
   { id: 'variants', label: 'Varyantlar', icon: '♜' },
   { id: 'academy', label: 'Akademi', icon: '▤' },
   { id: 'openings', label: 'Açılışlar', icon: '♘' },
-  { id: 'coach', label: 'Eğitmen', icon: '✦' },
-  { id: 'analysis', label: 'Analiz', icon: '⌕' },
-  { id: 'records', label: 'Kayıtlar', icon: '◷' },
+  { id: 'coach', label: 'Çalışma rehberi', icon: '✦' },
+  { id: 'analysis', label: 'Analiz masası', icon: '⌕' },
+  { id: 'records', label: 'Oyun arşivi', icon: '◷' },
   { id: 'accounts', label: 'Hesaplar', icon: '◎' },
   { id: 'settings', label: 'Ayarlar', icon: '⚙' },
 ];
