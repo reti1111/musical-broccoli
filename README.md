@@ -1,6 +1,6 @@
 # VEYRA CHESS
 
-**Current version: 0.23.5**
+**Current version: 0.23.6**
 
 VEYRA CHESS is a responsive chess web app built with React, TypeScript, Vite, chess.js and chessops. Standard games, variant games, computer play and analysis run locally in the browser. No account is required for local use.
 
@@ -57,8 +57,10 @@ VEYRA CHESS is a responsive chess web app built with React, TypeScript, Vite, ch
 - Chess.com account ownership can be checked with a one-time code in the public profile name field; the pending code is saved for up to 24 hours and tied to the exact linked username so a page refresh does not lose the verification flow.
 - The verification screen distinguishes a public profile from verified ownership, explains the PubAPI cache delay (up to 12 hours), and clears the pending challenge after success or unlinking.
 - When both Lichess and Chess.com ownership are verified, choose either provider as the VEYRA CHESS primary identity. The choice is stored locally and does not merge external accounts or sync games.
+- The Veyra Platform Bridge uses the selected primary provider to retrieve up to eight recent public games from the Lichess game export API or Chess.com PubAPI archives. Games can be opened on the source platform or copied as PGN for import into Veyra Analysis. Chess.com requests use a JSONP fallback where browser CORS blocks normal JSON requests.
+- The primary-account selector appears when both providers are connected and Chess.com ownership is verified. The selected provider becomes the source for the Platform Bridge; it does not replace Veyra's own future player identity.
 - No Chess.com password, Lichess password, or Chess.com session is requested. A public Chess.com profile lookup alone is not treated as proof of ownership.
-- External account metadata is stored locally in this browser. This does not create a VEYRA CHESS account, synchronize games, or enable online play on those platforms.
+- External account metadata is stored locally in this browser. The bridge reads public game archives on demand; it does not yet create a VEYRA CHESS cloud account, automatically import games into the archive, synchronize ratings, or enable online matchmaking on those platforms.
 
 ## Computer opponents and strength labels
 
