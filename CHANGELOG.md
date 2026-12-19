@@ -1,3 +1,12 @@
+## 0.23.3 — Comprehensive settings control centre
+
+- Rebuild Settings Center with ten searchable categories: general, board, game, sound, engine/analysis, coach, accessibility, shortcuts, privacy/data and diagnostics.
+- Add live high-contrast and keyboard-focus preferences, plus configurable move-sound volume and expanded text scaling.
+- Add separate settings backup and full app-owned local-data backup/restore; restore validates the CHECKMATE ARENA storage-key namespace and excludes session tokens.
+- Add targeted study-data clearing, full local app-data clearing, storage estimate and a diagnostics export that excludes account tokens.
+- Document fixed engine capabilities and explicitly identify cloud sync, push notifications and online services that are not available in this client-only release.
+- Add product smoke coverage for settings categories, backup safeguards and new preference fields.
+
 ## 0.23.2 — Account verification and primary identity
 
 - Preserve Chess.com one-time verification challenges across reloads for up to 24 hours and bind each challenge to its linked username.
