@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { DEFAULT_SETTINGS, loadSettings, normalizeSettings, saveSettings, type AppSettings } from './settingsStore';
 
 type Props={onBack:()=>void};
@@ -32,7 +32,7 @@ export default function SettingsCenter({onBack}:Props){
   setSettings(current=>{const next=normalizeSettings({...current,[key]:value});saveSettings(next);return next;});
   setNotice('✓ Ayar kaydedildi ve uygulamaya uygulandı.');
  };
- const toggle=(key:BooleanSetting)=><button type="button" role="switch" aria-checked={Boolean(settings[key])} className={'setting-switch '+(settings[key]?'on':'')} onClick={()=>update(key,!settings[key] as AppSettings[typeof key])}><i/></button>;
+ const toggle=(key:BooleanSetting)=><button type="button" role="switch" aria-checked={Boolean(settings[key])} className={'setting-switch '+(settings[key]?'on':'')} onClick={()=>update(key,!settings[key])}><i/></button>;
  const row=(title:string,description:string,control:ReactNode)=><div className="setting-row"><div><b>{title}</b><small>{description}</small></div>{control}</div>;
  const select=(value:string,onChange:(value:string)=>void,options:{value:string;label:string}[])=> <select value={value} onChange={event=>onChange(event.target.value)}>{options.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select>;
  const reset=()=>{
@@ -46,7 +46,7 @@ export default function SettingsCenter({onBack}:Props){
   return data;
  };
  const exportAll=()=>{const data=appData();downloadJson('checkmate-arena-full-backup.json',{format:'checkmate-arena-full-backup-v1',createdAt:new Date().toISOString(),data});setNotice(Object.keys(data).length+' uygulama verisi yedeklendi. Oturum anahtarları ve tarayıcı verileri bu dosyaya dahil edilmedi.');};
- const importBackup=async(event:React.ChangeEvent<HTMLInputElement>)=>{
+ const importBackup=async(event:ChangeEvent<HTMLInputElement>)=>{
   const file=event.target.files?.[0];if(!file)return;
   try{
    const parsed=JSON.parse(await file.text());
