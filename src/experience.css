@@ -343,7 +343,7 @@ html[data-move-input="click"] .piece{cursor:pointer}
 .app-page-tabs-brand span{display:grid;place-items:center;width:28px;height:28px;border:1px solid #405644;border-radius:9px;font-size:19px}
 .app-page-tabs-list{display:flex;align-items:center;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none}
 .app-page-tabs-list::-webkit-scrollbar{display:none}
-.app-page-tab{display:inline-flex;align-items:center;gap:7px;flex:none;padding:9px 13px;border:1px solid transparent;border-radius:9px;background:transparent;color:#9dac9e;font:600 11px/1.1 inherit;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.app-page-tab{display:inline-flex;align-items:center;gap:7px;flex:none;padding:9px 13px;border:1px solid transparent;border-radius:9px;background:transparent;color:#9dac9e;font-family:inherit;font-size:11px;font-weight:600;line-height:1.1;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease,border-color .16s ease}
 .app-page-tab span{font-size:14px;line-height:1}
 .app-page-tab:hover{background:#1b2a20;color:#e1ebdf}
 .app-page-tab.active{background:#24362a;border-color:#3c5942;color:#f0f6ed;box-shadow:inset 0 2px #9cc28a}
@@ -369,7 +369,7 @@ html[data-move-input="click"] .piece{cursor:pointer}
 .account-description{color:#b6c4b8;font-size:12px;line-height:1.7;margin:16px 0}
 .account-benefits{display:grid;gap:8px;margin:16px 0;padding:0;list-style:none;color:#aebcaf;font-size:11px}
 .account-benefits li:before{content:'✓';color:#9cc88c;margin-right:9px;font-weight:900}
-.account-primary,.account-verify-button{width:100%;min-height:43px;padding:11px 14px;border:1px solid #79a46c;border-radius:10px;background:#8dbb78;color:#142118;font:800 11px inherit;cursor:pointer}
+.account-primary,.account-verify-button{width:100%;min-height:43px;padding:11px 14px;border:1px solid #79a46c;border-radius:10px;background:#8dbb78;color:#142118;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer}
 .account-primary:hover,.account-verify-button:hover{background:#a5d18f}
 .account-primary:disabled,.account-verify-button:disabled{opacity:.55;cursor:not-allowed}
 .connected-profile{display:flex;align-items:center;gap:12px;margin:18px 0}
