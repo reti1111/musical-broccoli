@@ -106,3 +106,61 @@ test('academy learning paths and searchable themes are populated', () => {
   assert.ok(data.tracks.reduce((sum, track) => sum + track.lessons.length, 0) >= 25);
   assert.ok(data.themeGroups.reduce((sum, group) => sum + group.topics.length, 0) >= 50);
 });
+
+
+test('FEN export and import preserve the complete position after a legal sequence', () => {
+  const game = new Chess();
+  for (const san of ['e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'Nxd4']) game.move(san);
+  const restored = new Chess(game.fen());
+  assert.equal(restored.fen(), game.fen());
+  assert.deepEqual(restored.moves().sort(), game.moves().sort());
+});
+
+test('a pinned piece cannot expose its own king to check', () => {
+  const game = new Chess('4r1k1/8/8/8/8/8/4R3/4K3 w - - 0 1');
+  assert.equal(game.moves({ square: 'e2' }).includes('Kd2'), false);
+  assert.throws(() => game.move({ from: 'e2', to: 'd2' }));
+});
+
+test('check state is detected and can be resolved with a legal king move', () => {
+  const game = new Chess('4k3/8/8/8/8/8/4r3/4K3 w - - 0 1');
+  assert.equal(game.isCheck(), true);
+  assert.ok(game.moves().length > 0);
+  const move = game.moves({ verbose: true }).find(candidate => candidate.piece === 'k');
+  assert.ok(move);
+  game.move(move);
+  assert.equal(game.isCheck(), false);
+});
+
+test('queenside castling moves the rook to d1', () => {
+  const game = new Chess('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');
+  game.move('O-O-O');
+  assert.equal(game.get('c1')?.type, 'k');
+  assert.equal(game.get('d1')?.type, 'r');
+  assert.equal(game.get('a1'), undefined);
+  assert.equal(game.get('e1'), undefined);
+});
+
+test('the academy opening metadata is complete and each line ends in a legal position', () => {
+  const data = JSON.parse(readFileSync(new URL('../src/studyData.json', import.meta.url), 'utf8'));
+  for (const opening of data.openings) {
+    assert.ok(opening.eco, opening.name + ' is missing an ECO code');
+    assert.ok(opening.idea, opening.name + ' is missing its strategic idea');
+    assert.ok(opening.plan, opening.name + ' is missing the white-side plan');
+    assert.ok(opening.blackPlan, opening.name + ' is missing the black-side plan');
+    const game = new Chess();
+    for (const san of opening.moves) game.move(san);
+    assert.doesNotThrow(() => new Chess(game.fen()));
+  }
+});
+
+test('every academy lesson has a unique id and actionable content', () => {
+  const data = JSON.parse(readFileSync(new URL('../src/studyData.json', import.meta.url), 'utf8'));
+  const lessons = data.tracks.flatMap(track => track.lessons);
+  assert.equal(new Set(lessons.map(lesson => lesson.id)).size, lessons.length);
+  for (const lesson of lessons) {
+    assert.ok(lesson.title, 'lesson is missing a title');
+    assert.ok(lesson.content, lesson.title + ' is missing lesson content');
+    assert.ok(lesson.task, lesson.title + ' is missing an exercise');
+  }
+});
