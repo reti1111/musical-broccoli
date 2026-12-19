@@ -24,3 +24,17 @@
 - Keep PGN object URLs alive briefly after the download click to avoid premature revocation.
 - Add automated regression checks for core chess.js rules and run them in GitHub Actions before the production build.
 - Add a detailed product gap audit and acceptance criteria for the next milestones.
+
+
+## 0.22.0 — Academy, Analysis Studio and settings
+
+- Add an original four-stage Turkish chess academy with 29 structured lessons and locally saved progress.
+- Add a searchable lesson library with 63 topic themes across tactics, strategy, attacks, openings, endgames and master-game study, based on publicly visible learning categories.
+- Add a curated repertoire of 25 important openings with ECO code, legal main line, plans for both sides, typical mistakes and an interactive legal chess board.
+- Add a local rule-based Coach that builds short study plans from skill level, learning target and available time. It does not claim to be a human or live AI coach.
+- Add Analysis Studio with a legal position editor, piece placement/removal, side-to-move, castling and en-passant controls, validated FEN, PGN export, local position notes and saved engine variations.
+- Add configurable Stockfish Lite depth, move time and MultiPV in the analysis studio.
+- Add a central settings centre for typography, themes, board input, coordinates, legal-move highlights, sound, animations, default clock/colour, engine preferences, coach options and local data controls.
+- Connect academy, openings, analysis and settings pages to the main navigation.
+- Improve typography with Inter and Manrope, scalable text, mobile layouts and reduced-motion support.
+- Add legal SAN sequence regression checks for the curated opening repertoire.
