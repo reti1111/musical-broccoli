@@ -1,6 +1,6 @@
 # CHECKMATE ARENA — Chess.com özellik denetimi ve geliştirme planı
 
-Denetim tarihi: 2026-12-14 · güncelleme: Stockfish WASM 0.14.0  
+Denetim tarihi: 2026-12-19 · güncelleme: CHECKMATE ARENA 0.20.0  
 İncelenen uygulama: React + TypeScript + Vite + chess.js, istemci tarafında çalışan CHECKMATE ARENA.
 
 Bu belge Chess.com'un ürün deneyimini ve herkese açık yardım belgelerinde açıklanan özelliklerini referans alır. Amaç Chess.com'un marka kimliğini, görsellerini veya özel uygulama kodunu kopyalamak değil; benzer satranç iş akışlarını özgün bir arayüzle sunmaktır.
@@ -120,7 +120,7 @@ Bu belge bir denetim ve yol haritasıdır; gelecekteki maddeler uygulanmış öz
 
 ## 8. Stockfish WASM teslimatı (0.14.0)
 
-- `stockfish@19.0.2` sabit sürüm olarak eklenir; build aşamasında Lite single-threaded JS/WASM ve GPL lisans metni `public/stockfish/` klasörüne kopyalanır.
+- `stockfish@19.0.1` sabit sürüm olarak eklenir; build aşamasında Lite single-threaded JS/WASM ve GPL lisans metni `public/stockfish/` klasörüne kopyalanır.
 - Tek konum analizi UCI Worker ile Stockfish kullanır; üç adaya kadar MultiPV varyantı, derinlik, düğüm sayısı, değerlendirme ve SAN ana varyantı gösterilir.
 - Bilgisayar rakibi ve tam oyun raporu henüz Stockfish kullanmaz. Bu kapsam ayrımı arayüzde ve README'de açıkça belirtilir.
 - Çok iş parçacıklı motor yerine single-threaded Lite seçilmiştir: COOP/COEP başlıklarına ihtiyaç duymaz, statik hostlarda daha kolay çalışır ve yaklaşık 1.8 MB boyutundadır.
@@ -151,3 +151,16 @@ Bu belge bir denetim ve yol haritasıdır; gelecekteki maddeler uygulanmış öz
 - Varyant oyunları için motor bot desteği bu sürümde yoktur; standart satranç botları Stockfish kullanır.
 - Ana sayfada bot arenası ve varyantlar için doğrudan giriş kartları.
 - chessops GPL-3.0-or-later yükümlülükleri üçüncü taraf bildirimlerine eklendi.
+
+
+## 12. 0.20.0 — PWA dağıtım ve önbellek güvenliği
+
+- Service worker kaydı Vite'ın BASE_URL değerinden çözülür; uygulama kök dizinde veya bir proje alt dizininde yayınlanabilir.
+- HTML içindeki manifest ve ikon yolları BASE_URL ile üretilir; web manifest içindeki başlangıç, kapsam ve ikon yolları görecelidir.
+- Service worker yalnızca kendi kayıt kapsamındaki istekleri yönetir.
+- Eski önbellek temizliği yalnızca CHECKMATE ARENA ön eki taşıyan önbelleklerle sınırlıdır; aynı origin üzerindeki diğer uygulamaların önbellekleri silinmez.
+- App shell önbelleğinin adı sürüm numarası içerir; yeni sürüm kurulduğunda eski uygulama kabuğu kontrollü biçimde yenilenir.
+- Paket sürümü, README ve değişiklik günlüğü 0.20.0 olarak eşitlendi.
+- Stockfish.js Lite sürüm notu, kopyalama betiğindeki dosya boyutu ve SHA-256 kontrolleriyle eşleşecek biçimde 19.0.1 olarak düzeltildi.
+
+Bu sürümde yeni çevrimiçi maç altyapısı eklenmedi. Arkadaş maçları, eşleştirme ve dereceli oyunlar için ayrı sunucu, güvenli oturum yönetimi, sunucu tarafı hamle doğrulaması ve moderasyon tasarımı hâlâ ayrı bir aşamadır.
