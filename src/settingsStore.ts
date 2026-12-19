@@ -3,6 +3,8 @@ export type AppSettings={
  fontFamily:'inter'|'system';
  compactMode:boolean;
  reducedMotion:boolean;
+ highContrast:boolean;
+ focusIndicators:boolean;
  boardTheme:'forest'|'classic'|'blue';
  pieceStyle:'classic'|'minimal';
  showCoordinates:boolean;
@@ -11,6 +13,7 @@ export type AppSettings={
  movement:'click'|'drag'|'both';
  moveSounds:boolean;
  captureSounds:boolean;
+ soundVolume:number;
  animations:boolean;
  confirmNewGame:boolean;
  confirmModeChanges:boolean;
@@ -28,34 +31,43 @@ export type AppSettings={
 }
 export const SETTINGS_KEY='checkmate-arena-user-settings-v1';
 export const DEFAULT_SETTINGS:AppSettings={
- fontScale:1,fontFamily:'inter',compactMode:false,reducedMotion:false,
+ fontScale:1,fontFamily:'inter',compactMode:false,reducedMotion:false,highContrast:false,focusIndicators:true,
  boardTheme:'forest',pieceStyle:'classic',showCoordinates:true,showLegalMoves:true,showLastMove:true,
- movement:'both',moveSounds:true,captureSounds:true,animations:true,confirmNewGame:true,confirmModeChanges:true,
+ movement:'both',moveSounds:true,captureSounds:true,soundVolume:70,animations:true,confirmNewGame:true,confirmModeChanges:true,
  defaultClock:0,defaultColor:'w',analysisDepth:16,analysisSeconds:8,multiPv:3,
  showEvaluationBar:true,showEngineArrows:true,coachEnabled:true,coachHints:true,coachFeedback:true,autoSaveStudy:true
 };
+export function normalizeSettings(value:unknown):AppSettings{
+ const saved=(value&&typeof value==='object'?value:{}) as Partial<AppSettings>;
+ return {...DEFAULT_SETTINGS,...saved,
+  fontScale:Math.min(1.3,Math.max(.85,Number(saved.fontScale)||1)),
+  soundVolume:Math.min(100,Math.max(0,Number.isFinite(Number(saved.soundVolume))?Number(saved.soundVolume):70)),
+  boardTheme:['forest','classic','blue'].includes(String(saved.boardTheme))?saved.boardTheme as AppSettings['boardTheme']:'forest',
+  fontFamily:saved.fontFamily==='system'?'system':'inter',
+  pieceStyle:saved.pieceStyle==='minimal'?'minimal':'classic',
+  movement:['click','drag','both'].includes(String(saved.movement))?saved.movement as AppSettings['movement']:'both',
+  defaultClock:[0,1,2,3,4,5].includes(Number(saved.defaultClock))?Number(saved.defaultClock):0,
+  defaultColor:saved.defaultColor==='b'?'b':'w',
+  analysisDepth:[8,10,12,14,16,18,20].includes(Number(saved.analysisDepth))?Number(saved.analysisDepth):16,
+  analysisSeconds:[2,4,8,12,20].includes(Number(saved.analysisSeconds))?Number(saved.analysisSeconds):8,
+  multiPv:[1,2,3,4,5].includes(Number(saved.multiPv))?Number(saved.multiPv):3,
+  highContrast:Boolean(saved.highContrast),focusIndicators:saved.focusIndicators!==false,
+  compactMode:Boolean(saved.compactMode),reducedMotion:Boolean(saved.reducedMotion),
+  showCoordinates:saved.showCoordinates!==false,showLegalMoves:saved.showLegalMoves!==false,showLastMove:saved.showLastMove!==false,
+  moveSounds:saved.moveSounds!==false,captureSounds:saved.captureSounds!==false,animations:saved.animations!==false,
+  confirmNewGame:saved.confirmNewGame!==false,confirmModeChanges:saved.confirmModeChanges!==false,
+  showEvaluationBar:saved.showEvaluationBar!==false,showEngineArrows:saved.showEngineArrows!==false,
+  coachEnabled:saved.coachEnabled!==false,coachHints:saved.coachHints!==false,coachFeedback:saved.coachFeedback!==false,autoSaveStudy:saved.autoSaveStudy!==false
+ };
+}
 export function loadSettings():AppSettings{
- try{
-  const raw=localStorage.getItem(SETTINGS_KEY);
-  if(!raw)return DEFAULT_SETTINGS;
-  const saved=JSON.parse(raw) as Partial<AppSettings>;
-  return {...DEFAULT_SETTINGS,...saved,
-   fontScale:Math.min(1.2,Math.max(.9,Number(saved.fontScale)||1)),
-   boardTheme:['forest','classic','blue'].includes(String(saved.boardTheme))?saved.boardTheme as AppSettings['boardTheme']:'forest',
-   fontFamily:saved.fontFamily==='system'?'system':'inter',
-   pieceStyle:saved.pieceStyle==='minimal'?'minimal':'classic',
-   movement:['click','drag','both'].includes(String(saved.movement))?saved.movement as AppSettings['movement']:'both',
-   defaultClock:[0,1,2,3,4,5].includes(Number(saved.defaultClock))?Number(saved.defaultClock):0,
-   defaultColor:saved.defaultColor==='b'?'b':'w',
-   analysisDepth:[8,10,12,14,16,18,20].includes(Number(saved.analysisDepth))?Number(saved.analysisDepth):16,
-   analysisSeconds:[2,4,8,12,20].includes(Number(saved.analysisSeconds))?Number(saved.analysisSeconds):8,
-   multiPv:[1,2,3,4,5].includes(Number(saved.multiPv))?Number(saved.multiPv):3
-  };
- }catch{return DEFAULT_SETTINGS;}
+ try{return normalizeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}'));}
+ catch{return DEFAULT_SETTINGS;}
 }
 export function applySettings(settings:AppSettings){
  const root=document.documentElement;
  root.style.setProperty('--app-font-scale',String(settings.fontScale));
+ root.style.setProperty('--app-sound-volume',String(settings.soundVolume/100));
  root.dataset.fontFamily=settings.fontFamily;
  root.dataset.compact=settings.compactMode?'true':'false';
  root.dataset.reducedMotion=settings.reducedMotion||!settings.animations?'true':'false';
@@ -64,9 +76,12 @@ export function applySettings(settings:AppSettings){
  root.dataset.lastMove=settings.showLastMove?'true':'false';
  root.dataset.pieceStyle=settings.pieceStyle;
  root.dataset.moveInput=settings.movement;
+ root.dataset.highContrast=settings.highContrast?'true':'false';
+ root.dataset.focusIndicators=settings.focusIndicators?'true':'false';
 }
 export function saveSettings(settings:AppSettings){
- try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch{/* Keep preferences in memory if storage is unavailable. */}
- applySettings(settings);
- window.dispatchEvent(new CustomEvent('checkmate-settings-change',{detail:settings}));
+ const normalized=normalizeSettings(settings);
+ try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(normalized));}catch{/* Keep preferences in memory if storage is unavailable. */}
+ applySettings(normalized);
+ window.dispatchEvent(new CustomEvent('checkmate-settings-change',{detail:normalized}));
 }
