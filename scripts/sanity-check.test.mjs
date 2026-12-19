@@ -118,7 +118,7 @@ test('FEN export and import preserve the complete position after a legal sequenc
 
 test('a pinned piece cannot expose its own king to check', () => {
   const game = new Chess('4r1k1/8/8/8/8/8/4R3/4K3 w - - 0 1');
-  assert.equal(game.moves({ square: 'e2' }).includes('Kd2'), false);
+  assert.equal(game.moves({ square: 'e2' }).includes('Rd2'), false);
   assert.throws(() => game.move({ from: 'e2', to: 'd2' }));
 });
 
