@@ -38,8 +38,8 @@ test('castling updates both king and rook squares', () => {
   game.move('O-O');
   assert.equal(game.get('g1')?.type, 'k');
   assert.equal(game.get('f1')?.type, 'r');
-  assert.equal(game.get('e1'), null);
-  assert.equal(game.get('h1'), null);
+  assert.equal(game.get('e1'), undefined);
+  assert.equal(game.get('h1'), undefined);
 });
 
 test('en passant removes the captured pawn from its original square', () => {
@@ -47,7 +47,7 @@ test('en passant removes the captured pawn from its original square', () => {
   for (const san of ['e4', 'a6', 'e5', 'd5']) game.move(san);
   const capture = game.move('exd6');
   assert.equal(capture.captured, 'p');
-  assert.equal(game.get('d5'), null);
+  assert.equal(game.get('d5'), undefined);
   assert.equal(game.get('d6')?.type, 'p');
 });
 
