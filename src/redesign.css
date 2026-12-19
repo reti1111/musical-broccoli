@@ -194,3 +194,32 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
  .game-layout:fullscreen .side-panel,.game-layout.is-fullscreen .side-panel{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Variant promotion picker — keyboard and touch friendly */
+.variant-board-frame{position:relative}
+.variant-promotion-overlay{
+ position:absolute;inset:8px;z-index:20;display:grid;place-items:center;
+ padding:16px;background:rgba(5,10,7,.78);backdrop-filter:blur(5px);
+}
+.variant-promotion-card{
+ width:min(100%,360px);padding:20px;border:1px solid #6d865b;border-radius:14px;
+ background:linear-gradient(155deg,#26372a,#121a15);box-shadow:0 20px 60px #0009;
+ color:#eef4eb;text-align:center;
+}
+.variant-promotion-card>b{display:block;font-size:14px;font-weight:800;letter-spacing:.01em}
+.variant-promotion-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0 12px}
+.variant-promotion-options button{
+ display:grid;place-items:center;min-width:0;aspect-ratio:1;border:1px solid #53694b;
+ border-radius:10px;background:#202d22;color:#f3f7ee;font-size:clamp(30px,7vw,48px);cursor:pointer;
+ transition:background .15s,border-color .15s,transform .15s;
+}
+.variant-promotion-options button:hover{background:#344b32;border-color:#b7ef74;transform:translateY(-2px)}
+.variant-promotion-options button:focus-visible,.variant-promotion-cancel:focus-visible{
+ outline:2px solid #d1f6a4;outline-offset:3px;
+}
+.variant-promotion-cancel{
+ min-height:36px;padding:0 14px;border:1px solid #435543;border-radius:8px;
+ background:transparent;color:#c2d0c1;font-size:11px;font-weight:700;cursor:pointer;
+}
+@media(prefers-reduced-motion:reduce){.variant-promotion-options button{transition:none}.variant-promotion-options button:hover{transform:none}}
