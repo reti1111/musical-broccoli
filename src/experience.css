@@ -476,3 +476,19 @@ html[data-move-input="click"] .piece{cursor:pointer}
 .records-footnote{margin:14px 0;padding:12px 15px;border-left:2px solid #739168;background:#19241c;color:#93a496;font-size:10px;line-height:1.6}
 @media(max-width:760px){.variant-center-grid{grid-template-columns:1fr}.records-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.records-list-section{padding:15px}}
 @media(max-width:430px){.records-item{align-items:flex-start;flex-wrap:wrap}.records-item>button{margin-left:auto}.records-result{width:58px}.variant-center-card{padding:14px}}
+
+
+/* 0.23.2 — dual-provider primary account selector */
+.account-primary-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.72fr);gap:18px;align-items:center;margin:20px 0;padding:22px;border:1px solid #496449;border-radius:16px;background:linear-gradient(135deg,#1c3022,#151f18);box-shadow:0 14px 36px #0002}
+.account-primary-card h2{margin:3px 0 7px;color:#eef5eb;font-size:21px}
+.account-primary-card>div:first-child>p:last-child{max-width:620px;margin:0;color:#a9bba9;font-size:11px;line-height:1.7}
+.account-primary-current{display:flex;align-items:center;gap:12px;min-width:0;padding:13px;border:1px solid #3e5a41;border-radius:12px;background:#17251b}
+.account-primary-symbol{display:grid;place-items:center;flex:none;width:45px;height:45px;border-radius:12px;background:#2d432f;color:#c7e8b7;font-size:29px}
+.account-primary-current>div{display:grid;gap:4px;min-width:0}
+.account-primary-current small,.account-primary-options label{color:#8fa590;font-size:8px;font-weight:800;letter-spacing:1px}
+.account-primary-current b{overflow-wrap:anywhere;color:#eef5eb;font-size:14px}
+.account-primary-current strong{color:#afd39e;font-size:9px}
+.account-primary-options{grid-column:2;display:grid;gap:7px}
+.account-primary-options select{width:100%;min-width:0;padding:11px;border:1px solid #49644b;border-radius:9px;background:#101a13;color:#e5f0e1;font:600 11px inherit}
+.account-primary-warning,.account-primary-hint{grid-column:1/-1;margin:0;padding:11px;border:1px solid #66583a;border-radius:9px;background:#292418;color:#e4d1a5;font-size:10px;line-height:1.6}
+@media(max-width:760px){.account-primary-card{grid-template-columns:1fr;padding:16px}.account-primary-options{grid-column:1}.account-primary-current{min-width:0}}
