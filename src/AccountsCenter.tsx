@@ -1,0 +1,365 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+type LichessAccount = { id: string; username: string; title?: string; perfs?: Record<string, { rating?: number; games?: number }> };
+type ChessComProfile = { username: string; name?: string; title?: string; avatar?: string; url?: string; followers?: number };
+type ChessComStats = Record<string, { last?: { rating?: number } }>;
+type SavedLinks = {
+  lichess?: { username: string; title?: string; linkedAt: string };
+  chesscom?: { username: string; name?: string; title?: string; verified: boolean; verifiedAt?: string; linkedAt: string };
+};
+
+const LINKS_KEY = 'checkmate-arena-linked-accounts-v1';
+const TOKEN_KEY = 'checkmate-arena-lichess-session-token-v1';
+const STATE_KEY = 'checkmate-arena-lichess-oauth-state-v1';
+const VERIFIER_KEY = 'checkmate-arena-lichess-pkce-verifier-v1';
+const LICHESS = 'https://lichess.org';
+const CLIENT_ID = 'checkmate-arena';
+
+function readLinks(): SavedLinks {
+  try { return JSON.parse(localStorage.getItem(LINKS_KEY) || '{}') as SavedLinks; }
+  catch { return {}; }
+}
+function writeLinks(value: SavedLinks) {
+  try { localStorage.setItem(LINKS_KEY, JSON.stringify(value)); } catch { /* storage may be disabled */ }
+}
+function updateLinks(update: (current: SavedLinks) => SavedLinks) {
+  const next = update(readLinks());
+  writeLinks(next);
+  return next;
+}
+function randomToken(size = 32) {
+  const bytes = crypto.getRandomValues(new Uint8Array(size));
+  let binary = '';
+  bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+async function digestToken(value: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  let binary = '';
+  new Uint8Array(digest).forEach(byte => { binary += String.fromCharCode(byte); });
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+function clearOAuthCallback() {
+  window.history.replaceState({}, document.title, window.location.pathname + '#/accounts');
+}
+function profileUrl(username: string) {
+  return 'https://www.chess.com/member/' + encodeURIComponent(username);
+}
+async function chessComJson<T>(url: string): Promise<T> {
+  try {
+    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error(response.status === 404 ? 'Bu kullanıcı adıyla herkese açık profil bulunamadı.' : 'Chess.com API yanıtı: ' + response.status);
+    return await response.json() as T;
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    // PubAPI JSONP fallback for browsers that block cross-origin JSON requests.
+    return await new Promise<T>((resolve, reject) => {
+      const callback = '__checkmateChessCom_' + randomToken(8).replace(/[-_]/g, '');
+      const target = new URL(url);
+      target.searchParams.set('callback', callback);
+      const script = document.createElement('script');
+      const globals = window as unknown as Record<string, ((payload: T) => void) | undefined>;
+      const timer = window.setTimeout(() => finish(new Error('Chess.com profil isteği zaman aşımına uğradı.')), 12000);
+      const finish = (failure?: Error, payload?: T) => {
+        window.clearTimeout(timer);
+        delete globals[callback];
+        script.remove();
+        if (failure) reject(failure);
+        else resolve(payload as T);
+      };
+      globals[callback] = payload => finish(undefined, payload);
+      script.onerror = () => finish(new Error('Chess.com profili şu anda okunamadı. Biraz sonra tekrar dene.'));
+      script.src = target.toString();
+      document.head.appendChild(script);
+    });
+  }
+}
+function chessRating(stats: ChessComStats | null, key: string) {
+  const rating = stats?.[key]?.last?.rating;
+  return typeof rating === 'number' ? rating.toLocaleString('tr-TR') : '—';
+}
+
+export default function AccountsCenter({ onBack }: { onBack: () => void }) {
+  const [links, setLinks] = useState<SavedLinks>(() => readLinks());
+  const [lichessAccount, setLichessAccount] = useState<LichessAccount | null>(null);
+  const [chessUsername, setChessUsername] = useState(() => readLinks().chesscom?.username ?? '');
+  const [chessProfile, setChessProfile] = useState<ChessComProfile | null>(null);
+  const [chessStats, setChessStats] = useState<ChessComStats | null>(null);
+  const [challenge, setChallenge] = useState('');
+  const [busy, setBusy] = useState<'lichess' | 'chesscom' | 'verify' | ''>('');
+  const [notice, setNotice] = useState('Hesaplarını güvenli şekilde bağla veya yalnızca herkese açık profillerini ekle.');
+  const [error, setError] = useState('');
+  const callbackHandled = useRef(false);
+  const perfs = useMemo(() => lichessAccount?.perfs ?? {}, [lichessAccount]);
+
+  const saveLichess = (account: LichessAccount) => {
+    setLichessAccount(account);
+    setLinks(updateLinks(current => ({
+      ...current,
+      lichess: { username: account.username, title: account.title, linkedAt: current.lichess?.linkedAt ?? new Date().toISOString() },
+    })));
+  };
+
+  useEffect(() => {
+    if (callbackHandled.current) return;
+    callbackHandled.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const returnedState = params.get('state');
+    const oauthError = params.get('error');
+
+    const initialize = async () => {
+      if (oauthError) {
+        setError('Lichess yetkilendirmesi tamamlanmadı: ' + oauthError);
+        clearOAuthCallback();
+        return;
+      }
+      if (code) {
+        const expectedState = sessionStorage.getItem(STATE_KEY);
+        const verifier = sessionStorage.getItem(VERIFIER_KEY);
+        sessionStorage.removeItem(STATE_KEY);
+        sessionStorage.removeItem(VERIFIER_KEY);
+        if (!expectedState || returnedState !== expectedState || !verifier) {
+          setError('Güvenlik kontrolü başarısız oldu. Lichess bağlantısını yeniden başlat.');
+          clearOAuthCallback();
+          return;
+        }
+        setBusy('lichess');
+        try {
+          const redirectUri = window.location.origin + window.location.pathname;
+          const body = new URLSearchParams({
+            grant_type: 'authorization_code',
+            code,
+            redirect_uri: redirectUri,
+            client_id: CLIENT_ID,
+            code_verifier: verifier,
+          });
+          const tokenResponse = await fetch(LICHESS + '/api/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+            body,
+          });
+          if (!tokenResponse.ok) throw new Error('Lichess token yanıtı: ' + tokenResponse.status);
+          const tokenData = await tokenResponse.json() as { access_token?: string };
+          if (!tokenData.access_token) throw new Error('Lichess erişim anahtarı döndürmedi.');
+          const accountResponse = await fetch(LICHESS + '/api/account', {
+            headers: { Authorization: 'Bearer ' + tokenData.access_token, Accept: 'application/json' },
+          });
+          if (!accountResponse.ok) throw new Error('Lichess hesabı doğrulanamadı.');
+          const account = await accountResponse.json() as LichessAccount;
+          if (!account.username || !account.id) throw new Error('Lichess hesabından geçerli kimlik bilgisi alınamadı.');
+          sessionStorage.setItem(TOKEN_KEY, tokenData.access_token);
+          saveLichess(account);
+          setNotice('Lichess hesabı @' + account.username + ' OAuth ile doğrulandı.');
+          clearOAuthCallback();
+        } catch (cause) {
+          setError(cause instanceof Error ? cause.message : 'Lichess bağlantısı tamamlanamadı.');
+          clearOAuthCallback();
+        } finally {
+          setBusy('');
+        }
+        return;
+      }
+
+      const token = sessionStorage.getItem(TOKEN_KEY);
+      if (token) {
+        try {
+          const response = await fetch(LICHESS + '/api/account', {
+            headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
+          });
+          if (response.ok) saveLichess(await response.json() as LichessAccount);
+          else sessionStorage.removeItem(TOKEN_KEY);
+        } catch {
+          setNotice('Lichess oturumu şu anda kontrol edilemiyor. Bağlantını yenileyebilirsin.');
+        }
+      }
+    };
+    void initialize();
+  }, []);
+
+  useEffect(() => {
+    const saved = readLinks();
+    if (saved.chesscom) {
+      setChessUsername(saved.chesscom.username);
+      void loadChessProfile(saved.chesscom.username, false);
+    }
+  }, []);
+
+  async function connectLichess() {
+    setError('');
+    setBusy('lichess');
+    try {
+      if (!window.isSecureContext || !crypto.subtle) throw new Error('Güvenli bağlantı (HTTPS) gerekli. Siteyi HTTPS üzerinden aç.');
+      const state = randomToken(24);
+      const verifier = randomToken(48);
+      const challengeValue = await digestToken(verifier);
+      sessionStorage.setItem(STATE_KEY, state);
+      sessionStorage.setItem(VERIFIER_KEY, verifier);
+      const redirectUri = window.location.origin + window.location.pathname;
+      const authorize = new URL(LICHESS + '/oauth');
+      authorize.searchParams.set('response_type', 'code');
+      authorize.searchParams.set('client_id', CLIENT_ID);
+      authorize.searchParams.set('redirect_uri', redirectUri);
+      authorize.searchParams.set('code_challenge_method', 'S256');
+      authorize.searchParams.set('code_challenge', challengeValue);
+      authorize.searchParams.set('state', state);
+      window.location.assign(authorize.toString());
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Lichess bağlantısı başlatılamadı.');
+      setBusy('');
+    }
+  }
+
+  async function disconnectLichess() {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    if (token) {
+      try { await fetch(LICHESS + '/api/token', { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } }); }
+      catch { /* local disconnect still removes this browser session */ }
+    }
+    sessionStorage.removeItem(TOKEN_KEY);
+    setLichessAccount(null);
+    setLinks(updateLinks(current => { const next = { ...current }; delete next.lichess; return next; }));
+    setNotice('Lichess hesabının bu tarayıcıdaki bağlantısı kaldırıldı.');
+  }
+
+  async function loadChessProfile(rawUsername: string, createChallenge = true) {
+    const username = rawUsername.trim().replace(/^@/, '');
+    if (!/^[a-zA-Z0-9_-]{1,25}$/.test(username)) {
+      setError('Chess.com kullanıcı adı 1–25 karakter olmalı; harf, rakam, alt çizgi veya tire kullan.');
+      return;
+    }
+    setBusy('chesscom');
+    setError('');
+    try {
+      const profile = await chessComJson<ChessComProfile>('https://api.chess.com/pub/player/' + encodeURIComponent(username.toLowerCase()));
+      if (!profile.username) throw new Error('Chess.com geçerli bir profil döndürmedi.');
+      let stats: ChessComStats | null = null;
+      try {
+        stats = await chessComJson<ChessComStats>('https://api.chess.com/pub/player/' + encodeURIComponent(profile.username.toLowerCase()) + '/stats');
+      } catch { /* public profile still useful when ratings are unavailable */ }
+      setChessProfile(profile);
+      setChessStats(stats);
+      const previous = readLinks().chesscom;
+      const record = {
+        username: profile.username,
+        name: profile.name,
+        title: profile.title,
+        verified: previous?.verified ?? false,
+        ...(previous?.verifiedAt ? { verifiedAt: previous.verifiedAt } : {}),
+        linkedAt: previous?.linkedAt ?? new Date().toISOString(),
+      };
+      setLinks(updateLinks(current => ({ ...current, chesscom: record })));
+      setChessUsername(profile.username);
+      if (createChallenge && !record.verified) {
+        setChallenge('CA-' + randomToken(7).replace(/[-_]/g, '').toUpperCase().slice(0, 8));
+        setNotice('Herkese açık profil bulundu. Sahiplik doğrulaması henüz yapılmadı.');
+      } else {
+        setNotice(record.verified ? 'Chess.com profili @' + profile.username + ' daha önce doğrulanmış.' : 'Chess.com profili @' + profile.username + ' herkese açık profil olarak eklendi.');
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Chess.com profili okunamadı.');
+    } finally {
+      setBusy('');
+    }
+  }
+
+  async function verifyChessCom() {
+    if (!challenge || !chessProfile) return;
+    setBusy('verify');
+    setError('');
+    try {
+      const latest = await chessComJson<ChessComProfile>('https://api.chess.com/pub/player/' + encodeURIComponent(chessProfile.username.toLowerCase()));
+      if ((latest.name ?? '').trim() !== challenge) {
+        throw new Error('Doğrulama kodu profilin herkese açık Name alanında bulunamadı. PubAPI önbelleği nedeniyle değişiklik 12 saate kadar gecikebilir; sonra tekrar dene.');
+      }
+      const verifiedAt = new Date().toISOString();
+      setLinks(updateLinks(current => ({
+        ...current,
+        chesscom: { username: latest.username, name: latest.name, title: latest.title, verified: true, verifiedAt, linkedAt: current.chesscom?.linkedAt ?? verifiedAt },
+      })));
+      setChessProfile(latest);
+      setChallenge('');
+      setNotice('Chess.com hesap sahipliği doğrulandı. Şimdi Chess.com profilindeki görünen adını eski hâline geri alabilirsin.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Chess.com doğrulaması tamamlanamadı.');
+    } finally {
+      setBusy('');
+    }
+  }
+
+  function disconnectChessCom() {
+    setChessProfile(null);
+    setChessStats(null);
+    setChallenge('');
+    setLinks(updateLinks(current => { const next = { ...current }; delete next.chesscom; return next; }));
+    setNotice('Chess.com profil bağlantısı kaldırıldı.');
+  }
+
+  const lichessRating = (key: string) => typeof perfs[key]?.rating === 'number' ? Math.round(perfs[key].rating!).toLocaleString('tr-TR') : '—';
+  const chessVerified = Boolean(links.chesscom?.verified);
+
+  return <main className="app-shell accounts-shell">
+    <header className="study-topbar">
+      <button className="study-back" onClick={onBack}>← Ana sayfa</button>
+      <a className="brand" href="#/accounts" onClick={event => event.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> ACCOUNTS</span></span></a>
+      <span className="study-version">HESAP MERKEZİ</span>
+    </header>
+    <section className="study-hero accounts-hero">
+      <div><p className="eyebrow">DIŞ HESAP BAĞLANTILARI</p><h1>Hesaplarını <em>bağla.</em></h1><p>Lichess kimliğini resmî yetkilendirmeyle doğrula; Chess.com profilini herkese açık veriler üzerinden ekle.</p></div>
+      <div className="account-shield" aria-hidden="true">♙</div>
+    </section>
+    <div className="account-security-note"><b>Güvenlik çizgimiz</b><span>Hiçbir zaman Lichess veya Chess.com parolanı istemeyiz. Lichess erişim belirteci yalnızca bu sekmenin oturumunda tutulur. Chess.com bağlantısı herkese açık PubAPI verileriyle sınırlıdır.</span></div>
+
+    <div className="account-provider-grid">
+      <section className="account-provider-card lichess-card">
+        <div className="account-provider-heading"><span className="provider-logo lichess-mark">♞</span><div><small>RESMÎ OAUTH</small><h2>Lichess</h2></div><span className={lichessAccount ? 'account-status connected' : 'account-status'}>{lichessAccount ? 'DOĞRULANDI' : 'BAĞLI DEĞİL'}</span></div>
+        {lichessAccount ? <>
+          <div className="connected-profile"><div className="profile-avatar lichess-avatar">♞</div><div><b>@{lichessAccount.username}</b><small>{lichessAccount.title || 'Lichess oyuncusu'} · OAuth onayı tamamlandı</small></div></div>
+          <div className="account-ratings"><div><small>BLITZ</small><b>{lichessRating('blitz')}</b></div><div><small>RAPID</small><b>{lichessRating('rapid')}</b></div><div><small>BULLET</small><b>{lichessRating('bullet')}</b></div><div><small>KLASİK</small><b>{lichessRating('classical')}</b></div></div>
+          <div className="account-actions"><a href={'https://lichess.org/@/' + encodeURIComponent(lichessAccount.username)} target="_blank" rel="noreferrer">Profili aç ↗</a><button className="account-danger" onClick={() => void disconnectLichess()}>Bağlantıyı kaldır</button></div>
+        </> : <>
+          <p className="account-description">Lichess'e yönlendirilirsin. İzin verdikten sonra kimliğin Lichess API üzerinden kontrol edilir; şifren bu uygulamaya gelmez.</p>
+          <ul className="account-benefits"><li>Hesap adı ve oyuncu kimliği doğrulanır</li><li>Herkese açık performans puanları gösterilir</li><li>İzni Lichess tarafında iptal edebilirsin</li></ul>
+          <button className="account-primary" onClick={() => void connectLichess()} disabled={busy !== ''}>{busy === 'lichess' ? 'Lichess açılıyor…' : 'Lichess hesabını bağla'}</button>
+        </>}
+      </section>
+
+      <section className="account-provider-card chesscom-card">
+        <div className="account-provider-heading"><span className="provider-logo chesscom-mark">♟</span><div><small>PUBLIC DATA API</small><h2>Chess.com</h2></div><span className={chessVerified ? 'account-status connected' : links.chesscom ? 'account-status pending' : 'account-status'}>{chessVerified ? 'SAHİPLİK DOĞRULANDI' : links.chesscom ? 'PROFİL EKLENDİ' : 'BAĞLI DEĞİL'}</span></div>
+        {chessProfile ? <>
+          <div className="connected-profile">{chessProfile.avatar ? <img className="profile-avatar" src={chessProfile.avatar} alt="" /> : <div className="profile-avatar chess-avatar">♟</div>}<div><b>@{chessProfile.username}</b><small>{chessProfile.title || chessProfile.name || 'Chess.com oyuncusu'} · {chessVerified ? 'Sahiplik doğrulandı' : 'Sahiplik henüz doğrulanmadı'}</small></div></div>
+          <div className="account-ratings chess-ratings"><div><small>BLITZ</small><b>{chessRating(chessStats, 'chess_blitz')}</b></div><div><small>RAPID</small><b>{chessRating(chessStats, 'chess_rapid')}</b></div><div><small>BULLET</small><b>{chessRating(chessStats, 'chess_bullet')}</b></div><div><small>GÜNLÜK</small><b>{chessRating(chessStats, 'chess_daily')}</b></div></div>
+          {!chessVerified && <div className="chess-verification">
+            <b>Hesap sahibi olduğunu doğrula</b>
+            <p>Bu kodu Chess.com profilindeki herkese açık <strong>Name</strong> alanına geçici olarak yaz. Konum veya başka kişisel bilgilerini değiştirme.</p>
+            <code>{challenge || 'Yeni doğrulama kodu oluştur'}</code>
+            <div className="account-actions"><button onClick={() => setChallenge('CA-' + randomToken(7).replace(/[-_]/g, '').toUpperCase().slice(0, 8))}>Yeni kod</button><button onClick={() => { if (challenge && navigator.clipboard) void navigator.clipboard.writeText(challenge); }} disabled={!challenge}>Kodu kopyala</button></div>
+            <a href={profileUrl(chessProfile.username)} target="_blank" rel="noreferrer">Chess.com profilini aç ↗</a>
+            <button className="account-verify-button" onClick={() => void verifyChessCom()} disabled={!challenge || busy !== ''}>{busy === 'verify' ? 'Kontrol ediliyor…' : 'Kodu doğrula'}</button>
+            <small>Not: PubAPI önbelleği nedeniyle değişiklik 12 saate kadar gecikebilir. Doğrulamadan sonra görünen adını eski hâline döndürebilirsin.</small>
+          </div>}
+          {chessVerified && <div className="verified-note">✓ Sahiplik kanıtı {links.chesscom?.verifiedAt ? new Date(links.chesscom.verifiedAt).toLocaleString('tr-TR') : ''} tarihinde alındı. Görünen adını geri yükleyebilirsin.</div>}
+          <div className="account-actions"><a href={profileUrl(chessProfile.username)} target="_blank" rel="noreferrer">Profili aç ↗</a><button className="account-quiet" onClick={() => void loadChessProfile(chessProfile.username, false)} disabled={busy !== ''}>Profili yenile</button><button className="account-danger" onClick={disconnectChessCom}>Bağlantıyı kaldır</button></div>
+        </> : <>
+          <p className="account-description">Kullanıcı adını girerek herkese açık profili ve mevcut derecelerini görüntüle. Bu API ile Chess.com hesabına giriş yapılamaz veya hamle gönderilemez.</p>
+          <form className="account-connect-form" onSubmit={event => { event.preventDefault(); void loadChessProfile(chessUsername); }}>
+            <label htmlFor="chesscom-username">Chess.com kullanıcı adı</label>
+            <div><span>@</span><input id="chesscom-username" value={chessUsername} onChange={event => setChessUsername(event.target.value)} placeholder="kullaniciadi" autoComplete="off" maxLength={25} /></div>
+            <button className="account-primary" type="submit" disabled={!chessUsername.trim() || busy !== ''}>{busy === 'chesscom' ? 'Profil aranıyor…' : 'Herkese açık profili ekle'}</button>
+          </form>
+          <p className="account-footnote">Profilin bulunması tek başına sahiplik kanıtı değildir. Profil ekledikten sonra doğrulama kodu alabilirsin.</p>
+        </>}
+      </section>
+    </div>
+
+    {error && <div className="account-error" role="alert">{error}</div>}
+    <div className="account-notice" role="status">{notice}</div>
+    <section className="account-explainer">
+      <h2>Bağlantıların sınırları</h2>
+      <div><b>Lichess</b><p>OAuth ile kimlik doğrulanır. Bu sürüm hesabı tanır ve performans özetini okur; canlı oyunlara hamle göndermez.</p></div>
+      <div><b>Chess.com</b><p>PubAPI salt okunurdur. Profil ve istatistik sunar; platform adına işlem yapma izni vermez. Sahiplik doğrulaması, profil koduyla isteğe bağlı olarak yapılır.</p></div>
+      <small>Bağlantı kayıtları bu cihazda saklanır; CHECKMATE ARENA için ayrı bir kullanıcı hesabı veya bulut senkronizasyonu henüz yoktur. Chess.com ile resmî ortaklık veya bağlılık bulunmaz.</small>
+    </section>
+    <footer className="study-footer"><span>CHECKMATE ARENA · HESAPLAR</span><span>Verilerin ve izinlerin kontrolü sende.</span></footer>
+  </main>;
+}
