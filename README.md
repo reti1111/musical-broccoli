@@ -1,8 +1,8 @@
-# CHECKMATE ARENA
+# VEYRA CHESS
 
-**Current version: 0.23.3**
+**Current version: 0.23.5**
 
-CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite, chess.js and chessops. Standard games, variant games, computer play and analysis run locally in the browser. No account is required for local use.
+VEYRA CHESS is a responsive chess web app built with React, TypeScript, Vite, chess.js and chessops. Standard games, variant games, computer play and analysis run locally in the browser. No account is required for local use.
 
 ## Current features
 
@@ -28,7 +28,7 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Responsive desktop and mobile layout.
 - Keyboard shortcuts: N starts a new game, U undoes a move, F flips the board, H requests a hint and Space pauses/resumes a timed game. Shortcuts are ignored while typing in form fields.
 - Installable PWA with an offline app shell after the first successful online visit.
-- The service worker follows Vite's configured base path and only removes older CHECKMATE ARENA caches; unrelated origin caches are left untouched.
+- The service worker follows Vite's configured base path and only removes older Veyra Chess caches; unrelated origin caches are left untouched.
 
 ### Reliability and regression checks
 - Clock-fall results are saved in the local archive and retain their finished state when replayed.
@@ -56,9 +56,9 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Chess.com profiles and public ratings are read through the official read-only PubAPI.
 - Chess.com account ownership can be checked with a one-time code in the public profile name field; the pending code is saved for up to 24 hours and tied to the exact linked username so a page refresh does not lose the verification flow.
 - The verification screen distinguishes a public profile from verified ownership, explains the PubAPI cache delay (up to 12 hours), and clears the pending challenge after success or unlinking.
-- When both Lichess and Chess.com ownership are verified, choose either provider as the CHECKMATE ARENA primary identity. The choice is stored locally and does not merge external accounts or sync games.
+- When both Lichess and Chess.com ownership are verified, choose either provider as the VEYRA CHESS primary identity. The choice is stored locally and does not merge external accounts or sync games.
 - No Chess.com password, Lichess password, or Chess.com session is requested. A public Chess.com profile lookup alone is not treated as proof of ownership.
-- External account metadata is stored locally in this browser. This does not create a CHECKMATE ARENA account, synchronize games, or enable online play on those platforms.
+- External account metadata is stored locally in this browser. This does not create a VEYRA CHESS account, synchronize games, or enable online play on those platforms.
 
 ## Computer opponents and strength labels
 
@@ -70,16 +70,16 @@ The 50 bot profiles are presets that configure the same Stockfish Lite engine wi
 - The full-game review report uses a separate, deliberately fast local search engine. Its centipawn loss estimates and labels are approximate; use the dedicated Stockfish analysis board for deeper position analysis.
 - Variant modes are local two-player games in this release; Stockfish bot play is for standard chess.
 - The Lite Stockfish build is single-threaded. Search depth and elapsed time depend on the device.
-- Local games and archives are stored in the browser on the current device. There is no CHECKMATE ARENA cloud account, cloud sync or online matchmaking in this client-only release. Linked Lichess and Chess.com profiles are read-only integrations, with the Lichess identity authorized separately.
+- Local games and archives are stored in the browser on the current device. There is no VEYRA CHESS cloud account, cloud sync or online matchmaking in this client-only release. Linked Lichess and Chess.com profiles are read-only integrations, with the Lichess identity authorized separately.
 
-## Publish CHECKMATE ARENA as a website
+## Publish VEYRA CHESS as a website
 
 A GitHub Actions workflow in `.github/workflows/deploy.yml` builds and publishes the production site to GitHub Pages whenever changes are pushed to `main`. It runs the regression tests before deployment and builds with the repository sub-path `/musical-broccoli/`.
 
 One-time GitHub setup:
 1. Open this repository's **Settings → Pages**.
 2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. Open **Actions** and check the **Build and deploy CHECKMATE ARENA** workflow.
+3. Open **Actions** and check the **Build and deploy VEYRA CHESS** workflow.
 
 The expected project-site address is:
 
