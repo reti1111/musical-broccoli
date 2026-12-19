@@ -434,3 +434,45 @@ html[data-move-input="click"] .piece{cursor:pointer}
 .app-page-tabs-meta a{color:#87998a;font-size:9px;text-decoration:none;white-space:nowrap}
 .app-page-tabs-meta a:hover{color:#c6ddb9}
 @media(max-width:760px){.app-page-tabs-meta{display:none}}
+
+.variant-center-shell,.records-shell{max-width:1160px;margin:0 auto}
+.variant-center-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
+.variant-center-card{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:18px;border:1px solid #34463a;border-radius:15px;background:linear-gradient(145deg,#1a2820,#141d18)}
+.variant-center-icon{display:grid;place-items:center;width:48px;height:48px;border:1px solid #425747;border-radius:14px;background:#223528;color:#d5e6ce;font-size:27px}
+.variant-center-copy{min-width:0}
+.variant-center-copy>small{color:#9bb48e;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.variant-center-copy h2{margin:5px 0;color:#edf4e9;font-size:18px}
+.variant-center-copy p{margin:0;color:#a7b7aa;font-size:11px;line-height:1.6}
+.variant-center-copy>div{display:grid;gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid #2a3b30}
+.variant-center-copy>div b{color:#c5d7bd;font-size:9px;text-transform:uppercase;letter-spacing:.6px}
+.variant-center-copy>div span{color:#95a798;font-size:10px;line-height:1.5}
+.variant-center-card>button{grid-column:2;justify-self:start;display:flex;align-items:center;gap:10px;margin-top:5px;padding:9px 13px;border:1px solid #55764e;border-radius:9px;background:#2b432f;color:#dcedd5;font-size:10px;font-weight:800;cursor:pointer}
+.variant-center-card>button:hover{background:#36583a}
+.records-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:20px 0}
+.records-metrics>div{display:grid;gap:7px;padding:16px;border:1px solid #34463a;border-radius:13px;background:#18241c}
+.records-metrics small{color:#93a593;font-size:8px;font-weight:800;letter-spacing:.8px}
+.records-metrics b{color:#ecf4e9;font-size:25px;font-variant-numeric:tabular-nums}
+.records-metrics span{color:#829485;font-size:9px;line-height:1.4}
+.records-list-section{margin:28px 0;padding:21px;border:1px solid #334338;border-radius:15px;background:#17221a}
+.records-list-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.records-list-heading .eyebrow{margin:0 0 5px}
+.records-list-heading h2{margin:0;color:#e5eee2;font-size:21px}
+.records-list-heading>span{color:#91a293;font-size:10px}
+.records-list{display:grid;gap:8px}
+.records-item{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid #2d3d32;border-radius:10px;background:#121b15}
+.records-result{display:grid;place-items:center;width:66px;min-height:36px;flex:none;border-radius:8px;background:#2c3a30;color:#becabd;font-size:8px;font-weight:900;letter-spacing:.5px}
+.records-result.win{background:#203b27;color:#bce4ad}
+.records-result.loss{background:#3c2828;color:#e4b3b3}
+.records-result.draw{background:#34352c;color:#d9d4a6}
+.records-item-main{display:grid;gap:4px;min-width:0;flex:1}
+.records-item-main b{color:#e0e9dc;font-size:11px}
+.records-item-main small{color:#87998a;font-size:9px;line-height:1.4}
+.records-item>button{padding:8px 10px;border:1px solid #405444;border-radius:8px;background:#203026;color:#bdd3b5;font-size:9px;font-weight:700;white-space:nowrap;cursor:pointer}
+.records-item>button:hover{background:#2a4130}
+.records-empty{display:grid;justify-items:center;gap:8px;padding:35px 12px;text-align:center}
+.records-empty>span{font-size:34px;color:#9fb99a}
+.records-empty b{color:#e2ecdf;font-size:13px}
+.records-empty p{max-width:350px;margin:0;color:#91a293;font-size:10px;line-height:1.6}
+.records-footnote{margin:14px 0;padding:12px 15px;border-left:2px solid #739168;background:#19241c;color:#93a496;font-size:10px;line-height:1.6}
+@media(max-width:760px){.variant-center-grid{grid-template-columns:1fr}.records-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.records-list-section{padding:15px}}
+@media(max-width:430px){.records-item{align-items:flex-start;flex-wrap:wrap}.records-item>button{margin-left:auto}.records-result{width:58px}.variant-center-card{padding:14px}}
