@@ -39,6 +39,13 @@ test('Chess.com verification challenge survives reload and is tied to the linked
   assert.ok(accounts.includes('localStorage.removeItem(CHALLENGE_KEY)'));
 });
 
+test('changing Chess.com usernames resets old ownership proof', () => {
+  const accounts = read('src/AccountsCenter.tsx');
+  assert.ok(accounts.includes('const sameProfile = previous?.username.toLowerCase() === profile.username.toLowerCase()'));
+  assert.ok(accounts.includes('verified: sameProfile ? previous?.verified ?? false : false'));
+  assert.ok(accounts.includes('...(sameProfile && previous?.verifiedAt'));
+});
+
 test('dual-linked accounts can choose one verified primary identity', () => {
   const accounts = read('src/AccountsCenter.tsx');
   assert.ok(accounts.includes("primary?: 'lichess' | 'chesscom'"));
