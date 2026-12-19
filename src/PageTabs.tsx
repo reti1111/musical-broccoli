@@ -14,8 +14,8 @@ const PAGE_ITEMS: { id: AppPage; label: string; icon: string }[] = [
 ];
 
 export default function PageTabs({ activePage, onNavigate }: { activePage: AppPage; onNavigate: (page: AppPage) => void }) {
-  return <nav className="app-page-tabs" aria-label="CHECKMATE ARENA sayfaları">
-    <div className="app-page-tabs-brand"><span>♞</span><b>ARENA</b></div>
+  return <nav className="app-page-tabs" aria-label="VEYRA CHESS sayfaları">
+    <div className="app-page-tabs-brand"><span>♞</span><b>VEYRA</b></div>
     <div className="app-page-tabs-list">
       {PAGE_ITEMS.map(item => <button
         type="button"
