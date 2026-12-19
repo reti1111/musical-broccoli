@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "CHECKMATE ARENA",
-  "short_name": "Chess Arena",
-  "description": "Satranç oyna, analiz et, öğren ve Lichess ile Chess.com hesaplarını güvenli şekilde bağla.",
+  "name": "VEYRA CHESS",
+  "short_name": "Veyra Chess",
+  "description": "Satranç oyna, öğren, analiz et ve gelişimini takip et.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#111714",
+  "background_color": "#0B1714",
   "theme_color": "#111714",
   "categories": ["games", "education"],
   "icons": [
