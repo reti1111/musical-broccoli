@@ -212,6 +212,6 @@ export default function PlatformBridge({ accounts, onImportGames }: {
       <div><b>{game.title}</b><small>{game.provider === 'lichess' ? 'Lichess' : 'Chess.com'} · {game.date} · {game.result}</small></div>
       <div className="platform-bridge-game-actions"><a href={game.url} target="_blank" rel="noreferrer">Oyunu aç ↗</a></div>
     </article>)}</div>}
-    <p className="platform-bridge-footnote">Oyunlar bu cihazdaki Veyra arşivine PGN olarak kaydedilir ve Analysis sayfasında açılabilir. Otomatik kontrol, Veyra açıkken ve Hesaplar ekranı ziyaret edildiğinde çalışır; tarayıcı kapalıyken arka planda çalışmaz. Bulut eşitleme için ayrıca sunucu gerekir. Dış platform puanları Veyra Elo puanı değildir.</p>
+    <p className="platform-bridge-footnote">Oyunlar bu cihazdaki Veyra arşivine PGN olarak kaydedilir ve Oyun arşivi sayfasından açılıp incelenebilir. Otomatik kontrol, Veyra açıkken ve Hesaplar ekranı ziyaret edildiğinde çalışır; tarayıcı kapalıyken arka planda çalışmaz. Bulut eşitleme için ayrıca sunucu gerekir. Dış platform puanları Veyra Elo puanı değildir.</p>
   </section>;
 }
