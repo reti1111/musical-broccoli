@@ -46,6 +46,10 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Position editor, FEN validation, Stockfish analysis settings, saved variations and local position notes.
 - Central settings for typography, board appearance, input mode, sound, animations, engine defaults and local data controls.
 
+### Navigation, archive and variants (0.23.0)
+- Browser-history-aware page routes keep the game, variants, learning, analysis, records, linked accounts and settings in separate screens.
+- The variants catalogue and the archive/performance dashboard each have their own page rather than relying on anchors within the home page.
+
 ### External account connections (0.23.0)
 - Lichess account linking uses the public OAuth 2.0 Authorization Code + PKCE flow and checks the authenticated account through the official account endpoint.
 - Lichess access tokens are kept in the current browser tab's session storage; unlinking requests token revocation.
