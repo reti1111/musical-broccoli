@@ -272,3 +272,76 @@ footer{margin-left:0}
 .bot-profile-card>div{min-width:0}
 .bot-profile-card b,.bot-profile-card small,.bot-profile-card em{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.bot-feature-card{transition:none}.bot-feature-card:hover{transform:none}}
+
+
+/* VEYRA CHESS — Emerald Royale visual identity */
+:root{
+  color-scheme:dark;
+  --panel:#14231d;
+  --line:#29483a;
+  --muted:#9aafa2;
+  --green:#176b50;
+  --veyra-emerald:#176b50;
+  --veyra-forest:#0b1714;
+  --veyra-gold:#d6b879;
+  --veyra-ivory:#f3f5f0;
+  --veyra-slate:#263a30;
+  --veyra-mint:#a8d5bd;
+  font-family:'Inter','DM Sans',sans-serif;
+  background:#0b1714;
+}
+body{
+  background:
+    radial-gradient(ellipse at 15% -15%,#1b4938 0%,transparent 42%),
+    radial-gradient(ellipse at 100% 0%,#18372b 0%,transparent 34%),
+    linear-gradient(160deg,#0b1714 0%,#0d1b16 54%,#09120f 100%);
+  color:var(--veyra-ivory);
+}
+.app-shell{max-width:1440px}
+.topbar{border-bottom-color:#29483a}
+.brand{font-family:'Manrope','Inter',sans-serif;font-weight:900;letter-spacing:1.6px}
+.brand-mark{
+  background:linear-gradient(145deg,#1b805f,#10543f);
+  color:#f3f5f0;border:1px solid #55a887;
+  box-shadow:0 5px 20px #071b14a8, inset 0 1px #ffffff24;
+}
+.brand-accent{color:var(--veyra-gold)}
+.top-actions{color:#a8c1b1}
+.online-dot,.live-pill i{background:var(--veyra-mint);box-shadow:0 0 12px #a8d5bd88}
+.hero-badge,.side-panel,.status-card,.training-card,.time-controls,.import-panel{
+  border-color:#315644;
+}
+.hero-badge{background:linear-gradient(145deg,#183629,#13271e)}
+.hero-badge>span,.eyebrow,.feature-kicker,.feature-cta{color:var(--veyra-gold)}
+.hero h1 em,.study-hero h1 em{color:var(--veyra-mint)}
+.primary-button{
+  background:linear-gradient(120deg,#176b50,#21815f);
+  color:#f3f5f0;border:1px solid #3a9874;
+  box-shadow:0 7px 20px #061b13a0;
+}
+.primary-button:hover{filter:brightness(1.12);box-shadow:0 9px 24px #061b13bb}
+.side-nav,.side-panel,.home-play-card,.home-puzzle-card,.home-shortcut{
+  box-shadow:0 14px 38px #030b0780;
+}
+.nav-item.active,.app-page-tab.active,.study-tabs button.active{
+  border-color:#3c8062!important;background:#173b2c!important;color:#f3f5f0!important;
+}
+.nav-item.active{box-shadow:inset 3px 0 var(--veyra-gold)}
+.side-nav-label,.section-title span,.player-meta small{color:#9bb6a5}
+.clock-active{background:#176b50!important;color:#f3f5f0!important;border-color:#62a98a!important}
+.control-row button[aria-pressed=true]{border-color:#d6b879;color:#e8d6ac}
+.feature-cta b,.shortcut-icon,.study-tabs button span{color:var(--veyra-gold)}
+.square.selected{background:#d6b879}
+.square.last-move.light{background:#d8d0a3}
+.square.last-move.dark{background:#9b9a68}
+.study-primary{
+  border-color:#4d9a77;background:linear-gradient(120deg,#176b50,#238261);color:#fff;
+}
+.study-level-tag,.study-count,.study-topic-card small{color:#c8dfb8}
+@media(max-width:760px){
+  .app-shell{padding-left:14px;padding-right:14px}
+  .topbar{min-height:64px;height:auto;gap:12px;flex-wrap:wrap;padding:12px 0}
+  .top-links{order:3;width:100%;overflow-x:auto;padding:3px 0 7px}
+  .top-links a{white-space:nowrap}
+  .top-actions{margin-left:auto}
+}
