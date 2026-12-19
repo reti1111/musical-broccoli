@@ -181,5 +181,5 @@ test('online play remains optional and local play is not gated by account login'
   const online = read('src/OnlinePlay.tsx');
   assert.ok(app.includes("if(activePage==='online')"));
   assert.ok(online.includes('Yerel oyunların ve bot maçların hesap gerektirmez'));
-  assert.ok(app.includes("if(activePage==='play')"));
+  assert.ok(app.includes("activePage==='play' &&"));
 });
