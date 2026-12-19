@@ -124,7 +124,7 @@ export default function App(){
  const [boardTheme,setBoardTheme]=useState<'forest'|'classic'|'blue'>(()=>loadSettings().boardTheme);
  const [userSettings,setUserSettings]=useState<AppSettings>(()=>loadSettings());
  const [activePage,setActivePage]=useState<AppPage>(()=>getPageFromLocation());
- const navigateToPage=(page:AppPage)=>{if(window.location.hash!==`#/${page}`)window.history.pushState({page},'',`#/${page}`);setActivePage(page);window.scrollTo({top:0,left:0,behavior:'instant'});};
+ const navigateToPage=(page:AppPage)=>{if(window.location.hash!==`#/${page}`)window.history.pushState({page},'',`#/${page}`);setActivePage(page);window.scrollTo({top:0,left:0,behavior:'auto'});};
  const [hinting,setHinting]=useState(false),[hintSquares,setHintSquares]=useState<Square[]>([]);
  const [analysis,setAnalysis]=useState<{engine:'stockfish';depth:number;nodes:number;score:number;mate?:number;candidates:{from:Square;to:Square;promotion?:string;san:string;score:number;pv:string[]}[]} | null>(null),[analyzing,setAnalyzing]=useState(false);
  const [reviewReport,setReviewReport]=useState<{entries:{ply:number;san:string;color:Color;bestSan:string;loss:number;evalWhite:number;label:string;phase:'Açılış'|'Oyun ortası'|'Oyun sonu'}[];nodes:number}|null>(null),[reviewProgress,setReviewProgress]=useState(0),[reviewRunning,setReviewRunning]=useState(false);
