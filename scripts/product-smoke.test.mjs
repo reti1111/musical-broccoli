@@ -78,3 +78,20 @@ test('Stockfish distribution remains pinned and integrity-checked', () => {
   assert.ok(copier.includes('stockfish-19-lite-single.wasm'));
   assert.ok(copier.includes('integrity check failed'));
 });
+
+
+test('game archive supports search, outcome/mode filters and portable PGN export', () => {
+  const records = read('src/RecordsCenter.tsx');
+  for (const feature of ['setQuery','resultFilter','modeFilter','exportAll','exportOne','application/x-chess-pgn','records-filters']) {
+    assert.ok(records.includes(feature), 'Missing archive feature: ' + feature);
+  }
+  assert.ok(records.includes(".slice(0,20)") === false, 'Archive view must not silently mutate the stored archive');
+});
+
+test('navigation uses original descriptive product labels rather than copied platform names', () => {
+  const tabs = read('src/PageTabs.tsx');
+  assert.ok(tabs.includes("label: 'Çalışma rehberi'"));
+  assert.ok(tabs.includes("label: 'Analiz masası'"));
+  assert.ok(tabs.includes("label: 'Oyun arşivi'"));
+  assert.ok(!tabs.includes('Lichess TV'));
+});
