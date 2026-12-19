@@ -5,7 +5,7 @@ import { supabase } from './supabase';
 import './online.css';
 
 type Profile = { id: string; username: string; display_name: string; rating_bullet: number; rating_blitz: number; rating_rapid: number; rating_classical: number };
-type GameRow = { id: string; white_player_id: string; black_player_id: string; status: string; current_fen: string; pgn: string | null; result: string | null; termination: string | null; time_control_seconds: number; increment_seconds: number; white_clock_ms: number | null; black_clock_ms: number | null; started_at: string; last_move_at: string | null };
+type GameRow = { id: string; white_player_id: string; black_player_id: string; status: string; current_fen: string; pgn: string | null; result: string | null; termination: string | null; rated: boolean; time_control_seconds: number; increment_seconds: number; white_clock_ms: number | null; black_clock_ms: number | null; started_at: string; last_move_at: string | null };
 type QueueResult = { status: 'waiting' | 'matched' | 'already_playing' | 'left'; game_id?: string; color?: string };
 const TIMES = [{label:'1 + 0',seconds:60,increment:0},{label:'3 + 2',seconds:180,increment:2},{label:'5 + 3',seconds:300,increment:3},{label:'10 + 0',seconds:600,increment:0},{label:'15 + 10',seconds:900,increment:10}];
 const PIECES: Record<string,string> = {wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
