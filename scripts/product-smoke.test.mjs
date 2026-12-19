@@ -116,3 +116,18 @@ test('archive opening insights are derived only from locally saved PGN move pref
   assert.ok(records.includes('plies>=4'));
   assert.ok(records.includes('Büyük usta verisi veya genel açılış kazanma oranı değildir'));
 });
+
+\ntest('external platform games are imported into the local archive and deduplicated by provider game id', () => {
+  const app = read('src/App.tsx');
+  const accounts = read('src/AccountsCenter.tsx');
+  const bridge = read('src/PlatformBridge.tsx');
+  const records = read('src/RecordsCenter.tsx');
+  assert.ok(app.includes('function importExternalGames'));
+  assert.ok(app.includes('externalKey:item.provider+\':\'+item.id'));
+  assert.ok(app.includes('onImportGames={importExternalGames}'));
+  assert.ok(accounts.includes('onImportGames={onImportGames}'));
+  assert.ok(bridge.includes('onImportGames(result)'));
+  assert.ok(bridge.includes('?max=50&pgnInJson=true'));
+  assert.ok(records.includes("mode?:'computer'|'local'|'external'"));
+  assert.ok(records.includes('value="external"'));
+});
