@@ -1,6 +1,6 @@
 # CHECKMATE ARENA
 
-**Current version: 0.23.0**
+**Current version: 0.23.2**
 
 CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite, chess.js and chessops. Standard games, variant games, computer play and analysis run locally in the browser. No account is required for local use.
 
@@ -50,11 +50,13 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Browser-history-aware page routes keep the game, variants, learning, analysis, records, linked accounts and settings in separate screens.
 - The variants catalogue and the archive/performance dashboard each have their own page rather than relying on anchors within the home page.
 
-### External account connections (0.23.0)
+### External account connections (0.23.2)
 - Lichess account linking uses the public OAuth 2.0 Authorization Code + PKCE flow and checks the authenticated account through the official account endpoint.
 - Lichess access tokens are kept in the current browser tab's session storage; unlinking requests token revocation.
 - Chess.com profiles and public ratings are read through the official read-only PubAPI.
-- Chess.com account ownership can be optionally checked by temporarily placing a one-time code in the public profile name field; the profile API may cache changes for up to 12 hours.
+- Chess.com account ownership can be checked with a one-time code in the public profile name field; the pending code is saved for up to 24 hours and tied to the exact linked username so a page refresh does not lose the verification flow.
+- The verification screen distinguishes a public profile from verified ownership, explains the PubAPI cache delay (up to 12 hours), and clears the pending challenge after success or unlinking.
+- When both Lichess and Chess.com ownership are verified, choose either provider as the CHECKMATE ARENA primary identity. The choice is stored locally and does not merge external accounts or sync games.
 - No Chess.com password, Lichess password, or Chess.com session is requested. A public Chess.com profile lookup alone is not treated as proof of ownership.
 - External account metadata is stored locally in this browser. This does not create a CHECKMATE ARENA account, synchronize games, or enable online play on those platforms.
 
