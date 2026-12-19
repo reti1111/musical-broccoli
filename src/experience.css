@@ -536,3 +536,15 @@ html[data-focus-indicators="true"] :focus-visible{outline:3px solid #c8f58d!impo
  .setting-range{min-width:0}
  .setting-range input{width:105px}
 }
+
+/* 0.23.4 — searchable archive and PGN export */
+.records-heading-actions{display:flex;align-items:center;gap:10px}
+.records-heading-actions button,.records-export-one{padding:8px 11px;border:1px solid #58744f;border-radius:8px;background:#263a29;color:#d7ebce;font-size:9px;font-weight:800;white-space:nowrap;cursor:pointer}
+.records-heading-actions button:disabled{opacity:.4;cursor:not-allowed}
+.records-filters{display:grid;grid-template-columns:minmax(180px,1fr) 180px 190px auto;gap:8px;margin:0 0 13px}
+.records-filters input,.records-filters select{min-width:0;min-height:39px;padding:0 11px;border:1px solid #3a4b3d;border-radius:8px;background:#111a14;color:#e8f0e6;font:500 11px var(--font-body)}
+.records-filters input:focus,.records-filters select:focus{outline:2px solid #9bc976;outline-offset:1px}
+.records-clear-filters{border:0;background:transparent;color:#b8d8a8;font-size:10px;font-weight:700;cursor:pointer}
+.records-export-one{padding:7px 9px}
+@media(max-width:760px){.records-filters{grid-template-columns:1fr 1fr}.records-filters input{grid-column:1/-1}.records-clear-filters{justify-self:start}.records-heading-actions{align-items:flex-end;flex-direction:column;gap:5px}}
+@media(max-width:430px){.records-item{gap:8px}.records-item>button{font-size:8px;padding:7px}.records-export-one{margin-left:auto}}
