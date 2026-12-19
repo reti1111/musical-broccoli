@@ -117,7 +117,7 @@ test('archive opening insights are derived only from locally saved PGN move pref
   assert.ok(records.includes('Büyük usta verisi veya genel açılış kazanma oranı değildir'));
 });
 
-\ntest('external platform games are imported into the local archive and deduplicated by provider game id', () => {
+test('external platform games are imported into the local archive and deduplicated by provider game id', () => {
   const app = read('src/App.tsx');
   const accounts = read('src/AccountsCenter.tsx');
   const bridge = read('src/PlatformBridge.tsx');
@@ -130,4 +130,30 @@ test('archive opening insights are derived only from locally saved PGN move pref
   assert.ok(bridge.includes('?max=50&pgnInJson=true'));
   assert.ok(records.includes("mode?:'computer'|'local'|'external'"));
   assert.ok(records.includes('value="external"'));
+});
+
+
+test('external archives auto-sync both verified providers on account entry and retry every twelve hours', () => {
+  const accounts = read('src/AccountsCenter.tsx');
+  const bridge = read('src/PlatformBridge.tsx');
+  assert.ok(accounts.includes('const syncAccounts = useMemo'));
+  assert.ok(accounts.includes("provider: 'lichess' as const"));
+  assert.ok(accounts.includes("provider: 'chesscom' as const"));
+  assert.ok(accounts.includes('chessVerified && links.chesscom?.username'));
+  assert.ok(accounts.includes('<PlatformBridge accounts={syncAccounts}'));
+  assert.ok(bridge.includes('AUTO_SYNC_INTERVAL = 12 * 60 * 60 * 1000'));
+  assert.ok(bridge.includes('void syncAll(false)'));
+  assert.ok(bridge.includes('visibilitychange'));
+  assert.ok(bridge.includes('writeSyncRecord'));
+  assert.ok(bridge.includes('for (const source of accounts)'));
+  assert.ok(bridge.includes('importGamesRef.current(result)'));
+  assert.ok(bridge.includes('tarayıcı kapalıyken arka planda çalışmaz'));
+});
+
+test('automatic external archive sync keeps API requests sequential and limits each source to fifty games', () => {
+  const bridge = read('src/PlatformBridge.tsx');
+  assert.ok(bridge.includes('// Keep requests sequential'));
+  assert.ok(bridge.includes('?max=50&pgnInJson=true'));
+  assert.ok(bridge.includes('games.length >= 50'));
+  assert.ok(bridge.includes('latestArchives'));
 });
