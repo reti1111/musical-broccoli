@@ -6,18 +6,30 @@ type ChessComStats = Record<string, { last?: { rating?: number } }>;
 type SavedLinks = {
   lichess?: { username: string; title?: string; linkedAt: string };
   chesscom?: { username: string; name?: string; originalName?: string; title?: string; verified: boolean; verifiedAt?: string; linkedAt: string };
+  primary?: 'lichess' | 'chesscom';
 };
 
 const LINKS_KEY = 'checkmate-arena-linked-accounts-v1';
 const TOKEN_KEY = 'checkmate-arena-lichess-session-token-v1';
 const STATE_KEY = 'checkmate-arena-lichess-oauth-state-v1';
 const VERIFIER_KEY = 'checkmate-arena-lichess-pkce-verifier-v1';
+const CHALLENGE_KEY = 'checkmate-arena-chesscom-verification-v1';
 const LICHESS = 'https://lichess.org';
 const CLIENT_ID = 'checkmate-arena-reti1111';
 
 function readLinks(): SavedLinks {
   try { return JSON.parse(localStorage.getItem(LINKS_KEY) || '{}') as SavedLinks; }
   catch { return {}; }
+}
+function readPendingChallenge(): string {
+  try {
+    const saved = readLinks();
+    const pending = JSON.parse(localStorage.getItem(CHALLENGE_KEY) || 'null') as { username?: string; code?: string; createdAt?: number } | null;
+    if (!pending?.code || !pending.username || !saved.chesscom?.username) return '';
+    if (pending.username.toLowerCase() !== saved.chesscom.username.toLowerCase()) return '';
+    if (!pending.createdAt || Date.now() - pending.createdAt > 24 * 60 * 60 * 1000) return '';
+    return pending.code;
+  } catch { return ''; }
 }
 function writeLinks(value: SavedLinks) {
   try { localStorage.setItem(LINKS_KEY, JSON.stringify(value)); } catch { /* storage may be disabled */ }
@@ -85,7 +97,7 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
   const [chessUsername, setChessUsername] = useState(() => readLinks().chesscom?.username ?? '');
   const [chessProfile, setChessProfile] = useState<ChessComProfile | null>(null);
   const [chessStats, setChessStats] = useState<ChessComStats | null>(null);
-  const [challenge, setChallenge] = useState('');
+  const [challenge, setChallenge] = useState(() => readPendingChallenge());
   const [busy, setBusy] = useState<'lichess' | 'chesscom' | 'verify' | ''>('');
   const [notice, setNotice] = useState('Hesaplarını güvenli şekilde bağla veya yalnızca herkese açık profillerini ekle.');
   const [error, setError] = useState('');
@@ -97,6 +109,7 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
     setLinks(updateLinks(current => ({
       ...current,
       lichess: { username: account.username, title: account.title, linkedAt: current.lichess?.linkedAt ?? new Date().toISOString() },
+      primary: current.primary === 'chesscom' && current.chesscom?.verified ? 'chesscom' : 'lichess',
     })));
   };
 
@@ -210,6 +223,21 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
     }
   }
 
+  function choosePrimary(provider: 'lichess' | 'chesscom') {
+    const updated = updateLinks(current => ({ ...current, primary: provider }));
+    setLinks(updated);
+    setNotice((provider === 'lichess' ? 'Lichess' : 'Chess.com') + ' CHECKMATE ARENA ana hesabın olarak ayarlandı.');
+  }
+
+  function createChessChallenge() {
+    if (!chessProfile) return;
+    const code = 'CA-' + randomToken(7).replace(/[-_]/g, '').toUpperCase().slice(0, 8);
+    setChallenge(code);
+    try {
+      localStorage.setItem(CHALLENGE_KEY, JSON.stringify({ username: chessProfile.username.toLowerCase(), code, createdAt: Date.now() }));
+    } catch { setError('Doğrulama kodu bu cihazda saklanamadı. Tarayıcı depolama iznini kontrol et.'); }
+  }
+
   async function disconnectLichess() {
     const token = sessionStorage.getItem(TOKEN_KEY);
     if (token) {
@@ -218,7 +246,15 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
     }
     sessionStorage.removeItem(TOKEN_KEY);
     setLichessAccount(null);
-    setLinks(updateLinks(current => { const next = { ...current }; delete next.lichess; return next; }));
+    setLinks(updateLinks(current => {
+      const next = { ...current };
+      delete next.lichess;
+      if (next.primary === 'lichess') {
+        if (next.chesscom?.verified) next.primary = 'chesscom';
+        else delete next.primary;
+      }
+      return next;
+    }));
     setNotice('Lichess hesabının bu tarayıcıdaki bağlantısı kaldırıldı.');
   }
 
@@ -251,8 +287,14 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
       };
       setLinks(updateLinks(current => ({ ...current, chesscom: record })));
       setChessUsername(profile.username);
+      if (previous && previous.username.toLowerCase() !== profile.username.toLowerCase()) {
+        setChallenge('');
+        localStorage.removeItem(CHALLENGE_KEY);
+      }
       if (createChallenge && !record.verified) {
-        setChallenge('CA-' + randomToken(7).replace(/[-_]/g, '').toUpperCase().slice(0, 8));
+        const code = 'CA-' + randomToken(7).replace(/[-_]/g, '').toUpperCase().slice(0, 8);
+        setChallenge(code);
+        try { localStorage.setItem(CHALLENGE_KEY, JSON.stringify({ username: profile.username.toLowerCase(), code, createdAt: Date.now() })); } catch { /* Verification can still be completed in this visit. */ }
         setNotice('Herkese açık profil bulundu. Sahiplik doğrulaması henüz yapılmadı.');
       } else {
         setNotice(record.verified ? 'Chess.com profili @' + profile.username + ' daha önce doğrulanmış.' : 'Chess.com profili @' + profile.username + ' herkese açık profil olarak eklendi.');
@@ -277,9 +319,11 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
       setLinks(updateLinks(current => ({
         ...current,
         chesscom: { username: latest.username, name: latest.name, originalName: current.chesscom?.originalName, title: latest.title, verified: true, verifiedAt, linkedAt: current.chesscom?.linkedAt ?? verifiedAt },
+        primary: current.primary ?? (current.lichess ? 'lichess' : 'chesscom'),
       })));
       setChessProfile(latest);
       setChallenge('');
+      localStorage.removeItem(CHALLENGE_KEY);
       setNotice('Chess.com hesap sahipliği doğrulandı. Şimdi Chess.com profilindeki görünen adını eski hâline geri alabilirsin.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Chess.com doğrulaması tamamlanamadı.');
@@ -292,12 +336,23 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
     setChessProfile(null);
     setChessStats(null);
     setChallenge('');
-    setLinks(updateLinks(current => { const next = { ...current }; delete next.chesscom; return next; }));
+    localStorage.removeItem(CHALLENGE_KEY);
+    setLinks(updateLinks(current => {
+      const next = { ...current };
+      delete next.chesscom;
+      if (next.primary === 'chesscom') {
+        if (next.lichess) next.primary = 'lichess';
+        else delete next.primary;
+      }
+      return next;
+    }));
     setNotice('Chess.com profil bağlantısı kaldırıldı.');
   }
 
   const lichessRating = (key: string) => typeof perfs[key]?.rating === 'number' ? Math.round(perfs[key].rating!).toLocaleString('tr-TR') : '—';
   const chessVerified = Boolean(links.chesscom?.verified);
+  const primaryProvider = links.primary === 'chesscom' && chessVerified ? 'chesscom' : links.primary === 'lichess' && links.lichess ? 'lichess' : links.lichess ? 'lichess' : chessVerified ? 'chesscom' : null;
+  const primaryUsername = primaryProvider === 'lichess' ? links.lichess?.username : primaryProvider === 'chesscom' ? links.chesscom?.username : null;
 
   return <main className="app-shell accounts-shell">
     <header className="study-topbar">
@@ -334,7 +389,7 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
             <b>Hesap sahibi olduğunu doğrula</b>
             <p>Bu kodu Chess.com profilindeki herkese açık <strong>Name</strong> alanına geçici olarak yaz. Konum veya başka kişisel bilgilerini değiştirme.</p>
             <code>{challenge || 'Yeni doğrulama kodu oluştur'}</code>
-            <div className="account-actions"><button onClick={() => setChallenge('CA-' + randomToken(7).replace(/[-_]/g, '').toUpperCase().slice(0, 8))}>Yeni kod</button><button onClick={() => { if (challenge && navigator.clipboard) void navigator.clipboard.writeText(challenge); }} disabled={!challenge}>Kodu kopyala</button></div>
+            <div className="account-actions"><button onClick={createChessChallenge}>Yeni kod</button><button onClick={() => { if (challenge && navigator.clipboard) void navigator.clipboard.writeText(challenge); }} disabled={!challenge}>Kodu kopyala</button></div>
             <a href={profileUrl(chessProfile.username)} target="_blank" rel="noreferrer">Chess.com profilini aç ↗</a>
             <button className="account-verify-button" onClick={() => void verifyChessCom()} disabled={!challenge || busy !== ''}>{busy === 'verify' ? 'Kontrol ediliyor…' : 'Kodu doğrula'}</button>
             <small>Not: PubAPI önbelleği nedeniyle değişiklik 12 saate kadar gecikebilir. Doğrulamadan sonra görünen adını eski hâline döndürebilirsin.</small>
@@ -355,10 +410,15 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
 
     {error && <div className="account-error" role="alert">{error}</div>}
     <div className="account-notice" role="status">{notice}</div>
+    {(links.lichess || links.chesscom) && <section className="account-primary-card">
+      <div><p className="eyebrow">CHECKMATE ARENA KİMLİĞİ</p><h2>Ana hesabın</h2><p>Bu seçim yalnızca bu cihazdaki CHECKMATE ARENA profil görünümünü belirler. Lichess ve Chess.com hesaplarını birleştirmez veya oyunlarını senkronize etmez.</p></div>
+      {primaryProvider ? <div className="account-primary-current"><span className="account-primary-symbol">{primaryProvider === 'lichess' ? '♞' : '♟'}</span><div><small>ŞU ANKİ ANA HESAP</small><b>@{primaryUsername}</b><strong>{primaryProvider === 'lichess' ? 'Lichess · OAuth doğrulandı' : 'Chess.com · Sahiplik doğrulandı'}</strong></div></div> : <p className="account-primary-warning">Ana hesap seçmek için önce Lichess’i OAuth ile bağla veya Chess.com sahipliğini doğrula.</p>}
+      {links.lichess && chessVerified ? <div className="account-primary-options"><label htmlFor="primary-account-select">Ana hesap sağlayıcısı</label><select id="primary-account-select" value={primaryProvider ?? 'lichess'} onChange={event => choosePrimary(event.target.value as 'lichess' | 'chesscom')}><option value="lichess">Lichess · @{links.lichess.username}</option><option value="chesscom">Chess.com · @{links.chesscom?.username}</option></select></div> : links.lichess && links.chesscom && !chessVerified ? <p className="account-primary-hint">İki profil de eklendi. Chess.com sahipliği doğrulanınca ana hesap seçimi açılacak.</p> : null}
+    </section>}
     <section className="account-explainer">
       <h2>Bağlantıların sınırları</h2>
       <div><b>Lichess</b><p>OAuth ile kimlik doğrulanır. Bu sürüm hesabı tanır ve performans özetini okur; canlı oyunlara hamle göndermez.</p></div>
-      <div><b>Chess.com</b><p>PubAPI salt okunurdur. Profil ve istatistik sunar; platform adına işlem yapma izni vermez. Sahiplik doğrulaması, profil koduyla isteğe bağlı olarak yapılır.</p></div>
+      <div><b>Chess.com</b><p>PubAPI salt okunurdur. Profil ve istatistik sunar; platform adına işlem yapma izni vermez. Sahiplik doğrulaması, profil koduyla isteğe bağlı olarak yapılır. PubAPI önbelleği nedeniyle doğrulama kodunun görünmesi 12 saate kadar gecikebilir.</p></div>
       <small>Bağlantı kayıtları bu cihazda saklanır; CHECKMATE ARENA için ayrı bir kullanıcı hesabı veya bulut senkronizasyonu henüz yoktur. Chess.com ile resmî ortaklık veya bağlılık bulunmaz.</small>
     </section>
     <footer className="study-footer"><span>CHECKMATE ARENA · HESAPLAR</span><span>Verilerin ve izinlerin kontrolü sende.</span></footer>
