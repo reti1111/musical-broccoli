@@ -94,7 +94,7 @@ npm install
 npm run dev
 ~~~
 
-Run the chess-rule and opening-line regression suite with:
+Run the chess-rule, academy-data, navigation, account-flow and engine-integrity smoke suites with:
 
 ~~~bash
 npm test
