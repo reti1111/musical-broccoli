@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 type Provider = 'lichess' | 'chesscom';
 export type ImportedPlatformGame = {
@@ -12,6 +12,25 @@ export type ImportedPlatformGame = {
   outcome?: 'win' | 'loss' | 'draw';
   userColor?: 'w' | 'b';
 };
+type LinkedSource = { provider: Provider; username: string };
+type SyncRecord = { lastSyncAt: number; imported: number; duplicates: number };
+const SYNC_KEY = 'veyra-platform-sync-v1';
+const AUTO_SYNC_INTERVAL = 12 * 60 * 60 * 1000;
+
+function readSyncRecords(): Record<string, SyncRecord> {
+  try { return JSON.parse(localStorage.getItem(SYNC_KEY) || '{}') as Record<string, SyncRecord>; }
+  catch { return {}; }
+}
+function writeSyncRecord(key: string, value: SyncRecord) {
+  try { localStorage.setItem(SYNC_KEY, JSON.stringify({ ...readSyncRecords(), [key]: value })); }
+  catch { /* Private browsing or storage quota: the sync still works for this visit. */ }
+}
+function syncKey(source: LinkedSource) {
+  return source.provider + ':' + source.username.toLowerCase();
+}
+function formatSyncTime(value?: number) {
+  return value ? new Date(value).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : 'Henüz eşitlenmedi';
+}
 
 async function loadLichessGames(username: string): Promise<ImportedPlatformGame[]> {
   const response = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(username)}?max=50&pgnInJson=true`, {
@@ -20,7 +39,7 @@ async function loadLichessGames(username: string): Promise<ImportedPlatformGame[
   if (!response.ok) throw new Error(response.status === 429 ? 'Lichess istek sınırına ulaşıldı. Bir dakika sonra yeniden dene.' : 'Lichess oyun arşivi alınamadı.');
   const body = await response.text();
   return body.split('\n').filter(Boolean).map((line, index) => {
-    const game = JSON.parse(line) as { id?: string; pgn?: string; createdAt?: number; speed?: string; status?: string; winner?: string; players?: { white?: { user?: { name?: string } }; black?: { user?: { name?: string } } } };
+    const game = JSON.parse(line) as { id?: string; pgn?: string; createdAt?: number; status?: string; winner?: string; players?: { white?: { user?: { name?: string } }; black?: { user?: { name?: string } } } };
     const white = game.players?.white?.user?.name ?? 'Beyaz';
     const black = game.players?.black?.user?.name ?? 'Siyah';
     const userColor = white.toLowerCase() === username.toLowerCase() ? 'w' : black.toLowerCase() === username.toLowerCase() ? 'b' : undefined;
@@ -97,43 +116,100 @@ async function loadChessComGames(username: string): Promise<ImportedPlatformGame
   return games.slice(0, 50);
 }
 
-export default function PlatformBridge({ provider, username, onImportGames }: {
-  provider: Provider;
-  username: string;
+export default function PlatformBridge({ accounts, onImportGames }: {
+  accounts: LinkedSource[];
   onImportGames: (games: ImportedPlatformGame[]) => { added: number; duplicates: number };
 }) {
   const [games, setGames] = useState<ImportedPlatformGame[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  const providerName = provider === 'lichess' ? 'Lichess' : 'Chess.com';
+  const [notice, setNotice] = useState('Otomatik eşitleme hesap ekranı açıldığında başlar.');
+  const [lastSync, setLastSync] = useState<Record<string, SyncRecord>>(() => readSyncRecords());
+  const syncing = useRef(false);
+  const mounted = useRef(true);
+  const sourceSignature = accounts.map(syncKey).sort().join('|');
 
-  async function syncGames() {
-    setLoading(true); setError(''); setNotice('');
+  const syncAll = useCallback(async (force = false) => {
+    if (syncing.current || accounts.length === 0) return;
+    syncing.current = true;
+    if (mounted.current) { setLoading(true); setError(''); if (force) setNotice('Bağlı hesapların arşivleri eşitleniyor…'); }
+    let addedTotal = 0;
+    let duplicateTotal = 0;
+    const failures: string[] = [];
+    const collected: ImportedPlatformGame[] = [];
     try {
-      const result = provider === 'lichess' ? await loadLichessGames(username) : await loadChessComGames(username);
-      setGames(result);
-      const imported = onImportGames(result);
-      setNotice(result.length
-        ? `${imported.added} yeni oyun Veyra arşivine kaydedildi; ${imported.duplicates} oyun zaten arşivdeydi.`
-        : 'Bu hesapta içe aktarılabilir PGN oyunu bulunamadı.');
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Oyun geçmişi alınamadı.');
-    } finally { setLoading(false); }
-  }
+      // Keep requests sequential: both providers enforce public API rate limits.
+      for (const source of accounts) {
+        const key = syncKey(source);
+        const previous = readSyncRecords()[key];
+        if (!force && previous?.lastSyncAt && Date.now() - previous.lastSyncAt < AUTO_SYNC_INTERVAL) continue;
+        try {
+          const result = source.provider === 'lichess'
+            ? await loadLichessGames(source.username)
+            : await loadChessComGames(source.username);
+          const imported = onImportGames(result);
+          addedTotal += imported.added;
+          duplicateTotal += imported.duplicates;
+          collected.push(...result);
+          const record = { lastSyncAt: Date.now(), imported: imported.added, duplicates: imported.duplicates };
+          writeSyncRecord(key, record);
+          if (mounted.current) setLastSync(readSyncRecords());
+        } catch (cause) {
+          failures.push((source.provider === 'lichess' ? 'Lichess' : 'Chess.com') + ': ' + (cause instanceof Error ? cause.message : 'eşitleme başarısız'));
+        }
+      }
+      if (mounted.current) {
+        setGames(current => {
+          const merged = new Map(current.map(game => [game.provider + ':' + game.id, game]));
+          collected.forEach(game => merged.set(game.provider + ':' + game.id, game));
+          return [...merged.values()].sort((a,b) => b.date.localeCompare(a.date));
+        });
+        if (failures.length) {
+          setError(failures.join(' · '));
+          setNotice('Başarılı eşitlemeler tamamlandı. Sorun yaşayan kaynaklar daha sonra yeniden denenecek.');
+        } else if (addedTotal || duplicateTotal) {
+          setNotice(`${addedTotal} yeni oyun arşive eklendi; ${duplicateTotal} kayıt zaten vardı.`);
+        } else if (collected.length) {
+          setNotice('Arşiv güncel. Yeni oyun bulunmadı; mevcut kayıtlar tekrar eklenmedi.');
+        } else {
+          setNotice(force ? 'Bağlı hesaplarda aktarılabilir yeni PGN bulunamadı.' : 'Otomatik eşitleme kontrolü tamamlandı; kayıtlı eşitleme aralığı henüz dolmadı.');
+        }
+      }
+    } finally {
+      syncing.current = false;
+      if (mounted.current) setLoading(false);
+    }
+  }, [accounts, sourceSignature, onImportGames]);
+
+  useEffect(() => {
+    mounted.current = true;
+    void syncAll(false);
+    const interval = window.setInterval(() => void syncAll(false), 15 * 60 * 1000);
+    const onVisible = () => { if (document.visibilityState === 'visible') void syncAll(false); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { mounted.current = false; window.clearInterval(interval); document.removeEventListener('visibilitychange', onVisible); };
+  }, [syncAll]);
 
   return <section className="platform-bridge">
     <div className="platform-bridge-heading">
-      <div><p className="eyebrow">VEYRA PLATFORM BRIDGE</p><h2>Oyun geçmişini Veyra'ya aktar</h2><p>Ana hesabın <b>{providerName} · @{username}</b>. Eşitleme, erişilebilir oyunların PGN kayıtlarını doğrudan Veyra oyun arşivine ekler.</p></div>
+      <div><p className="eyebrow">VEYRA PLATFORM BRIDGE · AUTO SYNC</p><h2>Dış oyun arşivi eşitleme</h2><p>Bağlı ve doğrulanmış hesapların oyunları otomatik kontrol edilir. İlk kontrol bu ekran açıldığında, sonraki kontroller en erken 12 saatte bir yapılır.</p></div>
       <span className="platform-bridge-mark">↔</span>
     </div>
-    <div className="platform-bridge-actions"><button className="account-primary" onClick={() => void syncGames()} disabled={loading}>{loading ? 'Oyunlar aktarılıyor…' : `${providerName} arşivini eşitle ve içe aktar`}</button><small>En fazla 50 oyun alınır. Aynı oyun ikinci kez eklenmez.</small></div>
+    <div className="platform-bridge-sources">{accounts.map(source => {
+      const record = lastSync[syncKey(source)];
+      return <div className="platform-bridge-source" key={syncKey(source)}>
+        <span className="platform-bridge-source-icon">{source.provider === 'lichess' ? '♞' : '♟'}</span>
+        <div><b>{source.provider === 'lichess' ? 'Lichess' : 'Chess.com'} · @{source.username}</b><small>Son eşitleme: {formatSyncTime(record?.lastSyncAt)}</small></div>
+        <span className="platform-bridge-source-status">{record ? 'Bağlı' : 'Bekliyor'}</span>
+      </div>;
+    })}</div>
+    <div className="platform-bridge-actions"><button className="account-primary" onClick={() => void syncAll(true)} disabled={loading}>{loading ? 'Arşivler eşitleniyor…' : 'Şimdi eşitle'}</button><small>Her kaynaktan en fazla 50 oyun. Aynı oyun ikinci kez eklenmez.</small></div>
     {error && <p className="account-error" role="alert">{error}</p>}
     {notice && <p className="account-notice" role="status">{notice}</p>}
-    {games.length > 0 && <div className="platform-bridge-games">{games.slice(0, 8).map(game => <article className="platform-bridge-game" key={game.id}>
-      <div><b>{game.title}</b><small>{game.date} · {game.result}</small></div>
+    {games.length > 0 && <div className="platform-bridge-games">{games.slice(0, 12).map(game => <article className="platform-bridge-game" key={game.provider + ':' + game.id}>
+      <div><b>{game.title}</b><small>{game.provider === 'lichess' ? 'Lichess' : 'Chess.com'} · {game.date} · {game.result}</small></div>
       <div className="platform-bridge-game-actions"><a href={game.url} target="_blank" rel="noreferrer">Oyunu aç ↗</a></div>
     </article>)}</div>}
-    <p className="platform-bridge-footnote">Aktarılan oyunlar Veyra'nın bu cihazdaki arşivine kaydedilir ve tekrar eşitlemede çoğaltılmaz. Dış platform puanları Veyra Elo puanı değildir. Bulut eşitleme ve canlı eşleşme ayrı sunucu altyapısı gerektirir.</p>
+    <p className="platform-bridge-footnote">Oyunlar bu cihazdaki Veyra arşivine PGN olarak kaydedilir ve Analysis sayfasında açılabilir. Otomatik kontrol, Veyra açıkken ve Hesaplar ekranı ziyaret edildiğinde çalışır; tarayıcı kapalıyken arka planda çalışmaz. Bulut eşitleme için ayrıca sunucu gerekir. Dış platform puanları Veyra Elo puanı değildir.</p>
   </section>;
 }
