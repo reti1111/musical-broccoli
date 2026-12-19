@@ -55,15 +55,15 @@ test('dual-linked accounts can choose one verified primary identity', () => {
   assert.ok(accounts.includes('Lichess ve Chess.com hesaplarını birleştirmez'));
 });
 
-test('Veyra Platform Bridge reads public game archives for the selected primary account', () => {
+test('Veyra Platform Bridge reads public game archives for linked providers', () => {
   const accounts = read('src/AccountsCenter.tsx');
   const bridge = read('src/PlatformBridge.tsx');
   assert.ok(accounts.includes("import PlatformBridge from './PlatformBridge'"));
-  assert.ok(accounts.includes('<PlatformBridge provider={primaryProvider} username={primaryUsername} />'));
+  assert.ok(accounts.includes('<PlatformBridge accounts={syncAccounts}'));
   assert.ok(bridge.includes('lichess.org/api/games/user/'));
   assert.ok(bridge.includes('api.chess.com/pub/player/'));
   assert.ok(bridge.includes('pgnInJson=true'));
-  assert.ok(bridge.includes('PGN kopyala'));
+  assert.ok(bridge.includes('Şimdi eşitle'));
   assert.ok(bridge.includes('Dış platform puanları Veyra Elo puanı değildir'));
 });
 
@@ -126,7 +126,7 @@ test('external platform games are imported into the local archive and deduplicat
   assert.ok(app.includes('externalKey:item.provider+\':\'+item.id'));
   assert.ok(app.includes('onImportGames={importExternalGames}'));
   assert.ok(accounts.includes('onImportGames={onImportGames}'));
-  assert.ok(bridge.includes('onImportGames(result)'));
+  assert.ok(bridge.includes('importGamesRef.current(result)'));
   assert.ok(bridge.includes('?max=50&pgnInJson=true'));
   assert.ok(records.includes("mode?:'computer'|'local'|'external'"));
   assert.ok(records.includes('value="external"'));
