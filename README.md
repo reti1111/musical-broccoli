@@ -1,6 +1,6 @@
 # CHECKMATE ARENA
 
-**Current version: 0.22.0**
+**Current version: 0.23.0**
 
 CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite, chess.js and chessops. Standard games, variant games, computer play and analysis run locally in the browser. No account is required for local use.
 
@@ -46,6 +46,14 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Position editor, FEN validation, Stockfish analysis settings, saved variations and local position notes.
 - Central settings for typography, board appearance, input mode, sound, animations, engine defaults and local data controls.
 
+### External account connections (0.23.0)
+- Lichess account linking uses the public OAuth 2.0 Authorization Code + PKCE flow and checks the authenticated account through the official account endpoint.
+- Lichess access tokens are kept in the current browser tab's session storage; unlinking requests token revocation.
+- Chess.com profiles and public ratings are read through the official read-only PubAPI.
+- Chess.com account ownership can be optionally checked by temporarily placing a one-time code in the public profile name field; the profile API may cache changes for up to 12 hours.
+- No Chess.com password, Lichess password, or Chess.com session is requested. A public Chess.com profile lookup alone is not treated as proof of ownership.
+- External account metadata is stored locally in this browser. This does not create a CHECKMATE ARENA account, synchronize games, or enable online play on those platforms.
+
 ## Computer opponents and strength labels
 
 The 50 bot profiles are presets that configure the same Stockfish Lite engine with different Skill Level and search-time settings. Their displayed rating bands are approximate difficulty labels, not measured Elo ratings and not separate trained chess personalities. The engine validates moves; the app checks the returned UCI move with chess.js before applying it.
@@ -56,7 +64,22 @@ The 50 bot profiles are presets that configure the same Stockfish Lite engine wi
 - The full-game review report uses a separate, deliberately fast local search engine. Its centipawn loss estimates and labels are approximate; use the dedicated Stockfish analysis board for deeper position analysis.
 - Variant modes are local two-player games in this release; Stockfish bot play is for standard chess.
 - The Lite Stockfish build is single-threaded. Search depth and elapsed time depend on the device.
-- Local games and archives are stored in the browser on the current device. There is no account-based sync or online matchmaking in this client-only release.
+- Local games and archives are stored in the browser on the current device. There is no CHECKMATE ARENA cloud account, cloud sync or online matchmaking in this client-only release. Linked Lichess and Chess.com profiles are read-only integrations, with the Lichess identity authorized separately.
+
+## Publish CHECKMATE ARENA as a website
+
+A GitHub Actions workflow in `.github/workflows/deploy.yml` builds and publishes the production site to GitHub Pages whenever changes are pushed to `main`. It runs the regression tests before deployment and builds with the repository sub-path `/musical-broccoli/`.
+
+One-time GitHub setup:
+1. Open this repository's **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Open **Actions** and check the **Build and deploy CHECKMATE ARENA** workflow.
+
+The expected project-site address is:
+
+`https://reti1111.github.io/musical-broccoli/`
+
+The address becomes live only after GitHub Pages is enabled and the deployment workflow succeeds. For a custom domain or a different host, configure the Vite base path to match the deployment path.
 
 ## Install / run in StackBlitz or locally
 
