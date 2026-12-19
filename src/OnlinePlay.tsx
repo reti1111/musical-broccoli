@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
@@ -56,7 +56,7 @@ export default function OnlinePlay(){
  useEffect(()=>{
    if(!gameRow?.id)return;
    const channel=supabase.channel('veyra-game-'+gameRow.id).on('postgres_changes',{event:'*',schema:'public',table:'games',filter:'id=eq.'+gameRow.id},payload=>{
-     if(payload.new && 'id' in payload.new)setGameRow(payload.new as GameRow);
+     if(payload.new && 'id' in payload.new){const next=payload.new as GameRow;setGameRow(next);if(next.status==='completed')setNotice(next.result==='1/2-1/2'?'Maç berabere bitti.':next.result==='1-0'?'Maçı beyaz kazandı.':'Maçı siyah kazandı.');}
    }).subscribe();
    return()=>{void supabase.removeChannel(channel);};
  },[gameRow?.id]);
@@ -75,7 +75,7 @@ export default function OnlinePlay(){
    return()=>{active=false;window.clearInterval(timer);};
  },[queueState,session]);
 
- async function submitAuth(event:React.FormEvent){
+ async function submitAuth(event:FormEvent){
    event.preventDefault();setBusy(true);setError('');setNotice('');
    try{
      if(authMode==='signup'){
@@ -132,9 +132,11 @@ export default function OnlinePlay(){
    else{setSelected(null);setTargets([]);}
  }
  async function signOut(){await leaveQueue().catch(()=>undefined);await supabase.auth.signOut();setNotice('Veyra hesabından çıkış yapıldı.');}
- const boardSquares=files.flatMap(file=>Array.from({length:8},(_,i)=>file+(i+1) as Square));
- const orderedSquares=flipping?boardSquares.slice().reverse():boardSquares.slice().reverse();
- const opponentId=gameRow&&session?(gameRow.white_player_id===session.user.id?gameRow.black_player_id:gameRow.white_player_id):'';
+ const boardSquares=Array.from({length:8},(_,row)=>files.map(file=>file+(8-row) as Square)).flat();
+ const orderedSquares=flipping?boardSquares.slice().reverse():boardSquares;
+ const opponentColor=myColor==='w'?'b':'w';
+ const topClock=opponentColor==='w'?whiteClock:blackClock;
+ const bottomClock=myColor==='w'?whiteClock:blackClock;
  const statusLabel=gameRow?.status==='completed'?(gameRow.result==='1/2-1/2'?'Berabere':gameRow.result==='1-0'?'Beyaz kazandı':'Siyah kazandı'):gameRow?.status==='aborted'?'Oyun iptal edildi':myTurn?'Hamle sende':'Rakibin hamlesi';
 
  return <main className="online-shell">
@@ -161,9 +163,9 @@ export default function OnlinePlay(){
    </div>:<div className="online-game-card">
     <div className="online-game-top"><div><p className="online-kicker">CANLI MAÇ</p><h2>{statusLabel}</h2><small>{TIMES.find(t=>t.seconds===gameRow.time_control_seconds)?.label??gameRow.time_control_seconds+' sn'} · {gameRow.rated?'Dereceli':'Derecesiz'}</small></div><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');}}>Maç panelini kapat</button></div>
     <div className="online-board-layout"><div className="online-board-column">
-      <div className="online-player"><span>Rakip · {opponentId.slice(0,8)}</span><b className={chess.turn()==='b'?'clock-active':''}>{formatClock(blackClock)}</b></div>
+      <div className="online-player"><span>Rakip · {opponentColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===opponentColor?'clock-active':''}>{formatClock(topClock)}</b></div>
       <div className="online-board">{orderedSquares.map(square=>{const piece=chess.get(square);const isLight=(files.indexOf(square[0])+Number(square[1]))%2===1;return <button key={square} className={'online-square '+(isLight?'light':'dark')+(selected===square?' selected':'')+(targets.includes(square)?' target':'')} onClick={()=>clickSquare(square)} aria-label={square}>{piece&&<span className={piece.color==='w'?'white-piece':'black-piece'}>{PIECES[piece.color+piece.type]}</span>}</button>;})}</div>
-      <div className="online-player"><span>{profile?.display_name??'Sen'} · {myColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()==='w'?'clock-active':''}>{formatClock(whiteClock)}</b></div>
+      <div className="online-player"><span>{profile?.display_name??'Sen'} · {myColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===myColor?'clock-active':''}>{formatClock(bottomClock)}</b></div>
     </div><aside className="online-game-info"><div><small>OYUN DURUMU</small><b>{statusLabel}</b></div><div><small>HAMLE SAYISI</small><b>{chess.history().length}</b></div><div><small>SON HAMLE</small><b>{chess.history().slice(-1)[0]??'—'}</b></div><button className="online-secondary" onClick={()=>setFlipping(v=>!v)}>Tahtayı çevir</button></aside></div>
     <p className="online-footnote">Hamleler sunucuda chess.js ile doğrulanır. Tarayıcı bağlantısı kesilirse aynı hesaptan tekrar açıp aktif maçı yeniden yükleyebilirsin.</p>
    </div>}
