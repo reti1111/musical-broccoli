@@ -385,7 +385,7 @@ export default function App(){
   </div>
   <div className="home-lower-grid">
    <a className="home-shortcut" href="#/openings" onClick={e=>{e.preventDefault();navigateToPage('openings');}}><span className="shortcut-icon">▤</span><span><b>Açılışları öğren</b><small>İtalyan, Londra ve Sicilya</small></span><strong>→</strong></a>
-   <a className="home-shortcut" href="#/play" onClick={e=>{e.preventDefault();navigateToPage('play');}}><span className="shortcut-icon">◷</span><span><b>Oyunlarını incele</b><small>Son tamamlanan maçların</small></span><strong>→</strong></a>
+   <a className="home-shortcut" href="#/records" onClick={e=>{e.preventDefault();navigateToPage('records');}}><span className="shortcut-icon">◷</span><span><b>Oyunlarını incele</b><small>Son tamamlanan maçların</small></span><strong>→</strong></a>
    <div className="home-stat-card"><span className="shortcut-icon">♟</span><span><b>{history.length} yarım hamle</b><small>{history.length?'Mevcut oyunda':'Yeni oyununa hazır'}</small></span></div>
   </div>
   <section className="variant-hub" id="variant-hub">
