@@ -1,7 +1,7 @@
 {
   "name": "veyra-chess",
   "private": true,
-  "version": "0.24.0",
+  "version": "0.25.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -15,7 +15,8 @@
     "chessops": "0.15.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "@hum2a/stockfish-studio": "0.1.0"
+    "@hum2a/stockfish-studio": "0.1.0",
+    "@supabase/supabase-js": "2.120.1"
   },
   "devDependencies": {
     "@types/react": "^19.1.8",
