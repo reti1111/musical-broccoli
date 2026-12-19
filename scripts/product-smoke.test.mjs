@@ -55,6 +55,22 @@ test('dual-linked accounts can choose one verified primary identity', () => {
   assert.ok(accounts.includes('Lichess ve Chess.com hesaplarını birleştirmez'));
 });
 
+test('settings centre exposes the full control categories and local backup safeguards', () => {
+  const settings = read('src/SettingsCenter.tsx');
+  const store = read('src/settingsStore.ts');
+  for (const category of ['general','board','game','sound','analysis','coach','accessibility','shortcuts','privacy','advanced']) {
+    assert.ok(settings.includes("id:'" + category + "'"), 'Missing settings category: ' + category);
+  }
+  for (const feature of ['exportAll','importBackup','clearStudy','clearAll','diagnostics','settings-search']) {
+    assert.ok(settings.includes(feature), 'Missing settings workflow: ' + feature);
+  }
+  assert.ok(settings.includes("key.startsWith(APP_PREFIX)"));
+  assert.ok(settings.includes("key.startsWith(APP_PREFIX)||typeof value!=='string'"));
+  assert.ok(store.includes('highContrast'));
+  assert.ok(store.includes('focusIndicators'));
+  assert.ok(store.includes('soundVolume'));
+});
+
 test('Stockfish distribution remains pinned and integrity-checked', () => {
   const copier = read('scripts/copy-stockfish.mjs');
   assert.ok(copier.includes('createHash'));
