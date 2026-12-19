@@ -74,6 +74,6 @@ test('threefold repetition is detected after the same position occurs three time
 });
 
 test('king versus king and one bishop is insufficient material', () => {
-  const game = new Chess('8/8/8/8/8/8/4k3/4K1B1 w - - 0 1');
+  const game = new Chess('4k3/8/8/8/8/8/8/4K1B1 w - - 0 1');
   assert.equal(game.isInsufficientMaterial(), true);
 });
