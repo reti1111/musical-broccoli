@@ -131,7 +131,7 @@ export default function App(){
  const turnName=displayGame.turn()==='w'?'Beyaz':'Siyah',finished=game.isGameOver()||!!flagged;
  const status=thinking?'BİLGİSAYAR DÜŞÜNÜYOR…':reviewPly!==null?'OYUN İNCELEMESİ · '+(reviewPly===0?'Başlangıç konumu':reviewPly+'. yarım hamle'):flagged?(flagged==='w'?'Beyaz':'Siyah')+' süresi doldu · '+(flagged==='w'?'Siyah':'Beyaz')+' kazandı':displayGame.isCheckmate()?'ŞAH MAT · '+(displayGame.turn()==='w'?'Siyah':'Beyaz')+' kazandı':displayGame.isStalemate()?'PAT · Berabere':displayGame.isDraw()?'BERABERE':displayGame.isCheck()?turnName+' şah altında':turnName+' oynuyor';
  useEffect(()=>{const syncFullscreen=()=>{if(!document.fullscreenElement)gameLayoutRef.current?.classList.remove('is-fullscreen');setFullscreen(document.fullscreenElement===gameLayoutRef.current);};document.addEventListener('fullscreenchange',syncFullscreen);return()=>document.removeEventListener('fullscreenchange',syncFullscreen);},[]);
- useEffect(()=>()=>{hintWorkerRef.current?.terminate();hintWorkerRef.current=null;analysisWorkerRef.current?.terminate();analysisWorkerRef.current=null;reviewWorkerRef.current?.terminate();reviewWorkerRef.current=null;if(hintTimeoutRef.current!==null)window.clearTimeout(hintTimeoutRef.current);if(analysisTimeoutRef.current!==null)window.clearTimeout(analysisTimeoutRef.current);if(reviewTimeoutRef.current!==null)window.clearTimeout(reviewTimeoutRef.current);},[game,reviewPly]);
+ useEffect(()=>()=>{hintWorkerRef.current?.terminate();hintWorkerRef.current=null;analysisWorkerRef.current?.terminate();analysisWorkerRef.current=null;reviewWorkerRef.current?.terminate();reviewWorkerRef.current=null;if(hintTimeoutRef.current!==null)window.clearTimeout(hintTimeoutRef.current);if(analysisTimeoutRef.current!==null)window.clearTimeout(analysisTimeoutRef.current);if(reviewTimeoutRef.current!==null)window.clearTimeout(reviewTimeoutRef.current);},[game]);
  useEffect(()=>{try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const data=JSON.parse(raw),restored=new Chess();if(data.pgn)restored.loadPgn(data.pgn);setGame(restored);setHistory(restored.history());setTimePreset(Number.isInteger(data.timePreset)&&data.timePreset>=0&&data.timePreset<presets.length?data.timePreset:0);setClocks(data.clocks??{w:0,b:0});setOrientation(data.orientation??'w');setVsComputer(Boolean(data.vsComputer));setHumanColor(data.humanColor==='b'?'b':'w');setAiDepth([1,2,3].includes(data.aiDepth)?data.aiDepth:2);setSelectedBotId(ALL_BOTS.some(bot=>bot.id===data.selectedBotId)?data.selectedBotId:'efe-250');setSoundEnabled(data.soundEnabled!==false);setBoardTheme(['forest','classic','blue'].includes(data.boardTheme)?data.boardTheme:'forest');}}catch{/* ignore an invalid local save */}finally{setHydrated(true);}},[]);
  useEffect(()=>{if(!history.length||paused||finished||preset.minutes===0){lastTick.current=Date.now();return;}const timer=window.setInterval(()=>{const now=Date.now(),elapsed=Math.max(0,now-lastTick.current);lastTick.current=now;setClocks(c=>({...c,[game.turn()]:Math.max(0,c[game.turn()]-elapsed)}));},250);return()=>window.clearInterval(timer);},[game,history.length,paused,finished,preset.minutes]);
  useEffect(()=>{if(history.length&&preset.minutes>0&&!paused&&!finished&&clocks[game.turn()]<=0)setFlagged(game.turn());},[clocks,game,history.length,paused,finished,preset.minutes]);
@@ -216,7 +216,7 @@ export default function App(){
    if(line==='uciok'){worker.postMessage('setoption name Skill Level value 12');worker.postMessage('isready');return;}
    if(line==='readyok'){worker.postMessage('position fen '+requestedFen);worker.postMessage('go depth 12 movetime 5000');return;}
    if(line.startsWith('bestmove ')){
-    done=true;const token=line.split(/\\s+/)[1];
+    done=true;const token=line.split(/\s+/)[1];
     if(token&&token!=='(none)'&&token!=='0000'&&game.fen()===requestedFen){
      const from=token.slice(0,2) as Square,to=token.slice(2,4) as Square;
      setHintSquares([from,to]);setNotice('Stockfish önerisi: '+from.toUpperCase()+' → '+to.toUpperCase()+'.');
@@ -247,18 +247,18 @@ export default function App(){
    if(line==='uciok'){worker.postMessage('setoption name MultiPV value 3');worker.postMessage('isready');return;}
    if(line==='readyok'){worker.postMessage('position fen '+requestedFen);worker.postMessage('go depth 14 movetime 8000');setNotice('Stockfish 19 Lite konumu analiz ediyor…');return;}
    if(line.startsWith('info ')){
-    const depth=Number(line.match(/\\bdepth (\\d+)/)?.[1]??0);
-    const nodes=Number(line.match(/\\bnodes (\\d+)/)?.[1]??0);
-    const multipv=Number(line.match(/\\bmultipv (\\d+)/)?.[1]??1);
-    const scoreMatch=line.match(/\\bscore (cp|mate) (-?\\d+)/);
-    const pvMatch=line.match(/\\bpv (.+)$/);
+    const depth=Number(line.match(/\bdepth (\d+)/)?.[1]??0);
+    const nodes=Number(line.match(/\bnodes (\d+)/)?.[1]??0);
+    const multipv=Number(line.match(/\bmultipv (\d+)/)?.[1]??1);
+    const scoreMatch=line.match(/\bscore (cp|mate) (-?\d+)/);
+    const pvMatch=line.match(/\bpv (.+)$/);
     if(!scoreMatch||!pvMatch||!depth)return;
     const scoreKind=scoreMatch[1],rawScore=Number(scoreMatch[2]);
     const scoreSide=scoreKind==='mate'?(Math.sign(rawScore||1)*30000):rawScore;
     const scoreWhite=side==='w'?scoreSide:-scoreSide;
     const replay=new Chess(requestedFen),pv:string[]=[];
     let first:{from:Square;to:Square;promotion?:string}|undefined;
-    for(const token of pvMatch[1].split(/\\s+/)){
+    for(const token of pvMatch[1].split(/\s+/)){
      if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token))break;
      const move={from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})};
      try{const played=replay.move(move);if(!played)break;if(!first)first=move;pv.push(played.san);}catch{break;}
@@ -295,7 +295,7 @@ export default function App(){
   const moves=played.map(m=>({from:m.from as Square,to:m.to as Square,...(m.promotion?{promotion:m.promotion}:{})}));
   const headers=game.getHeaders();
   const startFen=reviewBaseFen||headers.FEN||new Chess().fen();
-  const requestFen=game.fen();
+
   setReviewReport(null);setReviewProgress(0);setReviewRunning(true);setNotice('Oyun inceleniyor: her hamle yerel motorla karşılaştırılıyor…');
   let worker:Worker;
   try{worker=new Worker(new URL('./engine.worker.ts',import.meta.url),{type:'module'});}catch(error){setReviewRunning(false);setNotice('Oyun inceleme motoru açılamadı: '+String(error));return;}
