@@ -30,6 +30,24 @@ test('Chess.com integration is explicitly based on its public profile API', () =
   assert.ok(accounts.includes('verified'));
 });
 
+test('Chess.com verification challenge survives reload and is tied to the linked username', () => {
+  const accounts = read('src/AccountsCenter.tsx');
+  assert.ok(accounts.includes('CHALLENGE_KEY'));
+  assert.ok(accounts.includes('readPendingChallenge'));
+  assert.ok(accounts.includes('pending.username.toLowerCase()'));
+  assert.ok(accounts.includes('24 * 60 * 60 * 1000'));
+  assert.ok(accounts.includes('localStorage.removeItem(CHALLENGE_KEY)'));
+});
+
+test('dual-linked accounts can choose one verified primary identity', () => {
+  const accounts = read('src/AccountsCenter.tsx');
+  assert.ok(accounts.includes("primary?: 'lichess' | 'chesscom'"));
+  assert.ok(accounts.includes('function choosePrimary'));
+  assert.ok(accounts.includes('primary-account-select'));
+  assert.ok(accounts.includes('current.chesscom?.verified'));
+  assert.ok(accounts.includes('Lichess ve Chess.com hesaplarını birleştirmez'));
+});
+
 test('Stockfish distribution remains pinned and integrity-checked', () => {
   const copier = read('scripts/copy-stockfish.mjs');
   assert.ok(copier.includes('createHash'));
