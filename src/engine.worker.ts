@@ -2,7 +2,7 @@ import { Chess, type Square, type Color, type Move } from 'chess.js';
 type ReviewMove={from:Square;to:Square;promotion?:string};
 type Request={fen:string;depth:number;color:Color;mode?:'play'|'hint'|'analysis'|'review';moves?:ReviewMove[]};
 type Candidate={from:Square;to:Square;promotion?:string;san:string;score:number;pv:string[]};
-type ReviewEntry={ply:number;san:string;color:Color;bestSan:string;loss:number;evalWhite:number;label:string;phase:'Açılış'|'Oyun ortası'|'Oyun sonu'};
+type ReviewEntry={ply:number;san:string;color:Color;bestSan:string;loss:number;evalWhite:number;accuracy:number;label:string;phase:'Açılış'|'Oyun ortası'|'Oyun sonu'};
 type Reply={move?:{from:Square;to:Square;promotion?:string};analysis?:{depth:number;nodes:number;score:number;candidates:Candidate[]};review?:{entries:ReviewEntry[];nodes:number};reviewProgress?:{done:number;total:number}};
 type Entry={depth:number;score:number;flag:'exact'|'lower'|'upper';best?:string};
 const ctx=self as unknown as {onmessage:((e:MessageEvent<Request>)=>void)|null;postMessage:(m:Reply)=>void};
@@ -54,10 +54,13 @@ ctx.onmessage=e=>{const{fen,depth,color,mode='play',moves=[]}=e.data;try{const g
    const mover=played.color,after=new Chess(g.fen());after.move({from:played.from,to:played.to,...(played.promotion?{promotion:played.promotion}:{})});
    const actualScore=-search(after,searchDepth-1,-INF,INF,1).score;
    const loss=Math.max(0,Math.min(5000,bestScore-actualScore));
-   const label=loss<=18?'En iyi':loss<=55?'İyi':loss<=120?'Hata':loss<=250?'Büyük hata':'Ciddi hata';
+   const label=loss<=12?'En iyi':loss<=35?'Çok iyi':loss<=75?'İyi':loss<=130?'Hafif hata':loss>=180&&bestScore>=220?'Kaçırılan fırsat':loss<=250?'Hata':loss<=450?'Büyük hata':'Ciddi hata';
+   const winPercent=(cp:number)=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
+   const winChanceDrop=Math.max(0,winPercent(bestScore)-winPercent(actualScore));
+   const accuracy=Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*winChanceDrop)-3.1669));
    const activePieces=g.board().flat().filter(piece=>piece&&piece.type!=='p'&&piece.type!=='k').length;
    const phase:ReviewEntry['phase']=index<20?'Açılış':activePieces<=6?'Oyun sonu':'Oyun ortası';
-   entries.push({ply:index+1,san:played.san,color:mover,bestSan,loss,evalWhite:actualScore*(mover==='w'?1:-1),label,phase});
+   entries.push({ply:index+1,san:played.san,color:mover,bestSan,loss,evalWhite:actualScore*(mover==='w'?1:-1),accuracy,label,phase});
    g.move({from:played.from,to:played.to,...(played.promotion?{promotion:played.promotion}:{})});
    if(index%2===1||index===total-1)ctx.postMessage({reviewProgress:{done:index+1,total}});
   }
