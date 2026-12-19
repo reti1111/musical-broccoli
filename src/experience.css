@@ -1,4 +1,4 @@
-/* CHECKMATE ARENA 0.22 — Academy, Analysis Studio, Settings */
+/* VEYRA CHESS 0.22 — Academy, Analysis Studio, Settings */
 :root{--app-font-scale:1;--font-body:'Inter',ui-sans-serif,system-ui,sans-serif;--font-display:'Manrope','Inter',sans-serif}
 html{font-size:calc(16px * var(--app-font-scale,1));scroll-behavior:smooth}
 body{font-family:var(--font-body);font-weight:450;letter-spacing:-.012em;line-height:1.55;font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
