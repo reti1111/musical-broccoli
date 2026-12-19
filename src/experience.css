@@ -329,3 +329,103 @@ html[data-move-input="click"] .piece{cursor:pointer}
 .analysis-eval-bar{display:flex;gap:0}
 .analysis-eval-bar .white-fill{display:block;height:100%;background:linear-gradient(90deg,#f0f1e7,#cbd7bf)}
 .analysis-eval-bar .black-fill{display:block;height:100%;background:linear-gradient(90deg,#4b564e,#1d2821)}
+
+
+/* Browser-like in-app page tabs */
+.app-page-tabs{
+ position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:14px;
+ min-height:54px;padding:7px clamp(12px,3vw,34px);
+ background:rgba(12,19,15,.96);border-bottom:1px solid #29382e;
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+ box-shadow:0 6px 24px rgba(0,0,0,.18)
+}
+.app-page-tabs-brand{display:flex;align-items:center;gap:7px;flex:none;color:#b7cba9;font-size:10px;letter-spacing:1.5px}
+.app-page-tabs-brand span{display:grid;place-items:center;width:28px;height:28px;border:1px solid #405644;border-radius:9px;font-size:19px}
+.app-page-tabs-list{display:flex;align-items:center;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.app-page-tabs-list::-webkit-scrollbar{display:none}
+.app-page-tab{display:inline-flex;align-items:center;gap:7px;flex:none;padding:9px 13px;border:1px solid transparent;border-radius:9px;background:transparent;color:#9dac9e;font:600 11px/1.1 inherit;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.app-page-tab span{font-size:14px;line-height:1}
+.app-page-tab:hover{background:#1b2a20;color:#e1ebdf}
+.app-page-tab.active{background:#24362a;border-color:#3c5942;color:#f0f6ed;box-shadow:inset 0 2px #9cc28a}
+.app-shell{scroll-margin-top:70px}
+.study-shell,.settings-shell,.accounts-shell{padding-top:0}
+.accounts-shell{max-width:1160px;margin:0 auto}
+.accounts-hero{align-items:center}
+.account-shield{display:grid;place-items:center;flex:none;width:88px;height:88px;border:1px solid #42634a;border-radius:24px;background:linear-gradient(145deg,#203c2b,#15251c);color:#bbdca9;font-size:54px;box-shadow:0 15px 40px rgba(0,0,0,.18)}
+.account-security-note,.account-notice,.account-error{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border:1px solid #34473a;border-radius:12px;background:#17231b;color:#b7c8b5;font-size:12px;line-height:1.6;margin:18px 0}
+.account-security-note b{flex:none;color:#e1eddc}
+.account-provider-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0}
+.account-provider-card{min-width:0;padding:21px;border:1px solid #34443a;border-radius:17px;background:linear-gradient(160deg,#1a2820,#141d18);box-shadow:0 12px 32px rgba(0,0,0,.13)}
+.account-provider-heading{display:flex;align-items:center;gap:12px;padding-bottom:17px;border-bottom:1px solid #2a392f}
+.provider-logo{display:grid;place-items:center;width:43px;height:43px;flex:none;border-radius:13px;font-size:27px}
+.lichess-mark{background:#dfe8dc;color:#273d2d}
+.chesscom-mark{background:#83b76a;color:#17331c}
+.account-provider-heading>div{min-width:0}
+.account-provider-heading small{display:block;color:#8da28f;font-size:9px;letter-spacing:1.2px;font-weight:800}
+.account-provider-heading h2{margin:3px 0 0;color:#eff5ed;font-size:21px}
+.account-status{margin-left:auto;padding:6px 8px;border:1px solid #465247;border-radius:999px;color:#a2afa1;font-size:8px;font-weight:800;letter-spacing:.5px;text-align:center}
+.account-status.connected{border-color:#547c50;background:#1d3422;color:#b9e6ab}
+.account-status.pending{border-color:#806a3c;background:#382e1c;color:#e8d09b}
+.account-description{color:#b6c4b8;font-size:12px;line-height:1.7;margin:16px 0}
+.account-benefits{display:grid;gap:8px;margin:16px 0;padding:0;list-style:none;color:#aebcaf;font-size:11px}
+.account-benefits li:before{content:'✓';color:#9cc88c;margin-right:9px;font-weight:900}
+.account-primary,.account-verify-button{width:100%;min-height:43px;padding:11px 14px;border:1px solid #79a46c;border-radius:10px;background:#8dbb78;color:#142118;font:800 11px inherit;cursor:pointer}
+.account-primary:hover,.account-verify-button:hover{background:#a5d18f}
+.account-primary:disabled,.account-verify-button:disabled{opacity:.55;cursor:not-allowed}
+.connected-profile{display:flex;align-items:center;gap:12px;margin:18px 0}
+.connected-profile>div:last-child{display:grid;gap:4px;min-width:0}
+.connected-profile b{color:#edf4eb;font-size:15px}
+.connected-profile small{color:#96a797;font-size:10px;line-height:1.5}
+.profile-avatar{width:48px;height:48px;object-fit:cover;border-radius:14px;border:1px solid #425544}
+.lichess-avatar,.chess-avatar{display:grid;place-items:center;background:#dce9d8;color:#29472c;font-size:28px}
+.account-ratings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0;padding:13px 10px;border:1px solid #2b3b30;border-radius:11px;background:#111b15}
+.account-ratings>div{display:grid;gap:6px;text-align:center;min-width:0}
+.account-ratings small{color:#86988a;font-size:8px;font-weight:800;letter-spacing:.7px}
+.account-ratings b{color:#dce9d8;font-size:16px;font-variant-numeric:tabular-nums}
+.account-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:14px}
+.account-actions a,.chess-verification>a{color:#b8d8a8;font-size:11px;font-weight:700;text-decoration:none}
+.account-actions button,.chess-verification .account-actions button{padding:8px 10px;border:1px solid #3c4d40;border-radius:8px;background:#202d24;color:#c6d2c5;font-size:10px;cursor:pointer}
+.account-actions .account-danger{margin-left:auto;border-color:#704747;background:#342021;color:#e4b8b8}
+.account-connect-form{display:grid;gap:9px;margin-top:18px}
+.account-connect-form label{color:#9dac9e;font-size:10px;font-weight:800;letter-spacing:.7px}
+.account-connect-form>div{display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid #405345;border-radius:9px;background:#101914;color:#90a392}
+.account-connect-form input{width:100%;min-width:0;padding:12px 0;border:0;outline:0;background:transparent;color:#edf5eb;font:500 13px inherit}
+.account-connect-form input::placeholder{color:#687a6e}
+.account-footnote{margin-top:10px;color:#84968a;font-size:10px;line-height:1.6}
+.chess-verification{display:grid;gap:10px;margin-top:16px;padding:14px;border:1px solid #675637;border-radius:11px;background:#2b2519}
+.chess-verification>b{color:#f0dbab;font-size:12px}
+.chess-verification p{margin:0;color:#c5b99d;font-size:10px;line-height:1.6}
+.chess-verification code{display:block;padding:11px;border:1px dashed #987b45;border-radius:8px;background:#17170f;color:#ffe4a9;text-align:center;font-size:17px;letter-spacing:2px}
+.chess-verification .account-verify-button{margin-top:3px}
+.chess-verification>small{color:#a99c80;font-size:9px;line-height:1.6}
+.verified-note{padding:12px;border:1px solid #466a49;border-radius:9px;background:#1b3020;color:#c4e6b8;font-size:10px;line-height:1.6}
+.account-notice{border-color:#405344;background:#19271e;color:#c4d4c3}
+.account-error{border-color:#854f4f;background:#321f20;color:#f0bbbb}
+.account-explainer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:24px 0;padding:20px;border:1px solid #2c3b31;border-radius:14px;background:#151f18}
+.account-explainer h2{grid-column:1/-1;margin:0 0 2px;color:#e5ede2;font-size:16px}
+.account-explainer>div{padding:12px;border-radius:9px;background:#1b2920}
+.account-explainer>div b{color:#c7d9c2;font-size:11px}
+.account-explainer p{margin:7px 0 0;color:#9bad9d;font-size:10px;line-height:1.7}
+.account-explainer>small{grid-column:1/-1;color:#829285;font-size:9px;line-height:1.7}
+.nav-note button{margin-top:7px;padding:6px 0;border:0;background:transparent;color:#b9d4ad;font-size:9px;cursor:pointer}
+@media(max-width:760px){
+ .app-page-tabs{gap:8px;min-height:50px;padding:6px 9px}
+ .app-page-tabs-brand{display:none}
+ .app-page-tabs-list{width:100%;gap:3px}
+ .app-page-tab{padding:9px 10px;font-size:10px}
+ .account-provider-grid{grid-template-columns:1fr}
+ .accounts-hero{gap:12px}
+ .account-shield{width:60px;height:60px;border-radius:17px;font-size:37px}
+ .account-explainer{grid-template-columns:1fr}
+ .account-explainer h2,.account-explainer>small{grid-column:auto}
+}
+@media(max-width:430px){
+ .account-provider-card{padding:15px}
+ .account-provider-heading{gap:8px}
+ .account-provider-heading h2{font-size:18px}
+ .account-status{max-width:90px;font-size:7px;padding:5px}
+ .account-ratings{gap:4px;padding:11px 5px}
+ .account-ratings b{font-size:14px}
+ .account-ratings small{font-size:7px}
+ .account-security-note{display:grid}
+}
