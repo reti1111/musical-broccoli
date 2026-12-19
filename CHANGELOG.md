@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.23.1 — Product integration smoke checks
+
+- Extend the automated test command to include product-level smoke checks for all ten navigation routes.
+- Verify Lichess PKCE/session-storage safeguards and the read-only Chess.com public API integration.
+- Verify the pinned Stockfish asset integrity checks remain present in the release pipeline.
+- Keep the existing 0.24 roadmap as the single source of truth for the next ten workstreams and external infrastructure blockers.
+
+
 ## 0.23.0 — Website-ready navigation and external accounts
 
 - Add browser-style persistent page tabs with dedicated Home, Play, Variants, Academy, Openings, Coach, Analysis, Records, Accounts and Settings routes.
