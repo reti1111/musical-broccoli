@@ -1,0 +1,1124 @@
+{
+  "openings": [
+    {
+      "id": "italian",
+      "eco": "C50",
+      "name": "İtalyan Açılışı",
+      "side": "Beyaz",
+      "level": "Başlangıç",
+      "moves": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "c3",
+        "Nf6"
+      ],
+      "idea": "Hızlı gelişim, merkez kontrolü ve f7 karesine baskı.",
+      "plan": "d4 ile merkezi aç, şahını güvene al ve taşlarını aktif karelere yerleştir.",
+      "blackPlan": "...Nf6 ile geliş; uygun anda ...d5 veya ...d6 ile merkezde karşılık ver.",
+      "mistake": "Gelişimi tamamlamadan erken vezir saldırısına çıkmak."
+    },
+    {
+      "id": "ruy",
+      "eco": "C60",
+      "name": "İspanyol (Ruy López)",
+      "side": "Beyaz",
+      "level": "Orta",
+      "moves": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "a6",
+        "Ba4",
+        "Nf6",
+        "O-O",
+        "Be7"
+      ],
+      "idea": "Merkez e4 piyonunu ve c6 atını uzun vadeli baskı altında tut.",
+      "plan": "Re1, c3 ve d4 fikirleriyle merkezde alan kazan; taşların koordinasyonunu koru.",
+      "blackPlan": "...b5 ve ...d6 ile alan kazan; merkezi zamanında sorgula.",
+      "mistake": "Filin görevini ve merkezdeki gerilimi anlamadan otomatik hamle yapmak."
+    },
+    {
+      "id": "scotch",
+      "eco": "C45",
+      "name": "İskoç Açılışı",
+      "side": "Beyaz",
+      "level": "Başlangıç",
+      "moves": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "d4",
+        "exd4",
+        "Nxd4",
+        "Bc5"
+      ],
+      "idea": "Merkezi erken açıp taşlara aktif oyun alanı oluştur.",
+      "plan": "Gelişim temposunu koru, atını merkezde tut ve şahını rokla güvene al.",
+      "blackPlan": "...Bc5 ve ...Nf6 ile geliş; merkezi gereksiz yere zayıflatma.",
+      "mistake": "Açılan merkezde gelişimi ihmal edip piyon toplamaya çalışmak."
+    },
+    {
+      "id": "sicilian",
+      "eco": "B20",
+      "name": "Sicilya Savunması",
+      "side": "Siyah",
+      "level": "Orta",
+      "moves": [
+        "e4",
+        "c5",
+        "Nf3",
+        "d6",
+        "d4",
+        "cxd4",
+        "Nxd4",
+        "Nf6",
+        "Nc3",
+        "a6"
+      ],
+      "idea": "Asimetrik piyon yapısı ve vezir kanadında karşı oyun.",
+      "plan": "Beyazsan merkez gelişimini tamamla; açık c-hattına ve ...d5 karesine dikkat et.",
+      "blackPlan": "...a6, ...e6 veya ...g6 ile düzen kur; ...b5 ve ...d5 kırışlarını hazırla.",
+      "mistake": "Sicilya'yı yalnızca hamle ezberi sanmak; piyon yapısı planını belirler."
+    },
+    {
+      "id": "french",
+      "eco": "C00",
+      "name": "Fransız Savunması",
+      "side": "Siyah",
+      "level": "Orta",
+      "moves": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "Nc3",
+        "Nf6",
+        "e5",
+        "Nfd7"
+      ],
+      "idea": "Merkezde sağlam zincir kurup uygun anda ...c5 ile karşı saldırı.",
+      "plan": "Beyazsan alan avantajını geliştir ve c8 filinin gelişimini engelleme.",
+      "blackPlan": "...c5 ile d4 zincirine saldır; taşlarını zincirin arkasında tut.",
+      "mistake": "c8 filini kötü bırakıp ...c5 karşı oyununu geciktirmek."
+    },
+    {
+      "id": "caro",
+      "eco": "B10",
+      "name": "Caro-Kann Savunması",
+      "side": "Siyah",
+      "level": "Başlangıç",
+      "moves": [
+        "e4",
+        "c6",
+        "d4",
+        "d5",
+        "Nc3",
+        "dxe4",
+        "Nxe4",
+        "Bf5",
+        "Ng3",
+        "Bg6"
+      ],
+      "idea": "Sağlam piyon merkezi ve filin erken gelişimi.",
+      "plan": "Beyazsan gelişim temposunu kullan, merkezi destekle ve e5 alanını değerlendir.",
+      "blackPlan": "...Bf5 veya ...g6 düzeniyle fili piyon zincirinin dışına çıkar; gelişimi bitir.",
+      "mistake": "Piyon yapısını korurken taş gelişimini yavaşlatmak."
+    },
+    {
+      "id": "scandinavian",
+      "eco": "B01",
+      "name": "İskandinav Savunması",
+      "side": "Siyah",
+      "level": "Başlangıç",
+      "moves": [
+        "e4",
+        "d5",
+        "exd5",
+        "Qxd5",
+        "Nc3",
+        "Qa5",
+        "d4",
+        "Nf6"
+      ],
+      "idea": "Merkezi hemen sorgulayan doğrudan karşılık.",
+      "plan": "Beyazsan vezire tempo kazanırken geliş; merkezde alanı koru.",
+      "blackPlan": "Veziri güvenli kareye çek, ...Nf6 ve ...c6 ile gelişimi tamamla.",
+      "mistake": "Veziri tekrar tekrar oynayıp gelişim temposu kaybetmek."
+    },
+    {
+      "id": "alekhine",
+      "eco": "B02",
+      "name": "Alekhine Savunması",
+      "side": "Siyah",
+      "level": "Orta",
+      "moves": [
+        "e4",
+        "Nf6",
+        "e5",
+        "Nd5",
+        "d4",
+        "d6",
+        "Nf3",
+        "Bg4"
+      ],
+      "idea": "Beyazı merkezde ilerlemeye teşvik edip piyon zincirine saldırmak.",
+      "plan": "Beyazsan alanını aşırı uzatma; gelişimi ve merkez güvenliğini koru.",
+      "blackPlan": "Piyonları hedef yap, ...dxe5 veya ...g6 gibi kırışları konuma göre seç.",
+      "mistake": "Beyazın alanını durdurmadan yalnızca geri çekilmek."
+    },
+    {
+      "id": "pirc",
+      "eco": "B07",
+      "name": "Pirc Savunması",
+      "side": "Siyah",
+      "level": "Orta",
+      "moves": [
+        "e4",
+        "d6",
+        "d4",
+        "Nf6",
+        "Nc3",
+        "g6",
+        "Nf3",
+        "Bg7"
+      ],
+      "idea": "Esnek gelişim, fianchetto ve gecikmeli merkez baskısı.",
+      "plan": "Beyazsan e4-d4 merkezini destekle; saldırırken şah güvenliğini ihmal etme.",
+      "blackPlan": "...Bg7, ...O-O ve ...c5 veya ...e5 ile merkeze karşı oyna.",
+      "mistake": "Beyazın merkezini kontrolsüz biçimde büyütmesine izin vermek."
+    },
+    {
+      "id": "modern",
+      "eco": "A40",
+      "name": "Modern Savunma",
+      "side": "Siyah",
+      "level": "Orta",
+      "moves": [
+        "d4",
+        "g6",
+        "c4",
+        "Bg7",
+        "Nc3",
+        "d6",
+        "e4",
+        "Nf6"
+      ],
+      "idea": "Fianchetto filiyle merkez karelerini uzaktan kontrol et.",
+      "plan": "Beyazsan merkezi koru, alan avantajını taş gelişimiyle birleştir.",
+      "blackPlan": "...Nf6 ve ...O-O ile tamamlan; uygun anda ...e5 veya ...c5 oyna.",
+      "mistake": "Merkezi kontrol etmeden yalnızca kanat piyonları sürmek."
+    },
+    {
+      "id": "queens-gambit",
+      "eco": "D06",
+      "name": "Vezir Gambiti",
+      "side": "Beyaz",
+      "level": "Başlangıç",
+      "moves": [
+        "d4",
+        "d5",
+        "c4",
+        "e6",
+        "Nc3",
+        "Nf6",
+        "Bg5",
+        "Be7"
+      ],
+      "idea": "c-piyonuyla merkezde alan ve d5 üzerinde baskı oluştur.",
+      "plan": "Nf3, e3 ve Bd3 ile geliş; merkezde uygun anda cxd5 veya e4 düşün.",
+      "blackPlan": "Merkezi sağlam tut; ...c5 veya ...dxc4 ile doğru anda karşılık ver.",
+      "mistake": "c4 piyonunun hemen geri alınması gerektiğini sanmak."
+    },
+    {
+      "id": "slav",
+      "eco": "D10",
+      "name": "Slav Savunması",
+      "side": "Siyah",
+      "level": "Orta",
+      "moves": [
+        "d4",
+        "d5",
+        "c4",
+        "c6",
+        "Nf3",
+        "Nf6",
+        "Nc3",
+        "dxc4"
+      ],
+      "idea": "d5 piyonunu ...c6 ile desteklerken c8 filine çıkış bırak.",
+      "plan": "Beyazsan gelişim ve merkez baskısını sürdür; dxc4 sonrası tempi kullan.",
+      "blackPlan": "...Bf5 veya ...Bg4 ile fili geliştir; taşları uyumlu çıkar.",
+      "mistake": "...c6 sonrası c8 filini gereksiz yere kapatmak."
+    },
+    {
+      "id": "semi-slav",
+      "eco": "D43",
+      "name": "Yarı Slav Savunması",
+      "side": "Siyah",
+      "level": "İleri",
+      "moves": [
+        "d4",
+        "d5",
+        "c4",
+        "e6",
+        "Nf3",
+        "Nf6",
+        "Nc3",
+        "c6"
+      ],
+      "idea": "Merkezi sağlam tutarken ...dxc4 veya ...e5 kırışlarını hazırlamak.",
+      "plan": "Beyazsan merkezdeki gerilimi koru ve gelişim üstünlüğü ara.",
+      "blackPlan": "...Nbd7 ve ...Bd6 ile geliş; uygun zamanda merkezde karşı oyun yarat.",
+      "mistake": "Karmaşık merkez gerilimini plan olmadan çözmek."
+    },
+    {
+      "id": "kings-indian",
+      "eco": "E60",
+      "name": "Kral Hint Savunması",
+      "side": "Siyah",
+      "level": "İleri",
+      "moves": [
+        "d4",
+        "Nf6",
+        "c4",
+        "g6",
+        "Nc3",
+        "Bg7",
+        "e4",
+        "d6",
+        "Nf3",
+        "O-O",
+        "Be2",
+        "e5"
+      ],
+      "idea": "Fianchetto, merkez gerilimi ve uygun anda ...f5 veya ...c6.",
+      "plan": "Beyazsan merkez alanını ve vezir kanadı alanını dengeli kullan.",
+      "blackPlan": "...e5 ile merkezde mücadele et; kapalı merkezde şah kanadını hedefle.",
+      "mistake": "Merkezi kapatmadan erken şah kanadı saldırısı başlatmak."
+    },
+    {
+      "id": "nimzo",
+      "eco": "E20",
+      "name": "Nimzo-Hint Savunması",
+      "side": "Siyah",
+      "level": "İleri",
+      "moves": [
+        "d4",
+        "Nf6",
+        "c4",
+        "e6",
+        "Nc3",
+        "Bb4",
+        "e3",
+        "O-O",
+        "Bd3",
+        "d5"
+      ],
+      "idea": "Atı sabitlemek ve gerektiğinde beyazın piyon yapısını bozmak.",
+      "plan": "Beyazsan gelişimi hızlandır ve merkez kontrolünü koru.",
+      "blackPlan": "...Bxc3+ değişiminin yapısal faydasını konuma göre değerlendir.",
+      "mistake": "Fil çiftinden veya piyon yapısından bağımsız otomatik değişim yapmak."
+    },
+    {
+      "id": "queens-indian",
+      "eco": "E12",
+      "name": "Vezir Hint Savunması",
+      "side": "Siyah",
+      "level": "İleri",
+      "moves": [
+        "d4",
+        "Nf6",
+        "c4",
+        "e6",
+        "Nf3",
+        "b6",
+        "g3",
+        "Bb7",
+        "Bg2",
+        "Be7"
+      ],
+      "idea": "Uzun çaprazda fil baskısı ve esnek merkez mücadelesi.",
+      "plan": "Beyazsan e4 kurulumunu hazırlayıp merkezde alan al.",
+      "blackPlan": "...Bb7 ile e4 karesini kontrol et; ...O-O ve ...d5 ile tamamla.",
+      "mistake": "Merkezde yeterli karşı koyuş olmadan pasif beklemek."
+    },
+    {
+      "id": "grunfeld",
+      "eco": "D70",
+      "name": "Grünfeld Savunması",
+      "side": "Siyah",
+      "level": "İleri",
+      "moves": [
+        "d4",
+        "Nf6",
+        "c4",
+        "g6",
+        "Nc3",
+        "d5",
+        "cxd5",
+        "Nxd5",
+        "e4",
+        "Nxc3",
+        "bxc3",
+        "Bg7"
+      ],
+      "idea": "Beyazın merkezini hedefleyip fil ve taş aktivitesiyle karşı saldırı.",
+      "plan": "Beyazsan merkezi destekle; gelişimi ve şah güvenliğini ihmal etme.",
+      "blackPlan": "...c5 ve ...Nc6 ile merkez piyonlarına baskı kur.",
+      "mistake": "Beyazın geniş merkezini yeterince taşla hedeflememek."
+    },
+    {
+      "id": "catalan",
+      "eco": "E00",
+      "name": "Katalan Açılışı",
+      "side": "Beyaz",
+      "level": "İleri",
+      "moves": [
+        "d4",
+        "Nf6",
+        "c4",
+        "e6",
+        "g3",
+        "d5",
+        "Bg2",
+        "Be7",
+        "Nf3",
+        "O-O"
+      ],
+      "idea": "Uzun çaprazda fil baskısı ve uzun vadeli merkez kontrolü.",
+      "plan": "O-O, Qc2 ve Rd1 ile geliş; açık c-hattını ve c4 piyonunu değerlendir.",
+      "blackPlan": "Merkezi sağlam tut; ...c5 veya ...dxc4 ile doğru anda çöz.",
+      "mistake": "Fianchetto filinin uzun vadeli baskısını anlamadan pasif oynamak."
+    },
+    {
+      "id": "dutch",
+      "eco": "A80",
+      "name": "Hollanda Savunması",
+      "side": "Siyah",
+      "level": "Orta",
+      "moves": [
+        "d4",
+        "f5",
+        "c4",
+        "Nf6",
+        "g3",
+        "g6",
+        "Bg2",
+        "Bg7",
+        "Nf3",
+        "O-O"
+      ],
+      "idea": "f-piyonu ile alan kazanıp şah kanadında aktif oyun kurmak.",
+      "plan": "Beyazsan e4 karesini ve siyah şahının zayıflıklarını kontrol et.",
+      "blackPlan": "...d6, ...Qe8 ve ...e5 veya ...c5 ile planını tamamla.",
+      "mistake": "f-piyonunu sürerken şah çevresinde oluşan zayıflıkları ihmal etmek."
+    },
+    {
+      "id": "benoni",
+      "eco": "A60",
+      "name": "Modern Benoni",
+      "side": "Siyah",
+      "level": "İleri",
+      "moves": [
+        "d4",
+        "Nf6",
+        "c4",
+        "c5",
+        "d5",
+        "e6",
+        "Nc3",
+        "exd5",
+        "cxd5",
+        "d6",
+        "Nf3",
+        "g6"
+      ],
+      "idea": "Asimetrik piyon yapısı, aktif taşlar ve ...b5 karşı oyunu.",
+      "plan": "Beyazsan alan üstünlüğünü koru ve e5 karesini kontrol et.",
+      "blackPlan": "...Bg7 ve ...O-O ile geliş; ...b5 kırışını zamanla.",
+      "mistake": "Beyazın alan avantajını taş koordinasyonuyla sınırlayamamak."
+    },
+    {
+      "id": "london",
+      "eco": "D02",
+      "name": "Londra Sistemi",
+      "side": "Beyaz",
+      "level": "Başlangıç",
+      "moves": [
+        "d4",
+        "d5",
+        "Nf3",
+        "Nf6",
+        "Bf4",
+        "e6",
+        "e3",
+        "c5",
+        "c3",
+        "Nc6"
+      ],
+      "idea": "Filin erken gelişimi, sağlam yapı ve plan odaklı oyun.",
+      "plan": "Nbd2, Bd3 ve O-O ile geliş; merkezde e4 veya c4 kırışını hazırla.",
+      "blackPlan": "...c5 ve ...Nc6 ile merkezi sorgula; rahat gelişime izin verme.",
+      "mistake": "Her pozisyonda aynı hamleleri oynayıp rakibin merkez planını görmezden gelmek."
+    },
+    {
+      "id": "english",
+      "eco": "A10",
+      "name": "İngiliz Açılışı",
+      "side": "Beyaz",
+      "level": "Orta",
+      "moves": [
+        "c4",
+        "e5",
+        "Nc3",
+        "Nf6",
+        "g3",
+        "d5",
+        "cxd5",
+        "Nxd5",
+        "Bg2",
+        "Nb6"
+      ],
+      "idea": "c-piyonu ile kanattan merkez kontrolü ve esnek yapı.",
+      "plan": "g3, Bg2 ve Nf3 ile geliş; d4 veya e3 planını konuma göre seç.",
+      "blackPlan": "Merkezde ...d5 ile alan kazan; gelişim temposunu koru.",
+      "mistake": "Merkezdeki d4 karesini rakibe bedelsiz bırakmak."
+    },
+    {
+      "id": "reti",
+      "eco": "A04",
+      "name": "Réti Açılışı",
+      "side": "Beyaz",
+      "level": "Orta",
+      "moves": [
+        "Nf3",
+        "d5",
+        "c4",
+        "e6",
+        "g3",
+        "Nf6",
+        "Bg2",
+        "Be7",
+        "O-O",
+        "O-O"
+      ],
+      "idea": "Merkezi uzaktan kontrol ederek esnek bir piyon yapısı oluştur.",
+      "plan": "c4 ve g3 düzenini tamamla; merkezi rakibin kurulumuna göre kır.",
+      "blackPlan": "Merkezi sağlam tut; ...c5 veya ...d4 ile alan kazan.",
+      "mistake": "Esnekliği plansızlığa dönüştürüp gelişimi geciktirmek."
+    },
+    {
+      "id": "kia",
+      "eco": "A07",
+      "name": "Kral Hint Saldırısı",
+      "side": "Beyaz",
+      "level": "Orta",
+      "moves": [
+        "Nf3",
+        "d5",
+        "g3",
+        "Nf6",
+        "Bg2",
+        "e6",
+        "O-O",
+        "Be7",
+        "d3",
+        "O-O",
+        "Nbd2",
+        "c5",
+        "e4"
+      ],
+      "idea": "Esnek gelişim, e4 merkez planı ve uygun koşulda şah kanadı oyunu.",
+      "plan": "Nbd2, Re1 ve e4 ile merkez kur; sonra f4 fikrini değerlendir.",
+      "blackPlan": "Merkezde ...c5 veya ...d4 ile alan kazan; gelişimini tamamla.",
+      "mistake": "Merkez kurulmadan otomatik f4 saldırısına başlamak."
+    }
+  ],
+  "tracks": [
+    {
+      "id": "new",
+      "level": "Yeni başlayan",
+      "label": "Satrançla tanış",
+      "description": "Taşları tanı, kuralları öğren ve oyunun nasıl kazanıldığını anla.",
+      "lessons": [
+        {
+          "id": "board",
+          "title": "Tahta ve taşlar",
+          "category": "Kurallar",
+          "minutes": 8,
+          "summary": "64 kareyi, taşların başlangıç dizilişini ve notasyonu öğren.",
+          "content": "Satranç tahtası 8×8 kareden oluşur. Her oyuncu 16 taşla başlar. Taşların başlangıç dizilişini ve kare adlarını tanımak bütün sonraki çalışmaların temelidir.",
+          "task": "Tahtada e4 karesini ve iki şahın başlangıç karelerini bul."
+        },
+        {
+          "id": "moves",
+          "title": "Taşlar nasıl hareket eder?",
+          "category": "Kurallar",
+          "minutes": 12,
+          "summary": "Şah, vezir, kale, fil, at ve piyonun hareketlerini öğren.",
+          "content": "Her taş farklı bir hareket biçimine sahiptir. Kale düz çizgilerde, fil çaprazlarda, vezir ikisinde de ilerler. At L biçiminde sıçrar; piyon ileri gider ve çapraz alır.",
+          "task": "Her taşla en az bir yasal hamle yap."
+        },
+        {
+          "id": "check",
+          "title": "Şah ve şah çekmek",
+          "category": "Kurallar",
+          "minutes": 7,
+          "summary": "Şahın tehdit altında olduğunu nasıl anlarsın?",
+          "content": "Şah çekildiğinde sıradaki oyuncu tehdidi ortadan kaldırmalıdır. Şahı kaçırabilir, saldıran taşı alabilir veya araya taş koyabilir. Şahı tehdit altında bırakan hamle yasal değildir.",
+          "task": "Şah çekildiğinde kullanılabilecek üç savunma yolunu açıkla."
+        },
+        {
+          "id": "mate",
+          "title": "Şah mat ve pat",
+          "category": "Kurallar",
+          "minutes": 9,
+          "summary": "Oyunun bitiş koşullarını ayırt et.",
+          "content": "Şah mat, şahın tehdit altında olduğu ve hiçbir yasal savunmanın bulunmadığı durumdur. Patta şah tehdit altında değildir ama oynayacak yasal hamle de yoktur; oyun berabere biter.",
+          "task": "Mat ile pat arasındaki farkı kendi cümlenle anlat."
+        },
+        {
+          "id": "capture",
+          "title": "Taş alma ve taş değeri",
+          "category": "Kurallar",
+          "minutes": 8,
+          "summary": "Taş alışverişini ve yaklaşık materyal değerlerini anla.",
+          "content": "Piyon 1, at ve fil yaklaşık 3, kale 5, vezir 9 puan olarak kullanılır. Bu değerler kesin hüküm değildir; taşların etkinliği ve şah güvenliği de önemlidir.",
+          "task": "Bedelsiz taş bırakmadan bir taş almayı dene."
+        },
+        {
+          "id": "special",
+          "title": "Rok, geçerken alma ve terfi",
+          "category": "Kurallar",
+          "minutes": 12,
+          "summary": "Özel hamlelerin ne zaman yasal olduğunu öğren.",
+          "content": "Rok için şah ve ilgili kale daha önce hareket etmemiş olmalı; şah tehdit altında veya saldırı altındaki karelerden geçiyor olamaz. Geçerken alma yalnızca hemen önceki çift piyon hamlesine yanıt olarak mümkündür. Son sıraya ulaşan piyon terfi eder.",
+          "task": "Kısa rok ve piyon terfisini tahtada göster."
+        },
+        {
+          "id": "draws",
+          "title": "Beraberlik kuralları",
+          "category": "Kurallar",
+          "minutes": 8,
+          "summary": "Tekrar, 50 hamle ve yetersiz materyal.",
+          "content": "Pat, yetersiz materyal, üç kez tekrar ve 50 hamle kuralı beraberlik doğurabilir. Üç tekrar ve 50 hamle kuralında beraberlik iddia edilebilir; otomatik beş tekrar ve 75 hamle kuralı ayrı durumlardır.",
+          "task": "Otomatik beraberlik ile talep edilebilir beraberliği ayır."
+        }
+      ]
+    },
+    {
+      "id": "beginner",
+      "level": "Başlangıç",
+      "label": "Sağlam temel kur",
+      "description": "Açılış ilkeleri, temel taktikler ve kolay mat fikirleri.",
+      "lessons": [
+        {
+          "id": "principles",
+          "title": "Açılışın üç ilkesi",
+          "category": "Açılış",
+          "minutes": 10,
+          "summary": "Merkez, gelişim ve şah güvenliği.",
+          "content": "Merkezi piyon ve taşlarla kontrol et, hafif taşlarını geliştir ve şahını güvene al. Aynı taşı amaçsızca tekrar tekrar oynama; veziri erken maceraya çıkarma.",
+          "task": "İlk on hamlede taş gelişimini ve rok zamanlamasını planla."
+        },
+        {
+          "id": "development",
+          "title": "Taşları etkili geliştirmek",
+          "category": "Strateji",
+          "minutes": 9,
+          "summary": "Taşları aktif karelere yerleştir.",
+          "content": "Gelişim yalnızca taşları başlangıç karesinden çıkarmak değildir. Taşlar merkezle bağlantı kurmalı, birbirini desteklemeli ve rakibin planına göre en iyi kareleri bulmalıdır.",
+          "task": "Bir at için en az iki iyi gelişim karesi karşılaştır."
+        },
+        {
+          "id": "fork",
+          "title": "Çatal ve çift saldırı",
+          "category": "Taktik",
+          "minutes": 8,
+          "summary": "Tek hamlede birden fazla hedefe saldır.",
+          "content": "Çatal, bir taşın aynı anda iki veya daha fazla hedefe saldırmasıdır. At çatalları sık görülür; fakat piyon, vezir ve diğer taşlar da çatal kurabilir.",
+          "task": "Şah ve kaleye aynı anda saldıran bir at hamlesi bul."
+        },
+        {
+          "id": "pin",
+          "title": "Açmaz",
+          "category": "Taktik",
+          "minutes": 8,
+          "summary": "Bir taşın hareketini sınırlayan saldırı.",
+          "content": "Mutlak açmazda taşın hareket etmesi şahı saldırı altında bırakır. Göreli açmazda arkasında şah dışındaki daha değerli bir hedef bulunur.",
+          "task": "Bir atı şah ile vezir arasına yerleştirerek açmazı incele."
+        },
+        {
+          "id": "skewer",
+          "title": "Şiş ve hat saldırısı",
+          "category": "Taktik",
+          "minutes": 8,
+          "summary": "Öndeki değerli taşı hareket etmeye zorla.",
+          "content": "Şişte öndeki değerli taş saldırıdan kaçınca arkasındaki taş hedef olur. Hat saldırısında birden fazla taş aynı çizgi üzerinde baskı altındadır.",
+          "task": "Şahın arkasındaki kaleyi hedefleyen bir fil çizgisi bul."
+        },
+        {
+          "id": "backrank",
+          "title": "Son yatay matı",
+          "category": "Taktik",
+          "minutes": 7,
+          "summary": "Şahın kaçış karesi olmadığında son yatay zayıflar.",
+          "content": "Şah kendi piyonlarının arkasında sıkışmışsa kale veya vezir son yataydan mat tehdidi oluşturabilir. Savunmada hava karesi ve aktif taş kontrolü önemlidir.",
+          "task": "Son yatay tehdidini önlemek için savunma hamlesi bul."
+        },
+        {
+          "id": "openings",
+          "title": "İlk açılış repertuvarın",
+          "category": "Açılış",
+          "minutes": 10,
+          "summary": "Beyaz ve siyah için bir başlangıç sistemi seç.",
+          "content": "Bir repertuvar ezber listesi değildir. Tipik merkez yapısını, taş karelerini ve piyon kırışlarını öğren. Aynı yapıyı tekrar tekrar incelemek planları tanımayı kolaylaştırır.",
+          "task": "Açılış kütüphanesinden bir beyaz ve bir siyah sistemi seç."
+        }
+      ]
+    },
+    {
+      "id": "intermediate",
+      "level": "Orta seviye",
+      "label": "Konumsal anlayış",
+      "description": "Taş etkinliği, piyon yapısı, strateji ve oyun sonu planları.",
+      "lessons": [
+        {
+          "id": "activity",
+          "title": "Taş etkinliği ve iyi kareler",
+          "category": "Strateji",
+          "minutes": 10,
+          "summary": "Taşın hareket alanını ve hedeflerini ölç.",
+          "content": "Aktif taş rakibin zayıflıklarına baskı kurar, önemli kareleri kontrol eder ve diğer taşlarla işbirliği yapar. Taşın değeri yalnızca türüyle değil etkinliğiyle de belirlenir.",
+          "task": "En pasif taşını bul ve onu geliştirmek için plan kur."
+        },
+        {
+          "id": "pawn",
+          "title": "Piyon yapıları",
+          "category": "Strateji",
+          "minutes": 12,
+          "summary": "Zayıf piyon, izole piyon, çift piyon ve zincir.",
+          "content": "Piyon yapısı kalıcı kareleri ve oyun planlarını belirler. İzole piyon aktivite sağlayabilir ama savunma ister; gerideki piyon uzun süre hedef olabilir.",
+          "task": "İzole piyonun avantaj ve dezavantajlarını karşılaştır."
+        },
+        {
+          "id": "files",
+          "title": "Açık hatlar ve kaleler",
+          "category": "Strateji",
+          "minutes": 9,
+          "summary": "Kaleleri açık ve yarı açık hatlara yerleştir.",
+          "content": "Açık hatta piyon bulunmaz, yarı açık hatta yalnızca bir tarafın piyonu yoktur. Kaleler bu hatları işgal ederek yedinci yataya sızabilir.",
+          "task": "Bir kaleyi açık hatta aktarmanın yolunu göster."
+        },
+        {
+          "id": "bishoppair",
+          "title": "Fil çifti",
+          "category": "Strateji",
+          "minutes": 8,
+          "summary": "İki filin uzun çapraz gücünü kullan.",
+          "content": "Açık konumlarda iki fil farklı renkli kareleri kontrol ederek güçlü olabilir. Kapalı yapılarda atlar daha etkili olabilir; taşın değeri konuma göre değişir.",
+          "task": "Açık merkez ile kapalı merkezde fil/at tercihlerini karşılaştır."
+        },
+        {
+          "id": "prophylaxis",
+          "title": "Önleyici düşünme",
+          "category": "Strateji",
+          "minutes": 9,
+          "summary": "Rakibin bir sonraki planını önceden gör.",
+          "content": "Proflaksi, rakibin tehdidini gerçekleşmeden sınırlamaktır. Önce rakibin isteğini sor, sonra kendi planını bu bilgiyle seç.",
+          "task": "Rakibin en güçlü aday hamlesini belirle ve önle."
+        },
+        {
+          "id": "space",
+          "title": "Alan ve zayıf kareler",
+          "category": "Strateji",
+          "minutes": 9,
+          "summary": "Alan üstünlüğünü taşlarla destekle.",
+          "content": "Alan kazanmak taşlara manevra imkânı verir; fakat fazla ilerlemiş piyonlar geride hedef bırakabilir. İleri karakollar ve zayıf kareler birlikte değerlendirilmelidir.",
+          "task": "Rakibin kontrol edemediği ileri bir kare bul."
+        },
+        {
+          "id": "opposition",
+          "title": "Şah ve piyon oyun sonları",
+          "category": "Oyun sonu",
+          "minutes": 12,
+          "summary": "Karşı karşıya şahlar, kare kuralı ve geçer piyon.",
+          "content": "Şah oyun sonunda aktif bir taştır. Karşılıklı şahların arasındaki mesafe, piyonun geçip geçemeyeceğini ve zugzwang ihtimalini belirler.",
+          "task": "Şahın geçer piyona destek vermesi için doğru rotayı bul."
+        },
+        {
+          "id": "rookend",
+          "title": "Kale oyun sonları",
+          "category": "Oyun sonu",
+          "minutes": 12,
+          "summary": "Aktif kale, kesme ve geçer piyon desteği.",
+          "content": "Kale oyun sonlarında aktiflik çoğu zaman piyondan önemlidir. Kaleyi geçer piyonun arkasına koymak, şahı kesmek ve savunma kaynaklarını tanımak önemlidir.",
+          "task": "Aktif kale ile pasif kale arasındaki farkı göster."
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "level": "İleri",
+      "label": "Ustalık çalışmaları",
+      "description": "Derin taktik, saldırı, karmaşık oyun sonu ve büyükusta oyunları.",
+      "lessons": [
+        {
+          "id": "forcing",
+          "title": "Zorlayıcı hamleleri hesaplamak",
+          "category": "Taktik",
+          "minutes": 12,
+          "summary": "Şah, alma ve tehdit adaylarını sırayla incele.",
+          "content": "Hesaplamada önce zorlayıcı adayları belirle: şah çekişler, taş almalar ve doğrudan tehditler. Her varyantta rakibin en güçlü savunmasını da hesaba kat.",
+          "task": "Bir pozisyonda üç aday hamle ve rakibin en dirençli cevabını yaz."
+        },
+        {
+          "id": "sacrifice",
+          "title": "Fedalar ve devam eden inisiyatif",
+          "category": "Saldırı",
+          "minutes": 12,
+          "summary": "Materyal karşılığında aktiviteyi değerlendir.",
+          "content": "Feda yalnızca saldırı niyeti değildir. Şah güvenliği, gelişim farkı, açık hatlar, zorlayıcı devam yolları ve yeterli somut karşılık birlikte değerlendirilmelidir.",
+          "task": "Feda sonrası elde edilen somut kazanımları sırala."
+        },
+        {
+          "id": "oppositecastle",
+          "title": "Karşılıklı rok ve saldırı yarışı",
+          "category": "Saldırı",
+          "minutes": 10,
+          "summary": "Karşı kanatlarda şah güvenliğini ve tempi tart.",
+          "content": "Karşılıklı rokta iki taraf farklı kanatlardan piyon sürerek saldırabilir. Hangi tarafın daha hızlı geliştiği ve şah çevresini daha iyi koruduğu belirleyicidir.",
+          "task": "Piyon fırtınasında kendi şahının güvenliğini koruyan hamleyi seç."
+        },
+        {
+          "id": "exchange",
+          "title": "Kalite fedası ve materyal dengesizliği",
+          "category": "Strateji",
+          "minutes": 10,
+          "summary": "Kaleyi hafif taşla değiştirmenin konumsal gerekçesi.",
+          "content": "Kalite fedası, kale karşılığında at veya fil vermektir. Güçlü karakol, piyon yapısı, aktivite veya şah saldırısı yeterli telafi sağlayabilir.",
+          "task": "Kalite fedasında konumsal telafiyi değerlendirmek için üç ölçüt kullan."
+        },
+        {
+          "id": "queenend",
+          "title": "Vezir oyun sonları",
+          "category": "Oyun sonu",
+          "minutes": 12,
+          "summary": "Şah güvenliği, sürekli şah ve geçer piyon.",
+          "content": "Vezir oyun sonları taktik açıdan hassastır. Şahın açıkta kalması, sürekli şah ve geçer piyon tehditleri değerlendirmeyi hızla değiştirebilir.",
+          "task": "Geçer piyonu sürerken rakibin sürekli şah kaynaklarını hesapla."
+        },
+        {
+          "id": "mastergames",
+          "title": "Büyükusta oyunlarını incelemek",
+          "category": "Büyükusta oyunları",
+          "minutes": 15,
+          "summary": "Bir oyunu sonuçtan önce plan ve kararlarla oku.",
+          "content": "Bir büyükusta oyununu incelerken her hamlede pozisyonun özelliklerini, aday hamleleri ve planı kendin tahmin et. Sonra gerçek hamleyle karşılaştır.",
+          "task": "Bir arşiv oyununda kritik üç konum seç ve aday hamlelerini yaz."
+        },
+        {
+          "id": "zwischenzug",
+          "title": "Ara hamle ve savunma kaynakları",
+          "category": "Taktik",
+          "minutes": 10,
+          "summary": "Otomatik alışverişten önce daha güçlü bir hamle ara.",
+          "content": "Ara hamle, beklenen alışverişten önce gelen zorlayıcı şah, tehdit veya saldırıdır. Sıra değiştirerek hesaplamayı tamamen değiştirebilir.",
+          "task": "Bir taş alışverişinde önce şah çekmenin etkisini kontrol et."
+        }
+      ]
+    }
+  ],
+  "themeGroups": [
+    {
+      "category": "Taktikler",
+      "topics": [
+        [
+          "Arka yatay",
+          "Şahın kaçış kareleri kapalıyken son yatay tehditlerini tanı."
+        ],
+        [
+          "Batarya",
+          "Aynı hat üzerinde iki taşın birlikte yarattığı baskıyı öğren."
+        ],
+        [
+          "Fil çifti",
+          "İki filin açık konumlarda nasıl üstünlük kurduğunu incele."
+        ],
+        [
+          "Şah mat kalıpları",
+          "Merdiven matı, boğmaca mat ve temel mat ağlarını ayırt et."
+        ],
+        [
+          "Hat açma fedası",
+          "Bir hattı veya çaprazı açmak için taş ya da piyon fedasını değerlendir."
+        ],
+        [
+          "Saptırma",
+          "Savunucu taşı görevinden uzaklaştır."
+        ],
+        [
+          "Savunma",
+          "Tehdidi karşıla, değişim yap veya şahına kaçış karesi oluştur."
+        ],
+        [
+          "Desperado",
+          "Kaybedilecek taşı en iyi şekilde kullan."
+        ],
+        [
+          "Açmazdan yararlanma",
+          "Sabitlenmiş taşın hareket edememesini taktik fırsata dönüştür."
+        ],
+        [
+          "Çifte şah",
+          "İki ayrı taşla aynı anda şah çekmenin savunma zorluğunu öğren."
+        ],
+        [
+          "Geçerken alma taktiği",
+          "Özel piyon alma kuralını hesaplamaya kat."
+        ],
+        [
+          "Oyun sonu taktiği",
+          "Piyon yarışı, zugzwang ve aktif şah fikirlerini birleştir."
+        ],
+        [
+          "Kalite fedası",
+          "Konumsal ve taktik telafiyi karşılaştır."
+        ],
+        [
+          "Çatal / çift saldırı",
+          "Tek hamlede birden fazla hedefe saldır."
+        ],
+        [
+          "Araya girme",
+          "Taşların bağlantısını kesen hamleleri bul."
+        ],
+        [
+          "Karakol",
+          "Taşını rakip piyonların kovamayacağı güçlü kareye yerleştir."
+        ],
+        [
+          "Zıt renkli filler",
+          "Saldırı ve beraberlik eğilimlerini konuma göre değerlendir."
+        ],
+        [
+          "Muhalefet",
+          "Şahların kare ilişkisini kullanarak ilerle."
+        ],
+        [
+          "Aşırı yüklenmiş savunucu",
+          "Bir taşın aynı anda koruduğu birden çok hedefi fark et."
+        ],
+        [
+          "Geçer piyon",
+          "Rakip piyonların durduramayacağı piyonu destekle."
+        ],
+        [
+          "Sürekli şah",
+          "Beraberlik kaynağı olarak sürekli şahı tanı."
+        ],
+        [
+          "Açmaz",
+          "Mutlak ve göreli açmazı ayır."
+        ],
+        [
+          "Terfi",
+          "Piyonun son sıraya ulaşmasını ve terfi seçimlerini hesapla."
+        ],
+        [
+          "Vezir fedası",
+          "Mat ağı veya zorlayıcı devam için vezir fedasını incele."
+        ],
+        [
+          "Savunucuyu kaldırma",
+          "Bir hedefi koruyan taşı değişim veya taktikle ortadan kaldır."
+        ],
+        [
+          "Yedinci yataydaki kale",
+          "Rakip piyonlarına ve şahına yataydan baskı kur."
+        ],
+        [
+          "Taş fedası",
+          "Materyal karşılığında somut saldırı veya konumsal telafi ara."
+        ],
+        [
+          "Sadeleştirme",
+          "Avantajlı veya savunulabilir konumu uygun değişimlerle yönet."
+        ],
+        [
+          "Şiş",
+          "Öndeki değerli taşın arkasındaki hedefi kazan."
+        ],
+        [
+          "Boğmaca mat",
+          "Kendi taşlarıyla sıkışmış şahın çevresini hesapla."
+        ],
+        [
+          "Pat",
+          "Yasal hamlesi olmayan ama şah altında bulunmayan tarafı tanı."
+        ],
+        [
+          "Kapana kısılmış taş",
+          "Taşın kaçış karelerini ve kurtarma kaynaklarını değerlendir."
+        ],
+        [
+          "Alt terfi",
+          "Vezir dışındaki terfilerin neden gerekli olabileceğini gör."
+        ],
+        [
+          "Savunmasız şah",
+          "Şah güvenliğini ve açık hatları kontrol et."
+        ],
+        [
+          "Yel değirmeni",
+          "Ardışık şah ve taş kazanma temasını incele."
+        ],
+        [
+          "X-ray saldırısı",
+          "Bir taşın başka bir taşın arkasına doğru baskısını gör."
+        ],
+        [
+          "Zugzwang",
+          "Hamle yapma zorunluluğunun konumu kötüleştirdiği anı kullan."
+        ],
+        [
+          "Zwischenzug / ara hamle",
+          "Beklenen hamleden önce daha güçlü bir ara hamle ara."
+        ]
+      ]
+    },
+    {
+      "category": "Strateji",
+      "topics": [
+        [
+          "Oyun ortası planı",
+          "Piyon yapısı, taş aktivitesi ve zayıf karelerden plan üret."
+        ],
+        [
+          "Gelişim",
+          "Taşlarını tempoyla ve koordinasyonla oyuna sok."
+        ],
+        [
+          "Piyon yapısı",
+          "İzole, çift ve geri piyonların etkisini anla."
+        ],
+        [
+          "Materyal dengesizliği",
+          "Taşların değerini konuma göre tart."
+        ],
+        [
+          "Önleyici düşünme",
+          "Rakibin planını gerçekleşmeden sınırla."
+        ],
+        [
+          "Taş aktivitesi",
+          "En pasif taşını geliştir ve kritik kareleri kontrol et."
+        ],
+        [
+          "Alan üstünlüğü",
+          "Daha fazla manevra alanını kalıcı hedefe dönüştür."
+        ]
+      ]
+    },
+    {
+      "category": "Saldırı",
+      "topics": [
+        [
+          "Şaha saldırı",
+          "Şah çevresindeki zayıflıkları ve saldırı temposunu bul."
+        ],
+        [
+          "Hafif taş saldırısı",
+          "At ve filin birlikte yarattığı tehditleri hesapla."
+        ],
+        [
+          "f2/f7 hedefi",
+          "Açılışta zayıf kabul edilen karelerin savunucularını say."
+        ],
+        [
+          "Karşılıklı rok",
+          "Kanat saldırısı ve şah güvenliğini aynı anda değerlendir."
+        ]
+      ]
+    },
+    {
+      "category": "Açılışlar",
+      "topics": [
+        [
+          "Beyaz repertuvarı",
+          "1.e4, 1.d4 ve sistem açılışlarını karşılaştır."
+        ],
+        [
+          "Siyah repertuvarı",
+          "1.e4 ve 1.d4 karşısında sağlam cevaplar seç."
+        ],
+        [
+          "Açılış ilkeleri",
+          "Merkez, gelişim ve şah güvenliği."
+        ],
+        [
+          "Açılış tuzakları",
+          "Tuzakları ezberlemek yerine taktik gerekçelerini anla."
+        ]
+      ]
+    },
+    {
+      "category": "Oyun sonu",
+      "topics": [
+        [
+          "Piyon oyun sonu",
+          "Şah aktivitesi, kare kuralı ve geçer piyon."
+        ],
+        [
+          "Kale oyun sonu",
+          "Aktif kale, kesme ve Lucena/Philidor fikirleri."
+        ],
+        [
+          "Hafif taş oyun sonu",
+          "At ve fil oyun sonlarında piyon yapısını değerlendir."
+        ],
+        [
+          "Vezir oyun sonu",
+          "Şah güvenliği, sürekli şah ve geçer piyon."
+        ],
+        [
+          "Karşı renkli filler",
+          "Saldırı ve savunma kaynaklarını tart."
+        ],
+        [
+          "Muhalefet ve zugzwang",
+          "Şahın karelerini kullanarak kazanç planı üret."
+        ]
+      ]
+    },
+    {
+      "category": "Büyükusta oyunları",
+      "topics": [
+        [
+          "Tarihi maçlar",
+          "Klasik maçları karar anları üzerinden incele."
+        ],
+        [
+          "Modern ustalar",
+          "Çağdaş oyunlarda hazırlık, strateji ve hesaplamayı gözlemle."
+        ],
+        [
+          "Ünlü oyuncu stilleri",
+          "Saldırgan, teknik ve konumsal oyun yaklaşımlarını karşılaştır."
+        ],
+        [
+          "Kendi oyununu yorumla",
+          "Bir hamle seç, adaylarını yaz ve analizle karşılaştır."
+        ]
+      ]
+    }
+  ]
+}
