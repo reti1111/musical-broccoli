@@ -560,3 +560,30 @@ html[data-focus-indicators="true"] :focus-visible{outline:3px solid #c8f58d!impo
 .records-opening-grid span{color:#899a8b;font-size:9px}
 @media(max-width:900px){.records-opening-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.records-opening-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.records-opening-section{padding:14px}}
+
+
+/* Veyra Coach Arena and bot crown progression */
+.opponent-mode-switch{display:flex;gap:6px;margin:12px 0;padding:4px;border:1px solid #344b3a;border-radius:10px;background:#101a13}
+.opponent-mode-switch button{flex:1;min-height:34px;border:1px solid transparent;border-radius:7px;background:transparent;color:#94a596;font:700 10px var(--font-body);cursor:pointer}
+.opponent-mode-switch button.active{border-color:#58764d;background:#2b432f;color:#e2f1d9}
+.bot-crown-progress{display:flex;align-items:center;gap:8px;margin-top:8px}
+.bot-crowns{display:flex;gap:3px}
+.bot-crowns span{color:#59685c;font-size:15px;line-height:1}
+.bot-crowns span.earned{color:#e2bd67;text-shadow:0 0 10px #e2bd6740}
+.bot-crown-progress small{color:#b9c9b5;font-size:9px}
+.coach-feedback-card{display:grid;gap:10px;margin-top:14px;padding:13px;border:1px solid #496747;border-radius:12px;background:linear-gradient(145deg,#1c3022,#141f18)}
+.coach-feedback-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.coach-feedback-heading b{color:#d6e8c9;font-size:9px;letter-spacing:.8px}
+.coach-feedback-heading button{padding:6px 8px;border:1px solid #496449;border-radius:7px;background:#203426;color:#c5dcb9;font:700 9px var(--font-body);cursor:pointer}
+.coach-feedback-card>p{margin:0;color:#d4dfd0;font-size:11px;line-height:1.65}
+.coach-feedback-actions{display:flex;gap:7px;flex-wrap:wrap}
+.coach-feedback-actions button{flex:1;min-height:34px;padding:7px 9px;border:1px solid #58764d;border-radius:8px;background:#2a422f;color:#d8ead0;font:700 9px var(--font-body);cursor:pointer}
+.coach-feedback-actions button:disabled{opacity:.45;cursor:not-allowed}
+.coach-feedback-card>small{color:#849789;font-size:8px;line-height:1.55}
+.coach-settings{display:grid;gap:8px;padding:10px;border:1px solid #344a38;border-radius:8px;background:#101a13}
+.coach-settings label{display:flex;align-items:center;gap:8px;color:#c2d0bf;font-size:9px;letter-spacing:0}
+.coach-settings input{accent-color:#8ab779}
+.review-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+.review-move-row{grid-template-columns:38px 48px minmax(95px,1fr) minmax(0,2fr)}
+.review-move-row small{grid-column:3/-1}
+@media(max-width:760px){.review-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.review-move-row{grid-template-columns:32px 40px minmax(0,1fr)}.review-move-row small{grid-column:2/-1}.coach-feedback-actions button{min-width:110px}}
