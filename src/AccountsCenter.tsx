@@ -92,7 +92,7 @@ function chessRating(stats: ChessComStats | null, key: string) {
   return typeof rating === 'number' ? rating.toLocaleString('tr-TR') : '—';
 }
 
-export default function AccountsCenter({ onBack }: { onBack: () => void }) {
+export default function AccountsCenter({ onBack, onImportGames }: { onBack: () => void; onImportGames: (games: Array<{id:string;pgn:string;result:string;date:string;provider:'lichess'|'chesscom';outcome?:'win'|'loss'|'draw';userColor?:'w'|'b'}>) => {added:number;duplicates:number} }) {
   const [links, setLinks] = useState<SavedLinks>(() => readLinks());
   const [lichessAccount, setLichessAccount] = useState<LichessAccount | null>(null);
   const [chessUsername, setChessUsername] = useState(() => readLinks().chesscom?.username ?? '');
@@ -418,7 +418,7 @@ export default function AccountsCenter({ onBack }: { onBack: () => void }) {
       {primaryProvider ? <div className="account-primary-current"><span className="account-primary-symbol">{primaryProvider === 'lichess' ? '♞' : '♟'}</span><div><small>ŞU ANKİ ANA HESAP</small><b>@{primaryUsername}</b><strong>{primaryProvider === 'lichess' ? 'Lichess · OAuth doğrulandı' : 'Chess.com · Sahiplik doğrulandı'}</strong></div></div> : <p className="account-primary-warning">Ana hesap seçmek için önce Lichess’i OAuth ile bağla veya Chess.com sahipliğini doğrula.</p>}
       {links.lichess && chessVerified ? <div className="account-primary-options"><label htmlFor="primary-account-select">Ana hesap sağlayıcısı</label><select id="primary-account-select" value={primaryProvider ?? 'lichess'} onChange={event => choosePrimary(event.target.value as 'lichess' | 'chesscom')}><option value="lichess">Lichess · @{links.lichess.username}</option><option value="chesscom">Chess.com · @{links.chesscom?.username}</option></select></div> : links.lichess && links.chesscom && !chessVerified ? <p className="account-primary-hint">İki profil de eklendi. Chess.com sahipliği doğrulanınca ana hesap seçimi açılacak.</p> : null}
     </section>}
-    {primaryProvider && primaryUsername && <PlatformBridge provider={primaryProvider} username={primaryUsername} />}
+    {primaryProvider && primaryUsername && <PlatformBridge provider={primaryProvider} username={primaryUsername} onImportGames={onImportGames} />}
     <section className="account-explainer">
       <h2>Bağlantıların sınırları</h2>
       <div><b>Lichess</b><p>OAuth ile kimlik doğrulanır. Bu sürüm hesabı tanır ve performans özetini okur; canlı oyunlara hamle göndermez.</p></div>
