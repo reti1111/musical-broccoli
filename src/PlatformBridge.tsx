@@ -60,13 +60,15 @@ async function chessComJson<T>(url: string): Promise<T> {
   }
 }
 
+type ChessComArchive = { games?: Array<{ url?: string; pgn?: string; end_time?: number; time_class?: string; white?: { username?: string; result?: string }; black?: { username?: string; result?: string } }> };
+
 async function loadChessComGames(username: string): Promise<ImportedGame[]> {
   const archiveData = await chessComJson<{ archives?: string[] }>(`https://api.chess.com/pub/player/${encodeURIComponent(username)}/games/archives`);
   const latestArchives = (archiveData.archives ?? []).slice(-2).reverse();
   const games: ImportedGame[] = [];
   for (const archiveUrl of latestArchives) {
-    let archive: { games?: Array<{ url?: string; pgn?: string; end_time?: number; time_class?: string; white?: { username?: string; result?: string }; black?: { username?: string; result?: string } }> };
-    try { archive = await chessComJson<typeof archive>(archiveUrl); } catch { continue; }
+    let archive: ChessComArchive;
+    try { archive = await chessComJson<ChessComArchive>(archiveUrl); } catch { continue; }
     for (const game of (archive.games ?? []).slice().reverse()) {
       if (!game.pgn) continue;
       const white = game.white?.username ?? 'Beyaz';
