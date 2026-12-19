@@ -1,3 +1,7 @@
+import { Chess } from 'chess.js';
+import studyData from './studyData.json';
+type OpeningRecord={id:string;eco:string;name:string;moves:string[]};
+const OPENING_RECORDS=studyData.openings as OpeningRecord[];
 type ArchiveEntry={id:number;pgn:string;result:string;date:string;moves:number;outcome?:'win'|'loss'|'draw';mode?:'computer'|'local';color?:'w'|'b';flagged?:'w'|'b'};
 
 export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry[];onOpenGame:(pgn:string,flagged?:'w'|'b')=>void}){
@@ -10,6 +14,23 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
  const played=wins+losses+draws;
  const winRate=wins+losses?Math.round(wins/(wins+losses)*100):0;
  const totalMoves=archive.reduce((sum,item)=>sum+item.moves,0);
+ const openingStats=new Map<string,{opening:OpeningRecord;games:number;wins:number;draws:number;losses:number}>();
+ archive.forEach(item=>{
+  try{
+   const parsed=new Chess();parsed.loadPgn(item.pgn);const san=parsed.history();
+   let match:{opening:OpeningRecord;plies:number}|null=null;
+   for(const opening of OPENING_RECORDS){
+    let plies=0;while(plies<Math.min(san.length,opening.moves.length)&&san[plies]===opening.moves[plies])plies++;
+    if(plies>=4&&(!match||plies>match.plies))match={opening,plies};
+   }
+   if(match){
+    const current=openingStats.get(match.opening.id)||{opening:match.opening,games:0,wins:0,draws:0,losses:0};
+    current.games++;if(item.outcome==='win')current.wins++;else if(item.outcome==='loss')current.losses++;else if(item.outcome==='draw')current.draws++;
+    openingStats.set(match.opening.id,current);
+   }
+  }catch{/* Ignore malformed legacy PGNs in the optional opening summary. */}
+ });
+ const topOpenings=[...openingStats.values()].sort((a,b)=>b.games-a.games).slice(0,5);
  const filtered=archive.filter(item=>{
   const haystack=[item.result,item.date,item.pgn,item.mode==='computer'?'bilgisayar':'yerel'].join(' ').toLocaleLowerCase('tr-TR');
   return (!query.trim()||haystack.includes(query.trim().toLocaleLowerCase('tr-TR')))
@@ -34,6 +55,11 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
    <div><small>GALİBİYET ORANI</small><b>{wins+losses?winRate+'%':'—'}</b><span>Beraberlikler hariç</span></div>
    <div><small>TOPLAM YARIM HAMLE</small><b>{totalMoves}</b><span>Arşivde bulunan hamleler</span></div>
   </div>
+  {topOpenings.length>0&&<section className="records-opening-section">
+   <div className="records-list-heading"><div><p className="eyebrow">KENDİ MAÇLARINDAN</p><h2>Açılış performansın</h2></div><span>{topOpenings.reduce((sum,item)=>sum+item.games,0)} eşleşen oyun</span></div>
+   <p>Bu özet yalnızca bu cihazdaki arşivini, kayıtlı hamlelerle eşleştirir. Büyük usta verisi veya genel açılış kazanma oranı değildir.</p>
+   <div className="records-opening-grid">{topOpenings.map(item=><article key={item.opening.id}><small>{item.opening.eco}</small><b>{item.opening.name}</b><strong>{item.games} oyun</strong><span>{item.wins}G · {item.draws}B · {item.losses}M</span></article>)}</div>
+  </section>}
   <section className="records-list-section">
    <div className="records-list-heading"><div><p className="eyebrow">SON MAÇLARIN</p><h2>Oyun arşivi</h2></div><div className="records-heading-actions"><span>{archive.length} / 20 kayıt</span><button onClick={exportAll} disabled={!archive.length}>Tümünü PGN indir</button></div></div>
    <div className="records-filters">
