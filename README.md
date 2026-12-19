@@ -1,6 +1,6 @@
 # CHECKMATE ARENA
 
-**Current version: 0.21.0**
+**Current version: 0.22.0**
 
 CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite, chess.js and chessops. Standard games, variant games, computer play and analysis run locally in the browser. No account is required for local use.
 
@@ -38,6 +38,14 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - The automated core-rules suite runs with `npm test`; GitHub Actions runs it before the production build.
 - Destructive game changes request confirmation when an unfinished game contains moves.
 
+### Academy, Analysis Studio and settings
+- Four original Turkish learning paths with 29 lessons and locally stored completion progress.
+- Searchable lesson library with 63 topic themes inspired by the publicly listed learning categories of major chess-learning platforms; lesson explanations are original.
+- Curated 25-opening repertoire with ECO labels, legal main lines, strategic plans and an interactive chess board.
+- A transparent, offline rule-based Coach with study-plan generation.
+- Position editor, FEN validation, Stockfish analysis settings, saved variations and local position notes.
+- Central settings for typography, board appearance, input mode, sound, animations, engine defaults and local data controls.
+
 ## Computer opponents and strength labels
 
 The 50 bot profiles are presets that configure the same Stockfish Lite engine with different Skill Level and search-time settings. Their displayed rating bands are approximate difficulty labels, not measured Elo ratings and not separate trained chess personalities. The engine validates moves; the app checks the returned UCI move with chess.js before applying it.
@@ -59,7 +67,7 @@ npm install
 npm run dev
 ~~~
 
-Run the chess-rule regression suite with:
+Run the chess-rule and opening-line regression suite with:
 
 ~~~bash
 npm test
