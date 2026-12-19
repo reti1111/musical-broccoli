@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
+import { loadSettings } from './settingsStore';
 
 type Candidate={rank:number;depth:number;score:number;mate?:number;pv:string[];uci:string[]};
 type Variation={id:string;name:string;fen:string;san:string[];createdAt:string};
@@ -38,9 +39,9 @@ export default function AnalysisStudio({onBack}:Props){
  const [editorCastling,setEditorCastling]=useState<string[]>(['K','Q','k','q']);
  const [editorEp,setEditorEp]=useState('-');
  const [editorTool,setEditorTool]=useState('Q');
- const [depth,setDepth]=useState(16);
- const [seconds,setSeconds]=useState(8);
- const [multiPv,setMultiPv]=useState(3);
+ const [depth,setDepth]=useState(()=>loadSettings().analysisDepth);
+ const [seconds,setSeconds]=useState(()=>loadSettings().analysisSeconds);
+ const [multiPv,setMultiPv]=useState(()=>loadSettings().multiPv);
  const [analyzing,setAnalyzing]=useState(false);
  const [candidates,setCandidates]=useState<Candidate[]>([]);
  const [analysisStatus,setAnalysisStatus]=useState('Henüz analiz yapılmadı.');
@@ -55,7 +56,7 @@ export default function AnalysisStudio({onBack}:Props){
  const fen=game.fen();
  const sideToMove=game.turn();
  const moves=game.history();
- const board=activeVariation?useMemo(()=>{const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;},[activeVariation,previewPly]):game;
+ const board=useMemo(()=>{if(!activeVariation)return game;const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;},[activeVariation,previewPly,game]);
  const legalTargets=useMemo(()=>selected&&!activeVariation?game.moves({square:selected,verbose:true}).map(move=>move.to as Square):[],[game,selected,activeVariation]);
  const stopAnalysis=()=>{
   if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}
