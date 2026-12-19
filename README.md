@@ -1,6 +1,6 @@
 # CHECKMATE ARENA
 
-**Current version: 0.23.2**
+**Current version: 0.23.3**
 
 CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite, chess.js and chessops. Standard games, variant games, computer play and analysis run locally in the browser. No account is required for local use.
 
@@ -44,7 +44,7 @@ CHECKMATE ARENA is a responsive chess web app built with React, TypeScript, Vite
 - Curated 25-opening repertoire with ECO labels, legal main lines, strategic plans and an interactive chess board.
 - A transparent, offline rule-based Coach with study-plan generation.
 - Position editor, FEN validation, Stockfish analysis settings, saved variations and local position notes.
-- Central settings for typography, board appearance, input mode, sound, animations, engine defaults and local data controls.
+- Expanded settings control centre with searchable categories for typography, board and pieces, gameplay and clocks, sound volume, Stockfish, Coach, accessibility, keyboard shortcuts, privacy, complete local backup/restore and diagnostics. Preferences are stored locally; supported settings apply immediately.
 
 ### Navigation, archive and variants (0.23.0)
 - Browser-history-aware page routes keep the game, variants, learning, analysis, records, linked accounts and settings in separate screens.
