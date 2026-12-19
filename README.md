@@ -1,6 +1,6 @@
 # VEYRA CHESS
 
-**Current version: 0.24.0**
+**Current version: 0.25.0**
 
 VEYRA CHESS is a responsive chess web app built with React, TypeScript, Vite, chess.js and chessops. Standard games, variant games, computer play and analysis run locally in the browser. No account is required for local use.
 
@@ -146,3 +146,13 @@ See [docs/PRODUCT_GAP_AUDIT_0.21.md](docs/PRODUCT_GAP_AUDIT_0.21.md) for the cur
 
 ### Online play — infrastructure prerequisite
 Real-time Veyra matches need a backend for identity, matchmaking, server-authoritative legal moves, clocks, reconnection and abuse controls. GitHub Pages is static hosting and cannot provide that server. Chess.com PubAPI does not permit submitting moves, so a Veyra match cannot directly use Chess.com players or games. The Lichess Board API is a separate integration with its own authorization and fair-play restrictions. Online matchmaking is not advertised as available until the backend is configured and tested with two independent browsers.
+
+
+### Veyra Online Arena (0.25.0)
+- Optional Veyra-only email/password account flow for online play; local chess, bots and study remain available without an account.
+- New account profiles are provisioned by a database trigger after Auth user creation.
+- Browser client uses the Supabase publishable key only; the service-role key remains server-side in the Edge Function environment.
+- Online page supports rated/unrated matchmaking, five time controls, server-validated standard-chess moves, and realtime game-row updates.
+- Matchmaking and move submission are routed through the authenticated `veyra-game-api` Edge Function. Queue polling is used as a fallback to discover a newly-created match.
+- Live clocks are rendered from server-persisted clock values and the latest move timestamp; server-side timeout adjudication and end-to-end two-player validation remain release gates.
+- Online play is an early implementation and must not be described as production-ready until two separate accounts/devices pass matchmaking, legal move, reconnect, clock and game-completion tests.
