@@ -33,7 +33,7 @@
 .board.board-classic .square.light{background:#f0d9b5}.board.board-classic .square.dark{background:#b58863}.board.board-classic .square.last-move.light{background:#f6e58d}.board.board-classic .square.last-move.dark{background:#c9b458}.board.board-blue .square.light{background:#d8e8ef}.board.board-blue .square.dark{background:#628da7}.board.board-blue .square.last-move.light{background:#b8d8e7}.board.board-blue .square.last-move.dark{background:#8db6c9}.board.board-classic .light .coordinate{color:#8d6346}.board.board-classic .dark .coordinate{color:#f4e4d2}.board.board-blue .light .coordinate{color:#4d7187}.board.board-blue .dark .coordinate{color:#e5f2f7}
 
 
-/* Homepage redesign: original CHECKMATE ARENA dashboard inspired by modern chess portals */
+/* Homepage redesign: original VEYRA CHESS dashboard inspired by modern chess portals */
 .app-shell{max-width:1480px;padding:0 26px}
 .topbar{height:68px;position:sticky;top:0;z-index:20;background:#0e1511ed;backdrop-filter:blur(14px);border-bottom:1px solid #29372e}
 .top-links{display:flex;align-items:center;gap:26px;margin-left:38px;margin-right:auto}
