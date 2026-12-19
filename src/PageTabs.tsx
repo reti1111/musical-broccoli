@@ -1,12 +1,14 @@
-export type AppPage = 'home' | 'play' | 'academy' | 'openings' | 'coach' | 'analysis' | 'accounts' | 'settings';
+export type AppPage = 'home' | 'play' | 'variants' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'accounts' | 'settings';
 
 const PAGE_ITEMS: { id: AppPage; label: string; icon: string }[] = [
   { id: 'home', label: 'Ana sayfa', icon: '⌂' },
   { id: 'play', label: 'Oyna', icon: '♟' },
+  { id: 'variants', label: 'Varyantlar', icon: '♜' },
   { id: 'academy', label: 'Akademi', icon: '▤' },
   { id: 'openings', label: 'Açılışlar', icon: '♘' },
   { id: 'coach', label: 'Eğitmen', icon: '✦' },
   { id: 'analysis', label: 'Analiz', icon: '⌕' },
+  { id: 'records', label: 'Kayıtlar', icon: '◷' },
   { id: 'accounts', label: 'Hesaplar', icon: '◎' },
   { id: 'settings', label: 'Ayarlar', icon: '⚙' },
 ];
