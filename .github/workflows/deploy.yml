@@ -1,4 +1,4 @@
-name: Build and deploy CHECKMATE ARENA
+name: Build and deploy VEYRA CHESS
 
 on:
   push:
