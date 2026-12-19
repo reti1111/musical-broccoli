@@ -11,7 +11,7 @@ type Piece={type:PieceSymbol;color:Color}|null;
 function getPageFromLocation():AppPage{
  const query=new URLSearchParams(window.location.search);
  if(query.has('code')||query.has('error'))return 'accounts';
- const page=window.location.hash.replace(/^#\\/?/,'').split('?')[0] as AppPage;
+ const page=window.location.hash.replace(/^#\/?/,'').split('?')[0] as AppPage;
  return ['home','play','academy','openings','coach','analysis','accounts','settings'].includes(page)?page:'home';
 }
 type Clocks={w:number;b:number};
