@@ -1,3 +1,12 @@
+## 0.23.2 — Account verification and primary identity
+
+- Preserve Chess.com one-time verification challenges across reloads for up to 24 hours and bind each challenge to its linked username.
+- Clear pending challenges after verification, account switching or unlinking; keep the public-profile and ownership-verification states distinct.
+- Add a responsive primary-account selector when both Lichess OAuth and Chess.com profile ownership are verified.
+- Persist the selected primary provider locally and automatically fall back to the remaining verified account when the primary connection is removed.
+- Add product smoke tests for challenge persistence, expiry, username binding and primary-account selection.
+- Clarify that the primary account is a local CHECKMATE ARENA identity preference, not a merged login or cloud-synced account.
+
 # Changelog
 
 ## 0.23.1 — Product integration smoke checks
