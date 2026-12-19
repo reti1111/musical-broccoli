@@ -1,15 +1,31 @@
 type ArchiveEntry={id:number;pgn:string;result:string;date:string;moves:number;outcome?:'win'|'loss'|'draw';mode?:'computer'|'local';color?:'w'|'b';flagged?:'w'|'b'};
 
 export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry[];onOpenGame:(pgn:string,flagged?:'w'|'b')=>void}){
+ const [query,setQuery]=useState('');
+ const [resultFilter,setResultFilter]=useState<'all'|'win'|'loss'|'draw'>('all');
+ const [modeFilter,setModeFilter]=useState<'all'|'computer'|'local'>('all');
  const wins=archive.filter(item=>item.outcome==='win').length;
  const losses=archive.filter(item=>item.outcome==='loss').length;
  const draws=archive.filter(item=>item.outcome==='draw').length;
  const played=wins+losses+draws;
  const winRate=wins+losses?Math.round(wins/(wins+losses)*100):0;
  const totalMoves=archive.reduce((sum,item)=>sum+item.moves,0);
+ const filtered=archive.filter(item=>{
+  const haystack=[item.result,item.date,item.pgn,item.mode==='computer'?'bilgisayar':'yerel'].join(' ').toLocaleLowerCase('tr-TR');
+  return (!query.trim()||haystack.includes(query.trim().toLocaleLowerCase('tr-TR')))
+   &&(resultFilter==='all'||item.outcome===resultFilter)
+   &&(modeFilter==='all'||item.mode===modeFilter);
+ });
+ const download=(content:string,name:string)=>{
+  const url=URL.createObjectURL(new Blob([content],{type:'application/x-chess-pgn;charset=utf-8'}));
+  const anchor=document.createElement('a');anchor.href=url;anchor.download=name;document.body.appendChild(anchor);anchor.click();anchor.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+ };
+ const exportAll=()=>download(archive.map(item=>item.pgn.trim()).filter(Boolean).join('\n\n')+'\n','arena-oyun-arsivi.pgn');
+ const exportOne=(item:ArchiveEntry)=>download(item.pgn.trim()+'\n','arena-oyun-'+item.id+'.pgn');
  return <main className="app-shell records-shell">
-  <header className="study-topbar"><a className="brand" href="#/records" onClick={e=>e.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> RECORDS</span></span></a><span className="study-version">OYUN DEFTERİ</span></header>
-  <section className="study-hero"><div><p className="eyebrow">PERFORMANSIN VE GEÇMİŞİN</p><h1>Oyun <em>defterin.</em></h1><p>Tamamlanan maçların ve yerel performans özetin tek ekranda.</p></div><div className="account-shield" aria-hidden="true">◷</div></section>
+  <header className="study-topbar"><a className="brand" href="#/records" onClick={e=>e.preventDefault()}><span className="brand-mark">♞</span><span>ARENA<span className="brand-accent"> OYUN ARŞİVİ</span></span></a><span className="study-version">OYUN DEFTERİ</span></header>
+  <section className="study-hero"><div><p className="eyebrow">PERFORMANSIN VE GEÇMİŞİN</p><h1>Oyun <em>defterin.</em></h1><p>Tamamlanan maçlarını ara, filtrele, yeniden incele veya PGN olarak dışa aktar.</p></div><div className="account-shield" aria-hidden="true">◷</div></section>
   <div className="records-metrics">
    <div><small>TAMAMLANAN OYUN</small><b>{played}</b><span>Bu cihazdaki kayıtlar</span></div>
    <div><small>GALİBİYET</small><b>{wins}</b><span>Bilgisayara karşı kayıtlı kazanımlar</span></div>
@@ -19,14 +35,21 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
    <div><small>TOPLAM YARIM HAMLE</small><b>{totalMoves}</b><span>Arşivde bulunan hamleler</span></div>
   </div>
   <section className="records-list-section">
-   <div className="records-list-heading"><div><p className="eyebrow">SON MAÇLARIN</p><h2>Oyun arşivi</h2></div><span>{archive.length} / 20 kayıt</span></div>
-   {archive.length?<div className="records-list">{archive.map(item=><article className="records-item" key={item.id}>
+   <div className="records-list-heading"><div><p className="eyebrow">SON MAÇLARIN</p><h2>Oyun arşivi</h2></div><div className="records-heading-actions"><span>{archive.length} / 20 kayıt</span><button onClick={exportAll} disabled={!archive.length}>Tümünü PGN indir</button></div></div>
+   <div className="records-filters">
+    <input aria-label="Arşivde ara" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Rakip, tarih veya hamlelerde ara…"/>
+    <select aria-label="Sonuca göre filtrele" value={resultFilter} onChange={event=>setResultFilter(event.target.value as typeof resultFilter)}><option value="all">Tüm sonuçlar</option><option value="win">Galibiyet</option><option value="loss">Mağlubiyet</option><option value="draw">Beraberlik</option></select>
+    <select aria-label="Oyun türüne göre filtrele" value={modeFilter} onChange={event=>setModeFilter(event.target.value as typeof modeFilter)}><option value="all">Tüm oyun türleri</option><option value="computer">Bilgisayara karşı</option><option value="local">Yerel oyun</option></select>
+    {(query||resultFilter!=='all'||modeFilter!=='all')&&<button className="records-clear-filters" onClick={()=>{setQuery('');setResultFilter('all');setModeFilter('all');}}>Filtreleri temizle</button>}
+   </div>
+   {filtered.length?<div className="records-list">{filtered.map(item=><article className="records-item" key={item.id}>
      <div className={'records-result '+(item.outcome||'local')}>{item.outcome==='win'?'KAZANÇ':item.outcome==='loss'?'KAYIP':item.outcome==='draw'?'BERABERE':'OYUN'}</div>
      <div className="records-item-main"><b>{item.result}</b><small>{item.date} · {Math.ceil(item.moves/2)} hamle · {item.mode==='computer'?'Bilgisayara karşı':'Yerel oyun'}</small></div>
      <button onClick={()=>onOpenGame(item.pgn,item.flagged)}>Oyunu incele →</button>
-   </article>)}</div>:<div className="records-empty"><span>♙</span><b>Henüz kayıtlı maçın yok.</b><p>Bir oyun tamamladığında buraya eklenir. Arşiv bu cihazda tutulur.</p></div>}
+     <button className="records-export-one" aria-label="Bu oyunu PGN indir" title="PGN indir" onClick={()=>exportOne(item)}>↓ PGN</button>
+   </article>)}</div>:<div className="records-empty"><span>♙</span><b>{archive.length?'Filtrelerle eşleşen oyun bulunamadı.':'Henüz kayıtlı maçın yok.'}</b><p>{archive.length?'Arama kelimesini veya filtreleri değiştir.':'Bir oyun tamamladığında buraya eklenir. Arşiv bu cihazda tutulur.'}</p></div>}
   </section>
-  <div className="records-footnote">Bu istatistikler yalnızca bu tarayıcıdaki en son 20 tamamlanmış oyuna dayanır. Çevrimiçi maçlar veya Lichess / Chess.com oyunları bu sürümde otomatik içe aktarılmaz.</div>
-  <footer className="study-footer"><span>CHECKMATE ARENA · OYUN DEFTERİ</span><span>Her maç yeni bir ders.</span></footer>
+  <div className="records-footnote">Bu istatistikler yalnızca bu tarayıcıdaki en son 20 tamamlanmış oyuna dayanır. Arşiv PGN dışa aktarımı taşınabilir bir yedek sağlar; çevrimiçi maçlar veya Lichess / Chess.com oyunları bu sürümde otomatik içe aktarılmaz.</div>
+  <footer className="study-footer"><span>ARENA · OYUN ARŞİVİ</span><span>Her maç yeni bir ders.</span></footer>
  </main>;
 }
