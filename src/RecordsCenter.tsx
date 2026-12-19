@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Chess } from 'chess.js';
 import studyData from './studyData.json';
 type OpeningRecord={id:string;eco:string;name:string;moves:string[]};
