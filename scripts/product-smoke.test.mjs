@@ -95,3 +95,12 @@ test('navigation uses original descriptive product labels rather than copied pla
   assert.ok(tabs.includes("label: 'Oyun arşivi'"));
   assert.ok(!tabs.includes('Lichess TV'));
 });
+
+
+test('archive opening insights are derived only from locally saved PGN move prefixes', () => {
+  const records = read('src/RecordsCenter.tsx');
+  assert.ok(records.includes("import studyData from './studyData.json'"));
+  assert.ok(records.includes('parsed.loadPgn(item.pgn)'));
+  assert.ok(records.includes('plies>=4'));
+  assert.ok(records.includes('Büyük usta verisi veya genel açılış kazanma oranı değildir'));
+});
