@@ -760,6 +760,7 @@ test('Swiss tournament center uses server-validated registration, pairings, matc
   const center = read('src/TournamentCenter.tsx');
   const edge = read('supabase/functions/veyra-game-api/index.ts');
   const migration = read('supabase/migrations/20261220160000_create_swiss_tournament_system.sql');
+  const swissEngine = read('supabase/migrations/20261220190000_veyra_swiss_engine_2.sql');
   const online = read('src/OnlinePlay.tsx');
   assert.ok(app.includes("import TournamentCenter from './TournamentCenter'"));
   assert.ok(app.includes("activePage==='tournaments'"));
@@ -772,7 +773,7 @@ test('Swiss tournament center uses server-validated registration, pairings, matc
   assert.ok(edge.includes('action === "tournament_create"'));
   assert.ok(edge.includes('action === "tournament_join"'));
   assert.ok(edge.includes('veyra_join_tournament'));
-  assert.ok(edge.includes('activeConflict'));
+  assert.ok(swissEngine.includes("where g.status='in_progress'"));
   assert.ok(edge.includes('game_result:'));
   assert.ok(edge.includes('action === "tournament_snapshot"'));
   assert.ok(edge.includes('action === "tournament_start_round"'));
@@ -837,12 +838,12 @@ test('Swiss Engine 2.0 uses a database-locked atomic round transaction, balances
   assert.ok(edge.includes('admin.rpc("veyra_start_tournament_round"'));
   assert.ok(edge.includes('admin.rpc("veyra_adjudicate_tournament_match"'));
   assert.ok(migration.includes('for update'));
-  assert.ok(migration.includes('abs(v_first_white'));
+  assert.ok(/abs\(\(v_first_white/.test(migration));
   assert.ok(migration.includes('1000000'));
   assert.ok(migration.includes('least(v_forward,v_reverse)'));
   assert.ok(migration.includes('grant execute on function public.veyra_start_tournament_round'));
   assert.ok(migration.includes('revoke all on function public.veyra_adjudicate_tournament_match'));
-  assert.ok(migration.includes("termination = 'tournament_adjudication'"));
+  assert.ok(/termination\s*=\s*'tournament_adjudication'/.test(migration));
   assert.ok(center.includes('tournament_adjudicate_match'));
   assert.ok(center.includes('Sonuç kararı…'));
   assert.ok(center.includes('FIDE Dutch eşleştirme sertifikası iddiasında bulunmaz'));
