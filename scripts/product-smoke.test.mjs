@@ -854,7 +854,7 @@ test('Swiss Engine 2.0 uses a database-locked atomic round transaction, balances
 
 test('Daily puzzle calendar covers all 730 days and every bank position is a legal mate-in-one', () => {
   const source = read('src/dailyPuzzleBank.ts');
-  const match = source.match(/DAILY_PUZZLES:DailyPuzzle\\[\\]=(\\[[\\s\\S]*?\\]);\\nexport const DAILY_START/);
+  const match = source.match(/DAILY_PUZZLES:DailyPuzzle\[\]=(\[[\s\S]*?\]);\nexport const DAILY_START/);
   assert.ok(match, 'Daily puzzle bank must be a literal, testable puzzle list');
   const puzzles = JSON.parse(match[1]);
   assert.equal(puzzles.length, 16);
