@@ -533,3 +533,11 @@ test('Veyra Academy 2.0 includes 25 searchable gambits, opening trap lessons, im
   assert.ok(css.includes('.academy-library-hero'));
   assert.ok(css.includes('@media(max-width:760px)'));
 });
+
+test('Veyra Academy places the gambit and trap library inside the dedicated Academy page', () => {
+  const study = read('src/StudyCenter.tsx');
+  assert.ok(study.includes("import AcademyLibrary from './AcademyLibrary'"));
+  assert.ok(study.includes("id:'gambits',label:'Gambitler & tuzaklar'"));
+  assert.ok(study.includes("tab==='gambits'"));
+  assert.ok(study.includes('<AcademyLibrary/>'));
+});
