@@ -6,6 +6,7 @@ import AnalysisStudio from './AnalysisStudio';
 import SettingsCenter from './SettingsCenter';
 import AccountsCenter from './AccountsCenter';
 import OnlinePlay from './OnlinePlay';
+import TournamentCenter from './TournamentCenter';
 import AwardsCenter from './AwardsCenter';
 import FriendsCenter from './FriendsCenter';
 import VeyraFeatures, { type VeyraFeaturePage } from './VeyraFeatures';
@@ -22,7 +23,7 @@ function getPageFromLocation():AppPage{
  const query=new URLSearchParams(window.location.search);
  if(query.has('code')||query.has('error'))return 'accounts';
  const page=window.location.hash.replace(/^#\/?/,'').split('?')[0] as AppPage;
- return ['home','play','online','variants','academy','openings','coach','analysis','records','awards','friends','accounts','settings','profile','statistics','messages','support','explorer','leaderboard','tv','vision','training','game-review'].includes(page)?page:'home';
+ return ['home','play','online','variants','academy','openings','coach','analysis','records','awards','friends','accounts','settings','profile','statistics','messages','support','explorer','leaderboard','tv','vision','training','game-review','tournaments'].includes(page)?page:'home';
 }
 type Clocks={w:number;b:number};
 const glyphs:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
@@ -417,6 +418,7 @@ export default function App(){
  if(activePage==='coach')return <>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="coach"/></>;
  if(activePage==='analysis')return <>{pageTabs}<AnalysisStudio onBack={()=>navigateToPage('home')}/></>;
  if(activePage==='online')return <>{pageTabs}<OnlinePlay/></>;
+ if(activePage==='tournaments')return <>{pageTabs}<TournamentCenter/></>;
  if(activePage==='awards')return <>{pageTabs}<AwardsCenter games={archive} onBack={()=>navigateToPage('home')}/></>;
  if(activePage==='friends')return <>{pageTabs}<FriendsCenter onBack={()=>navigateToPage('home')}/></>;
  if(activePage==='accounts')return <>{pageTabs}<AccountsCenter onBack={()=>navigateToPage('home')} onImportGames={importExternalGames}/></>;
