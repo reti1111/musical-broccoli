@@ -450,7 +450,7 @@ test('completed Game Review analyses persist engine-scored mistakes for personal
   assert.ok(insights.includes('games.slice(-50)'));
   assert.ok(training.includes('readMistakeInsights'));
   assert.ok(training.includes('Tekrarlayan hata örüntülerin'));
-  assert.ok(training.includes('Stockfish incelemelerinden'));
+  assert.ok(training.includes('STOCKFISH İNCELEMELERİNDEN'));
   assert.ok(training.includes('mistakeInsights.categories.map'));
   assert.ok(training.includes('ÖNERİLEN ÇALIŞMA'));
 });
@@ -468,7 +468,7 @@ test('completed Game Review analyses persist engine-scored mistakes for personal
   assert.ok(insights.includes('games.slice(-50)'));
   assert.ok(training.includes('readMistakeInsights'));
   assert.ok(training.includes('Tekrarlayan hata örüntülerin'));
-  assert.ok(training.includes('Stockfish incelemelerinden'));
+  assert.ok(training.includes('STOCKFISH İNCELEMELERİNDEN'));
   assert.ok(training.includes('mistakeInsights.categories.map'));
   assert.ok(training.includes('ÖNERİLEN ÇALIŞMA'));
 });
