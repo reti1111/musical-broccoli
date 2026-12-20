@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { loadSettings, saveSettings, type AppSettings } from './settingsStore';
+import './social.css';
 
 type GameRecord={id:number;outcome?:'win'|'loss'|'draw';pgn:string;moves:number;mode?:string};
 type Award={id:string;title:string;description:string;category:'Oyunlar'|'Zaferler'|'Ustalık'|'Koleksiyon';goal:number;reward?:{label:string;board:AppSettings['boardTheme']};secret?:boolean;test:(games:GameRecord[])=>number};
