@@ -778,7 +778,8 @@ test('Swiss tournament center uses server-validated registration, pairings, matc
   assert.ok(edge.includes('action === "tournament_snapshot"'));
   assert.ok(edge.includes('action === "tournament_start_round"'));
   assert.ok(edge.includes('action === "tournament_my_match"'));
-  assert.ok(edge.includes('played.has'));
+  assert.ok(swissEngine.includes('1000000'));
+  assert.ok(swissEngine.includes('least(v_forward,v_reverse)'));
   assert.ok(edge.includes('buchholz'));
   assert.ok(migration.includes('create table if not exists public.tournaments'));
   assert.ok(migration.includes('create table if not exists public.tournament_players'));
