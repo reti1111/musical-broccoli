@@ -1,42 +1,12 @@
 import { Chess } from 'chess.js';
 
-export type ArchiveInsightEntry = {
-  id: number;
-  pgn: string;
-  result: string;
-  outcome?: 'win' | 'loss' | 'draw';
-  color?: 'w' | 'b';
-};
-
-export type ArchiveStats = {
-  games: number;
-  wins: number;
-  losses: number;
-  draws: number;
-  decisiveWinRate: number | null;
-  currentWinStreak: number;
-  bestWinStreak: number;
-  recentForm: Array<'win' | 'loss' | 'draw' | 'unknown'>;
-};
-
-export type PersonalExplorerMove = {
-  uci: string;
-  san: string;
-  white: number;
-  draws: number;
-  black: number;
-  games: number;
-};
-
-function positionKey(fen: string): string {
-  // Halfmove/fullmove counters do not change legal move choices. Keep board,
-  // side-to-move, castling rights and en-passant square.
+function positionKey(fen) {
   return fen.trim().split(/\s+/).slice(0, 4).join(' ');
 }
 
-function resolveResult(headerResult: string | undefined, entry: ArchiveInsightEntry): '1-0' | '0-1' | '1/2-1/2' | null {
+function resolveResult(headerResult, entry) {
   if (headerResult === '1-0' || headerResult === '0-1' || headerResult === '1/2-1/2') return headerResult;
-  const label = entry.result.toLocaleLowerCase('tr-TR');
+  const label = String(entry.result ?? '').toLocaleLowerCase('tr-TR');
   if (label.includes('beyaz kazandı')) return '1-0';
   if (label.includes('siyah kazandı')) return '0-1';
   if (label.includes('berabere') || label.includes('beraberlik')) return '1/2-1/2';
@@ -46,17 +16,15 @@ function resolveResult(headerResult: string | undefined, entry: ArchiveInsightEn
   return null;
 }
 
-export function deriveArchiveStats(entries: ReadonlyArray<Pick<ArchiveInsightEntry, 'outcome'>>): ArchiveStats {
+export function deriveArchiveStats(entries) {
   const wins = entries.filter(entry => entry.outcome === 'win').length;
   const losses = entries.filter(entry => entry.outcome === 'loss').length;
   const draws = entries.filter(entry => entry.outcome === 'draw').length;
-
   let currentWinStreak = 0;
   for (const entry of entries) {
     if (entry.outcome !== 'win') break;
     currentWinStreak += 1;
   }
-
   let bestWinStreak = 0;
   let running = 0;
   for (const entry of [...entries].reverse()) {
@@ -67,7 +35,6 @@ export function deriveArchiveStats(entries: ReadonlyArray<Pick<ArchiveInsightEnt
       running = 0;
     }
   }
-
   return {
     games: entries.length,
     wins,
@@ -80,14 +47,10 @@ export function deriveArchiveStats(entries: ReadonlyArray<Pick<ArchiveInsightEnt
   };
 }
 
-export function buildPersonalExplorerMoves(
-  entries: ReadonlyArray<ArchiveInsightEntry>,
-  fen: string,
-  maxGames = 150,
-): { moves: PersonalExplorerMove[]; gamesAtPosition: number; scannedGames: number } {
+export function buildPersonalExplorerMoves(entries, fen, maxGames = 150) {
   const target = new Chess(fen);
   const targetKey = positionKey(target.fen());
-  const aggregate = new Map<string, PersonalExplorerMove>();
+  const aggregate = new Map();
   let gamesAtPosition = 0;
   let scannedGames = 0;
 
@@ -99,11 +62,10 @@ export function buildPersonalExplorerMoves(
       const moves = recorded.history({ verbose: true });
       if (!moves.length) continue;
       scannedGames += 1;
-
       const headers = recorded.header();
       const replay = typeof headers.FEN === 'string' ? new Chess(headers.FEN) : new Chess();
       const result = resolveResult(headers.Result, entry);
-      const seenUci = new Set<string>();
+      const seenUci = new Set();
       let matchedPosition = false;
 
       for (const move of moves) {
@@ -124,10 +86,9 @@ export function buildPersonalExplorerMoves(
       }
       if (matchedPosition) gamesAtPosition += 1;
     } catch {
-      // Skip malformed or unsupported archive PGNs without blocking the explorer.
+      // Ignore malformed legacy PGNs. One bad archive item must not break the explorer.
     }
   }
-
   return {
     moves: [...aggregate.values()].sort((a, b) => b.games - a.games || a.uci.localeCompare(b.uci)),
     gamesAtPosition,
