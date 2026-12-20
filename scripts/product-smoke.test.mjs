@@ -490,3 +490,16 @@ test('personal puzzle academy provides deterministic daily missions, difficulty 
   assert.ok(progress.includes('localDayKey'));
   assert.ok(progress.includes('localStorage.setItem'));
 });
+
+\ntest('Veyra weekly academy challenge calculates weekly goals, XP and lifetime levels from completed local missions', () => {
+ const progress=read('src/personalTrainingProgress.ts');
+ const weekly=read('src/WeeklyTrainingChallenge.tsx');
+ const hub=read('src/TrainingHub.tsx');
+ assert.ok(progress.includes('getWeeklyTrainingStats'));
+ assert.ok(progress.includes('veyra:training-progress'));
+ assert.ok(weekly.includes('stats.completedDays/5'));
+ assert.ok(weekly.includes('stats.xp/150'));
+ assert.ok(weekly.includes('stats.lifetimeXp'));
+ assert.ok(weekly.includes('storage'));
+ assert.ok(hub.includes('<WeeklyTrainingChallenge/>'));
+});
