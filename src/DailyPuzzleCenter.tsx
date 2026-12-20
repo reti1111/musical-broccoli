@@ -22,7 +22,7 @@ function calculateStats(solved:string[],today:string){
 function monthLabel(year:number,month:number){return new Date(year,month,1).toLocaleDateString('tr-TR',{month:'long'});}
 function monthCells(year:number,month:number){const first=new Date(year,month,1).getDay();const offset=(first+6)%7;const count=new Date(year,month+1,0).getDate();return [...Array(offset).fill(0),...Array.from({length:count},(_,i)=>i+1)];}
 export default function DailyPuzzleCenter(){
- const today=localPuzzleDay();const [year,setYear]=useState(Number(today.slice(0,4))===2027?2027:2026);
+ const [today,setToday]=useState(()=>localPuzzleDay());const [year,setYear]=useState(Number(localPuzzleDay().slice(0,4))===2027?2027:2026);
  const [selectedDay,setSelectedDay]=useState(today);const [local,setLocal]=useState<LocalProgress>(()=>readLocal());
  const [cloud,setCloud]=useState<CloudStats|null>(null);const [userId,setUserId]=useState<string|null>(null);
  const [selected,setSelected]=useState<Square|null>(null);const [targets,setTargets]=useState<Square[]>([]);
@@ -36,12 +36,14 @@ export default function DailyPuzzleCenter(){
  const stats=cloud??{streak:localStats.streak,longest_streak:localStats.longest,total_solved:localStats.total,completed:local.solved.includes(today)};
  const loadCloud=useCallback(async()=>{
   const {data:{session}}=await supabase.auth.getSession();setUserId(session?.user.id??null);
-  if(!session)return;
+  if(!session){setCloud(null);return;}
   const {data,error}=await supabase.functions.invoke('veyra-game-api',{body:{action:'daily_puzzle_snapshot',puzzle_date:today}});
   if(!error&&!data?.error&&data?.stats){setCloud(data.stats as CloudStats);if(data.stats.completed)setSolved(true);}
  },[today]);
  useEffect(()=>{void loadCloud();const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{void loadCloud();});return()=>subscription.unsubscribe();},[loadCloud]);
- useEffect(()=>{setSelected(null);setTargets([]);setSolved(local.solved.includes(selectedDay));setAttempts(0);setNotice(selectedDay===today?'En iyi hamleyi hesapla ve tahtada uygula.':'Arşiv bulmacası. Seri kazanmak için günün bulmacasını çöz.');},[selectedDay,puzzle?.id]);
+ useEffect(()=>{const refresh=()=>{const next=localPuzzleDay();setToday(current=>current===next?current:next);};const timer=window.setInterval(refresh,30000);window.addEventListener('focus',refresh);return()=>{window.clearInterval(timer);window.removeEventListener('focus',refresh);};},[]);
+ useEffect(()=>{setSelectedDay(today);setYear(Number(today.slice(0,4))===2027?2027:2026);},[today]);
+ useEffect(()=>{setSelected(null);setTargets([]);setSolved(local.solved.includes(selectedDay)||(cloud?.solved_dates?.includes(selectedDay)??false));setAttempts(0);setNotice(selectedDay===today?'En iyi hamleyi hesapla ve tahtada uygula.':'Arşiv bulmacası. Seri kazanmak için günün bulmacasını çöz.');},[selectedDay,puzzle?.id,local.solved,cloud?.solved_dates]);
  const finish=useCallback(async()=>{
   if(!puzzle||!canSolve||solved)return;
   const next=[...new Set([...local.solved,today])];writeLocal(next);setLocal({solved:next});setSolved(true);setSelected(null);setTargets([]);setNotice('Harika! Günün bulmacasını çözdün. Serin güncellendi.');
