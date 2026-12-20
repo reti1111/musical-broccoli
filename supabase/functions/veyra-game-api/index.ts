@@ -948,8 +948,46 @@ const authenticatedHandler = withSupabase(
       if (action === "tournament_snapshot") {
         const tournamentId = String(body.tournament_id ?? "");
         const now = new Date().toISOString();
-        await admin.from("tournaments").update({ status: "completed", finished_at: now })
-          .eq("id", tournamentId).eq("status", "active").lte("current_round", 0);
+        if (tournamentId) {
+          const { data: tournamentForScores } = await admin.from("tournaments").select("current_round,rounds_total,status")
+            .eq("id", tournamentId).maybeSingle();
+          if (tournamentForScores?.status === "active" && tournamentForScores.current_round > 0) {
+            const { data: allMatches } = await admin.from("tournament_matches")
+              .select("white_player_id,black_player_id,result,game_id").eq("tournament_id", tournamentId);
+            const gameIds = (allMatches ?? []).map((m: {game_id:string|null}) => m.game_id).filter(Boolean);
+            const { data: allGames } = gameIds.length
+              ? await admin.from("games").select("id,result,status").in("id", gameIds)
+              : { data: [] };
+            const gameMap = new Map((allGames ?? []).map((g: {id:string;result:string|null;status:string}) => [g.id,g]));
+            const stats = new Map<string,{score:number;wins:number;draws:number;losses:number;opponents:string[];byes:number}>();
+            for (const m of allMatches ?? []) {
+              if (!m.white_player_id) continue;
+              const whiteId=m.white_player_id;
+              if (!stats.has(whiteId)) stats.set(whiteId,{score:0,wins:0,draws:0,losses:0,opponents:[],byes:0});
+              if (m.result==="bye") { const p=stats.get(whiteId)!;p.score+=1;p.wins++;p.byes++;continue; }
+              if (!m.black_player_id || !m.game_id) continue;
+              const game=gameMap.get(m.game_id);
+              if (!game || game.status!=="completed" || !game.result) continue;
+              if (!stats.has(m.black_player_id)) stats.set(m.black_player_id,{score:0,wins:0,draws:0,losses:0,opponents:[],byes:0});
+              const white=stats.get(whiteId)!;const black=stats.get(m.black_player_id)!;
+              white.opponents.push(m.black_player_id);black.opponents.push(whiteId);
+              if(game.result==="1-0"){white.score++;white.wins++;black.losses++;}
+              else if(game.result==="0-1"){black.score++;black.wins++;white.losses++;}
+              else{white.score+=0.5;black.score+=0.5;white.draws++;black.draws++;}
+            }
+            const { data: registered } = await admin.from("tournament_players").select("user_id").eq("tournament_id",tournamentId);
+            for (const p of registered ?? []) {
+              const stat=stats.get(p.user_id)??{score:0,wins:0,draws:0,losses:0,opponents:[],byes:0};
+              const buchholz=stat.opponents.reduce((sum,id)=>sum+(stats.get(id)?.score??0),0);
+              await admin.from("tournament_players").update({score:stat.score,wins:stat.wins,draws:stat.draws,losses:stat.losses,byes:stat.byes,buchholz})
+                .eq("tournament_id",tournamentId).eq("user_id",p.user_id);
+            }
+            const gamesFinished=(allMatches??[]).filter((m: {result:string|null;game_id:string|null})=>m.result==="bye"||!!(m.game_id&&gameMap.get(m.game_id)?.status==="completed")).length;
+            if(tournamentForScores.current_round>=tournamentForScores.rounds_total && gamesFinished===(allMatches??[]).length) {
+              await admin.from("tournaments").update({status:"completed",finished_at:now}).eq("id",tournamentId).eq("status","active");
+            }
+          }
+        }
         const { data: tournaments, error: listError } = await admin.from("tournaments")
           .select("id,name,description,host_id,status,time_control_seconds,increment_seconds,max_players,rounds_total,current_round,created_at,started_at,finished_at")
           .in("status", ["registration","active","completed"]).order("created_at", { ascending: false }).limit(50);
@@ -982,9 +1020,9 @@ const authenticatedHandler = withSupabase(
         if (!["registration","active"].includes(tournament.status)) return json({ error: "Turnuva başlatılamaz." }, 409);
         const nextRound = Number(tournament.current_round) + 1;
         if (nextRound > tournament.rounds_total) return json({ error: "Turnuvadaki tüm turlar tamamlandı." }, 409);
-        const { data: existingMatches } = await admin.from("tournament_matches").select("id,round_number,game_id")
+        const { data: existingMatches } = await admin.from("tournament_matches").select("id,round_number,game_id,result")
           .eq("tournament_id", tournamentId).eq("round_number", tournament.current_round);
-        if (tournament.current_round > 0 && (existingMatches ?? []).some((m: {game_id:string|null}) => !m.game_id)) {
+        if (tournament.current_round > 0 && (existingMatches ?? []).some((m: {game_id:string|null;result:string|null}) => !m.game_id && m.result !== "bye")) {
           return json({ error: "Önceki turun sonuçları henüz tamamlanmadı." }, 409);
         }
         if (tournament.current_round > 0) {
