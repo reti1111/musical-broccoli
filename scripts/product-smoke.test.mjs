@@ -134,13 +134,13 @@ test('external platform games are imported into the local archive and deduplicat
 });
 
 
-test('external archives auto-sync both verified providers on account entry and retry every twelve hours', () => {
+test('external archives auto-sync linked public profiles on account entry and retry every twelve hours', () => {
   const accounts = read('src/AccountsCenter.tsx');
   const bridge = read('src/PlatformBridge.tsx');
   assert.ok(accounts.includes('const syncAccounts = useMemo'));
   assert.ok(accounts.includes("provider: 'lichess' as const"));
   assert.ok(accounts.includes("provider: 'chesscom' as const"));
-  assert.ok(accounts.includes('chessVerified && links.chesscom?.username'));
+  assert.ok(accounts.includes("...(links.chesscom?.username ? [{ provider: 'chesscom' as const, username: links.chesscom.username }] : []),"));
   assert.ok(accounts.includes('<PlatformBridge accounts={syncAccounts}'));
   assert.ok(bridge.includes('AUTO_SYNC_INTERVAL = 12 * 60 * 60 * 1000'));
   assert.ok(bridge.includes('void syncAll(false)'));
@@ -217,23 +217,24 @@ test('board and sound settings include Veyra collections and a default move soun
   assert.ok(audio.includes("default: { base: capture ? 390 : 515"));
 });
 
-test('friends and custom rated challenges are gated by server-verified external accounts', () => {
+test('online matchmaking and friends require only a Veyra account, not an external link', () => {
   const friends = read('src/FriendsCenter.tsx');
   const online = read('src/OnlinePlay.tsx');
   const accounts = read('src/AccountsCenter.tsx');
   assert.ok(friends.includes("action:'social_snapshot'"));
   assert.ok(friends.includes("'send_friend_request'"));
   assert.ok(friends.includes("'send_challenge'"));
-  assert.ok(friends.includes('Doğrulanmış hesap gerekli'));
-  assert.ok(online.includes("action:'get_linked_status'"));
+  assert.ok(!friends.includes('Doğrulanmış hesap gerekli'));
+  assert.ok(!online.includes('online-verified-gate'));
   assert.ok(online.includes("rated:true,rating_range:ratingRange"));
+  assert.ok(online.includes('Veyra hesabı hazır'));
   assert.ok(online.includes('Hızlı eşleştir · Dereceli'));
   assert.ok(online.includes("get('quick')==='1'"));
   assert.ok(online.includes('void joinQueue(false)'));
   assert.ok(accounts.includes("action: 'verify_platform'"));
 });
 
-test('main play page links to verified online matchmaking', () => {
+test('main play page links to quick online matchmaking', () => {
   const app = read('src/App.tsx');
   assert.ok(app.includes('Hızlı eşleştirme'));
   assert.ok(app.includes('navigateToQuickMatch'));
@@ -304,10 +305,31 @@ test('Veyra training mate puzzle has a legal one-move checkmate solution', async
   assert.equal(game.isCheckmate(), true);
 });
 
-test('Chess.com verification gives clear profile-edit instructions and never asks for a password', () => {
+test('Chess.com is a read-only optional public profile and never asks for a password', () => {
   const accounts = read('src/AccountsCenter.tsx');
-  assert.ok(accounts.includes('Ad ve Soyad'));
-  assert.ok(accounts.includes('Ayarlar → Profil → Details'));
-  assert.ok(accounts.includes('how-do-i-fill-out-my-profile'));
-  assert.ok(!accounts.includes('type=\"password\"'));
+  assert.ok(accounts.includes('api.chess.com/pub'));
+  assert.ok(accounts.includes('sahiplik kanıtı değildir'));
+  assert.ok(accounts.includes('Veyra çevrim içi özellikleri için artık bu doğrulama gerekli değil'));
+  assert.ok(!accounts.includes('Ayarlar → Profil → Details'));
+  assert.ok(!accounts.includes('type="password"'));
+});;
+
+
+test('Veyra awards include at least thirty-five original progress achievements', () => {
+  const awards = read('src/AwardsCenter.tsx');
+  const ids = [...awards.matchAll(/\{id:'([^']+)'/g)].map(match => match[1]);
+  assert.ok(ids.length >= 35, 'Expected an expanded awards catalogue');
+  assert.equal(new Set(ids).size, ids.length, 'Award IDs must be unique');
+  for (const id of ['five-win-streak','castling-first','promotion-first','hundred-external']) assert.ok(ids.includes(id));
+});
+
+test('FIDE profile lookup uses the documented public Lichess FIDE API without claiming ownership', () => {
+  const panel = read('src/FideProfilePanel.tsx');
+  const accounts = read('src/AccountsCenter.tsx');
+  assert.ok(accounts.includes("import FideProfilePanel from './FideProfilePanel'"));
+  assert.ok(panel.includes('https://lichess.org/api/fide/player?q='));
+  assert.ok(panel.includes('standard'));
+  assert.ok(panel.includes('rapid'));
+  assert.ok(panel.includes('blitz'));
+  assert.ok(panel.includes('Sahiplik doğrulaması yapılmadı'));
 });
