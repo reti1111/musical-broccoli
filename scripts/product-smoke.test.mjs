@@ -587,7 +587,7 @@ test('Veyra Tactics Arena validates its Legal, Scholar and Fool mate training li
   }
   assert.ok(arena.includes("veyra:tactics-arena:v1"));
   assert.ok(arena.includes('Rakibin cevabı otomatik oynandı'));
-  assert.ok(arena.includes('İpucu 1') || arena.includes('İpucu 2/2'));
+  assert.ok(arena.includes('hintLevel+1'));
   assert.ok(arena.includes('correct:progress.correct+1'));
   assert.ok(arena.includes('aria-live="polite"'));
   const academy = read('src/AcademyLibrary.tsx');
