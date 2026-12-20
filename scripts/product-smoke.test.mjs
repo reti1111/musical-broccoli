@@ -748,6 +748,6 @@ test('live game social keeps chat and reactions scoped to players and accepted f
   assert.ok(social.includes("action:'spectator_leave'"));
   assert.ok(online.includes("import LiveGameSocial from './LiveGameSocial'"));
   assert.ok(online.includes('<LiveGameSocial gameId={gameRow.id}/>'));
-  assert.ok(online.includes('Rakibin '+ '(lastSan??'));
+  assert.ok(online.includes("setNotice('Rakibin '+(lastSan??'hamle')"));
   assert.ok(spectator.includes('<LiveGameSocial gameId={gameId} isSpectator/>'));
 });
