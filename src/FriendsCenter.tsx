@@ -36,7 +36,7 @@ export default function FriendsCenter({onBack}:{onBack:()=>void}){
  useEffect(()=>{
   if(!session||processedInvite.current)return;
   const params=new URLSearchParams(window.location.hash.split('?')[1]??'');
-  const token=params.get('room');
+  const token=params.get('room')??sessionStorage.getItem('veyra:pending-room-invite');
   if(!token)return;
   processedInvite.current=true;
   void joinPrivateRoom({invite_token:token});
@@ -74,6 +74,7 @@ export default function FriendsCenter({onBack}:{onBack:()=>void}){
    const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'join_private_room',...payload}});
    if(invokeError)throw invokeError;if(data?.error)throw new Error(data.error);
    if(!data?.game_id)throw new Error('Sunucu maç kimliği döndürmedi.');
+   sessionStorage.removeItem('veyra:pending-room-invite');
    sessionStorage.setItem('veyra-open-game-id',data.game_id);
    setNotice('Odaya katıldın. Maç açılıyor…');roomLaunched.current=true;window.location.hash='#/online';
   }catch(e){setError(errorText(e));}finally{setRoomActionBusy(false);}
@@ -98,7 +99,7 @@ export default function FriendsCenter({onBack}:{onBack:()=>void}){
  function challenge(player:Player){const selected=customMode?{seconds:customSeconds,increment}:{seconds:TIMES[timeIndex].seconds,increment:TIMES[timeIndex].increment};void act('send_challenge',{username:player.username,time_control_seconds:selected.seconds,increment_seconds:selected.increment});}
  return <main className="social-shell">
   <header className="social-header"><div><p className="social-kicker">VEYRA CHESS · TOPLULUK</p><h1>Arkadaşlar</h1><p>Oyuncu bul, arkadaşlık isteği gönder ve özel dereceli maç daveti oluştur.</p></div><button onClick={onBack}>← Geri</button></header>
-  {loading?<div className="social-panel">Bağlantı kontrol ediliyor…</div>:!session?<div className="social-gate"><h2>Veyra hesabına giriş yap</h2><p>Arkadaşlar ve davetler çevrim içi Veyra hesabında saklanır.</p><a href="#/online">Çevrim içi girişine git →</a></div>:<>
+  {loading?<div className="social-panel">Bağlantı kontrol ediliyor…</div>:!session?<div className="social-gate"><h2>Veyra hesabına giriş yap</h2><p>Özel oda davetine katılmak için hesabınla giriş yapmalısın. Davet bağlantın girişten sonra korunur.</p><button onClick={()=>{const token=new URLSearchParams(window.location.hash.split('?')[1]??'').get('room');if(token)sessionStorage.setItem('veyra:pending-room-invite',token);window.location.hash='#/online';}}>Giriş yapıp daveti aç →</button></div>:<>
    {error&&<div className="social-alert error">{error}</div>}{notice&&<div className="social-alert">{notice}</div>}
    {spectatorGameId&&<FriendSpectator gameId={spectatorGameId} onBack={()=>setSpectatorGameId(null)}/>}
    {profileLoading&&<section className="social-panel">Arkadaş profili yükleniyor…</section>}
