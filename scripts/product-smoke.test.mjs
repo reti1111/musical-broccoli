@@ -1100,3 +1100,13 @@ test('main game screen renders only a small recent archive preview and links to 
   assert.ok(app.includes("navigateToPage('records')"));
   assert.ok(app.includes('SÜRÜM · 0.25.3'));
 });
+
+
+test('optional product pages load on demand rather than in the initial app bundle', () => {
+  const app = read('src/App.tsx');
+  for (const page of ['StudyCenter','AnalysisStudio','SettingsCenter','AccountsCenter','OnlinePlay','TournamentCenter','FriendsCenter','VeyraFeatures','GameReview','RecordsCenter']) {
+    assert.ok(app.includes("lazy(()=>import('./" + page + "'))"), 'Expected on-demand page chunk: ' + page);
+  }
+  assert.ok(app.includes('<Suspense fallback={pageFallback}>'));
+  assert.ok(app.includes('const pageFallback='));
+});
