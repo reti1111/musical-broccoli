@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import studyData from './studyData.json';
 type OpeningRecord={id:string;eco:string;name:string;moves:string[]};
@@ -21,24 +21,25 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
  const played=wins+losses+draws;
  const winRate=wins+losses?Math.round(wins/(wins+losses)*100):0;
  const totalMoves=archive.reduce((sum,item)=>sum+item.moves,0);
- const openingStats=new Map<string,{opening:OpeningRecord;games:number;wins:number;draws:number;losses:number}>();
- const openingSample=archive.slice(0,120);
- openingSample.forEach(item=>{
-  try{
-   const parsed=new Chess();parsed.loadPgn(item.pgn);const san=parsed.history();
-   let match:{opening:OpeningRecord;plies:number}|null=null;
-   for(const opening of OPENING_RECORDS){
-    let plies=0;while(plies<Math.min(san.length,opening.moves.length)&&san[plies]===opening.moves[plies])plies++;
-    if(plies>=4&&(!match||plies>match.plies))match={opening,plies};
-   }
-   if(match){
-    const current=openingStats.get(match.opening.id)||{opening:match.opening,games:0,wins:0,draws:0,losses:0};
-    current.games++;if(item.outcome==='win')current.wins++;else if(item.outcome==='loss')current.losses++;else if(item.outcome==='draw')current.draws++;
-    openingStats.set(match.opening.id,current);
-   }
-  }catch{/* Ignore malformed legacy PGNs in the optional opening summary. */}
- });
- const topOpenings=[...openingStats.values()].sort((a,b)=>b.games-a.games).slice(0,5);
+ const topOpenings=useMemo(()=>{
+  const openingStats=new Map<string,{opening:OpeningRecord;games:number;wins:number;draws:number;losses:number}>();
+  archive.slice(0,120).forEach(item=>{
+   try{
+    const parsed=new Chess();parsed.loadPgn(item.pgn);const san=parsed.history();
+    let match:{opening:OpeningRecord;plies:number}|null=null;
+    for(const opening of OPENING_RECORDS){
+     let plies=0;while(plies<Math.min(san.length,opening.moves.length)&&san[plies]===opening.moves[plies])plies++;
+     if(plies>=4&&(!match||plies>match.plies))match={opening,plies};
+    }
+    if(match){
+     const current=openingStats.get(match.opening.id)||{opening:match.opening,games:0,wins:0,draws:0,losses:0};
+     current.games++;if(item.outcome==='win')current.wins++;else if(item.outcome==='loss')current.losses++;else if(item.outcome==='draw')current.draws++;
+     openingStats.set(match.opening.id,current);
+    }
+   }catch{/* Ignore malformed legacy PGNs in the optional opening summary. */}
+  });
+  return [...openingStats.values()].sort((a,b)=>b.games-a.games).slice(0,5);
+ },[archive]);
  const filtered=archive.filter(item=>{
   const haystack=[item.result,item.date,item.pgn,item.mode==='computer'?'bilgisayar':item.mode==='external'?(item.provider==='lichess'?'lichess':'chess.com'):'yerel'].join(' ').toLocaleLowerCase('tr-TR');
   return (!query.trim()||haystack.includes(query.trim().toLocaleLowerCase('tr-TR')))
