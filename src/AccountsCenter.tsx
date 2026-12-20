@@ -100,6 +100,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
   const [chessProfile, setChessProfile] = useState<ChessComProfile | null>(null);
   const [chessStats, setChessStats] = useState<ChessComStats | null>(null);
   const [challenge, setChallenge] = useState(() => readPendingChallenge());
+  const [serverVerifiedProviders, setServerVerifiedProviders] = useState<string[]>([]);
   const [busy, setBusy] = useState<'lichess' | 'chesscom' | 'verify' | ''>('');
   const [notice, setNotice] = useState('Hesaplarını güvenli şekilde bağla veya yalnızca herkese açık profillerini ekle.');
   const [error, setError] = useState('');
@@ -204,6 +205,11 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
       setChessUsername(saved.chesscom.username);
       void loadChessProfile(saved.chesscom.username, false);
     }
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (!data.session) return;
+      const { data: status } = await supabase.functions.invoke('veyra-game-api', { body: { action: 'get_linked_status' } });
+      setServerVerifiedProviders((status?.accounts ?? []).map((item: { provider: string }) => item.provider));
+    });
   }, []);
 
   async function connectLichess() {
@@ -246,6 +252,23 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
     } catch { setError('Doğrulama kodu bu cihazda saklanamadı. Tarayıcı depolama iznini kontrol et.'); }
   }
 
+  async function syncLichessForVeyra() {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    if (!token) { setError('Lichess oturum anahtarı bulunamadı. Hesabı yeniden bağla.'); return; }
+    setBusy('lichess'); setError('');
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) throw new Error('Önce Çevrim içi bölümünde Veyra hesabına giriş yap.');
+      const { data, error: verifyError } = await supabase.functions.invoke('veyra-game-api', { body: { action: 'verify_platform', provider: 'lichess', access_token: token } });
+      if (verifyError) throw verifyError;
+      if (!data?.verified) throw new Error('Lichess hesabı Veyra sunucusunda doğrulanamadı.');
+      setServerVerifiedProviders(current => current.includes('lichess') ? current : [...current, 'lichess']);
+      setNotice('Lichess hesabın Veyra çevrim içi özellikleri için sunucuda doğrulandı.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Lichess Veyra doğrulaması tamamlanamadı.');
+    } finally { setBusy(''); }
+  }
+
   async function disconnectLichess() {
     const { data: sessionData } = await supabase.auth.getSession();
     if (sessionData.session) { const { error: unlinkError } = await supabase.functions.invoke('veyra-game-api', { body: { action: 'unlink_platform', provider: 'lichess' } }); if (unlinkError) setError('Veyra bağlantısı kaldırılamadı: ' + unlinkError.message); }
@@ -255,6 +278,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
       catch { /* local disconnect still removes this browser session */ }
     }
     sessionStorage.removeItem(TOKEN_KEY);
+    setServerVerifiedProviders(current => current.filter(provider => provider !== 'lichess'));
     setLichessAccount(null);
     setLinks(updateLinks(current => {
       const next = { ...current };
@@ -339,6 +363,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
         primary: current.primary ?? (current.lichess ? 'lichess' : 'chesscom'),
       })));
       setChessProfile(latest);
+      setServerVerifiedProviders(current => current.includes('chesscom') ? current : [...current, 'chesscom']);
       setChallenge('');
       localStorage.removeItem(CHALLENGE_KEY);
       setNotice('Chess.com hesap sahipliği doğrulandı. Şimdi Chess.com profilindeki görünen adını eski hâline geri alabilirsin.');
@@ -352,6 +377,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
   async function disconnectChessCom() {
     const { data: sessionData } = await supabase.auth.getSession();
     if (sessionData.session) { const { error: unlinkError } = await supabase.functions.invoke('veyra-game-api', { body: { action: 'unlink_platform', provider: 'chesscom' } }); if (unlinkError) setError('Veyra bağlantısı kaldırılamadı: ' + unlinkError.message); }
+    setServerVerifiedProviders(current => current.filter(provider => provider !== 'chesscom'));
     setChessProfile(null);
     setChessStats(null);
     setChallenge('');
@@ -391,11 +417,11 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
 
     <div className="account-provider-grid">
       <section className="account-provider-card lichess-card">
-        <div className="account-provider-heading"><span className="provider-logo lichess-mark">♞</span><div><small>RESMÎ OAUTH</small><h2>Lichess</h2></div><span className={lichessAccount ? 'account-status connected' : 'account-status'}>{lichessAccount ? 'DOĞRULANDI' : 'BAĞLI DEĞİL'}</span></div>
+        <div className="account-provider-heading"><span className="provider-logo lichess-mark">♞</span><div><small>RESMÎ OAUTH</small><h2>Lichess</h2></div><span className={lichessAccount ? 'account-status connected' : 'account-status'}>{lichessAccount ? (serverVerifiedProviders.includes('lichess') ? 'VEYRA ONAYLI' : 'OAUTH DOĞRULANDI') : 'BAĞLI DEĞİL'}</span></div>
         {lichessAccount ? <>
           <div className="connected-profile"><div className="profile-avatar lichess-avatar">♞</div><div><b>@{lichessAccount.username}</b><small>{lichessAccount.title || 'Lichess oyuncusu'} · OAuth onayı tamamlandı</small></div></div>
           <div className="account-ratings"><div><small>BLITZ</small><b>{lichessRating('blitz')}</b></div><div><small>RAPID</small><b>{lichessRating('rapid')}</b></div><div><small>BULLET</small><b>{lichessRating('bullet')}</b></div><div><small>KLASİK</small><b>{lichessRating('classical')}</b></div></div>
-          <div className="account-actions"><a href={'https://lichess.org/@/' + encodeURIComponent(lichessAccount.username)} target="_blank" rel="noreferrer">Profili aç ↗</a><button className="account-danger" onClick={() => void disconnectLichess()}>Bağlantıyı kaldır</button></div>
+          <div className="account-actions"><a href={'https://lichess.org/@/' + encodeURIComponent(lichessAccount.username)} target="_blank" rel="noreferrer">Profili aç ↗</a>{!serverVerifiedProviders.includes('lichess')&&<button className="account-quiet" onClick={() => void syncLichessForVeyra()} disabled={busy !== ''}>Veyra için doğrula</button>}<button className="account-danger" onClick={() => void disconnectLichess()}>Bağlantıyı kaldır</button></div>
         </> : <>
           <p className="account-description">Lichess'e yönlendirilirsin. İzin verdikten sonra kimliğin Lichess API üzerinden kontrol edilir; şifren bu uygulamaya gelmez.</p>
           <ul className="account-benefits"><li>Hesap adı ve oyuncu kimliği doğrulanır</li><li>Herkese açık performans puanları gösterilir</li><li>İzni Lichess tarafında iptal edebilirsin</li></ul>
@@ -417,7 +443,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
             <button className="account-verify-button" onClick={() => void verifyChessCom()} disabled={!challenge || busy !== ''}>{busy === 'verify' ? 'Kontrol ediliyor…' : 'Kodu doğrula'}</button>
             <small>Not: PubAPI önbelleği nedeniyle değişiklik 12 saate kadar gecikebilir. Doğrulamadan sonra görünen adını eski hâline döndürebilirsin.</small>
           </div>}
-          {chessVerified && <div className="verified-note">✓ Sahiplik kanıtı {links.chesscom?.verifiedAt ? new Date(links.chesscom.verifiedAt).toLocaleString('tr-TR') : ''} tarihinde alındı. Görünen adını {links.chesscom?.originalName ? '“' + links.chesscom.originalName + '” olarak geri yükleyebilirsin.' : 'eski hâline geri yükleyebilirsin.'}</div>}
+          {chessVerified && <div className="verified-note">✓ Chess.com sahipliği doğrulandı. {serverVerifiedProviders.includes('chesscom') ? 'Veyra çevrim içi özellikleri açık.' : 'Veyra çevrim içi özellikleri için sunucu doğrulaması da gerekli.'} {links.chesscom?.verifiedAt ? new Date(links.chesscom.verifiedAt).toLocaleString('tr-TR') : ''}. <button className="account-quiet" onClick={createChessChallenge}>Veyra için yeni doğrulama kodu oluştur</button>{challenge&&<div className="chess-verification"><code>{challenge}</code><div className="account-actions"><button onClick={() => { if (navigator.clipboard) void navigator.clipboard.writeText(challenge); }}>Kodu kopyala</button><button className="account-verify-button" onClick={() => void verifyChessCom()} disabled={busy !== ''}>Veyra'da doğrula</button></div><small>Kodu Chess.com profilindeki Name alanına geçici olarak yazıp sonra tekrar doğrula.</small></div>}</div>}
           <div className="account-actions"><a href={profileUrl(chessProfile.username)} target="_blank" rel="noreferrer">Profili aç ↗</a><button className="account-quiet" onClick={() => void loadChessProfile(chessProfile.username, false)} disabled={busy !== ''}>Profili yenile</button><button className="account-danger" onClick={disconnectChessCom}>Bağlantıyı kaldır</button></div>
         </> : <>
           <p className="account-description">Kullanıcı adını girerek herkese açık profili ve mevcut derecelerini görüntüle. Bu API ile Chess.com hesabına giriş yapılamaz veya hamle gönderilemez.</p>
