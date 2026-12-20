@@ -504,3 +504,14 @@ test('Veyra weekly academy challenge calculates weekly goals, XP and lifetime le
  assert.ok(weekly.includes('storage'));
  assert.ok(hub.includes('<WeeklyTrainingChallenge/>'));
 });
+
+
+test('Veyra weekly league displays authenticated standings from server-verified rated games', () => {
+ const league=read('src/WeeklyLeague.tsx');
+ const hub=read('src/TrainingHub.tsx');
+ assert.ok(league.includes("action:'weekly_league_snapshot'"));
+ assert.ok(league.includes('my_standing'));
+ assert.ok(league.includes('Yalnızca tamamlanan dereceli çevrim içi maçlar'));
+ assert.ok(league.includes('3 puan'));
+ assert.ok(hub.includes('<WeeklyLeague/>'));
+});
