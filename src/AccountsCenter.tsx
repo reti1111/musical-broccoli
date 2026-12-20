@@ -397,7 +397,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
 
   const lichessRating = (key: string) => typeof perfs[key]?.rating === 'number' ? Math.round(perfs[key].rating!).toLocaleString('tr-TR') : '—';
   const chessVerified = Boolean(links.chesscom?.verified);
-  const primaryProvider = links.primary === 'chesscom' && chessVerified ? 'chesscom' : links.primary === 'lichess' && links.lichess ? 'lichess' : links.lichess ? 'lichess' : chessVerified ? 'chesscom' : null;
+  const primaryProvider = links.primary === 'chesscom' && links.chesscom ? 'chesscom' : links.primary === 'lichess' && links.lichess ? 'lichess' : links.lichess ? 'lichess' : links.chesscom ? 'chesscom' : null;
   const primaryUsername = primaryProvider === 'lichess' ? links.lichess?.username : primaryProvider === 'chesscom' ? links.chesscom?.username : null;
   const syncAccounts = useMemo(() => [
     ...(links.lichess?.username ? [{ provider: 'lichess' as const, username: links.lichess.username }] : []),
@@ -445,7 +445,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
             <div><span>@</span><input id="chesscom-username" value={chessUsername} onChange={event => setChessUsername(event.target.value)} placeholder="kullaniciadi" autoComplete="off" maxLength={25} /></div>
             <button className="account-primary" type="submit" disabled={!chessUsername.trim() || busy !== ''}>{busy === 'chesscom' ? 'Profil aranıyor…' : 'Herkese açık profili ekle'}</button>
           </form>
-          <p className="account-footnote">Profilin bulunması tek başına sahiplik kanıtı değildir. Profil ekledikten sonra doğrulama kodu alabilirsin.</p>
+          <p className="account-footnote">Profilin bulunması sahiplik kanıtı değildir. Veyra yalnızca herkese açık verileri okur.</p>
         </>}
       </section>
     </div>
@@ -453,16 +453,16 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
     {error && <div className="account-error" role="alert">{error}</div>}
     <div className="account-notice" role="status">{notice}</div>
     {(links.lichess || links.chesscom) && <section className="account-primary-card">
-      <div><p className="eyebrow">VEYRA PLAYER IDENTITY</p><h2>Ana hesabın</h2><p>Bağlı ve doğrulanmış platformlardan hangisinin Veyra profilinde ana kimliğin olacağını seç. Lichess ve Chess.com hesaplarını birleştirmez; yalnızca Veyra içindeki profil önceliğini belirler.</p></div>
-      {primaryProvider ? <div className="account-primary-current"><span className="account-primary-symbol">{primaryProvider === 'lichess' ? '♞' : '♟'}</span><div><small>ŞU ANKİ ANA HESAP</small><b>@{primaryUsername}</b><strong>{primaryProvider === 'lichess' ? 'Lichess · OAuth doğrulandı' : 'Chess.com · Sahiplik doğrulandı'}</strong></div></div> : <p className="account-primary-warning">Ana hesap seçmek için önce Lichess’i OAuth ile bağla veya Chess.com sahipliğini doğrula.</p>}
-      {links.lichess && chessVerified ? <div className="account-primary-options"><label htmlFor="primary-account-select">Ana hesap sağlayıcısı</label><select id="primary-account-select" value={primaryProvider ?? 'lichess'} onChange={event => choosePrimary(event.target.value as 'lichess' | 'chesscom')}><option value="lichess">Lichess · @{links.lichess.username}</option><option value="chesscom">Chess.com · @{links.chesscom?.username}</option></select></div> : links.lichess && links.chesscom && !chessVerified ? <p className="account-primary-hint">İki profil de eklendi. Chess.com sahipliği doğrulanınca ana hesap seçimi açılacak.</p> : null}
+      <div><p className="eyebrow">VEYRA PLAYER IDENTITY</p><h2>Ana hesabın</h2><p>Eklediğin profillerden hangisinin Veyra profilinde görüntüleme önceliği olacağını seç. Lichess ve Chess.com hesaplarını birleştirmez; yalnızca Veyra içindeki profil önceliğini belirler.</p></div>
+      {primaryProvider ? <div className="account-primary-current"><span className="account-primary-symbol">{primaryProvider === 'lichess' ? '♞' : '♟'}</span><div><small>ŞU ANKİ ANA HESAP</small><b>@{primaryUsername}</b><strong>{primaryProvider === 'lichess' ? 'Lichess · OAuth doğrulandı' : 'Chess.com · Sahiplik doğrulandı'}</strong></div></div> : <p className="account-primary-warning">Bir Lichess veya Chess.com profili ekleyerek görüntüleme önceliği belirleyebilirsin.</p>}
+      {links.lichess && links.chesscom ? <div className="account-primary-options"><label htmlFor="primary-account-select">Ana hesap sağlayıcısı</label><select id="primary-account-select" value={primaryProvider ?? 'lichess'} onChange={event => choosePrimary(event.target.value as 'lichess' | 'chesscom')}><option value="lichess">Lichess · @{links.lichess.username}</option><option value="chesscom">Chess.com · @{links.chesscom?.username} (herkese açık)</option></select></div> : null}
     </section>}
     <FideProfilePanel />
     {syncAccounts.length > 0 && <PlatformBridge accounts={syncAccounts} onImportGames={onImportGames} />}
     <section className="account-explainer">
       <h2>Bağlantıların sınırları</h2>
       <div><b>Lichess</b><p>OAuth ile kimlik doğrulanır. Bu sürüm hesabı tanır ve performans özetini okur; canlı oyunlara hamle göndermez.</p></div>
-      <div><b>Chess.com</b><p>PubAPI salt okunurdur. Profil ve istatistik sunar; platform adına işlem yapma izni vermez. Sahiplik doğrulaması, profil koduyla isteğe bağlı olarak yapılır. PubAPI önbelleği nedeniyle doğrulama kodunun görünmesi 12 saate kadar gecikebilir.</p></div>
+      <div><b>Chess.com</b><p>PubAPI salt okunurdur. Profil ve istatistik sunar; platform adına işlem yapma izni vermez. Sahiplik doğrulaması Veyra çevrim içi oyunları için gerekmez; kullanıcı adıyla herkese açık oyun arşivi ve istatistikler okunur.</p></div>
       <div><b>FIDE</b><p>Lichess'in FIDE oyuncu arama uç noktası üzerinden herkese açık oyuncu kartı ve standart, rapid, blitz puanları okunur. Bu, FIDE hesabına giriş veya sahiplik doğrulaması değildir.</p></div>
       <small>Bağlantı kayıtları bu cihazda saklanır; Veyra bulut hesabı ve cihazlar arası senkronizasyon henüz etkin değildir. Chess.com veya Lichess ile resmî ortaklık/bağlılık bulunmaz.</small>
     </section>
