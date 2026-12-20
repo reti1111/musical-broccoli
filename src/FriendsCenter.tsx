@@ -135,7 +135,7 @@ export default function FriendsCenter({onBack}:{onBack:()=>void}){
     {!privateRoom?<button className="private-room-create" disabled={roomActionBusy||busy} onClick={()=>void createPrivateRoom()}>{roomActionBusy?'Oda hazırlanıyor…':'＋ Özel oda oluştur'}</button>:<div className="private-room-invite">
       <div className="private-room-status"><b>{privateRoom.status==='active'?'Maç başladı':'Rakip bekleniyor'}</b><span>{privateRoom.status==='waiting'?'30 dakikalık davet süresi':'Oda aktif'}</span></div>
       <div className="private-room-code"><small>10 KARAKTERLİ ODA KODU</small><strong>{privateRoom.invite_code}</strong><button onClick={()=>void copyRoomValue(privateRoom.invite_code,'Oda kodu')}>Kodu kopyala</button></div>
-      <div className="private-room-link"><small>PAYLAŞILABİLİR DAVET BAĞLANTISI</small><input readOnly value={roomInviteUrl(privateRoom.invite_token)} onFocus={e=>e.currentTarget.select()}/><button onClick={()=>void copyRoomValue(roomInviteUrl(privateRoom.invite_token),'Davet bağlantısı')}>Bağlantıyı kopyala</button></div>
+      <div className="private-room-link"><small>PAYLAŞILABİLİR DAVET BAĞLANTISI</small><input readOnly value={roomInviteUrl(privateRoom.invite_token)} onFocus={e=>e.currentTarget.select()}/><button onClick={()=>void copyRoomValue(roomInviteUrl(privateRoom.invite_token),'Davet bağlantısı')}>Davet bağlantısını kopyala</button></div>
       <small className="private-room-expiry">Süre: {new Date(privateRoom.expires_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} · Bağlantı tek kullanımlıktır.</small>
       {privateRoom.status==='waiting'&&<button className="quiet" disabled={roomActionBusy} onClick={()=>void cancelPrivateRoom()}>Odayı iptal et</button>}
     </div>}
