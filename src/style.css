@@ -389,3 +389,5 @@ body.game-fallback-fullscreen{overflow:hidden!important}
 
 .archive-open-all{width:100%;margin-top:9px;padding:9px 11px;border:1px solid #405a40;border-radius:7px;background:#17241b;color:#c3e6a5;font-size:10px;font-weight:800;cursor:pointer;text-align:center}
 .archive-open-all:hover{border-color:#8ebd62;background:#1b2b20}
+
+.top-auth-button{margin-left:12px;padding:9px 13px;border:1px solid #4d725e;border-radius:8px;background:#176b50;color:#f3f5f0;font-size:11px;font-weight:800;cursor:pointer}.top-auth-button:hover{background:#1d7b5c;border-color:#a8d5bd}
