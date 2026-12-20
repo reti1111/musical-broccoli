@@ -1057,3 +1057,37 @@ test('game archive exposes color-based performance summaries and responsive filt
   assert.ok(styles.includes('.records-color-grid'));
   assert.ok(styles.includes('@media(max-width:680px)'));
 });
+
+
+test('archive analytics stay bounded, personal opening exploration is local, and storage writes survive quota pressure', () => {
+  const app = read('src/App.tsx');
+  const features = read('src/VeyraFeatures.tsx');
+  const archive = read('src/RecordsCenter.tsx');
+  const insights = read('src/archiveInsights.mjs');
+  const storage = read('src/archiveStorage.mjs');
+  assert.ok(app.includes("readArchive(window.localStorage,'checkmate-arena-archive-v1')"));
+  assert.ok(app.includes("writeArchive(window.localStorage,'checkmate-arena-archive-v1'"));
+  assert.ok(!app.includes("localStorage.setItem('checkmate-arena-archive-v1'"));
+  assert.ok(features.includes('deriveArchiveStats'));
+  assert.ok(features.includes('buildPersonalExplorerMoves'));
+  assert.ok(features.includes('loadArchiveExplorer'));
+  assert.ok(features.includes('sonra'));
+  assert.ok(insights.includes('Math.min(300, maxGames)'));
+  assert.ok(insights.includes('entry.pgn.length > 80000'));
+  assert.ok(storage.includes('MAX_DEFAULT_CHARACTERS') || storage.includes('DEFAULT_MAX_CHARACTERS'));
+  assert.ok(storage.includes('650000'));
+  assert.ok(archive.includes('openingSample=archive.slice(0,120)'));
+  assert.ok(archive.includes('records-pagination'));
+  assert.ok(archive.includes('{archive.length} kayıt'));
+});
+
+test('Swiss tournament pairing rejects repeat opponents and records why a player withdrew', () => {
+  const migration = read('supabase/migrations/20261220240000_veyra_swiss_no_repeat_and_withdrawal_reasons.sql');
+  const center = read('src/TournamentCenter.tsx');
+  assert.ok(migration.includes("withdrawal_reason='checkin_no_show'"));
+  assert.ok(migration.includes("withdrawal_reason='voluntary'"));
+  assert.ok(migration.includes('if v_repeat = 0 and (v_best_cost is null or v_cost < v_best_cost) then'));
+  assert.ok(migration.includes('if v_best is null then'));
+  assert.ok(center.includes("withdrawal_reason?:'voluntary'|'checkin_no_show'|null"));
+  assert.ok(center.includes("myPlayer.withdrawal_reason==='checkin_no_show'"));
+});
