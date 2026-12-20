@@ -629,3 +629,25 @@ test('Veyra friend tactical duels are server-validated and integrated into the t
   assert.ok(migration.includes('challenger_id <> opponent_id'));
   assert.ok(css.includes('.tactics-duel-board'));
 });
+
+
+test('Veyra tactical duels award atomic weekly points, streaks and persistent achievements', () => {
+  const duel = read('src/TacticalDuelCenter.tsx');
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const migration = read('supabase/migrations/20261220110000_add_tactics_duel_league_rewards.sql');
+  const css = read('src/training.css');
+  assert.ok(duel.includes('Veyra Taktik Ligi'));
+  assert.ok(duel.includes('weekly.me.allTime.current_streak'));
+  assert.ok(duel.includes('AWARD_META'));
+  assert.ok(duel.includes('İlk 10 oyuncu'));
+  assert.ok(api.includes('tactics_duel_weekly_scores'));
+  assert.ok(api.includes('claim_tactics_duel_win'));
+  assert.ok(api.includes('points_awarded: 3'));
+  assert.ok(migration.includes('enable row level security'));
+  assert.ok(migration.includes('grant execute on function public.claim_tactics_duel_win'));
+  assert.ok(migration.includes("'streak_10'" ));
+  assert.ok(migration.includes("'weekly_60'" ));
+  assert.ok(migration.includes('for update'));
+  assert.ok(css.includes('.tactics-duel-scoreboard'));
+  assert.ok(css.includes('.tactics-duel-award'));
+});
