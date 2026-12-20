@@ -57,8 +57,7 @@ export default function OnlinePlay(){
    if(!session)return;
    const pendingGame=sessionStorage.getItem('veyra-open-game-id');
    if(!pendingGame)return;
-   sessionStorage.removeItem('veyra-open-game-id');
-   void refreshGame(pendingGame).then(()=>setQueueState('matched')).catch(e=>setError(messageOf(e)));
+   void refreshGame(pendingGame).then(()=>{setQueueState('matched');sessionStorage.removeItem('veyra-open-game-id');}).catch(e=>setError(messageOf(e)));
  },[session,refreshGame]);
 
 
