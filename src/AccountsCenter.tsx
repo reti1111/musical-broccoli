@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import PlatformBridge from './PlatformBridge';
+import FideProfilePanel from './FideProfilePanel';
 import { supabase } from './supabase';
 
 type LichessAccount = { id: string; username: string; title?: string; perfs?: Record<string, { rating?: number; games?: number }> };
@@ -292,7 +293,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
     setNotice('Lichess hesabının bu tarayıcıdaki bağlantısı kaldırıldı.');
   }
 
-  async function loadChessProfile(rawUsername: string, createChallenge = true) {
+  async function loadChessProfile(rawUsername: string, createChallenge = false) {
     const username = rawUsername.trim().replace(/^@/, '');
     if (!/^[a-zA-Z0-9_-]{1,25}$/.test(username)) {
       setError('Chess.com kullanıcı adı 1–25 karakter olmalı; harf, rakam, alt çizgi veya tire kullan.');
@@ -400,8 +401,8 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
   const primaryUsername = primaryProvider === 'lichess' ? links.lichess?.username : primaryProvider === 'chesscom' ? links.chesscom?.username : null;
   const syncAccounts = useMemo(() => [
     ...(links.lichess?.username ? [{ provider: 'lichess' as const, username: links.lichess.username }] : []),
-    ...(chessVerified && links.chesscom?.username ? [{ provider: 'chesscom' as const, username: links.chesscom.username }] : []),
-  ], [links.lichess?.username, links.chesscom?.username, chessVerified]);
+    ...(links.chesscom?.username ? [{ provider: 'chesscom' as const, username: links.chesscom.username }] : []),
+  ], [links.lichess?.username, links.chesscom?.username]);
 
   return <main className="app-shell accounts-shell">
     <header className="study-topbar">
@@ -410,10 +411,10 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
       <span className="study-version">HESAP MERKEZİ</span>
     </header>
     <section className="study-hero accounts-hero">
-      <div><p className="eyebrow">DIŞ HESAP BAĞLANTILARI</p><h1>Hesaplarını <em>bağla.</em></h1><p>Lichess'i resmî yetkilendirmeyle bağla; Chess.com hesabının sahipliğini kısa ve adım adım bir profil kontrolüyle doğrula.</p></div>
+      <div><p className="eyebrow">DIŞ HESAP BAĞLANTILARI</p><h1>Hesaplarını <em>bağla.</em></h1><p>Lichess'i OAuth ile bağla, Chess.com herkese açık profilini ekle ve FIDE oyuncu bilgilerini ara. Harici hesap doğrulaması çevrim içi Veyra maçları için zorunlu değildir.</p></div>
       <div className="account-shield" aria-hidden="true">♙</div>
     </section>
-    <div className="account-security-note"><b>Güvenlik çizgimiz</b><span>Hiçbir zaman Lichess veya Chess.com parolanı istemeyiz. Lichess erişim belirteci yalnızca bu sekmenin oturumunda tutulur. Chess.com bağlantısı herkese açık PubAPI verileriyle sınırlıdır.</span></div>
+    <div className="account-security-note"><b>Güvenlik çizgimiz</b><span>Hiçbir zaman harici hesap parolanı istemeyiz. Lichess erişim belirteci bu sekmenin oturumunda tutulur. Chess.com ve FIDE verileri herkese açık, salt okunur profillerden alınır.</span></div>
 
     <div className="account-provider-grid">
       <section className="account-provider-card lichess-card">
@@ -434,27 +435,12 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
         {chessProfile ? <>
           <div className="connected-profile">{chessProfile.avatar ? <img className="profile-avatar" src={chessProfile.avatar} alt="" /> : <div className="profile-avatar chess-avatar">♟</div>}<div><b>@{chessProfile.username}</b><small>{chessProfile.title || chessProfile.name || 'Chess.com oyuncusu'} · {chessVerified ? 'Sahiplik doğrulandı' : 'Sahiplik henüz doğrulanmadı'}</small></div></div>
           <div className="account-ratings chess-ratings"><div><small>BLITZ</small><b>{chessRating(chessStats, 'chess_blitz')}</b></div><div><small>RAPID</small><b>{chessRating(chessStats, 'chess_rapid')}</b></div><div><small>BULLET</small><b>{chessRating(chessStats, 'chess_bullet')}</b></div><div><small>GÜNLÜK</small><b>{chessRating(chessStats, 'chess_daily')}</b></div></div>
-          {!chessVerified && <div className="chess-verification">
-            <b>Hesap sahibi olduğunu doğrula</b>
-            <p>Chess.com OAuth sunmadığı için sahipliği herkese açık profil alanından doğruluyoruz. Bu kodu yalnızca geçici olarak <strong>Ad ve Soyad</strong> alanına yazman yeterli; kullanıcı adını, konumunu veya başka bilgini değiştirme.</p>
-            <div className="chess-verify-steps">
-              <div><b>1</b><span>Bu kodu kopyala</span></div>
-              <code>{challenge || 'Yeni doğrulama kodu oluştur'}</code>
-              <div><b>2</b><span>Chess.com'da Ayarlar → Profil → Details bölümünü aç.</span></div>
-              <div><b>3</b><span>Ad ve Soyad alanına kodu yapıştırıp Kaydet'e bas.</span></div>
-              <div><b>4</b><span>Veyra'ya dönüp doğrulamayı tamamla. Onaydan sonra adını eski hâline çevirebilirsin.</span></div>
-            </div>
-            <div className="account-actions"><button onClick={createChessChallenge}>Yeni kod</button><button onClick={() => { if (challenge && navigator.clipboard) void navigator.clipboard.writeText(challenge); }} disabled={!challenge}>Kodu kopyala</button></div>
-            <a href="https://support.chess.com/en/articles/8648433-how-do-i-fill-out-my-profile" target="_blank" rel="noreferrer">Chess.com profil düzenleme rehberi ↗</a>
-            <a href={profileUrl(chessProfile.username)} target="_blank" rel="noreferrer">Chess.com profilini aç ↗</a>
-            <button className="account-verify-button" onClick={() => void verifyChessCom()} disabled={!challenge || busy !== ''}>{busy === 'verify' ? 'Kontrol ediliyor…' : "Veyra’da sahipliği doğrula"}</button>
-            <small>Profil değişikliği Chess.com herkese açık API'sine hemen yansımayabilir. Bir süre sonra yeniden dene. Veyra hiçbir zaman Chess.com parolanı istemez.</small>
-          </div>}
-          {chessVerified && <div className="verified-note">✓ Chess.com sahipliği doğrulandı. {serverVerifiedProviders.includes('chesscom') ? 'Veyra çevrim içi özellikleri açık.' : 'Veyra çevrim içi özellikleri için sunucu doğrulaması da gerekli.'} {links.chesscom?.verifiedAt ? new Date(links.chesscom.verifiedAt).toLocaleString('tr-TR') : ''}. <button className="account-quiet" onClick={createChessChallenge}>Veyra için yeni doğrulama kodu oluştur</button>{challenge&&<div className="chess-verification"><code>{challenge}</code><div className="account-actions"><button onClick={() => { if (navigator.clipboard) void navigator.clipboard.writeText(challenge); }}>Kodu kopyala</button><button className="account-verify-button" onClick={() => void verifyChessCom()} disabled={busy !== ''}>Veyra'da doğrula</button></div><small>Kodu Chess.com profilindeki Name alanına geçici olarak yazıp sonra tekrar doğrula.</small></div>}</div>}
+          {!chessVerified && <div className="verified-note">✓ Herkese açık profil eklendi. Chess.com sahiplik doğrulaması Veyra hesabı, arkadaşlıklar veya çevrim içi maçlar için gerekli değil. Profili yalnızca herkese açık oyun arşivini içe aktarmak ve derecelerini görüntülemek için kullanabilirsin.</div>}
+          {chessVerified && <div className="verified-note">✓ Bu Chess.com profili daha önce sahiplik doğrulamasından geçmiş. Veyra çevrim içi özellikleri için artık bu doğrulama gerekli değil.</div>}
           <div className="account-actions"><a href={profileUrl(chessProfile.username)} target="_blank" rel="noreferrer">Profili aç ↗</a><button className="account-quiet" onClick={() => void loadChessProfile(chessProfile.username, false)} disabled={busy !== ''}>Profili yenile</button><button className="account-danger" onClick={disconnectChessCom}>Bağlantıyı kaldır</button></div>
         </> : <>
           <p className="account-description">Kullanıcı adını girerek herkese açık profili ve mevcut derecelerini görüntüle. Bu API ile Chess.com hesabına giriş yapılamaz veya hamle gönderilemez.</p>
-          <form className="account-connect-form" onSubmit={event => { event.preventDefault(); void loadChessProfile(chessUsername); }}>
+          <form className="account-connect-form" onSubmit={event => { event.preventDefault(); void loadChessProfile(chessUsername, false); }}>
             <label htmlFor="chesscom-username">Chess.com kullanıcı adı</label>
             <div><span>@</span><input id="chesscom-username" value={chessUsername} onChange={event => setChessUsername(event.target.value)} placeholder="kullaniciadi" autoComplete="off" maxLength={25} /></div>
             <button className="account-primary" type="submit" disabled={!chessUsername.trim() || busy !== ''}>{busy === 'chesscom' ? 'Profil aranıyor…' : 'Herkese açık profili ekle'}</button>
@@ -471,12 +457,14 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
       {primaryProvider ? <div className="account-primary-current"><span className="account-primary-symbol">{primaryProvider === 'lichess' ? '♞' : '♟'}</span><div><small>ŞU ANKİ ANA HESAP</small><b>@{primaryUsername}</b><strong>{primaryProvider === 'lichess' ? 'Lichess · OAuth doğrulandı' : 'Chess.com · Sahiplik doğrulandı'}</strong></div></div> : <p className="account-primary-warning">Ana hesap seçmek için önce Lichess’i OAuth ile bağla veya Chess.com sahipliğini doğrula.</p>}
       {links.lichess && chessVerified ? <div className="account-primary-options"><label htmlFor="primary-account-select">Ana hesap sağlayıcısı</label><select id="primary-account-select" value={primaryProvider ?? 'lichess'} onChange={event => choosePrimary(event.target.value as 'lichess' | 'chesscom')}><option value="lichess">Lichess · @{links.lichess.username}</option><option value="chesscom">Chess.com · @{links.chesscom?.username}</option></select></div> : links.lichess && links.chesscom && !chessVerified ? <p className="account-primary-hint">İki profil de eklendi. Chess.com sahipliği doğrulanınca ana hesap seçimi açılacak.</p> : null}
     </section>}
+    <FideProfilePanel />
     {syncAccounts.length > 0 && <PlatformBridge accounts={syncAccounts} onImportGames={onImportGames} />}
     <section className="account-explainer">
       <h2>Bağlantıların sınırları</h2>
       <div><b>Lichess</b><p>OAuth ile kimlik doğrulanır. Bu sürüm hesabı tanır ve performans özetini okur; canlı oyunlara hamle göndermez.</p></div>
       <div><b>Chess.com</b><p>PubAPI salt okunurdur. Profil ve istatistik sunar; platform adına işlem yapma izni vermez. Sahiplik doğrulaması, profil koduyla isteğe bağlı olarak yapılır. PubAPI önbelleği nedeniyle doğrulama kodunun görünmesi 12 saate kadar gecikebilir.</p></div>
-      <small>Bağlantı kayıtları bu cihazda saklanır; Veyra bulut hesabı ve cihazlar arası senkronizasyon henüz etkin değildir. Chess.com ile resmî ortaklık veya bağlılık bulunmaz.</small>
+      <div><b>FIDE</b><p>Lichess'in FIDE oyuncu arama uç noktası üzerinden herkese açık oyuncu kartı ve standart, rapid, blitz puanları okunur. Bu, FIDE hesabına giriş veya sahiplik doğrulaması değildir.</p></div>
+      <small>Bağlantı kayıtları bu cihazda saklanır; Veyra bulut hesabı ve cihazlar arası senkronizasyon henüz etkin değildir. Chess.com veya Lichess ile resmî ortaklık/bağlılık bulunmaz.</small>
     </section>
     <footer className="study-footer"><span>CHECKMATE ARENA · HESAPLAR</span><span>Verilerin ve izinlerin kontrolü sende.</span></footer>
   </main>;
