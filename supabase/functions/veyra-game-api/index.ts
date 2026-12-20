@@ -1003,7 +1003,16 @@ const authenticatedHandler = withSupabase(
           .select("id,round_number,white_player_id,black_player_id,game_id,result,created_at")
           .eq("tournament_id", tournamentId).order("round_number").order("created_at");
         if (matchesError) return json({ error: "Tur maçları yüklenemedi." }, 400);
-        return json({ tournaments: tournaments ?? [], tournament, players: players ?? [], profiles: profiles ?? [], matches: matches ?? [], user_id: userId });
+        const matchGameIds=(matches??[]).map((m: {game_id:string|null})=>m.game_id).filter(Boolean);
+        const { data: matchGames } = matchGameIds.length
+          ? await admin.from("games").select("id,status,result").in("id",matchGameIds)
+          : { data: [] };
+        const matchGameMap=new Map((matchGames??[]).map((g: {id:string;status:string;result:string|null})=>[g.id,g]));
+        const enrichedMatches=(matches??[]).map((m: {game_id:string|null;[key:string]:unknown})=>({
+          ...m,game_status:m.game_id?matchGameMap.get(m.game_id)?.status??null:null,
+          game_result:m.game_id?matchGameMap.get(m.game_id)?.result??null:null
+        }));
+        return json({ tournaments: tournaments ?? [], tournament, players: players ?? [], profiles: profiles ?? [], matches: enrichedMatches, user_id: userId });
       }
 
       if (action === "tournament_start_round") {
@@ -1058,6 +1067,13 @@ const authenticatedHandler = withSupabase(
         const { data: players, error: playersError } = await admin.from("tournament_players").select("user_id,score,rating_snapshot,byes")
           .eq("tournament_id", tournamentId).order("score",{ascending:false}).order("rating_snapshot",{ascending:false});
         if (playersError || !players || players.length < 4) return json({ error: "Turnuvayı başlatmak için en az 4 oyuncu gerekli." }, 409);
+        const participantIds=players.map((p: {user_id:string})=>p.user_id);
+        const { data: activeGames, error: activeGamesError } = await admin.from("games")
+          .select("id,white_player_id,black_player_id").eq("status","in_progress").limit(200);
+        if (activeGamesError) return json({ error: "Oyuncuların aktif maçları kontrol edilemedi." }, 400);
+        const activeConflict=(activeGames??[]).find((g: {white_player_id:string;black_player_id:string})=>
+          participantIds.includes(g.white_player_id)||participantIds.includes(g.black_player_id));
+        if (activeConflict) return json({ error: "Turnuva turunu başlatmadan önce katılımcıların devam eden maçlarını bitirmesi gerekiyor." }, 409);
         const { data: pastMatches } = await admin.from("tournament_matches").select("white_player_id,black_player_id")
           .eq("tournament_id", tournamentId);
         const played = new Set((pastMatches ?? []).filter((m: {white_player_id:string|null;black_player_id:string|null})=>m.white_player_id&&m.black_player_id)
