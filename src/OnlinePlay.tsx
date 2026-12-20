@@ -3,6 +3,7 @@ import { Chess, type Square } from 'chess.js';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import GameReview from './GameReview';
+import LiveGameSocial from './LiveGameSocial';
 import './online.css';
 
 type Profile = { id: string; username: string; display_name: string; rating_bullet: number; rating_blitz: number; rating_rapid: number; rating_classical: number };
@@ -26,6 +27,7 @@ export default function OnlinePlay(){
  const [now,setNow]=useState(Date.now()),[flipping,setFlipping]=useState(false);
  const [reviewMode,setReviewMode]=useState<'quick'|'full'|null>(null);
  const timeoutClaimed=useRef<string|null>(null);
+ const previousFenRef=useRef<{id:string;fen:string}|null>(null);
 
  const refreshProfile=useCallback(async(userId:string)=>{
    const {data,error:profileError}=await supabase.from('profiles').select('*').eq('id',userId).maybeSingle();
@@ -100,8 +102,23 @@ export default function OnlinePlay(){
 
  useEffect(()=>{
    if(!gameRow?.id)return;
+   previousFenRef.current={id:gameRow.id,fen:gameRow.current_fen};
    const channel=supabase.channel('veyra-game-'+gameRow.id).on('postgres_changes',{event:'*',schema:'public',table:'games',filter:'id=eq.'+gameRow.id},payload=>{
-     if(payload.new && 'id' in payload.new){const next=payload.new as GameRow;setGameRow(next);if(next.status==='completed'){setNotice(next.result==='1/2-1/2'?'Maç berabere bitti.':next.result==='1-0'?'Maçı beyaz kazandı.':'Maçı siyah kazandı.');if(session)void refreshProfile(session.user.id).catch(e=>setError(messageOf(e)));}}
+     if(payload.new && 'id' in payload.new){
+       const next=payload.new as GameRow;
+       const previous=previousFenRef.current;
+       if(previous?.id===next.id&&previous.fen!==next.current_fen&&session){
+         const updatedPosition=new Chess(next.current_fen);
+         const mySide=next.white_player_id===session.user.id?'w':'b';
+         if(updatedPosition.turn()===mySide){
+           const lastSan=updatedPosition.history().slice(-1)[0];
+           setNotice('Rakibin '+(lastSan??'hamle')+' oynadı.');
+         }
+       }
+       previousFenRef.current={id:next.id,fen:next.current_fen};
+       setGameRow(next);
+       if(next.status==='completed'){setNotice(next.result==='1/2-1/2'?'Maç berabere bitti.':next.result==='1-0'?'Maçı beyaz kazandı.':'Maçı siyah kazandı.');if(session)void refreshProfile(session.user.id).catch(e=>setError(messageOf(e)));}
+     }
    }).subscribe();
    return()=>{void supabase.removeChannel(channel);};
  },[gameRow?.id,session?.user.id,refreshProfile]);
@@ -271,6 +288,7 @@ export default function OnlinePlay(){
       <div className="online-board">{orderedSquares.map(square=>{const piece=chess.get(square);const isLight=(files.indexOf(square[0])+Number(square[1]))%2===1;return <button key={square} className={'online-square '+(isLight?'light':'dark')+(selected===square?' selected':'')+(targets.includes(square)?' target':'')} onClick={()=>clickSquare(square)} aria-label={square}>{piece&&<span className={piece.color==='w'?'white-piece':'black-piece'}>{PIECES[piece.color+piece.type]}</span>}</button>;})}</div>
       <div className="online-player"><span>{profile?.display_name??'Sen'} · {myColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===myColor?'clock-active':''}>{formatClock(bottomClock)}</b></div>
     </div><aside className="online-game-info"><div><small>OYUN DURUMU</small><b>{statusLabel}</b></div><div><small>HAMLE SAYISI</small><b>{chess.history().length}</b></div><div><small>SON HAMLE</small><b>{chess.history().slice(-1)[0]??'—'}</b></div>{gameRow.draw_offer_by===session?.user.id?<div className="online-draw-pending">Beraberlik teklifin rakibin yanıtını bekliyor.</div>:gameRow.draw_offer_by?<div className="online-draw-response"><b>Rakibin beraberlik teklif etti.</b><button className="online-primary" onClick={()=>void respondDraw(true)} disabled={busy}>Kabul et</button><button className="online-secondary" onClick={()=>void respondDraw(false)} disabled={busy}>Reddet</button></div>:<button className="online-secondary" onClick={()=>void offerDraw()} disabled={busy}>Beraberlik teklif et</button>}<button className="online-secondary" onClick={()=>void resignGame()} disabled={busy}>Maçı terk et</button><button className="online-secondary" onClick={()=>setFlipping(v=>!v)}>Tahtayı çevir</button></aside></div>
+    <LiveGameSocial gameId={gameRow.id}/>
     <p className="online-footnote">Hamleler sunucuda chess.js ile doğrulanır. Tarayıcı bağlantısı kesilirse aynı hesaptan tekrar açıp aktif maçı yeniden yükleyebilirsin.</p>
    </div>:reviewMode&&reviewPgn?<GameReview archive={[]} initialPgn={reviewPgn} autoStartDepth={reviewMode==='quick'?8:12} onBack={()=>setReviewMode(null)}/>:<div className="online-match-card online-result-card">
     <div><p className="online-kicker">MAÇ TAMAMLANDI · MAÇ SONU RAPORU</p><h2>{statusLabel}</h2><p>{gameRow.termination==='resignation'?'Oyunculardan biri maçı terk etti.':gameRow.termination==='agreement'?'İki oyuncu beraberlikte anlaştı.':gameRow.termination==='timeout'?'Süre doldu.':gameRow.termination==='checkmate'?'Şah mat.':'Maç sonucu kaydedildi.'}</p><div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:12}}><span className="online-verified-badge">♟ {finishedMoveCount} yarım hamle</span><span className="online-verified-badge">{gameRow.rated?'Dereceli maç':'Derecesiz maç'}</span><span className="online-verified-badge">{gameRow.result??'Sonuç kaydedildi'}</span></div></div>
