@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { Chess, type Square } from 'chess.js';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import GameReview from './GameReview';
 import './online.css';
 
 type Profile = { id: string; username: string; display_name: string; rating_bullet: number; rating_blitz: number; rating_rapid: number; rating_classical: number };
@@ -23,6 +24,7 @@ export default function OnlinePlay(){
  const [customSettings,setCustomSettings]=useState(false),[ratingRange,setRatingRange]=useState(500),[customSeconds,setCustomSeconds]=useState(300),[customIncrement,setCustomIncrement]=useState(2);
  const [gameRow,setGameRow]=useState<GameRow|null>(null),[selected,setSelected]=useState<Square|null>(null),[targets,setTargets]=useState<Square[]>([]);
  const [now,setNow]=useState(Date.now()),[flipping,setFlipping]=useState(false);
+ const [reviewMode,setReviewMode]=useState<'quick'|'full'|null>(null);
  const timeoutClaimed=useRef<string|null>(null);
 
  const refreshProfile=useCallback(async(userId:string)=>{
@@ -230,6 +232,8 @@ export default function OnlinePlay(){
  const topClock=opponentColor==='w'?whiteClock:blackClock;
  const bottomClock=myColor==='w'?whiteClock:blackClock;
  const statusLabel=gameRow?.status==='completed'?(gameRow.result==='1/2-1/2'?'Berabere':gameRow.result==='1-0'?'Beyaz kazandı':'Siyah kazandı'):gameRow?.status==='aborted'?'Oyun iptal edildi':myTurn?'Hamle sende':'Rakibin hamlesi';
+ const reviewPgn=gameRow?.pgn?.trim()?gameRow.pgn.replace(/\\*\\s*$/,gameRow.result??'*'):'';
+ const finishedMoveCount=useMemo(()=>{if(!reviewPgn)return 0;try{const completed=new Chess();completed.loadPgn(reviewPgn);return completed.history().length;}catch{return 0;}},[reviewPgn]);
 
  return <main className="online-shell">
   <header className="online-header"><div><p className="online-kicker">VEYRA CHESS · REALTIME ARENA</p><h1>Çevrim içi satranç</h1><p>Yerel oyunların ve bot maçların hesap gerektirmez. Hesap yalnızca çevrim içi maçlar için kullanılır.</p></div><span className="online-mark">♞</span></header>
@@ -268,10 +272,10 @@ export default function OnlinePlay(){
       <div className="online-player"><span>{profile?.display_name??'Sen'} · {myColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===myColor?'clock-active':''}>{formatClock(bottomClock)}</b></div>
     </div><aside className="online-game-info"><div><small>OYUN DURUMU</small><b>{statusLabel}</b></div><div><small>HAMLE SAYISI</small><b>{chess.history().length}</b></div><div><small>SON HAMLE</small><b>{chess.history().slice(-1)[0]??'—'}</b></div>{gameRow.draw_offer_by===session?.user.id?<div className="online-draw-pending">Beraberlik teklifin rakibin yanıtını bekliyor.</div>:gameRow.draw_offer_by?<div className="online-draw-response"><b>Rakibin beraberlik teklif etti.</b><button className="online-primary" onClick={()=>void respondDraw(true)} disabled={busy}>Kabul et</button><button className="online-secondary" onClick={()=>void respondDraw(false)} disabled={busy}>Reddet</button></div>:<button className="online-secondary" onClick={()=>void offerDraw()} disabled={busy}>Beraberlik teklif et</button>}<button className="online-secondary" onClick={()=>void resignGame()} disabled={busy}>Maçı terk et</button><button className="online-secondary" onClick={()=>setFlipping(v=>!v)}>Tahtayı çevir</button></aside></div>
     <p className="online-footnote">Hamleler sunucuda chess.js ile doğrulanır. Tarayıcı bağlantısı kesilirse aynı hesaptan tekrar açıp aktif maçı yeniden yükleyebilirsin.</p>
-   </div>:<div className="online-match-card online-result-card">
-    <div><p className="online-kicker">MAÇ TAMAMLANDI</p><h2>{statusLabel}</h2><p>{gameRow.termination==='resignation'?'Oyunculardan biri maçı terk etti.':gameRow.termination==='agreement'?'İki oyuncu beraberlikte anlaştı.':gameRow.termination==='timeout'?'Süre doldu.':gameRow.termination==='checkmate'?'Şah mat.':'Maç sonucu kaydedildi.'}</p></div>
-    <div className="online-result-actions"><button className="online-primary" onClick={()=>void requestRematch()} disabled={busy}>♜ Aynı rakiple rövanş iste</button><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');setNotice('Yeni maç için hazırsın.');}}>Yeni rakip bul</button><button className="online-text-button" onClick={()=>setGameRow(null)}>Maç sonucunu gizle</button></div>
-    <p className="online-footnote">Rövanş isteği aynı süre kontrolüyle rakibine özel maç daveti olarak gider. Rakibin daveti Arkadaşlar sayfasından kabul edebilir.</p>
+   </div>:reviewMode&&reviewPgn?<GameReview archive={[]} initialPgn={reviewPgn} autoStartDepth={reviewMode==='quick'?8:12} onBack={()=>setReviewMode(null)}/>:<div className="online-match-card online-result-card">
+    <div><p className="online-kicker">MAÇ TAMAMLANDI · MAÇ SONU RAPORU</p><h2>{statusLabel}</h2><p>{gameRow.termination==='resignation'?'Oyunculardan biri maçı terk etti.':gameRow.termination==='agreement'?'İki oyuncu beraberlikte anlaştı.':gameRow.termination==='timeout'?'Süre doldu.':gameRow.termination==='checkmate'?'Şah mat.':'Maç sonucu kaydedildi.'}</p><div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:12}}><span className="online-verified-badge">♟ {finishedMoveCount} yarım hamle</span><span className="online-verified-badge">{gameRow.rated?'Dereceli maç':'Derecesiz maç'}</span><span className="online-verified-badge">{gameRow.result??'Sonuç kaydedildi'}</span></div></div>
+    <div className="online-result-actions"><button className="online-primary" onClick={()=>setReviewMode('quick')} disabled={!reviewPgn}>⚡ Hızlı Analiz</button><button className="online-primary" onClick={()=>setReviewMode('full')} disabled={!reviewPgn}>♟ Oyunu Analiz Et</button><button className="online-secondary" onClick={()=>void requestRematch()} disabled={busy}>♜ Aynı rakiple rövanş iste</button><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');setNotice('Yeni maç için hazırsın.');}}>Yeni rakip bul</button><button className="online-text-button" onClick={()=>setGameRow(null)}>Maç sonucunu gizle</button></div>
+    <p className="online-footnote">{reviewPgn?"Hızlı Analiz 8 derinlikte kısa bir motor incelemesi başlatır. Oyunu Analiz Et ise Standart 12 derinlikle ayrıntılı Game Review ekranını açar.":"Bu maç için kaydedilmiş PGN bulunamadı; analiz başlatılamıyor."} Rövanş isteği aynı süre kontrolüyle rakibine özel maç daveti olarak gider.</p>
    </div>}
   </section>}
  </main>;
