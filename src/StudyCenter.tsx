@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import studyJson from './studyData.json';
 import { loadSettings } from './settingsStore';
+import AcademyLibrary from './AcademyLibrary';
 
 type Lesson={id:string;title:string;category:string;minutes:number;summary:string;content:string;task:string};
 type Track={id:string;level:string;label:string;description:string;lessons:Lesson[]};
@@ -12,7 +13,7 @@ const DATA=studyJson as unknown as StudyData;
 const GLYPHS:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
 const FILES='abcdefgh';
 const STORE_KEY='checkmate-arena-study-progress-v1';
-type Tab='paths'|'library'|'openings'|'coach';
+type Tab='paths'|'library'|'openings'|'coach'|'gambits';
 type Props={onBack:()=>void;initialTab?:Tab};
 
 function Board({game,onSquare,selected,targets}:{
@@ -125,8 +126,9 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
    <div className="study-progress-card"><strong>{doneCount}/{totalLessons}</strong><span>Tamamlanan ders</span><div className="study-progress"><i style={{width:(doneCount/Math.max(1,totalLessons)*100)+'%'}}/></div></div>
   </section>
   <nav className="study-tabs" aria-label="Akademi bölümleri">
-   {([{id:'paths',label:'Öğrenme yolu',icon:'◈'},{id:'library',label:'Ders kütüphanesi',icon:'▤'},{id:'openings',label:'25 önemli açılış',icon:'♞'},...(studySettings.coachEnabled?[{id:'coach' as Tab,label:'Eğitmen',icon:'✦'}]:[])] as {id:Tab;label:string;icon:string}[]).map(item=><button key={item.id} className={tab===item.id?'active':''} onClick={()=>switchTab(item.id)}><span>{item.icon}</span>{item.label}</button>)}
+   {([{id:'paths',label:'Öğrenme yolu',icon:'◈'},{id:'library',label:'Ders kütüphanesi',icon:'▤'},{id:'openings',label:'25 önemli açılış',icon:'♞'},{id:'gambits',label:'Gambitler & tuzaklar',icon:'♜'},...(studySettings.coachEnabled?[{id:'coach' as Tab,label:'Eğitmen',icon:'✦'}]:[])] as {id:Tab;label:string;icon:string}[]).map(item=><button key={item.id} className={tab===item.id?'active':''} onClick={()=>switchTab(item.id)}><span>{item.icon}</span>{item.label}</button>)}
   </nav>
+  {tab==='gambits'&&<section className="study-content"><AcademyLibrary/></section>}
   {tab==='paths'&&<section className="study-content">
    <div className="study-section-heading"><div><p className="eyebrow">DÖRT KADEMELİ MÜFREDAT</p><h2>Öğrenme yolun</h2><p>Her seviye bir öncekini geliştirir. İstediğin derse doğrudan geçebilirsin.</p></div><span className="study-count">{doneCount} ders tamamlandı</span></div>
    <div className="study-layout">
