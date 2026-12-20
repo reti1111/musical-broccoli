@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('all thirteen product pages are represented in navigation and route parsing', () => {
+test('all twenty-one product pages are represented in navigation and route parsing', () => {
   const tabs = read('src/PageTabs.tsx');
   const app = read('src/App.tsx');
-  const expected = ['home', 'play', 'online', 'variants', 'academy', 'openings', 'coach', 'analysis', 'records', 'awards', 'friends', 'accounts', 'settings'];
+  const expected = ['home', 'play', 'online', 'variants', 'academy', 'openings', 'coach', 'analysis', 'records', 'awards', 'friends', 'accounts', 'settings', 'profile', 'statistics', 'messages', 'support', 'explorer', 'leaderboard', 'tv', 'vision'];
   for (const page of expected) {
     assert.ok(tabs.includes("'" + page + "'"), 'Missing navigation page: ' + page);
     assert.ok(app.includes("'" + page + "'"), 'Missing route handling: ' + page);
@@ -247,4 +247,31 @@ test('online play remains optional and local play is not gated by account login'
   assert.ok(app.includes("if(activePage==='online')"));
   assert.ok(online.includes('Yerel oyunların ve bot maçların hesap gerektirmez'));
   assert.ok(app.includes("activePage==='play' &&"));
+});
+
+
+test('new player and discovery sections are routed and use real data sources', () => {
+  const features = read('src/VeyraFeatures.tsx');
+  const app = read('src/App.tsx');
+  const tabs = read('src/PageTabs.tsx');
+  for (const page of ['profile','statistics','messages','support','explorer','leaderboard','tv','vision']) {
+    assert.ok(features.includes("page==='" + page + "'"), 'Missing feature page: ' + page);
+    assert.ok(app.includes("'" + page + "'"), 'Missing app route: ' + page);
+    assert.ok(tabs.includes("id: '" + page + "'"), 'Missing navigation item: ' + page);
+  }
+  assert.ok(features.includes("from('messages')"));
+  assert.ok(features.includes("from('support_tickets')"));
+  assert.ok(features.includes('explorer.lichess.ovh/masters'));
+  assert.ok(features.includes("from('profiles')"));
+  assert.ok(features.includes('lichess.org/broadcast'));
+});
+
+test('profile messaging and support do not expose privileged keys or bypass authentication', () => {
+  const features = read('src/VeyraFeatures.tsx');
+  const client = read('src/supabase.ts');
+  assert.ok(features.includes('sender_id:session.user.id'));
+  assert.ok(features.includes('user_id:session.user.id'));
+  assert.ok(features.includes('social_snapshot'));
+  assert.ok(client.includes('sb_publishable_'));
+  assert.ok(!client.includes('service_role'));
 });
