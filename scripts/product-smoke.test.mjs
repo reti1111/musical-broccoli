@@ -771,6 +771,9 @@ test('Swiss tournament center uses server-validated registration, pairings, matc
   assert.ok(center.includes("İsviçre"));
   assert.ok(edge.includes('action === "tournament_create"'));
   assert.ok(edge.includes('action === "tournament_join"'));
+  assert.ok(edge.includes('veyra_join_tournament'));
+  assert.ok(edge.includes('activeConflict'));
+  assert.ok(edge.includes('game_result:'));
   assert.ok(edge.includes('action === "tournament_snapshot"'));
   assert.ok(edge.includes('action === "tournament_start_round"'));
   assert.ok(edge.includes('action === "tournament_my_match"'));
@@ -781,4 +784,15 @@ test('Swiss tournament center uses server-validated registration, pairings, matc
   assert.ok(migration.includes('create table if not exists public.tournament_matches'));
   assert.ok(migration.includes('enable row level security'));
   assert.ok(online.includes("get('game')"));
+});
+
+
+test('tournament registration capacity is serialized and callable only by the service role', () => {
+  const migration = read('supabase/migrations/20261220161000_atomic_tournament_registration.sql');
+  const edge = read('supabase/functions/veyra-game-api/index.ts');
+  assert.ok(migration.includes('for update'));
+  assert.ok(migration.includes('current_count >= t.max_players'));
+  assert.ok(migration.includes('revoke all on function public.veyra_join_tournament'));
+  assert.ok(migration.includes('to service_role'));
+  assert.ok(edge.includes('admin.rpc("veyra_join_tournament"'));
 });
