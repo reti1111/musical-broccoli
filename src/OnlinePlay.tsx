@@ -20,7 +20,7 @@ export default function OnlinePlay(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[username,setUsername]=useState('');
  const [authMode,setAuthMode]=useState<'signin'|'signup'>('signup'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [timeIndex,setTimeIndex]=useState(1),[queueState,setQueueState]=useState<'idle'|'waiting'|'matched'>('idle');
- const [verified,setVerified]=useState(false),[linkedAccounts,setLinkedAccounts]=useState<Array<{provider:string;username:string}>>([]),[customSettings,setCustomSettings]=useState(false),[ratingRange,setRatingRange]=useState(500),[customSeconds,setCustomSeconds]=useState(300),[customIncrement,setCustomIncrement]=useState(2);
+ const [customSettings,setCustomSettings]=useState(false),[ratingRange,setRatingRange]=useState(500),[customSeconds,setCustomSeconds]=useState(300),[customIncrement,setCustomIncrement]=useState(2);
  const [gameRow,setGameRow]=useState<GameRow|null>(null),[selected,setSelected]=useState<Square|null>(null),[targets,setTargets]=useState<Square[]>([]);
  const [now,setNow]=useState(Date.now()),[flipping,setFlipping]=useState(false);
 
@@ -29,12 +29,6 @@ export default function OnlinePlay(){
    if(profileError)throw profileError;
    if(!data)throw new Error('Oyuncu profili henüz oluşmadı. Biraz bekleyip yeniden giriş yap.');
    setProfile(data as Profile);
- },[]);
- const refreshLinkedStatus=useCallback(async()=>{
-   const {data,error:linkError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'get_linked_status'}});
-   if(linkError)throw linkError;
-   setVerified(!!data?.verified);
-   setLinkedAccounts(data?.accounts??[]);
  },[]);
  const refreshGame=useCallback(async(gameId:string)=>{
    const {data,error:gameError}=await supabase.from('games').select('*').eq('id',gameId).maybeSingle();
@@ -45,15 +39,15 @@ export default function OnlinePlay(){
    let alive=true;
    void supabase.auth.getSession().then(async({data})=>{
      if(!alive)return;setSession(data.session);
-     if(data.session){try{await refreshProfile(data.session.user.id);await refreshLinkedStatus();}catch(e){setError(messageOf(e));}}
+     if(data.session){try{await refreshProfile(data.session.user.id);}catch(e){setError(messageOf(e));}}
    });
    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{
      setSession(next);
-     if(!next){setProfile(null);setGameRow(null);setQueueState('idle');setVerified(false);setLinkedAccounts([]);}
-     else window.setTimeout(()=>{void Promise.all([refreshProfile(next.user.id),refreshLinkedStatus()]).catch(e=>setError(messageOf(e)));},0);
+     if(!next){setProfile(null);setGameRow(null);setQueueState('idle');}
+     else window.setTimeout(()=>{void refreshProfile(next.user.id).catch(e=>setError(messageOf(e)));},0);
    });
    return()=>{alive=false;subscription.unsubscribe();};
- },[refreshProfile,refreshLinkedStatus]);
+ },[refreshProfile]);
  useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),250);return()=>window.clearInterval(timer);},[]);
  useEffect(()=>{
    if(!session)return;
@@ -126,7 +120,7 @@ export default function OnlinePlay(){
    quickLaunchStarted.current=true;
    window.history.replaceState(window.history.state,'',window.location.pathname+'#/online');
    void joinQueue(false);
- },[quickLaunchRequested,session,profile,verified,queueState]);
+ },[quickLaunchRequested,session,profile,queueState]);
  async function leaveQueue(){
    if(!session)return;
    setBusy(true);
