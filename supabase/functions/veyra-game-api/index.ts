@@ -209,12 +209,13 @@ const authenticatedHandler = withSupabase(
       const action = body?.action;
 
       if (action === "anti_cheat_snapshot") {
-        const [sanction, reports, audits] = await Promise.all([
+        const [sanction, reports, audits, engineReviews] = await Promise.all([
           activeAntiCheatSanction(userId),
           admin.from("anti_cheat_reports").select("id,status,created_at").eq("reporter_id", userId).order("created_at", { ascending: false }).limit(10),
-          admin.from("anti_cheat_game_audits").select("game_id,audit_status,engine_analysis_status,move_count,move_log_matches,fast_move_count,median_think_time_ms,final_fen_matches,issues,audited_at").eq("audited_by", userId).order("audited_at", { ascending: false }).limit(10)
+          admin.from("anti_cheat_game_audits").select("game_id,audit_status,engine_analysis_status,move_count,move_log_matches,fast_move_count,median_think_time_ms,final_fen_matches,issues,audited_at").eq("audited_by", userId).order("audited_at", { ascending: false }).limit(10),
+          admin.from("anti_cheat_engine_reviews").select("game_id,analyzed_player_id,engine_depth,analyzed_move_count,eligible_move_count,top1_matches,top3_matches,forced_moves,match_rate_percent,top3_match_rate_percent,average_centipawn_loss,median_centipawn_loss,longest_top1_streak,status,trust_level,created_at").eq("analyzed_by", userId).order("created_at", { ascending: false }).limit(10)
         ]);
-        return json({ sanction, reports: reports.data ?? [], audits: audits.data ?? [] });
+        return json({ sanction, reports: reports.data ?? [], audits: audits.data ?? [], engine_reviews: engineReviews.data ?? [] });
       }
 
       if (action === "audit_completed_game") {
@@ -225,6 +226,101 @@ const authenticatedHandler = withSupabase(
           return json({ audit });
         } catch (error) {
           return json({ error: error instanceof Error ? error.message : "Maç güvenlik kontrolü tamamlanamadı." }, 409);
+        }
+      }
+
+      if (action === "engine_guard_submit") {
+        const gameId = String(body.game_id ?? "");
+        const engineDepth = Number(body.engine_depth ?? 8);
+        const submittedMoves = body.moves;
+        if (!/^[0-9a-f-]{36}$/i.test(gameId) || !Number.isInteger(engineDepth) || engineDepth < 6 || engineDepth > 12 || !Array.isArray(submittedMoves) || submittedMoves.length < 1 || submittedMoves.length > 240) {
+          return json({ error: "Motor analizi verisi geçersiz veya izin verilen sınırın dışında." }, 400);
+        }
+        try {
+          const audit = await auditCompletedGameRecord(gameId, userId);
+          if (audit.audit_status !== "verified_record" || audit.move_log_matches !== true) {
+            return json({ error: "Motor raporu için önce maç kaydının bütünlüğü doğrulanmalı." }, 409);
+          }
+          const { data: game, error: gameError } = await admin.from("games")
+            .select("id,white_player_id,black_player_id,status")
+            .eq("id", gameId).maybeSingle();
+          if (gameError || !game || game.status !== "completed") return json({ error: "Tamamlanmış maç bulunamadı." }, 404);
+          if (game.white_player_id !== userId && game.black_player_id !== userId) return json({ error: "Bu maçın oyuncusu değilsin." }, 403);
+          const { data: rows, error: moveError } = await admin.from("game_moves")
+            .select("ply,player_id,uci")
+            .eq("game_id", gameId).order("ply", { ascending: true });
+          if (moveError) throw moveError;
+          if (!rows || rows.length !== submittedMoves.length) return json({ error: "Analiz edilen hamle sayısı sunucu kaydıyla eşleşmiyor." }, 409);
+
+          const grouped = new Map<string, Array<Record<string, unknown>>>([
+            [game.white_player_id, []], [game.black_player_id, []]
+          ]);
+          for (let index = 0; index < rows.length; index++) {
+            const row = rows[index] as {ply:number;player_id:string;uci:string};
+            const submitted = submittedMoves[index] as Record<string, unknown>;
+            const ply = Number(submitted?.ply);
+            const bestUci = String(submitted?.bestUci ?? "");
+            const topCandidates = Array.isArray(submitted?.topCandidates) ? submitted.topCandidates.map(String).slice(0,3) : [];
+            const lossCp = Number(submitted?.lossCp);
+            const legalMoveCount = Number(submitted?.legalMoveCount);
+            if (ply !== row.ply || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(row.uci) ||
+                !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(bestUci) ||
+                !topCandidates.length || topCandidates.some(move => !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move)) ||
+                !Number.isFinite(lossCp) || lossCp < 0 || lossCp > 5000 ||
+                !Number.isInteger(legalMoveCount) || legalMoveCount < 1 || legalMoveCount > 218) {
+              return json({ error: "Analiz hamlelerinden biri doğrulanamadı." }, 400);
+            }
+            const top1Match = bestUci === row.uci;
+            const top3Match = topCandidates.includes(row.uci);
+            const forced = legalMoveCount <= 2;
+            grouped.get(row.player_id)?.push({
+              ply: row.ply, actual_uci: row.uci, best_uci: bestUci, top_candidates: topCandidates,
+              loss_cp: Math.round(lossCp), legal_move_count: legalMoveCount,
+              top1_match: top1Match, top3_match: top3Match, forced
+            });
+          }
+
+          const saved = [];
+          for (const [playerId, evidence] of grouped.entries()) {
+            if (!evidence.length) continue;
+            const eligible = evidence.filter(move => !move.forced);
+            const top1Matches = eligible.filter(move => move.top1_match).length;
+            const top3Matches = eligible.filter(move => move.top3_match).length;
+            const losses = eligible.map(move => Number(move.loss_cp)).sort((a,b)=>a-b);
+            const averageLoss = losses.length ? losses.reduce((sum,value)=>sum+value,0)/losses.length : 0;
+            const medianLoss = losses.length ? losses[Math.floor(losses.length/2)] : 0;
+            let streak = 0, longestStreak = 0;
+            for (const move of eligible) {
+              streak = move.top1_match ? streak + 1 : 0;
+              longestStreak = Math.max(longestStreak, streak);
+            }
+            const payload = {
+              game_id: gameId, analyzed_player_id: playerId, analyzed_by: userId,
+              engine_version: "Stockfish 19 Lite", engine_depth: engineDepth,
+              analysis_source: "client_stockfish_wasm", trust_level: "unverified_client",
+              status: "triage_only", analyzed_move_count: evidence.length, eligible_move_count: eligible.length,
+              top1_matches: top1Matches, top3_matches: top3Matches,
+              forced_moves: evidence.length - eligible.length,
+              match_rate_percent: eligible.length ? top1Matches * 100 / eligible.length : 0,
+              top3_match_rate_percent: eligible.length ? top3Matches * 100 / eligible.length : 0,
+              average_centipawn_loss: averageLoss, median_centipawn_loss: medianLoss,
+              longest_top1_streak: longestStreak, evidence
+            };
+            const { data, error } = await admin.from("anti_cheat_engine_reviews")
+              .upsert(payload, { onConflict: "game_id,analyzed_player_id" })
+              .select("game_id,analyzed_player_id,engine_depth,analyzed_move_count,eligible_move_count,top1_matches,top3_matches,forced_moves,match_rate_percent,top3_match_rate_percent,average_centipawn_loss,median_centipawn_loss,longest_top1_streak,status,trust_level,created_at")
+              .single();
+            if (error) throw error;
+            saved.push(data);
+          }
+          await admin.from("anti_cheat_game_audits").update({ engine_analysis_status: "completed" }).eq("game_id", gameId);
+          return json({
+            submitted: true, trust_level: "unverified_client", automatic_sanction: false,
+            note: "Bu analiz tarayıcıda çalışan Stockfish tarafından üretildi. Sunucu hamleleri doğruladı ancak motor skorlarını bağımsız olarak yeniden hesaplamadı; sonuçlar yalnızca ön inceleme sinyalidir.",
+            reviews: saved
+          });
+        } catch (error) {
+          return json({ error: error instanceof Error ? error.message : "Motor analizi kaydedilemedi." }, 409);
         }
       }
 
