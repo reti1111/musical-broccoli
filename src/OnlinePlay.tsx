@@ -98,7 +98,7 @@ export default function OnlinePlay(){
        if(username.trim().length<3)throw new Error('Kullanıcı adı en az 3 karakter olmalı.');
        const {data,error:signUpError}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{username:username.trim(),display_name:username.trim()}}});
        if(signUpError)throw signUpError;
-       if(!data.session)setNotice('Hesap oluşturma isteği gönderildi. E-posta doğrulaması gerekiyorsa gelen kutunu kontrol et; sonra giriş yap.');
+       if(!data.session)setNotice('Hesap isteği alındı. Supabase e-posta onayı açıksa gelen kutunu kontrol et; yalnızca parola ile anında giriş için proje yöneticisinin Confirm Email ayarını kapatması gerekir.');
        else setNotice('Veyra hesabın oluşturuldu. Çevrim içi oyuna hazırsın!');
      }else{
        const {error:signInError}=await supabase.auth.signInWithPassword({email:email.trim(),password});
@@ -174,7 +174,7 @@ export default function OnlinePlay(){
     <button className="online-primary" disabled={busy}>{busy?'İşleniyor…':authMode==='signup'?'Hesap oluştur':'Giriş yap'}</button>
    </form>
    <button className="online-text-button" onClick={()=>{setAuthMode(v=>v==='signup'?'signin':'signup');setError('');setNotice('');}}>{authMode==='signup'?'Zaten hesabın var mı? Giriş yap':'Hesabın yok mu? Kayıt ol'}</button>
-   <p className="online-footnote">Bu hesap VEYRA CHESS içindir; Chess.com veya Lichess hesabınla aynı değildir. Parolanı başka yerde kullandığın parolayla aynı seçme.</p>
+   <p className="online-footnote">Veyra hesabında e-posta adresin giriş kimliğindir; giriş parolanla yapılır. E-posta kodu istememesi için Supabase Confirm Email ayarı kapalı olmalıdır. Bu hesap Chess.com veya Lichess hesabından ayrıdır.</p>
   </section>:<section className="online-content">
    <div className="online-profile-bar"><div><small>VEYRA OYUNCUSU</small><b>{profile?.display_name??session.user.email}</b><span>@{profile?.username??'yükleniyor'} · Bullet {profile?.rating_bullet??1200} · Blitz {profile?.rating_blitz??1200} · Rapid {profile?.rating_rapid??1200}</span></div><button className="online-text-button" onClick={()=>void signOut()}>Çıkış yap</button></div>
    {!verified?<div className="online-match-card online-verified-gate">
