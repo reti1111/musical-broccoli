@@ -406,11 +406,11 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
   return <main className="app-shell accounts-shell">
     <header className="study-topbar">
       <button className="study-back" onClick={onBack}>← Ana sayfa</button>
-      <a className="brand" href="#/accounts" onClick={event => event.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> ACCOUNTS</span></span></a>
+      <a className="brand" href="#/accounts" onClick={event => event.preventDefault()}><span className="brand-mark">♞</span><span>VEYRA<span className="brand-accent"> ACCOUNTS</span></span></a>
       <span className="study-version">HESAP MERKEZİ</span>
     </header>
     <section className="study-hero accounts-hero">
-      <div><p className="eyebrow">DIŞ HESAP BAĞLANTILARI</p><h1>Hesaplarını <em>bağla.</em></h1><p>Lichess kimliğini resmî yetkilendirmeyle doğrula; Chess.com profilini herkese açık veriler üzerinden ekle.</p></div>
+      <div><p className="eyebrow">DIŞ HESAP BAĞLANTILARI</p><h1>Hesaplarını <em>bağla.</em></h1><p>Lichess'i resmî yetkilendirmeyle bağla; Chess.com hesabının sahipliğini kısa ve adım adım bir profil kontrolüyle doğrula.</p></div>
       <div className="account-shield" aria-hidden="true">♙</div>
     </section>
     <div className="account-security-note"><b>Güvenlik çizgimiz</b><span>Hiçbir zaman Lichess veya Chess.com parolanı istemeyiz. Lichess erişim belirteci yalnızca bu sekmenin oturumunda tutulur. Chess.com bağlantısı herkese açık PubAPI verileriyle sınırlıdır.</span></div>
@@ -436,12 +436,19 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
           <div className="account-ratings chess-ratings"><div><small>BLITZ</small><b>{chessRating(chessStats, 'chess_blitz')}</b></div><div><small>RAPID</small><b>{chessRating(chessStats, 'chess_rapid')}</b></div><div><small>BULLET</small><b>{chessRating(chessStats, 'chess_bullet')}</b></div><div><small>GÜNLÜK</small><b>{chessRating(chessStats, 'chess_daily')}</b></div></div>
           {!chessVerified && <div className="chess-verification">
             <b>Hesap sahibi olduğunu doğrula</b>
-            <p>Bu kodu Chess.com profilindeki herkese açık <strong>Name</strong> alanına geçici olarak yaz. Konum veya başka kişisel bilgilerini değiştirme.</p>
-            <code>{challenge || 'Yeni doğrulama kodu oluştur'}</code>
+            <p>Chess.com OAuth sunmadığı için sahipliği herkese açık profil alanından doğruluyoruz. Bu kodu yalnızca geçici olarak <strong>Ad ve Soyad</strong> alanına yazman yeterli; kullanıcı adını, konumunu veya başka bilgini değiştirme.</p>
+            <div className="chess-verify-steps">
+              <div><b>1</b><span>Bu kodu kopyala</span></div>
+              <code>{challenge || 'Yeni doğrulama kodu oluştur'}</code>
+              <div><b>2</b><span>Chess.com'da Ayarlar → Profil → Details bölümünü aç.</span></div>
+              <div><b>3</b><span>Ad ve Soyad alanına kodu yapıştırıp Kaydet'e bas.</span></div>
+              <div><b>4</b><span>Veyra'ya dönüp doğrulamayı tamamla. Onaydan sonra adını eski hâline çevirebilirsin.</span></div>
+            </div>
             <div className="account-actions"><button onClick={createChessChallenge}>Yeni kod</button><button onClick={() => { if (challenge && navigator.clipboard) void navigator.clipboard.writeText(challenge); }} disabled={!challenge}>Kodu kopyala</button></div>
+            <a href="https://support.chess.com/en/articles/8648433-how-do-i-fill-out-my-profile" target="_blank" rel="noreferrer">Chess.com profil düzenleme rehberi ↗</a>
             <a href={profileUrl(chessProfile.username)} target="_blank" rel="noreferrer">Chess.com profilini aç ↗</a>
-            <button className="account-verify-button" onClick={() => void verifyChessCom()} disabled={!challenge || busy !== ''}>{busy === 'verify' ? 'Kontrol ediliyor…' : 'Kodu doğrula'}</button>
-            <small>Not: PubAPI önbelleği nedeniyle değişiklik 12 saate kadar gecikebilir. Doğrulamadan sonra görünen adını eski hâline döndürebilirsin.</small>
+            <button className="account-verify-button" onClick={() => void verifyChessCom()} disabled={!challenge || busy !== ''}>{busy === 'verify' ? 'Kontrol ediliyor…' : 'Veyra'da sahipliği doğrula'}</button>
+            <small>Profil değişikliği Chess.com herkese açık API'sine hemen yansımayabilir. Bir süre sonra yeniden dene. Veyra hiçbir zaman Chess.com parolanı istemez.</small>
           </div>}
           {chessVerified && <div className="verified-note">✓ Chess.com sahipliği doğrulandı. {serverVerifiedProviders.includes('chesscom') ? 'Veyra çevrim içi özellikleri açık.' : 'Veyra çevrim içi özellikleri için sunucu doğrulaması da gerekli.'} {links.chesscom?.verifiedAt ? new Date(links.chesscom.verifiedAt).toLocaleString('tr-TR') : ''}. <button className="account-quiet" onClick={createChessChallenge}>Veyra için yeni doğrulama kodu oluştur</button>{challenge&&<div className="chess-verification"><code>{challenge}</code><div className="account-actions"><button onClick={() => { if (navigator.clipboard) void navigator.clipboard.writeText(challenge); }}>Kodu kopyala</button><button className="account-verify-button" onClick={() => void verifyChessCom()} disabled={busy !== ''}>Veyra'da doğrula</button></div><small>Kodu Chess.com profilindeki Name alanına geçici olarak yazıp sonra tekrar doğrula.</small></div>}</div>}
           <div className="account-actions"><a href={profileUrl(chessProfile.username)} target="_blank" rel="noreferrer">Profili aç ↗</a><button className="account-quiet" onClick={() => void loadChessProfile(chessProfile.username, false)} disabled={busy !== ''}>Profili yenile</button><button className="account-danger" onClick={disconnectChessCom}>Bağlantıyı kaldır</button></div>
