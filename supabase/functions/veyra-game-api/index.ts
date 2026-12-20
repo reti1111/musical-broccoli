@@ -212,7 +212,7 @@ const authenticatedHandler = withSupabase(
         const [sanction, reports, audits] = await Promise.all([
           activeAntiCheatSanction(userId),
           admin.from("anti_cheat_reports").select("id,status,created_at").eq("reporter_id", userId).order("created_at", { ascending: false }).limit(10),
-          admin.from("anti_cheat_game_audits").select("game_id,audit_status,engine_analysis_status,move_count,final_fen_matches,issues,audited_at").eq("audited_by", userId).order("audited_at", { ascending: false }).limit(10)
+          admin.from("anti_cheat_game_audits").select("game_id,audit_status,engine_analysis_status,move_count,move_log_matches,fast_move_count,median_think_time_ms,final_fen_matches,issues,audited_at").eq("audited_by", userId).order("audited_at", { ascending: false }).limit(10)
         ]);
         return json({ sanction, reports: reports.data ?? [], audits: audits.data ?? [] });
       }
