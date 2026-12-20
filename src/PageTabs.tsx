@@ -1,10 +1,11 @@
-export type AppPage = 'home' | 'play' | 'online' | 'variants' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'accounts' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision';
+export type AppPage = 'home' | 'play' | 'online' | 'variants' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'accounts' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision' | 'training';
 
 const PAGE_ITEMS: { id: AppPage; label: string; icon: string }[] = [
   { id: 'home', label: 'Ana sayfa', icon: '⌂' },
   { id: 'play', label: 'Oyna', icon: '♟' },
   { id: 'online', label: 'Çevrim içi', icon: '↔' },
   { id: 'variants', label: 'Varyantlar', icon: '♜' },
+  { id: 'training', label: 'Eğitim al', icon: '✦' },
   { id: 'academy', label: 'Akademi', icon: '▤' },
   { id: 'openings', label: 'Açılışlar', icon: '♘' },
   { id: 'coach', label: 'Çalışma rehberi', icon: '✦' },
