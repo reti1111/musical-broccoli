@@ -906,6 +906,7 @@ test('Tournament check-in is time-boxed, server-validated and preserves no-show 
   assert.ok(migration.includes('veyra_open_tournament_checkin'));
   assert.ok(migration.includes('veyra_checkin_tournament'));
   assert.ok(migration.includes('veyra_finalize_tournament_checkin'));
+  assert.ok(migration.includes('veyra_finalize_and_start_tournament_round'));
   assert.ok(migration.includes('withdrawn_at'));
   assert.ok(migration.includes('and withdrawn_at is null'));
   assert.ok(center.includes('tournament_open_checkin'));
