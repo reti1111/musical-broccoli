@@ -6,7 +6,7 @@ const FILES='abcdefgh';
 const PIECES:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
 type Puzzle=StoredMistake&{gameKey:string};
 function uciKey(move:{from:string;to:string;promotion?:string}){return move.from+move.to+(move.promotion??'');}
-function isPlayable(item:Puzzle){
+function isPlayable(item:StoredMistake&{gameKey:string}){
  try{
   const game=new Chess(item.fen);
   const move=game.moves({verbose:true}).find(candidate=>uciKey(candidate)===item.bestUci);
