@@ -51,10 +51,21 @@ export default function OnlinePlay(){
  useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),250);return()=>window.clearInterval(timer);},[]);
  useEffect(()=>{
    if(!session)return;
-   const pendingGame=sessionStorage.getItem('veyra-open-game-id');
-   if(!pendingGame)return;
-   void refreshGame(pendingGame).then(()=>{setQueueState('matched');sessionStorage.removeItem('veyra-open-game-id');}).catch(e=>setError(messageOf(e)));
- },[session,refreshGame]);
+   let active=true;
+   const restoreActiveGame=async()=>{
+     const {data,error:lookupError}=await supabase.from('games').select('*')
+       .or('white_player_id.eq.'+session.user.id+',black_player_id.eq.'+session.user.id)
+       .eq('status','in_progress').order('started_at',{ascending:false}).limit(1).maybeSingle();
+     if(lookupError)throw lookupError;
+     if(active&&data){
+       setGameRow(data as GameRow);
+       setQueueState('matched');
+       setNotice('Aktif maçın geri yüklendi. Kaldığın yerden devam edebilirsin.');
+     }
+   };
+   void restoreActiveGame().catch(e=>{if(active)setError(messageOf(e));});
+   return()=>{active=false;};
+ },[session?.user.id]);
 
 
  const chess=useMemo(()=>{try{return new Chess(gameRow?.current_fen);}catch{return new Chess();}},[gameRow?.current_fen]);
@@ -185,7 +196,7 @@ export default function OnlinePlay(){
       {queueState!=='waiting'&&<button className="online-secondary" onClick={()=>void joinQueue(true)} disabled={busy||!profile}>{busy?'Bağlanıyor…':'Özel ayarlarla dereceli eşleştir'}</button>}
     </div>}
    </div>:<div className="online-game-card">
-    <div className="online-game-top"><div><p className="online-kicker">CANLI MAÇ</p><h2>{statusLabel}</h2><small>{TIMES.find(t=>t.seconds===gameRow.time_control_seconds)?.label??gameRow.time_control_seconds+' sn'} · {gameRow.rated?'Dereceli':'Derecesiz'}</small></div><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');}}>Maç panelini kapat</button></div>
+    <div className="online-game-top"><div><p className="online-kicker">CANLI MAÇ</p><h2>{statusLabel}</h2><small>{TIMES.find(t=>t.seconds===gameRow.time_control_seconds)?.label??gameRow.time_control_seconds+' sn'} · {gameRow.rated?'Dereceli':'Derecesiz'}</small></div><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');}}>Maçı gizle</button></div>
     <div className="online-board-layout"><div className="online-board-column">
       <div className="online-player"><span>Rakip · {opponentColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===opponentColor?'clock-active':''}>{formatClock(topClock)}</b></div>
       <div className="online-board">{orderedSquares.map(square=>{const piece=chess.get(square);const isLight=(files.indexOf(square[0])+Number(square[1]))%2===1;return <button key={square} className={'online-square '+(isLight?'light':'dark')+(selected===square?' selected':'')+(targets.includes(square)?' target':'')} onClick={()=>clickSquare(square)} aria-label={square}>{piece&&<span className={piece.color==='w'?'white-piece':'black-piece'}>{PIECES[piece.color+piece.type]}</span>}</button>;})}</div>
