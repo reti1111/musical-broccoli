@@ -10,6 +10,8 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
  const [resultFilter,setResultFilter]=useState<'all'|'win'|'loss'|'draw'>('all');
  const [modeFilter,setModeFilter]=useState<'all'|'computer'|'local'|'external'>('all');
  const [colorFilter,setColorFilter]=useState<'all'|'w'|'b'>('all');
+ const [page,setPage]=useState(0);
+ const pageSize=30;
  const whiteGames=archive.filter(item=>item.color==='w'),blackGames=archive.filter(item=>item.color==='b');
  const colorSummary=(items:ArchiveEntry[])=>({games:items.length,wins:items.filter(x=>x.outcome==='win').length,draws:items.filter(x=>x.outcome==='draw').length,losses:items.filter(x=>x.outcome==='loss').length});
  const whiteSummary=colorSummary(whiteGames),blackSummary=colorSummary(blackGames);
@@ -20,7 +22,8 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
  const winRate=wins+losses?Math.round(wins/(wins+losses)*100):0;
  const totalMoves=archive.reduce((sum,item)=>sum+item.moves,0);
  const openingStats=new Map<string,{opening:OpeningRecord;games:number;wins:number;draws:number;losses:number}>();
- archive.forEach(item=>{
+ const openingSample=archive.slice(0,120);
+ openingSample.forEach(item=>{
   try{
    const parsed=new Chess();parsed.loadPgn(item.pgn);const san=parsed.history();
    let match:{opening:OpeningRecord;plies:number}|null=null;
@@ -43,6 +46,9 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
    &&(modeFilter==='all'||item.mode===modeFilter)
    &&(colorFilter==='all'||item.color===colorFilter);
  });
+ const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));
+ const currentPage=Math.min(page,pageCount-1);
+ const visibleFiltered=filtered.slice(currentPage*pageSize,(currentPage+1)*pageSize);
  const download=(content:string,name:string)=>{
   const url=URL.createObjectURL(new Blob([content],{type:'application/x-chess-pgn;charset=utf-8'}));
   const anchor=document.createElement('a');anchor.href=url;anchor.download=name;document.body.appendChild(anchor);anchor.click();anchor.remove();
@@ -67,26 +73,27 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
   </section>
   {topOpenings.length>0&&<section className="records-opening-section">
    <div className="records-list-heading"><div><p className="eyebrow">KENDİ MAÇLARINDAN</p><h2>Açılış performansın</h2></div><span>{topOpenings.reduce((sum,item)=>sum+item.games,0)} eşleşen oyun</span></div>
-   <p>Bu özet yalnızca bu cihazdaki arşivini, kayıtlı hamlelerle eşleştirir. Büyük usta verisi veya genel açılış kazanma oranı değildir.</p>
+   <p>Bu özet cihazındaki en yeni 120 PGN kaydını hamle dizileriyle eşleştirir. Büyük usta verisi veya genel açılış kazanma oranı değildir.</p>
    <div className="records-opening-grid">{topOpenings.map(item=><article key={item.opening.id}><small>{item.opening.eco}</small><b>{item.opening.name}</b><strong>{item.games} oyun</strong><span>{item.wins}G · {item.draws}B · {item.losses}M</span></article>)}</div>
   </section>}
   <section className="records-list-section">
-   <div className="records-list-heading"><div><p className="eyebrow">SON MAÇLARIN</p><h2>Oyun arşivi</h2></div><div className="records-heading-actions"><span>{archive.length} / 20 kayıt</span><button onClick={exportAll} disabled={!archive.length}>Tümünü PGN indir</button></div></div>
+   <div className="records-list-heading"><div><p className="eyebrow">SON MAÇLARIN</p><h2>Oyun arşivi</h2></div><div className="records-heading-actions"><span>{archive.length} kayıt</span><button onClick={exportAll} disabled={!archive.length}>Tümünü PGN indir</button></div></div>
    <div className="records-filters">
-    <input aria-label="Arşivde ara" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Rakip, tarih veya hamlelerde ara…"/>
-    <select aria-label="Sonuca göre filtrele" value={resultFilter} onChange={event=>setResultFilter(event.target.value as typeof resultFilter)}><option value="all">Tüm sonuçlar</option><option value="win">Galibiyet</option><option value="loss">Mağlubiyet</option><option value="draw">Beraberlik</option></select>
-    <select aria-label="Oyun türüne göre filtrele" value={modeFilter} onChange={event=>setModeFilter(event.target.value as typeof modeFilter)}><option value="all">Tüm oyun türleri</option><option value="computer">Bilgisayara karşı</option><option value="local">Yerel oyun</option><option value="external">Dış platform</option></select>
-    <select aria-label="Taş rengine göre filtrele" value={colorFilter} onChange={event=>setColorFilter(event.target.value as typeof colorFilter)}><option value="all">Beyaz ve siyah</option><option value="w">Beyaz taşlarla</option><option value="b">Siyah taşlarla</option></select>
-    {(query||resultFilter!=='all'||modeFilter!=='all'||colorFilter!=='all')&&<button className="records-clear-filters" onClick={()=>{setQuery('');setResultFilter('all');setModeFilter('all');setColorFilter('all');}}>Filtreleri temizle</button>}
+    <input aria-label="Arşivde ara" value={query} onChange={event=>{setPage(0);setQuery(event.target.value);}} placeholder="Rakip, tarih veya hamlelerde ara…"/>
+    <select aria-label="Sonuca göre filtrele" value={resultFilter} onChange={event=>{setPage(0);setResultFilter(event.target.value as typeof resultFilter);}}><option value="all">Tüm sonuçlar</option><option value="win">Galibiyet</option><option value="loss">Mağlubiyet</option><option value="draw">Beraberlik</option></select>
+    <select aria-label="Oyun türüne göre filtrele" value={modeFilter} onChange={event=>{setPage(0);setModeFilter(event.target.value as typeof modeFilter);}}><option value="all">Tüm oyun türleri</option><option value="computer">Bilgisayara karşı</option><option value="local">Yerel oyun</option><option value="external">Dış platform</option></select>
+    <select aria-label="Taş rengine göre filtrele" value={colorFilter} onChange={event=>{setPage(0);setColorFilter(event.target.value as typeof colorFilter);}}><option value="all">Beyaz ve siyah</option><option value="w">Beyaz taşlarla</option><option value="b">Siyah taşlarla</option></select>
+    {(query||resultFilter!=='all'||modeFilter!=='all'||colorFilter!=='all')&&<button className="records-clear-filters" onClick={()=>{setPage(0);setQuery('');setResultFilter('all');setModeFilter('all');setColorFilter('all');}}>Filtreleri temizle</button>}
    </div>
-   {filtered.length?<div className="records-list">{filtered.map(item=><article className="records-item" key={item.id}>
+   {filtered.length?<div className="records-list">{visibleFiltered.map(item=><article className="records-item" key={item.id}>
      <div className={'records-result '+(item.outcome||'local')}>{item.outcome==='win'?'KAZANÇ':item.outcome==='loss'?'KAYIP':item.outcome==='draw'?'BERABERE':'OYUN'}</div>
      <div className="records-item-main"><b>{item.result}</b><small>{item.date} · {Math.ceil(item.moves/2)} hamle · {item.mode==='computer'?'Bilgisayara karşı':item.mode==='external'?(item.provider==='lichess'?'Lichess':'Chess.com')+' · Dış platform':'Yerel oyun'}</small></div>
      <button onClick={()=>onOpenGame(item.pgn,item.flagged)}>Oyunu incele →</button>
      <button className="records-export-one" aria-label="Bu oyunu PGN indir" title="PGN indir" onClick={()=>exportOne(item)}>↓ PGN</button>
    </article>)}</div>:<div className="records-empty"><span>♙</span><b>{archive.length?'Filtrelerle eşleşen oyun bulunamadı.':'Henüz kayıtlı maçın yok.'}</b><p>{archive.length?'Arama kelimesini veya filtreleri değiştir.':'Bir oyun tamamladığında buraya eklenir. Arşiv bu cihazda tutulur.'}</p></div>}
+   {filtered.length>pageSize&&<div className="records-pagination"><button disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>← Önceki</button><span>{currentPage+1} / {pageCount} sayfa · {filtered.length} maç</span><button disabled={currentPage>=pageCount-1} onClick={()=>setPage(currentPage+1)}>Sonraki →</button></div>}
   </section>
-  <div className="records-footnote">Bu istatistikler yalnızca bu tarayıcıdaki en son 20 tamamlanmış oyuna dayanır. Arşiv bu cihazda tutulur. Lichess ve Chess.com oyunlarını Hesaplar sayfasından içe aktarabilirsin; bulut eşitleme henüz etkin değildir.</div>
+  <div className="records-footnote">Toplam istatistikler bu cihazdaki kayıtlı maçlara dayanır; açılış karşılaştırması performans için en yeni 120 PGN ile sınırlıdır. Arşiv bu cihazda tutulur. Lichess ve Chess.com oyunlarını Hesaplar sayfasından içe aktarabilirsin; bulut eşitleme henüz etkin değildir.</div>
   <footer className="study-footer"><span>ARENA · OYUN ARŞİVİ</span><span>Her maç yeni bir ders.</span></footer>
  </main>;
 }
