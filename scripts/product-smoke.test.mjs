@@ -936,3 +936,16 @@ test('Fair Play anti-cheat records server evidence, rate-limits move floods and 
   assert.ok(online.includes('Rakibi Fair Play’e bildir'));
   assert.ok(settings.includes('otomatik kalıcı ban uygulanmaz'));
 });
+
+test('Tournament standings use Sonneborn-Berger, progressive score and color balance tie-breakers', () => {
+  const migration = read('supabase/migrations/20261220221000_tournament_advanced_tiebreakers.sql');
+  const edge = read('supabase/functions/veyra-game-api/index.ts');
+  const center = read('src/TournamentCenter.tsx');
+  assert.ok(migration.includes('sonneborn_berger'));
+  assert.ok(migration.includes('progressive_score'));
+  assert.ok(migration.includes('color_balance'));
+  assert.ok(edge.includes('sonnebornBerger'));
+  assert.ok(edge.includes('progressiveScore'));
+  assert.ok(center.includes('<th>S-B</th>'));
+  assert.ok(center.includes('<th>Renk</th>'));
+});
