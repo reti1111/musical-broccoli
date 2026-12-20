@@ -25,6 +25,7 @@ export default function OnlinePlay(){
  const [customSettings,setCustomSettings]=useState(false),[ratingRange,setRatingRange]=useState(500),[customSeconds,setCustomSeconds]=useState(300),[customIncrement,setCustomIncrement]=useState(2);
  const [gameRow,setGameRow]=useState<GameRow|null>(null),[selected,setSelected]=useState<Square|null>(null),[targets,setTargets]=useState<Square[]>([]);
  const [now,setNow]=useState(Date.now()),[flipping,setFlipping]=useState(false);
+ const [reporting,setReporting]=useState(false);
  const [reviewMode,setReviewMode]=useState<'quick'|'full'|null>(null);
  const timeoutClaimed=useRef<string|null>(null);
  const previousFenRef=useRef<{id:string;fen:string}|null>(null);
@@ -193,6 +194,22 @@ export default function OnlinePlay(){
    }catch(e){setError(messageOf(e));await refreshGame(gameRow.id).catch(()=>undefined);}
    finally{setBusy(false);}
  }
+ async function reportOpponent(){
+   if(!gameRow||!session||reporting)return;
+   const choice=window.prompt('Fair Play bildirimi nedeni:\n1 — Motor yardımı şüphesi\n2 — Maç dışı yardım\n3 — Hesap paylaşımı\n4 — Diğer şüpheli davranış','1');
+   if(!choice)return;
+   const reasons:Record<string,string>={'1':'engine_assistance','2':'outside_assistance','3':'account_sharing','4':'suspicious_behavior'};
+   const reason=reasons[choice.trim()];
+   if(!reason){setError('Geçerli bir bildirim nedeni seçilmedi.');return;}
+   const details=window.prompt('İsteğe bağlı kısa açıklama (en fazla 500 karakter):','')??'';
+   setReporting(true);setError('');
+   try{
+     const {error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'report_player',game_id:gameRow.id,reason,details}});
+     if(invokeError)throw invokeError;
+     setNotice('Fair Play bildirimin alındı. Tek başına bildirim otomatik ceza oluşturmaz; kayıt inceleme için saklandı.');
+   }catch(e){setError(messageOf(e));}
+   finally{setReporting(false);}
+ }
  async function offerDraw(){
    if(!gameRow)return;
    setBusy(true);setError('');
@@ -290,7 +307,7 @@ export default function OnlinePlay(){
       <div className="online-player"><span>Rakip · {opponentColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===opponentColor?'clock-active':''}>{formatClock(topClock)}</b></div>
       <div className="online-board">{orderedSquares.map(square=>{const piece=chess.get(square);const isLight=(files.indexOf(square[0])+Number(square[1]))%2===1;return <button key={square} className={'online-square '+(isLight?'light':'dark')+(selected===square?' selected':'')+(targets.includes(square)?' target':'')} onClick={()=>clickSquare(square)} aria-label={square}>{piece&&<span className={piece.color==='w'?'white-piece':'black-piece'}>{PIECES[piece.color+piece.type]}</span>}</button>;})}</div>
       <div className="online-player"><span>{profile?.display_name??'Sen'} · {myColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===myColor?'clock-active':''}>{formatClock(bottomClock)}</b></div>
-    </div><aside className="online-game-info"><div><small>OYUN DURUMU</small><b>{statusLabel}</b></div><div><small>HAMLE SAYISI</small><b>{chess.history().length}</b></div><div><small>SON HAMLE</small><b>{chess.history().slice(-1)[0]??'—'}</b></div>{gameRow.draw_offer_by===session?.user.id?<div className="online-draw-pending">Beraberlik teklifin rakibin yanıtını bekliyor.</div>:gameRow.draw_offer_by?<div className="online-draw-response"><b>Rakibin beraberlik teklif etti.</b><button className="online-primary" onClick={()=>void respondDraw(true)} disabled={busy}>Kabul et</button><button className="online-secondary" onClick={()=>void respondDraw(false)} disabled={busy}>Reddet</button></div>:<button className="online-secondary" onClick={()=>void offerDraw()} disabled={busy}>Beraberlik teklif et</button>}<button className="online-secondary" onClick={()=>void resignGame()} disabled={busy}>Maçı terk et</button><button className="online-secondary" onClick={()=>setFlipping(v=>!v)}>Tahtayı çevir</button></aside></div>
+    </div><aside className="online-game-info"><div><small>OYUN DURUMU</small><b>{statusLabel}</b></div><div><small>HAMLE SAYISI</small><b>{chess.history().length}</b></div><div><small>SON HAMLE</small><b>{chess.history().slice(-1)[0]??'—'}</b></div>{gameRow.draw_offer_by===session?.user.id?<div className="online-draw-pending">Beraberlik teklifin rakibin yanıtını bekliyor.</div>:gameRow.draw_offer_by?<div className="online-draw-response"><b>Rakibin beraberlik teklif etti.</b><button className="online-primary" onClick={()=>void respondDraw(true)} disabled={busy}>Kabul et</button><button className="online-secondary" onClick={()=>void respondDraw(false)} disabled={busy}>Reddet</button></div>:<button className="online-secondary" onClick={()=>void offerDraw()} disabled={busy}>Beraberlik teklif et</button>}<button className="online-secondary" onClick={()=>void resignGame()} disabled={busy}>Maçı terk et</button><button className="online-secondary" onClick={()=>void reportOpponent()} disabled={busy||reporting}>{reporting?'Gönderiliyor…':'⚑ Rakibi Fair Play’e bildir'}</button><button className="online-secondary" onClick={()=>setFlipping(v=>!v)}>Tahtayı çevir</button></aside></div>
     <LiveGameSocial gameId={gameRow.id}/>
     <p className="online-footnote">Hamleler sunucuda chess.js ile doğrulanır. Tarayıcı bağlantısı kesilirse aynı hesaptan tekrar açıp aktif maçı yeniden yükleyebilirsin.</p>
    </div>:reviewMode&&reviewPgn?<GameReview archive={[]} initialPgn={reviewPgn} autoStartDepth={reviewMode==='quick'?8:12} onBack={()=>setReviewMode(null)}/>:<div className="online-match-card online-result-card">
