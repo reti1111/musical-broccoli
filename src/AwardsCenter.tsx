@@ -20,7 +20,38 @@ const AWARDS:Award[]=[
  {id:'long-game',title:'Maratoncu',description:'En az 40 hamlelik bir oyun tamamla.',category:'Ustalık',goal:1,test:g=>g.some(x=>x.moves>=40)?1:0},
  {id:'external-archive',title:'Gezgin Arşivci',description:'Bağlı platformlarından bir oyunu arşive aktar.',category:'Koleksiyon',goal:1,test:g=>g.filter(x=>x.mode==='external').length},
  {id:'ten-external',title:'Çift Platform',description:'10 dış platform oyununu arşivle.',category:'Koleksiyon',goal:10,test:g=>g.filter(x=>x.mode==='external').length},
-];
+ 
+ {id:'two-hundred-games',title:'İki Yüzlük Seri',description:'Arşivinde 200 oyun biriktir.',category:'Oyunlar',goal:200,test:g=>g.length},
+ {id:'five-hundred-games',title:'Satranç Günlüğü',description:'Arşivinde 500 oyun biriktir.',category:'Oyunlar',goal:500,test:g=>g.length},
+ {id:'thousand-games',title:'Bin Oyunluk Yol',description:'Arşivinde 1.000 oyun biriktir.',category:'Oyunlar',goal:1000,test:g=>g.length},
+ {id:'ten-local-games',title:'Ev Sahası',description:'10 yerel oyun tamamla.',category:'Oyunlar',goal:10,test:g=>countGames(g,x=>x.mode==='local')},
+ {id:'fifty-local-games',title:'Tahta Başında',description:'50 yerel oyun tamamla.',category:'Oyunlar',goal:50,test:g=>countGames(g,x=>x.mode==='local')},
+ {id:'fifty-bot-games',title:'Botlarla Antrenman',description:'50 bot maçı tamamla.',category:'Oyunlar',goal:50,test:g=>countGames(g,x=>x.mode==='computer')},
+ {id:'hundred-bot-games',title:'Motor Rakibi',description:'100 bot maçı tamamla.',category:'Oyunlar',goal:100,test:g=>countGames(g,x=>x.mode==='computer')},
+ {id:'hundred-wins',title:'Yüz Zafer',description:'100 galibiyet kazan.',category:'Zaferler',goal:100,test:g=>countGames(g,x=>x.outcome==='win')},
+ {id:'two-hundred-fifty-wins',title:'Zafer Ustası',description:'250 galibiyet kazan.',category:'Zaferler',goal:250,test:g=>countGames(g,x=>x.outcome==='win')},
+ {id:'three-win-streak',title:'Üçte Üç',description:'Arka arkaya üç galibiyet kazan.',category:'Zaferler',goal:3,test:g=>maxWinStreak(g)},
+ {id:'five-win-streak',title:'Beşli Seri',description:'Arka arkaya beş galibiyet kazan.',category:'Zaferler',goal:5,test:g=>maxWinStreak(g)},
+ {id:'ten-win-streak',title:'Durdurulamaz',description:'Arka arkaya on galibiyet kazan.',category:'Zaferler',goal:10,test:g=>maxWinStreak(g)},
+ {id:'ten-bot-wins',title:'Bot Avcısı',description:'Botlara karşı 10 galibiyet kazan.',category:'Zaferler',goal:10,test:g=>countGames(g,x=>x.mode==='computer'&&x.outcome==='win')},
+ {id:'twenty-five-bot-wins',title:'Bot Ustası',description:'Botlara karşı 25 galibiyet kazan.',category:'Zaferler',goal:25,test:g=>countGames(g,x=>x.mode==='computer'&&x.outcome==='win')},
+ {id:'twenty-five-draws',title:'Denge Mimarı',description:'25 beraberlik tamamla.',category:'Ustalık',goal:25,test:g=>countGames(g,x=>x.outcome==='draw')},
+ {id:'fifty-draws',title:'Beraberlik Koleksiyonu',description:'50 beraberlik tamamla.',category:'Ustalık',goal:50,test:g=>countGames(g,x=>x.outcome==='draw')},
+ {id:'ten-mates',title:'Mat Koleksiyoncusu',description:'10 mat içeren oyun arşivle.',category:'Ustalık',goal:10,test:g=>countGames(g,x=>/#/.test(x.pgn))},
+ {id:'twenty-five-mates',title:'Matın Ustası',description:'25 mat içeren oyun arşivle.',category:'Ustalık',goal:25,test:g=>countGames(g,x=>/#/.test(x.pgn))},
+ {id:'ten-long-games',title:'Dayanıklılık',description:'40 tam hamle veya daha uzun 10 oyun tamamla.',category:'Ustalık',goal:10,test:g=>countGames(g,x=>x.moves>=80)},
+ {id:'five-very-long-games',title:'Uzun Oyun Sanatı',description:'60 tam hamle veya daha uzun beş oyun tamamla.',category:'Ustalık',goal:5,test:g=>countGames(g,x=>x.moves>=120)},
+ {id:'castling-first',title:'Şah Güvenliği',description:'Rok yaptığın bir oyunu arşivle.',category:'Ustalık',goal:1,test:g=>countGames(g,x=>/O-O/.test(x.pgn))},
+ {id:'castling-ten',title:'Güvenli Kale',description:'Rok içeren 10 oyun arşivle.',category:'Ustalık',goal:10,test:g=>countGames(g,x=>/O-O/.test(x.pgn))},
+ {id:'promotion-first',title:'Terfi Zamanı',description:'Piyon terfisi içeren bir oyunu arşivle.',category:'Ustalık',goal:1,test:g=>countGames(g,x=>/=[QRBN]/.test(x.pgn))},
+ {id:'promotion-five',title:'Piyonun Yolculuğu',description:'Piyon terfisi içeren beş oyun arşivle.',category:'Ustalık',goal:5,test:g=>countGames(g,x=>/=[QRBN]/.test(x.pgn))},
+ {id:'check-ten',title:'Sürekli Tehdit',description:'Şah çekme işareti içeren 10 oyun arşivle.',category:'Ustalık',goal:10,test:g=>countGames(g,x=>/\+/.test(x.pgn))},
+ {id:'fifty-external',title:'Arşiv Köprüsü',description:'50 dış platform oyununu arşivle.',category:'Koleksiyon',goal:50,test:g=>countGames(g,x=>x.mode==='external')},
+ {id:'hundred-external',title:'Satranç Koleksiyoncusu',description:'100 dış platform oyununu arşivle.',category:'Koleksiyon',goal:100,test:g=>countGames(g,x=>x.mode==='external')}
+]; 
+const maxWinStreak=(games:GameRecord[])=>{let streak=0,max=0;for(const game of [...games].reverse()){if(game.outcome==='win'){streak++;max=Math.max(max,streak);}else streak=0;}return max;};
+const countGames=(games:GameRecord[],predicate:(game:GameRecord)=>boolean)=>games.filter(predicate).length;
+
 const CATEGORIES=['Tümü','Oyunlar','Zaferler','Ustalık','Koleksiyon'] as const;
 export default function AwardsCenter({games,onBack}:{games:GameRecord[];onBack:()=>void}){
  const [category,setCategory]=useState<typeof CATEGORIES[number]>('Tümü');
