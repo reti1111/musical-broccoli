@@ -1170,15 +1170,11 @@ const authenticatedHandler = withSupabase(
       if (action === "tournament_start_round") {
         const tournamentId = String(body.tournament_id ?? "");
         if (!/^[0-9a-f-]{36}$/i.test(tournamentId)) return json({ error: "Geçersiz turnuva kimliği." }, 400);
-        const { data: finalized, error: finalizeError } = await admin.rpc("veyra_finalize_tournament_checkin", {
+        const { data, error } = await admin.rpc("veyra_finalize_and_start_tournament_round", {
           p_tournament_id: tournamentId, p_host_id: userId
         });
-        if (finalizeError) return json({ error: finalizeError.message || "Check-in doğrulanamadı." }, 409);
-        const { data, error } = await admin.rpc("veyra_start_tournament_round", {
-          p_tournament_id: tournamentId, p_host_id: userId
-        });
-        if (error) return json({ error: error.message || "Tur eşleşmeleri güvenli şekilde oluşturulamadı." }, 409);
-        return json({ ...(data ?? { started: true }), checkin: finalized });
+        if (error) return json({ error: error.message || "Check-in ve tur eşleşmeleri güvenli şekilde tamamlanamadı." }, 409);
+        return json(data ?? { started: true });
       }
 
       if (action === "tournament_adjudicate_match") {
