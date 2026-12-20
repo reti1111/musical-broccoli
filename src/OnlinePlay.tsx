@@ -58,9 +58,12 @@ export default function OnlinePlay(){
    if(!session)return;
    let active=true;
    const restoreActiveGame=async()=>{
-     const {data,error:lookupError}=await supabase.from('games').select('*')
+     const requestedGameId=new URLSearchParams(window.location.hash.split('?')[1]??'').get('game');
+     let lookup=supabase.from('games').select('*')
        .or('white_player_id.eq.'+session.user.id+',black_player_id.eq.'+session.user.id)
-       .eq('status','in_progress').order('started_at',{ascending:false}).limit(1).maybeSingle();
+       .eq('status','in_progress');
+     if(requestedGameId)lookup=lookup.eq('id',requestedGameId);
+     const {data,error:lookupError}=await lookup.order('started_at',{ascending:false}).limit(1).maybeSingle();
      if(lookupError)throw lookupError;
      if(active&&data){
        setGameRow(data as GameRow);
