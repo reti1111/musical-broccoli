@@ -406,7 +406,7 @@ test('online quick-match completion offers quick analysis and full Game Review w
   const review = read('src/GameReview.tsx');
   assert.ok(online.includes("setReviewMode('quick')"));
   assert.ok(online.includes("setReviewMode('full')"));
-  assert.ok(online.includes('autoStartDepth={reviewMode===\'quick\'?8:12}'));
+  assert.ok(online.includes('autoStartDepth={reviewMode===\'quick\'||reviewMode===\'guard\'?8:12}'));
   assert.ok(online.includes('gameRow.pgn.replace(/\\*\\s*$/'));
   assert.ok(online.includes('MAÇ TAMAMLANDI · MAÇ SONU RAPORU'));
   assert.ok(review.includes('initialPgn?:string;autoStartDepth?:number'));
