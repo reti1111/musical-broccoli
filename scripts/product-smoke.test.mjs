@@ -541,3 +541,31 @@ test('Veyra Academy places the gambit and trap library inside the dedicated Acad
   assert.ok(study.includes("tab==='gambits'"));
   assert.ok(study.includes('<AcademyLibrary/>'));
 });
+
+
+test('interactive gambit academy offers legal chess.js replay, free board moves and persistent lesson completion', async () => {
+  const trainer = read('src/GambitBoardTrainer.tsx');
+  const library = read('src/AcademyLibrary.tsx');
+  const css = read('src/training.css');
+  const { Chess } = await import('chess.js');
+  const courses = [
+    ['e4','e5','f4','exf4','Nf3','g5','Bc4','g4','O-O'],
+    ['e4','e5','Nf3','Nc6','Bc4','Bc5','b4','Bxb4','c3','Ba5','d4'],
+    ['e4','e5','d4','exd4','c3','dxc3','Bc4','cxb2','Bxb2'],
+    ['e4','c5','d4','cxd4','c3','dxc3','Nxc3','Nc6','Nf3','d6','Bc4'],
+    ['d4','Nf6','c4','c5','d5','b5','cxb5','a6','bxa6','Bxa6']
+  ];
+  for (const line of courses) {
+    const game = new Chess();
+    for (const san of line) assert.ok(game.move(san), 'Illegal gambit lesson move: '+san);
+  }
+  assert.ok(trainer.includes("from 'chess.js'"));
+  assert.ok(trainer.includes('moves({square:selected,verbose:true})'));
+  assert.ok(trainer.includes('veyra:academy-gambit-lessons:v1'));
+  assert.ok(trainer.includes('Çizgiyi göster'));
+  assert.ok(trainer.includes('aria-live="polite"'));
+  assert.ok(library.includes('<GambitBoardTrainer/>'));
+  assert.ok(library.includes("id==='board'?'♜ Tahta üzerinde çalış'"));
+  assert.ok(css.includes('.gambit-board'));
+  assert.ok(css.includes('@media(max-width:720px)'));
+});
