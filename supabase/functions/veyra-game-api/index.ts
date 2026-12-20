@@ -41,6 +41,24 @@ async function gameSocialAccess(gameId: string, userId: string) {
 }
 
 
+async function recordAntiCheatEvent(userId: string, gameId: string | null, eventType: string, severity: number, evidence: Record<string, unknown> = {}) {
+  const { error } = await admin.from("anti_cheat_events").insert({
+    user_id: userId, game_id: gameId, event_type: eventType,
+    severity: Math.max(0, Math.min(100, severity)), evidence
+  });
+  if (error) console.error("anti-cheat event could not be stored", error.message);
+}
+
+async function activeAntiCheatSanction(userId: string) {
+  const now = new Date().toISOString();
+  const { data, error } = await admin.from("anti_cheat_sanctions")
+    .select("id,sanction_type,reason,starts_at,ends_at")
+    .eq("user_id", userId).eq("status", "active").lte("starts_at", now)
+    .or("ends_at.is.null,ends_at.gt." + now).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 async function isTournamentParticipant(gameId: string, userId: string) {
   const { data: match } = await admin.from("tournament_matches").select("tournament_id").eq("game_id", gameId).maybeSingle();
   if (!match) return false;
@@ -98,6 +116,46 @@ const authenticatedHandler = withSupabase(
 
       const body = await req.json();
       const action = body?.action;
+
+      if (action === "anti_cheat_snapshot") {
+        const [sanction, reports] = await Promise.all([
+          activeAntiCheatSanction(userId),
+          admin.from("anti_cheat_reports").select("id,status,created_at").eq("reporter_id", userId).order("created_at", { ascending: false }).limit(10)
+        ]);
+        return json({ sanction, reports: reports.data ?? [] });
+      }
+
+      if (action === "report_player") {
+        const gameId = String(body.game_id ?? "");
+        const reason = String(body.reason ?? "");
+        const details = String(body.details ?? "").slice(0, 500);
+        const allowedReasons = ["engine_assistance", "outside_assistance", "account_sharing", "suspicious_behavior", "other"];
+        if (!/^[0-9a-f-]{36}$/i.test(gameId) || !allowedReasons.includes(reason)) return json({ error: "Geçersiz maç veya bildirim nedeni." }, 400);
+        const { data: game, error: gameError } = await admin.from("games")
+          .select("id,white_player_id,black_player_id").eq("id", gameId).maybeSingle();
+        if (gameError || !game) return json({ error: "Maç bulunamadı." }, 404);
+        const isWhite = game.white_player_id === userId;
+        const isBlack = game.black_player_id === userId;
+        if (!isWhite && !isBlack) return json({ error: "Yalnızca kendi oynadığın maçtaki rakibi bildirebilirsin." }, 403);
+        const opponentId = isWhite ? game.black_player_id : game.white_player_id;
+        const { data: report, error } = await admin.from("anti_cheat_reports").insert({
+          game_id: gameId, reporter_id: userId, reported_player_id: opponentId, reason, details
+        }).select("id,status,created_at").single();
+        if (error) {
+          if (error.code === "23505") return json({ error: "Bu maç için zaten bildirim gönderdin." }, 409);
+          return json({ error: "Bildirim kaydedilemedi." }, 500);
+        }
+        await recordAntiCheatEvent(userId, gameId, "player_report", 0, { report_id: report.id });
+        return json({ submitted: true, report });
+      }
+
+      const restrictedActions = ["join_queue","join_private_room","create_private_room","submit_move","tournament_join","tournament_checkin","tournament_start_round"];
+      if (restrictedActions.includes(String(action))) {
+        const sanction = await activeAntiCheatSanction(userId);
+        if (sanction && (sanction.sanction_type === "permanent_ban" || sanction.sanction_type === "temporary_account_lock" || sanction.sanction_type === "temporary_match_lock")) {
+          return json({ error: "Fair Play kısıtlaması nedeniyle çevrimiçi maç işlemi şu anda kullanılamıyor.", sanction: { type: sanction.sanction_type, ends_at: sanction.ends_at, reason: sanction.reason } }, 403);
+        }
+      }
 
       const tacticsPuzzles = {
         "rook-mate": {
@@ -836,8 +894,18 @@ const authenticatedHandler = withSupabase(
       if (action === "submit_move") {
         const gameId = String(body.game_id ?? "");
         const uci = String(body.uci ?? "").toLowerCase();
-        if (!/^[0-9a-f-]{36}$/i.test(gameId) || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) {
-          return json({ error: "Invalid game or move format." }, 400);
+        if (!/^[0-9a-f-]{36}$/i.test(gameId)) return json({ error: "Invalid game id." }, 400);
+        if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) {
+          await recordAntiCheatEvent(userId, gameId, "malformed_move_request", 2, { payload_shape: "invalid_uci" });
+          return json({ error: "Invalid move format." }, 400);
+        }
+        const { data: rate, error: rateError } = await admin.rpc("veyra_anticheat_consume_move_request", {
+          p_user_id: userId, p_game_id: gameId
+        });
+        if (rateError) return json({ error: "Fair Play koruması şu anda doğrulanamıyor; lütfen tekrar dene." }, 503);
+        if (rate?.allowed === false) {
+          await recordAntiCheatEvent(userId, gameId, "move_request_flood", 40, { request_count: rate.request_count, blocked_until: rate.blocked_until });
+          return json({ error: "Çok sık hamle isteği gönderildi. 30 saniye sonra tekrar dene.", blocked_until: rate.blocked_until }, 429);
         }
 
         const { data: game, error: gameError } = await admin
@@ -853,7 +921,12 @@ const authenticatedHandler = withSupabase(
         const side = chess.turn();
         const isWhite = game.white_player_id === userId;
         const isBlack = game.black_player_id === userId;
-        if ((!isWhite && !isBlack) || (side === "w" && !isWhite) || (side === "b" && !isBlack)) {
+        if (!isWhite && !isBlack) {
+          await recordAntiCheatEvent(userId, gameId, "foreign_game_move", 15, { action: "submit_move" });
+          return json({ error: "You are not a player in this game." }, 403);
+        }
+        if ((side === "w" && !isWhite) || (side === "b" && !isBlack)) {
+          await recordAntiCheatEvent(userId, gameId, "turn_violation", 3, { side_to_move: side });
           return json({ error: "It is not your turn." }, 403);
         }
 
@@ -882,9 +955,13 @@ const authenticatedHandler = withSupabase(
         try {
           move = chess.move({ from, to, ...(promotion ? { promotion } : {}) });
         } catch {
+          await recordAntiCheatEvent(userId, gameId, "illegal_move", 1, { move: uci });
           return json({ error: "Illegal chess move." }, 400);
         }
-        if (!move) return json({ error: "Illegal chess move." }, 400);
+        if (!move) {
+          await recordAntiCheatEvent(userId, gameId, "illegal_move", 1, { move: uci });
+          return json({ error: "Illegal chess move." }, 400);
+        }
 
         let result: string | null = null;
         let termination: string | null = null;
