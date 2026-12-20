@@ -232,7 +232,7 @@ export default function OnlinePlay(){
  const topClock=opponentColor==='w'?whiteClock:blackClock;
  const bottomClock=myColor==='w'?whiteClock:blackClock;
  const statusLabel=gameRow?.status==='completed'?(gameRow.result==='1/2-1/2'?'Berabere':gameRow.result==='1-0'?'Beyaz kazandı':'Siyah kazandı'):gameRow?.status==='aborted'?'Oyun iptal edildi':myTurn?'Hamle sende':'Rakibin hamlesi';
- const reviewPgn=gameRow?.pgn?.trim()?gameRow.pgn.replace(/\\*\\s*$/,gameRow.result??'*'):'';
+ const reviewPgn=gameRow?.pgn?.trim()?gameRow.pgn.replace(/\*\s*$/,gameRow.result??'*'):'';
  const finishedMoveCount=useMemo(()=>{if(!reviewPgn)return 0;try{const completed=new Chess();completed.loadPgn(reviewPgn);return completed.history().length;}catch{return 0;}},[reviewPgn]);
 
  return <main className="online-shell">
