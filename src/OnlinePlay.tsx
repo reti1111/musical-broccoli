@@ -179,7 +179,7 @@ export default function OnlinePlay(){
      if(invokeError)throw invokeError;
      await refreshGame(gameRow.id);
      setNotice('Beraberlik teklifin rakibe gönderildi.');
-   }catch(e){setError(messageOf(e));}
+   }catch(e){setError(messageOf(e));await refreshGame(gameRow.id).catch(()=>undefined);}
    finally{setBusy(false);}
  }
  async function respondDraw(accept:boolean){
@@ -190,7 +190,7 @@ export default function OnlinePlay(){
      if(invokeError)throw invokeError;
      await refreshGame(gameRow.id);
      setNotice(accept?'Beraberlik kabul edildi.':'Beraberlik teklifi reddedildi.');
-   }catch(e){setError(messageOf(e));}
+   }catch(e){setError(messageOf(e));await refreshGame(gameRow.id).catch(()=>undefined);}
    finally{setBusy(false);}
  }
  async function requestRematch(){
