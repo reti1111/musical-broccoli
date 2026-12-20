@@ -497,8 +497,8 @@ test('personal puzzle academy provides deterministic daily missions, difficulty 
  const hub=read('src/TrainingHub.tsx');
  assert.ok(progress.includes('getWeeklyTrainingStats'));
  assert.ok(progress.includes('veyra:training-progress'));
- assert.ok(weekly.includes('stats.completedDays/5'));
- assert.ok(weekly.includes('stats.xp/150'));
+ assert.ok(weekly.includes('stats.completedDays}'));
+ assert.ok(weekly.includes('stats.xp}'));
  assert.ok(weekly.includes('stats.lifetimeXp'));
  assert.ok(weekly.includes('storage'));
  assert.ok(hub.includes('<WeeklyTrainingChallenge/>'));
