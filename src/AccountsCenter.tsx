@@ -113,7 +113,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
     setLinks(updateLinks(current => ({
       ...current,
       lichess: { username: account.username, title: account.title, linkedAt: current.lichess?.linkedAt ?? new Date().toISOString() },
-      primary: current.primary === 'chesscom' && current.chesscom?.verified ? 'chesscom' : 'lichess',
+      primary: current.primary === 'chesscom' && current.chesscom ? 'chesscom' : 'lichess',
     })));
   };
 
@@ -285,7 +285,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
       const next = { ...current };
       delete next.lichess;
       if (next.primary === 'lichess') {
-        if (next.chesscom?.verified) next.primary = 'chesscom';
+        if (next.chesscom) next.primary = 'chesscom';
         else delete next.primary;
       }
       return next;
