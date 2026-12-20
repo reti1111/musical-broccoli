@@ -1132,3 +1132,15 @@ test('tournament organizer decisions require a reason and retain an immutable au
   assert.ok(ui.includes('adjudicationReasonLabel'));
   assert.ok(ui.includes('Organizatör kararı'));
 });
+
+
+test('tournament snapshots calculate live standings without writing every player on every poll', () => {
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const start = api.indexOf('if (action === "tournament_snapshot")');
+  const end = api.indexOf('if (action === "tournament_open_checkin")', start);
+  const snapshot = api.slice(start, end);
+  assert.ok(snapshot.includes('liveStandingStats'));
+  assert.ok(snapshot.includes('upsert(finalStatsRows'));
+  assert.ok(snapshot.includes('players: enrichedPlayers'));
+  assert.ok(!snapshot.includes('await admin.from("tournament_players").update({'));
+});
