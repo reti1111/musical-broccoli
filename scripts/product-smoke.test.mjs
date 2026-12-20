@@ -1001,3 +1001,28 @@ test('Veyra Engine Guard records MultiPV Stockfish comparisons as unverified tri
   assert.ok(online.includes('engine_guard_submit'));
   assert.ok(settings.includes('bağımsız doğrulanmadı'));
 });
+
+test('platform integrity migration indexes remaining foreign keys and consolidates game read access', () => {
+  const migration = read('supabase/migrations/20261220225000_veyra_platform_integrity_indexes_and_policy.sql');
+  const indexes = [
+    'anti_cheat_engine_reviews_analyzed_by_idx',
+    'anti_cheat_move_rate_limits_game_id_idx',
+    'anti_cheat_reports_reporter_id_idx',
+    'anti_cheat_sanctions_reviewed_by_idx',
+    'daily_puzzle_completions_puzzle_date_idx',
+    'daily_puzzle_completions_puzzle_id_idx',
+    'daily_puzzles_puzzle_id_idx',
+    'games_draw_offer_by_idx',
+    'private_game_rooms_game_id_idx',
+    'private_game_rooms_guest_id_idx',
+    'tactics_duels_winner_id_idx'
+  ];
+  for (const index of indexes) assert.ok(migration.includes(index), 'Missing foreign-key index: ' + index);
+  assert.ok(migration.includes('drop policy if exists "Accepted friends can spectate live games"'));
+  assert.ok(migration.includes('drop policy if exists "Players can read their own games"'));
+  assert.ok(migration.includes('create policy "Players and accepted friends can read games"'));
+  assert.ok(migration.includes("status = 'in_progress'"));
+  assert.ok(migration.includes("f.status = 'accepted'"));
+  assert.ok(migration.includes('(select auth.uid()) = white_player_id'));
+  assert.ok(migration.includes('(select auth.uid()) = black_player_id'));
+});
