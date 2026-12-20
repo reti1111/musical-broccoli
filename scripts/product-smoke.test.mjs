@@ -472,3 +472,21 @@ test('personal mistake trainer stores replayable engine positions and offers val
   assert.ok(trainer.includes('Hata arşivinden kişisel bulmacalar'));
   assert.ok(training.includes('<PersonalMistakeTrainer/>'));
 });
+
+
+test('personal puzzle academy provides deterministic daily missions, difficulty bands, progress and streaks', () => {
+  const trainer = read('src/PersonalMistakeTrainer.tsx');
+  const progress = read('src/personalTrainingProgress.ts');
+  assert.ok(trainer.includes("useState<Mode>('daily')"));
+  assert.ok(trainer.includes("slice(0,3)"));
+  assert.ok(trainer.includes("item.loss<=100?'easy':item.loss<=200?'medium':'hard'"));
+  assert.ok(trainer.includes("recordDailySolve(today,puzzleKey(active),dailyGoal)"));
+  assert.ok(trainer.includes('Günlük seri'));
+  assert.ok(trainer.includes('Tüm bulmacalar'));
+  assert.ok(trainer.includes("(['all','easy','medium','hard'] as Difficulty[])"));
+  assert.ok(progress.includes("veyra:personal-training-progress:v1"));
+  assert.ok(progress.includes('getTrainingStats'));
+  assert.ok(progress.includes('completedDays'));
+  assert.ok(progress.includes('localDayKey'));
+  assert.ok(progress.includes('localStorage.setItem'));
+});
