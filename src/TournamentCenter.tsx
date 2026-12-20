@@ -50,7 +50,13 @@ export default function TournamentCenter(){
    return()=>window.clearInterval(timer);
  },[session?.user.id,selected?.id,selected?.status,load]);
  const profileMap=useMemo(()=>new Map(profiles.map(p=>[p.id,p])),[profiles]);
- const registered=!!session&&players.some(p=>p.user_id===session.user.id);\n const myPlayer=players.find(p=>p.user_id===session?.user.id);\n const nextRound=(selected?.current_round??0)+1;\n const checkinOpen=!!selected?.check_in_opened_at&&selected.check_in_round===nextRound&&!!selected.check_in_closes_at&&Date.now()<Date.parse(selected.check_in_closes_at);\n const checkinExpired=!!selected?.check_in_opened_at&&selected.check_in_round===nextRound&&!!selected.check_in_closes_at&&Date.now()>=Date.parse(selected.check_in_closes_at);\n const checkedInCount=players.filter(p=>!p.withdrawn_at&&p.checked_in_round===nextRound&&!!p.checked_in_at).length;\n const myCheckedIn=!!myPlayer&&!myPlayer.withdrawn_at&&myPlayer.checked_in_round===nextRound&&!!myPlayer.checked_in_at;
+ const registered=!!session&&players.some(p=>p.user_id===session.user.id);
+ const myPlayer=players.find(p=>p.user_id===session?.user.id);
+ const nextRound=(selected?.current_round??0)+1;
+ const checkinOpen=!!selected?.check_in_opened_at&&selected.check_in_round===nextRound&&!!selected.check_in_closes_at&&Date.now()<Date.parse(selected.check_in_closes_at);
+ const checkinExpired=!!selected?.check_in_opened_at&&selected.check_in_round===nextRound&&!!selected.check_in_closes_at&&Date.now()>=Date.parse(selected.check_in_closes_at);
+ const checkedInCount=players.filter(p=>!p.withdrawn_at&&p.checked_in_round===nextRound&&!!p.checked_in_at).length;
+ const myCheckedIn=!!myPlayer&&!myPlayer.withdrawn_at&&myPlayer.checked_in_round===nextRound&&!!myPlayer.checked_in_at;
  const host=!!session&&selected?.host_id===session.user.id;
  async function act(action:string,extra:Record<string,unknown>,success:string,refreshId?:string){
    setBusy(true);setError('');setNotice('');
