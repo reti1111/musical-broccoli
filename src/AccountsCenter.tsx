@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import PlatformBridge from './PlatformBridge';
+import { supabase } from './supabase';
 
 type LichessAccount = { id: string; username: string; title?: string; perfs?: Record<string, { rating?: number; games?: number }> };
 type ChessComProfile = { username: string; name?: string; title?: string; avatar?: string; url?: string; followers?: number };
@@ -162,6 +163,12 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
           if (!accountResponse.ok) throw new Error('Lichess hesabı doğrulanamadı.');
           const account = await accountResponse.json() as LichessAccount;
           if (!account.username || !account.id) throw new Error('Lichess hesabından geçerli kimlik bilgisi alınamadı.');
+          const { data: veyraSessionData } = await supabase.auth.getSession();
+          if (veyraSessionData.session) {
+            const { data: verified, error: verifyError } = await supabase.functions.invoke('veyra-game-api', { body: { action: 'verify_platform', provider: 'lichess', access_token: tokenData.access_token } });
+            if (verifyError) throw verifyError;
+            if (!verified?.verified) throw new Error('Lichess bağlantısı Veyra hesabına kaydedilemedi.');
+          }
           sessionStorage.setItem(TOKEN_KEY, tokenData.access_token);
           saveLichess(account);
           setNotice('Lichess hesabı @' + account.username + ' OAuth ile doğrulandı.');
@@ -240,6 +247,8 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
   }
 
   async function disconnectLichess() {
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (sessionData.session) { const { error: unlinkError } = await supabase.functions.invoke('veyra-game-api', { body: { action: 'unlink_platform', provider: 'lichess' } }); if (unlinkError) setError('Veyra bağlantısı kaldırılamadı: ' + unlinkError.message); }
     const token = sessionStorage.getItem(TOKEN_KEY);
     if (token) {
       try { await fetch(LICHESS + '/api/token', { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } }); }
@@ -318,6 +327,11 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
       if ((latest.name ?? '').trim() !== challenge) {
         throw new Error('Doğrulama kodu profilin herkese açık Name alanında bulunamadı. PubAPI önbelleği nedeniyle değişiklik 12 saate kadar gecikebilir; sonra tekrar dene.');
       }
+      const { data: veyraSessionData } = await supabase.auth.getSession();
+      if (!veyraSessionData.session) throw new Error('Bu Chess.com doğrulamasını Veyra hesabına bağlamak için önce Çevrim içi bölümünde Veyra hesabına giriş yap. Sonra kodu yeniden kontrol et.');
+      const { data: serverVerification, error: serverVerifyError } = await supabase.functions.invoke('veyra-game-api', { body: { action: 'verify_platform', provider: 'chesscom', username: latest.username, challenge } });
+      if (serverVerifyError) throw serverVerifyError;
+      if (!serverVerification?.verified) throw new Error('Chess.com sahipliği Veyra hesabına kaydedilemedi.');
       const verifiedAt = new Date().toISOString();
       setLinks(updateLinks(current => ({
         ...current,
@@ -335,7 +349,9 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
     }
   }
 
-  function disconnectChessCom() {
+  async function disconnectChessCom() {
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (sessionData.session) { const { error: unlinkError } = await supabase.functions.invoke('veyra-game-api', { body: { action: 'unlink_platform', provider: 'chesscom' } }); if (unlinkError) setError('Veyra bağlantısı kaldırılamadı: ' + unlinkError.message); }
     setChessProfile(null);
     setChessStats(null);
     setChallenge('');
