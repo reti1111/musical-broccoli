@@ -4,7 +4,7 @@ import {supabase} from './supabase';
 import {DAILY_END,DAILY_START,dailyPuzzleFor,localPuzzleDay,type DailyPuzzle} from './dailyPuzzleBank';
 import './daily-puzzle.css';
 
-type CloudStats={streak:number;longest_streak:number;total_solved:number;completed:boolean};
+type CloudStats={streak:number;longest_streak:number;total_solved:number;completed:boolean;solved_dates?:string[]};
 type LocalProgress={solved:string[]};
 const STORAGE='veyra:daily-puzzles:2026-2027:v1';
 const FILES='abcdefgh';
@@ -38,7 +38,7 @@ export default function DailyPuzzleCenter(){
   const {data:{session}}=await supabase.auth.getSession();setUserId(session?.user.id??null);
   if(!session)return;
   const {data,error}=await supabase.functions.invoke('veyra-game-api',{body:{action:'daily_puzzle_snapshot',puzzle_date:today}});
-  if(!error&&!data?.error&&data?.stats)setCloud(data.stats as CloudStats);
+  if(!error&&!data?.error&&data?.stats){setCloud(data.stats as CloudStats);if(data.stats.completed)setSolved(true);}
  },[today]);
  useEffect(()=>{void loadCloud();const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{void loadCloud();});return()=>subscription.unsubscribe();},[loadCloud]);
  useEffect(()=>{setSelected(null);setTargets([]);setSolved(local.solved.includes(selectedDay));setAttempts(0);setNotice(selectedDay===today?'En iyi hamleyi hesapla ve tahtada uygula.':'Arşiv bulmacası. Seri kazanmak için günün bulmacasını çöz.');},[selectedDay,puzzle?.id]);
@@ -75,9 +75,9 @@ export default function DailyPuzzleCenter(){
    <aside className="daily-puzzle-info"><span className="daily-puzzle-tag">{puzzle?.difficulty??'ARŞİV'} · {puzzle?.rating??'—'} PUAN</span><h3>{puzzle?.title??'Bu tarihte bulmaca yok'}</h3><p>{puzzle?.theme??'2026–2027 takvimi dışındaki tarihler için günlük bulmaca bulunmuyor.'}</p><b className="daily-puzzle-date">{new Date(selectedDay+'T12:00:00').toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b><div className={solved?'daily-puzzle-feedback success':'daily-puzzle-feedback'}>{solved?'✓ Bulmaca tamamlandı.':notice}</div>{canSolve&&!solved&&<small>{attempts} yanlış deneme · Günün bulmacası yalnızca bir kez seri kazandırır.</small>}{!canSolve&&<small>Arşiv modu · Eski günler seriye eklenmez.</small>}</aside>
   </div>
   <section className="daily-calendar"><div className="daily-calendar-head"><div><span>730 GÜNLÜK TAKVİM</span><h3>Bulmaca arşivi</h3></div><div className="daily-year-switch"><button type="button" className={year===2026?'active':''} onClick={()=>setYear(2026)}>2026</button><button type="button" className={year===2027?'active':''} onClick={()=>setYear(2027)}>2027</button></div></div>
-   <div className="daily-month-grid">{Array.from({length:12},(_,month)=><article className="daily-month" key={year+'-'+month}><h4>{monthLabel(year,month)}</h4><div className="daily-weekdays">{['P','S','Ç','P','C','C','P'].map((d,i)=><span key={i}>{d}</span>)}</div><div className="daily-days">{monthCells(year,month).map((day,index)=>{if(!day)return <i key={'blank-'+index}/>;const key=year+'-'+String(month+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');const done=local.solved.includes(key)||(key===today&&!!cloud?.completed);const future=key>today;return <button type="button" key={key} disabled={future||key<DAILY_START||key>DAILY_END} className={(done?'done ':'')+(key===selectedDay?'selected ':'')+(future?'future ':'')} onClick={()=>chooseDate(key)} title={done?'Çözüldü':future?'Henüz açılmadı':'Arşiv bulmacasını görüntüle'}>{done?'✓':day}</button>;})}</div></article>)}</div>
+   <div className="daily-month-grid">{Array.from({length:12},(_,month)=><article className="daily-month" key={year+'-'+month}><h4>{monthLabel(year,month)}</h4><div className="daily-weekdays">{['P','S','Ç','P','C','C','P'].map((d,i)=><span key={i}>{d}</span>)}</div><div className="daily-days">{monthCells(year,month).map((day,index)=>{if(!day)return <i key={'blank-'+index}/>;const key=year+'-'+String(month+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');const done=local.solved.includes(key)||(cloud?.solved_dates?.includes(key)??false)||(key===today&&!!cloud?.completed);const future=key>today;return <button type="button" key={key} disabled={future||key<DAILY_START||key>DAILY_END} className={(done?'done ':'')+(key===selectedDay?'selected ':'')+(future?'future ':'')} onClick={()=>chooseDate(key)} title={done?'Çözüldü':future?'Henüz açılmadı':'Arşiv bulmacasını görüntüle'}>{done?'✓':day}</button>;})}</div></article>)}</div>
    <p className="daily-calendar-note">Her günün bulmacası tarih üzerinden sabitlenir; aynı gün içinde herkes aynı pozisyonu görür. Arşiv bulmacaları tekrar çözülebilir ancak seri yalnızca günün bulmacasıyla ilerler.</p>
   </section>
-  {!userId&&<p className="daily-cloud-note">Misafir ilerlemesi bu cihazda saklanır. Hesabınla giriş yaptığında günlük seri ve çözüm geçmişin buluta kaydedilir.</p>}
+  {!userId&&<p className="daily-cloud-note">Misafir ilerlemesi bu cihazda saklanır. Hesabınla giriş yaparsan sonraki günlük çözümlerin hesabında da saklanır.</p>}
  </section>;
 }
