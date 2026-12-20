@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
@@ -15,6 +15,8 @@ function messageOf(error:unknown){return error instanceof Error?error.message:'�
 
 export default function OnlinePlay(){
  const [session,setSession]=useState<Session|null>(null),[profile,setProfile]=useState<Profile|null>(null);
+ const quickLaunchRequested=new URLSearchParams(window.location.hash.split('?')[1]??'').get('quick')==='1';
+ const quickLaunchStarted=useRef(false);
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[username,setUsername]=useState('');
  const [authMode,setAuthMode]=useState<'signin'|'signup'>('signup'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [timeIndex,setTimeIndex]=useState(1),[queueState,setQueueState]=useState<'idle'|'waiting'|'matched'>('idle');
@@ -119,6 +121,12 @@ export default function OnlinePlay(){
      }else{setQueueState('waiting');setNotice('Rakip aranıyor. Bu ekranı açık tut; eşleşme otomatik kontrol ediliyor.');}
    }catch(e){setError(messageOf(e));}finally{setBusy(false);}
  }
+ useEffect(()=>{
+   if(!quickLaunchRequested||quickLaunchStarted.current||!session||!profile||!verified||queueState!=='idle')return;
+   quickLaunchStarted.current=true;
+   window.history.replaceState(window.history.state,'',window.location.pathname+'#/online');
+   void joinQueue(false);
+ },[quickLaunchRequested,session,profile,verified,queueState]);
  async function leaveQueue(){
    if(!session)return;
    setBusy(true);
