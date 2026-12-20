@@ -275,3 +275,39 @@ test('profile messaging and support do not expose privileged keys or bypass auth
   assert.ok(client.includes('sb_publishable_'));
   assert.ok(!client.includes('service_role'));
 });
+
+
+test('Veyra training hub is routed and includes courses, analysis class, practice and game insights', () => {
+  const training = read('src/TrainingHub.tsx');
+  const app = read('src/App.tsx');
+  const tabs = read('src/PageTabs.tsx');
+  const study = JSON.parse(read('src/studyData.json'));
+  const lessons = study.tracks.reduce((sum, track) => sum + track.lessons.length, 0);
+  assert.ok(lessons >= 55, 'Academy should provide at least 55 lessons');
+  assert.ok(app.includes("activePage==='training'"));
+  assert.ok(tabs.includes("id: 'training', label: 'Eğitim al'"));
+  for (const label of ['Satranç kursları','Analiz sınıfı','Taktik antrenmanı','Veyra Insights']) assert.ok(training.includes(label));
+  assert.ok(training.includes("onNavigate('analysis')"));
+  assert.ok(training.includes("onNavigate('records')"));
+  assert.ok(training.includes('Aimchess benzeri gelişim özeti'));
+});
+
+test('Veyra training mate puzzle has a legal one-move checkmate solution', async () => {
+  const { Chess } = await import('chess.js');
+  const training = read('src/TrainingHub.tsx');
+  const fen = training.match(/const PUZZLE_FEN='([^']+)'/)?.[1];
+  assert.ok(fen, 'Missing training puzzle FEN');
+  const game = new Chess(fen);
+  const mate = game.moves({ verbose: true }).find(move => move.san === 'Qxf7#');
+  assert.ok(mate, 'Expected Qxf7# to be legal in the training puzzle');
+  game.move({ from: mate.from, to: mate.to, promotion: 'q' });
+  assert.equal(game.isCheckmate(), true);
+});
+
+test('Chess.com verification gives clear profile-edit instructions and never asks for a password', () => {
+  const accounts = read('src/AccountsCenter.tsx');
+  assert.ok(accounts.includes('Ad ve Soyad'));
+  assert.ok(accounts.includes('Ayarlar → Profil → Details'));
+  assert.ok(accounts.includes('how-do-i-fill-out-my-profile'));
+  assert.ok(!accounts.includes('Chess.com parolanı'));
+});
