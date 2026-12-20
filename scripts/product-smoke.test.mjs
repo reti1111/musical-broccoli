@@ -378,7 +378,7 @@ test('Veyra Game Review uses the bundled Stockfish WASM engine for PGN move revi
   const tabs = read('src/PageTabs.tsx');
   assert.ok(review.includes('stockfish-19-lite-single.js'));
   assert.ok(review.includes("worker.postMessage('uci')"));
-  assert.ok(review.includes("worker.postMessage('go depth '+depth)"));
+  assert.ok(review.includes("worker.postMessage('go depth '+runDepth)"));
   assert.ok(review.includes('loadPgn'));
   assert.ok(review.includes('bestSan'));
   assert.ok(review.includes('Blunder'));
@@ -396,4 +396,28 @@ test('Game Review 2.0 provides interactive board, evaluation graph, move retry, 
   assert.ok(review.includes('Beyaz ve Siyah raporu'));
   assert.ok(review.includes('bestUci'));
   assert.ok(review.includes('studyData.json'));
+});
+
+
+test('online quick-match completion offers quick analysis and full Game Review with the saved PGN', () => {
+  const online = read('src/OnlinePlay.tsx');
+  const review = read('src/GameReview.tsx');
+  assert.ok(online.includes("setReviewMode('quick')"));
+  assert.ok(online.includes("setReviewMode('full')"));
+  assert.ok(online.includes('autoStartDepth={reviewMode===\'quick\'?8:12}'));
+  assert.ok(online.includes('gameRow.pgn.replace(/\\*\\s*$/'));
+  assert.ok(online.includes('MAÇ TAMAMLANDI · MAÇ SONU RAPORU'));
+  assert.ok(review.includes('initialPgn?:string;autoStartDepth?:number'));
+});
+
+test('Game Review exposes engine presets, configurable evaluation bar and move feedback controls', () => {
+  const review = read('src/GameReview.tsx');
+  assert.ok(review.includes('Analiz ayarları'));
+  assert.ok(review.includes('Hızlı · 8'));
+  assert.ok(review.includes('Standart · 12'));
+  assert.ok(review.includes('Derin · 15'));
+  assert.ok(review.includes('Değerlendirme çubuğu'));
+  assert.ok(review.includes('showMoveFeedback'));
+  assert.ok(review.includes('showMoveLabels'));
+  assert.ok(review.includes('showEvalGraph'));
 });
