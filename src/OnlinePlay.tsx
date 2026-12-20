@@ -25,7 +25,7 @@ export default function OnlinePlay(){
  const [customSettings,setCustomSettings]=useState(false),[ratingRange,setRatingRange]=useState(500),[customSeconds,setCustomSeconds]=useState(300),[customIncrement,setCustomIncrement]=useState(2);
  const [gameRow,setGameRow]=useState<GameRow|null>(null),[selected,setSelected]=useState<Square|null>(null),[targets,setTargets]=useState<Square[]>([]);
  const [now,setNow]=useState(Date.now()),[flipping,setFlipping]=useState(false);
- const [reporting,setReporting]=useState(false);
+ const [reporting,setReporting]=useState(false),[auditing,setAuditing]=useState(false);
  const [reviewMode,setReviewMode]=useState<'quick'|'full'|null>(null);
  const timeoutClaimed=useRef<string|null>(null);
  const previousFenRef=useRef<{id:string;fen:string}|null>(null);
@@ -194,6 +194,22 @@ export default function OnlinePlay(){
    }catch(e){setError(messageOf(e));await refreshGame(gameRow.id).catch(()=>undefined);}
    finally{setBusy(false);}
  }
+ async function auditGameRecord(){
+   if(!gameRow||!session||gameRow.status!=='completed'||auditing)return;
+   setAuditing(true);setError('');
+   try{
+     const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'audit_completed_game',game_id:gameRow.id}});
+     if(invokeError)throw invokeError;
+     const audit=data?.audit;
+     if(!audit)throw new Error('Sunucu denetim raporu döndürmedi.');
+     setNotice(audit.audit_status==='verified_record'
+       ?'Veyra Engine Guard: Sunucudaki PGN kaydı ve son konum tutarlı. Bu sonuç motor yardımı bulunmadığını kanıtlamaz.'
+       :audit.audit_status==='integrity_warning'
+         ?'Veyra Engine Guard: Maç kaydında tutarsızlık bulundu. Kayıt inceleme için işaretlendi; otomatik ceza uygulanmadı.'
+         :'Veyra Engine Guard: Denetlenecek PGN kaydı bulunamadı.');
+   }catch(e){setError(messageOf(e));}
+   finally{setAuditing(false);}
+ }
  async function reportOpponent(){
    if(!gameRow||!session||reporting)return;
    const choice=window.prompt('Fair Play bildirimi nedeni:\n1 — Motor yardımı şüphesi\n2 — Maç dışı yardım\n3 — Hesap paylaşımı\n4 — Diğer şüpheli davranış','1');
@@ -312,7 +328,7 @@ export default function OnlinePlay(){
     <p className="online-footnote">Hamleler sunucuda chess.js ile doğrulanır. Tarayıcı bağlantısı kesilirse aynı hesaptan tekrar açıp aktif maçı yeniden yükleyebilirsin.</p>
    </div>:reviewMode&&reviewPgn?<GameReview archive={[]} initialPgn={reviewPgn} autoStartDepth={reviewMode==='quick'?8:12} onBack={()=>setReviewMode(null)}/>:<div className="online-match-card online-result-card">
     <div><p className="online-kicker">MAÇ TAMAMLANDI · MAÇ SONU RAPORU</p><h2>{statusLabel}</h2><p>{gameRow.termination==='resignation'?'Oyunculardan biri maçı terk etti.':gameRow.termination==='agreement'?'İki oyuncu beraberlikte anlaştı.':gameRow.termination==='timeout'?'Süre doldu.':gameRow.termination==='checkmate'?'Şah mat.':'Maç sonucu kaydedildi.'}</p><div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:12}}><span className="online-verified-badge">♟ {finishedMoveCount} yarım hamle</span><span className="online-verified-badge">{gameRow.rated?'Dereceli maç':'Derecesiz maç'}</span><span className="online-verified-badge">{gameRow.result??'Sonuç kaydedildi'}</span></div></div>
-    <div className="online-result-actions"><button className="online-primary" onClick={()=>setReviewMode('quick')} disabled={!reviewPgn}>⚡ Hızlı Analiz</button><button className="online-primary" onClick={()=>setReviewMode('full')} disabled={!reviewPgn}>♟ Oyunu Analiz Et</button><button className="online-secondary" onClick={()=>void requestRematch()} disabled={busy}>♜ Aynı rakiple rövanş iste</button><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');setNotice('Yeni maç için hazırsın.');}}>Yeni rakip bul</button><button className="online-text-button" onClick={()=>setGameRow(null)}>Maç sonucunu gizle</button></div>
+    <div className="online-result-actions"><button className="online-primary" onClick={()=>setReviewMode('quick')} disabled={!reviewPgn}>⚡ Hızlı Analiz</button><button className="online-primary" onClick={()=>setReviewMode('full')} disabled={!reviewPgn}>♟ Oyunu Analiz Et</button><button className="online-secondary" onClick={()=>void auditGameRecord()} disabled={auditing}>{auditing?'Denetleniyor…':'⚑ Güvenlik kaydını denetle'}</button><button className="online-secondary" onClick={()=>void requestRematch()} disabled={busy}>♜ Aynı rakiple rövanş iste</button><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');setNotice('Yeni maç için hazırsın.');}}>Yeni rakip bul</button><button className="online-text-button" onClick={()=>setGameRow(null)}>Maç sonucunu gizle</button></div>
     <p className="online-footnote">{reviewPgn?"Hızlı Analiz 8 derinlikte kısa bir motor incelemesi başlatır. Oyunu Analiz Et ise Standart 12 derinlikle ayrıntılı Game Review ekranını açar.":"Bu maç için kaydedilmiş PGN bulunamadı; analiz başlatılamıyor."} Rövanş isteği aynı süre kontrolüyle rakibine özel maç daveti olarak gider.</p>
    </div>}
   </section>}
