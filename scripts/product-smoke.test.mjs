@@ -1091,3 +1091,11 @@ test('Swiss tournament pairing rejects repeat opponents and records why a player
   assert.ok(center.includes("withdrawal_reason?:'voluntary'|'checkin_no_show'|null"));
   assert.ok(center.includes("myPlayer.withdrawal_reason==='checkin_no_show'"));
 });
+
+
+test('main game screen renders only a small recent archive preview and links to the paginated archive', () => {
+  const app = read('src/App.tsx');
+  assert.ok(app.includes('archive.slice(0,8)'));
+  assert.ok(app.includes("navigateToPage('records')"));
+  assert.ok(app.includes('SÜRÜM · 0.25.3'));
+});
