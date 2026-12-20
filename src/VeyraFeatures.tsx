@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Chess } from 'chess.js';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
