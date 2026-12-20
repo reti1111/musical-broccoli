@@ -39,7 +39,6 @@ export default function FriendsCenter({onBack}:{onBack:()=>void}){
   const token=params.get('room');
   if(!token)return;
   processedInvite.current=true;
-  window.history.replaceState(window.history.state,'',window.location.pathname+'#/friends');
   void joinPrivateRoom({invite_token:token});
  },[session?.user.id]);
  useEffect(()=>{
