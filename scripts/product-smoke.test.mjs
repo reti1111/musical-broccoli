@@ -515,3 +515,21 @@ test('Veyra weekly league displays authenticated standings from server-verified 
  assert.ok(league.includes('3 puan'));
  assert.ok(hub.includes('<WeeklyLeague/>'));
 });
+
+
+test('Veyra Academy 2.0 includes 25 searchable gambits, opening trap lessons, improvement habits and interactive quizzes', () => {
+  const academy = read('src/AcademyLibrary.tsx');
+  const hub = read('src/TrainingHub.tsx');
+  const css = read('src/training.css');
+  assert.ok((academy.match(/\{name:'/g) || []).length >= 25, 'Expected at least 25 gambit entries');
+  for (const label of ['Şah Gambiti','Evans Gambiti','Danimarka Gambiti','Smith–Morra Gambiti','Benko Gambiti','Marshall Saldırısı']) assert.ok(academy.includes(label));
+  for (const label of ['Legal Tuzağı','Fried Liver Saldırısı','Blackburne–Shilling Tuzağı','Englund Vezir Tuzağı']) assert.ok(academy.includes(label));
+  assert.ok(academy.includes('Nasıl önlersin?'));
+  assert.ok(academy.includes('Her hamleden önce rakibin tehdidi'));
+  assert.ok(academy.includes('Örnek 25 dakikalık çalışma'));
+  assert.ok(academy.includes('Bulmacaları sıfırla'));
+  assert.ok(hub.includes("tabButton('academy','Açılış laboratuvarı')"));
+  assert.ok(hub.includes('<AcademyLibrary/>'));
+  assert.ok(css.includes('.academy-library-hero'));
+  assert.ok(css.includes('@media(max-width:760px)'));
+});
