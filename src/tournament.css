@@ -7,3 +7,11 @@
 .tournament-match select{max-width:145px;padding:6px 7px;border:1px solid #647b5c;border-radius:7px;background:#1d3023;color:#e3eee5;font-size:9px;font-weight:750}.tournament-match select:focus{outline:2px solid #a8d5bd;outline-offset:2px}
 
 .tournament-checkin-note{align-self:center;color:#b9e4c7;font-size:11px;font-weight:850;padding:8px 10px;border:1px solid #426b50;border-radius:8px;background:#1a3324}.tournament-checkin-note.withdrawn{color:#d9aaa2;border-color:#70443d;background:#33211e}.tournament-player-status{display:inline-block;padding:4px 7px;border-radius:6px;background:#26352b;color:#b9c6bb;font-size:9px;font-weight:950;letter-spacing:.05em}.tournament-player-status.ready{background:#1d4930;color:#b8edc9}.tournament-player-status.withdrawn{background:#492b27;color:#f0b9ad}
+
+.tournament-adjudication-open{border:1px solid #526e5c;border-radius:7px;background:#17251e;color:#c6dfcc;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}
+.tournament-adjudication-form{display:flex;flex-wrap:wrap;align-items:end;gap:8px;width:100%;padding:10px;border:1px solid #425c4b;border-radius:9px;background:#101c17}
+.tournament-adjudication-form label{display:grid;gap:4px;flex:1;min-width:135px;color:#a9c0b0;font-size:10px;font-weight:800}
+.tournament-adjudication-form select{width:100%;min-height:34px;border:1px solid #425c4b;border-radius:6px;background:#1b2a22;color:#eaf2eb;padding:6px;font-size:11px}
+.tournament-adjudication-form button{min-height:34px;border:1px solid #668c70;border-radius:6px;background:#1c684e;color:#fff;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}
+.tournament-adjudication-form .tournament-adjudication-cancel{background:transparent;border-color:#52645a;color:#c3d1c7}
+.tournament-adjudication-record{flex-basis:100%;color:#b8d6c0;font-size:10px}
