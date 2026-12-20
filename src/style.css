@@ -353,3 +353,17 @@ body{
 .premove-status button{border:1px solid #9b5c5c;border-radius:7px;background:#512b2b;color:#f1d0d0;padding:6px 9px;font:700 9px inherit;cursor:pointer}
 .settings-preview-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
 @media(max-width:760px){.premove-status{align-items:flex-start;flex-direction:column}}
+
+/* Veyra board collections — original palettes, selectable in Settings */
+html[data-board-theme="classic"] .board .square.light,html[data-board-theme="classic"] .online-board .online-square.light{background:#f0dfc1}
+html[data-board-theme="classic"] .board .square.dark,html[data-board-theme="classic"] .online-board .online-square.dark{background:#a97852}
+html[data-board-theme="blue"] .board .square.light,html[data-board-theme="blue"] .online-board .online-square.light{background:#dce8ef}
+html[data-board-theme="blue"] .board .square.dark,html[data-board-theme="blue"] .online-board .online-square.dark{background:#658ba5}
+html[data-board-theme="walnut"] .board .square.light,html[data-board-theme="walnut"] .online-board .online-square.light{background:#e6c99e}
+html[data-board-theme="walnut"] .board .square.dark,html[data-board-theme="walnut"] .online-board .online-square.dark{background:#76503b}
+html[data-board-theme="marble"] .board .square.light,html[data-board-theme="marble"] .online-board .online-square.light{background:#edf0e9}
+html[data-board-theme="marble"] .board .square.dark,html[data-board-theme="marble"] .online-board .online-square.dark{background:#9ca9a0}
+html[data-board-theme="royal"] .board .square.light,html[data-board-theme="royal"] .online-board .online-square.light{background:#d7e8d8}
+html[data-board-theme="royal"] .board .square.dark,html[data-board-theme="royal"] .online-board .online-square.dark{background:#277153}
+html[data-board-theme="dusk"] .board .square.light,html[data-board-theme="dusk"] .online-board .online-square.light{background:#e4dced}
+html[data-board-theme="dusk"] .board .square.dark,html[data-board-theme="dusk"] .online-board .online-square.dark{background:#79648d}
