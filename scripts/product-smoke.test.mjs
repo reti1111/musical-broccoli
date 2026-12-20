@@ -605,3 +605,23 @@ test('Veyra Tactics Arena validates its Legal, Scholar and Fool mate training li
   assert.ok(css.includes('.tactics-arena'));
   assert.ok(css.includes('@media(max-width:760px){.tactics-layout'));
 });
+
+
+test('Veyra friend tactical duels are server-validated and integrated into the training hub', async () => {
+  const duel = read('src/TacticalDuelCenter.tsx');
+  const hub = read('src/TrainingHub.tsx');
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const css = read('src/training.css');
+  assert.ok(hub.includes("tabButton('duels','Arkadaş düellosu')"));
+  assert.ok(hub.includes('<TacticalDuelCenter/>'));
+  assert.ok(duel.includes("action:'tactics_duel_snapshot'"));
+  assert.ok(duel.includes("action:'create_tactics_duel'"));
+  assert.ok(duel.includes("action:'respond_tactics_duel'"));
+  assert.ok(duel.includes("action:'solve_tactics_duel'"));
+  assert.ok(api.includes('tactics_duel_snapshot'));
+  assert.ok(api.includes('create_tactics_duel'));
+  assert.ok(api.includes('respond_tactics_duel'));
+  assert.ok(api.includes('solve_tactics_duel'));
+  assert.ok(api.includes('.is("winner_id", null)'));
+  assert.ok(css.includes('.tactics-duel-board'));
+});
