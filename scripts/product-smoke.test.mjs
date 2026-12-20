@@ -962,9 +962,13 @@ test('Veyra Engine Guard audits completed server PGN integrity without claiming 
   assert.ok(edge.includes('audit_completed_game'));
   assert.ok(edge.includes('crypto.subtle.digest'));
   assert.ok(edge.includes('final_fen_matches'));
+  assert.ok(edge.includes('from("game_moves")'));
+  assert.ok(edge.includes('move_log_matches'));
+  assert.ok(edge.includes('fast_move_count'));
   assert.ok(edge.includes('engine_analysis_status: "not_run"'));
   assert.ok(online.includes('Güvenlik kaydını denetle'));
   assert.ok(settings.includes('maç kayıt denetimi'));
+  assert.ok(settings.includes('hamle günlüğü:'));
   assert.ok(settings.includes('Stockfish benzerliği analizi henüz etkin değil'));
 });
 
