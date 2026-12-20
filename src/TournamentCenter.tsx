@@ -12,14 +12,16 @@ type SeasonStanding = {user_id:string;points:number;events:number;championships:
 type HallEntry = {user_id:string;tournament_id:string;placement:number;score:number;award_points:number;trophy:string;completed_at:string;profile:Profile|null;tournament:{id:string;name:string}|null};
 type TournamentResult = {placement:number;score:number;buchholz:number;award_points:number;trophy:string;completed_at:string;season_key:string};
 const errorText=(e:unknown)=>e instanceof Error?e.message:'İşlem tamamlanamadı.';
-const clockLabel=(seconds:number,increment=0)=>seconds>=3600?Math.floor(seconds/3600)+' saat · +'+increment:Math.floor(seconds/60)+'+'+increment;\nconst adjudicationReasonLabel=(reason:string)=>({opponent_no_show:'Rakip gelmedi',connection_lost:'Bağlantı sorunu',technical_issue:'Teknik sorun',other:'Diğer'})[reason]??'Organizatör kararı';
+const clockLabel=(seconds:number,increment=0)=>seconds>=3600?Math.floor(seconds/3600)+' saat · +'+increment:Math.floor(seconds/60)+'+'+increment;
+const adjudicationReasonLabel=(reason:string)=>({opponent_no_show:'Rakip gelmedi',connection_lost:'Bağlantı sorunu',technical_issue:'Teknik sorun',other:'Diğer'})[reason]??'Organizatör kararı';
 export default function TournamentCenter(){
  const [session,setSession]=useState<Session|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
  const [tournaments,setTournaments]=useState<Tournament[]>([]),[selected,setSelected]=useState<Tournament|null>(null);
  const [players,setPlayers]=useState<Player[]>([]),[profiles,setProfiles]=useState<Profile[]>([]),[matches,setMatches]=useState<Match[]>([]);
  const [seasonKey,setSeasonKey]=useState(''),[seasonStandings,setSeasonStandings]=useState<SeasonStanding[]>([]),[hallOfFame,setHallOfFame]=useState<HallEntry[]>([]),[tournamentResults,setTournamentResults]=useState<TournamentResult[]>([]);
  const [myMatch,setMyMatch]=useState<{round_number:number;game_id:string;game?:{status:string;result:string|null}}|null>(null);
- const [spectatingGameId,setSpectatingGameId]=useState<string|null>(null);\n  const [adjudicationMatchId,setAdjudicationMatchId]=useState<string|null>(null),[adjudicationResult,setAdjudicationResult]=useState('1-0'),[adjudicationReason,setAdjudicationReason]=useState('opponent_no_show');
+ const [spectatingGameId,setSpectatingGameId]=useState<string|null>(null);
+  const [adjudicationMatchId,setAdjudicationMatchId]=useState<string|null>(null),[adjudicationResult,setAdjudicationResult]=useState('1-0'),[adjudicationReason,setAdjudicationReason]=useState('opponent_no_show');
  const [error,setError]=useState(''),[notice,setNotice]=useState('');
  const [name,setName]=useState('Veyra Swiss Cup'),[description,setDescription]=useState(''),[seconds,setSeconds]=useState(300),[increment,setIncrement]=useState(2),[maxPlayers,setMaxPlayers]=useState(32),[rounds,setRounds]=useState(5);
  const call=useCallback(async(action:string,extra:Record<string,unknown>={})=>{
