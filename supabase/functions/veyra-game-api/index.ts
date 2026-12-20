@@ -909,27 +909,22 @@ const authenticatedHandler = withSupabase(
         const tournamentId = String(body.tournament_id ?? "");
         if (!/^[0-9a-f-]{36}$/i.test(tournamentId)) return json({ error: "Turnuva kimliği geçersiz." }, 400);
         const { data: tournament, error: tournamentError } = await admin.from("tournaments")
-          .select("id,status,max_players,time_control_seconds").eq("id", tournamentId).maybeSingle();
+          .select("id,time_control_seconds").eq("id", tournamentId).maybeSingle();
         if (tournamentError || !tournament) return json({ error: "Turnuva bulunamadı." }, 404);
-        if (tournament.status !== "registration") return json({ error: "Bu turnuvaya kayıt kapandı." }, 409);
-        const { data: current, error: countError } = await admin.from("tournament_players")
-          .select("user_id", { count: "exact", head: true }).eq("tournament_id", tournamentId);
-        if (countError) return json({ error: "Katılımcı sayısı okunamadı." }, 400);
         const { data: profile, error: profileError } = await admin.from("profiles")
           .select("rating_blitz,rating_rapid").eq("id", userId).maybeSingle();
         if (profileError || !profile) return json({ error: "Oyuncu profili bulunamadı." }, 404);
-        const { error } = await admin.from("tournament_players").insert({
-          tournament_id: tournamentId, user_id: userId,
-          rating_snapshot: tournament.time_control_seconds >= 600 ? profile.rating_rapid : profile.rating_blitz
+        const rating = tournament.time_control_seconds >= 600 ? profile.rating_rapid : profile.rating_blitz;
+        const { data: joined, error: joinError } = await admin.rpc("veyra_join_tournament", {
+          p_tournament_id: tournamentId, p_user_id: userId, p_rating: rating
         });
-        if (error) {
-          if (error.code === "23505") return json({ error: "Bu turnuvaya zaten kayıtlısın." }, 409);
-          return json({ error: "Turnuvaya katılamadın.", detail: error.message }, 400);
-        }
-        const { count } = await admin.from("tournament_players").select("user_id", { count: "exact", head: true }).eq("tournament_id", tournamentId);
-        if ((count ?? 0) > tournament.max_players) {
-          await admin.from("tournament_players").delete().eq("tournament_id", tournamentId).eq("user_id", userId);
-          return json({ error: "Turnuva kontenjanı doldu." }, 409);
+        if (joinError) return json({ error: "Turnuvaya katılım kaydedilemedi.", detail: joinError.message }, 400);
+        if (!joined?.ok) {
+          const messages: Record<string,string> = {
+            not_found:"Turnuva bulunamadı.", closed:"Bu turnuvaya kayıt kapandı.",
+            already_joined:"Bu turnuvaya zaten kayıtlısın.", full:"Turnuva kontenjanı doldu."
+          };
+          return json({ error: messages[joined?.reason] ?? "Turnuvaya katılamadın." }, 409);
         }
         return json({ joined: true });
       }
