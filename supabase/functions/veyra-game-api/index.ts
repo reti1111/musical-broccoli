@@ -136,19 +136,36 @@ const authenticatedHandler = withSupabase(
       }
 
       if (action === "create_tactics_duel") {
-        const target = await profileByUsername(String(body.username ?? "").trim());
+        let target: {id:string;username:string};
+        let puzzleId: keyof typeof tacticsPuzzles;
+        const sourceDuelId = String(body.source_duel_id ?? "");
+        if (sourceDuelId) {
+          if (!/^[0-9a-f-]{36}$/i.test(sourceDuelId)) return json({ error: "Geçersiz rövanş referansı." }, 400);
+          const { data: previous, error: previousError } = await admin.from("tactics_duels")
+            .select("challenger_id,opponent_id,puzzle_id,status").eq("id", sourceDuelId).maybeSingle();
+          if (previousError || !previous || previous.status !== "completed" || ![previous.challenger_id,previous.opponent_id].includes(userId)) {
+            return json({ error: "Yalnızca tamamlanmış kendi düellolarına rövanş gönderebilirsin." }, 403);
+          }
+          const targetId = previous.challenger_id === userId ? previous.opponent_id : previous.challenger_id;
+          const { data: targetProfile, error: targetError } = await admin.from("profiles").select("id,username").eq("id", targetId).maybeSingle();
+          if (targetError || !targetProfile) return json({ error: "Rövanş oyuncusu bulunamadı." }, 404);
+          target = targetProfile;
+          puzzleId = previous.puzzle_id as keyof typeof tacticsPuzzles;
+        } else {
+          target = await profileByUsername(String(body.username ?? "").trim());
+          const puzzleIds = Object.keys(tacticsPuzzles) as Array<keyof typeof tacticsPuzzles>;
+          puzzleId = puzzleIds[Math.floor(Math.random() * puzzleIds.length)];
+        }
         if (target.id === userId) return json({ error: "Kendine düello gönderemezsin." }, 400);
         const { data: friendship, error: friendshipError } = await admin.from("friendships")
           .select("id").or("and(requester_id.eq." + userId + ",addressee_id.eq." + target.id + "),and(requester_id.eq." + target.id + ",addressee_id.eq." + userId + ")")
           .eq("status", "accepted").maybeSingle();
         if (friendshipError || !friendship) return json({ error: "Düello göndermek için önce Veyra'da arkadaş olmalısınız." }, 403);
-        const puzzleIds = Object.keys(tacticsPuzzles) as Array<keyof typeof tacticsPuzzles>;
-        const puzzleId = puzzleIds[Math.floor(Math.random() * puzzleIds.length)];
         const { data, error } = await admin.from("tactics_duels").insert({
           challenger_id: userId, opponent_id: target.id, puzzle_id: puzzleId
         }).select("id").single();
         if (error) return json({ error: "Taktik düellosu oluşturulamadı.", detail: error.message }, 400);
-        return json({ sent: true, duel_id: data.id, username: target.username });
+        return json({ sent: true, duel_id: data.id, username: target.username, rematch: Boolean(sourceDuelId) });
       }
 
       if (action === "respond_tactics_duel") {
@@ -251,6 +268,44 @@ const authenticatedHandler = withSupabase(
         const { data: profiles, error: profilesError } = ids.size ? await admin.from("profiles").select("id,username,display_name,rating_bullet,rating_blitz,rating_rapid,rating_classical").in("id", [...ids]) : { data: [], error: null };
         if (profilesError) return json({ error: "Could not load player profiles." }, 400);
         return json({ relations: relations ?? [], challenges: challenges ?? [], profiles: profiles ?? [] });
+      }
+      if (action === "social_profile_snapshot") {
+        const targetId = String(body.user_id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(targetId)) return json({ error: "Geçersiz oyuncu profili." }, 400);
+        if (targetId !== userId) {
+          const { data: friendship, error: friendshipError } = await admin.from("friendships").select("id")
+            .or("and(requester_id.eq." + userId + ",addressee_id.eq." + targetId + "),and(requester_id.eq." + targetId + ",addressee_id.eq." + userId + ")")
+            .eq("status", "accepted").maybeSingle();
+          if (friendshipError || !friendship) return json({ error: "Bu oyuncunun ayrıntılı profili yalnızca arkadaşlarına açıktır." }, 403);
+        }
+        const { data: profile, error: profileError } = await admin.from("profiles")
+          .select("id,username,display_name,avatar_url,bio,rating_bullet,rating_blitz,rating_rapid,rating_classical,games_played,wins,draws,losses,created_at")
+          .eq("id", targetId).maybeSingle();
+        if (profileError || !profile) return json({ error: "Oyuncu profili bulunamadı." }, 404);
+        const gameFilter = "and(white_player_id.eq." + userId + ",black_player_id.eq." + targetId + "),and(white_player_id.eq." + targetId + ",black_player_id.eq." + userId + ")";
+        const [gamesResult, duelsResult] = await Promise.all([
+          admin.from("games").select("id,white_player_id,black_player_id,result,termination,time_control_seconds,increment_seconds,rated,finished_at")
+            .eq("status", "completed").or(gameFilter).order("finished_at", { ascending: false }).limit(20),
+          admin.from("tactics_duels").select("id,challenger_id,opponent_id,puzzle_id,status,winner_id,created_at,finished_at")
+            .or("and(challenger_id.eq." + userId + ",opponent_id.eq." + targetId + "),and(challenger_id.eq." + targetId + ",opponent_id.eq." + userId + ")")
+            .order("created_at", { ascending: false }).limit(20)
+        ]);
+        if (gamesResult.error || duelsResult.error) return json({ error: "Arkadaş geçmişi yüklenemedi." }, 400);
+        const games = (gamesResult.data ?? []).map((game: {id:string;white_player_id:string;black_player_id:string;result:string|null;termination:string|null;time_control_seconds:number;increment_seconds:number;rated:boolean;finished_at:string|null}) => ({
+          ...game,
+          my_color: game.white_player_id === userId ? "white" : "black",
+          my_result: game.result === "1/2-1/2" ? "draw" : (game.result === "1-0" && game.white_player_id === userId) || (game.result === "0-1" && game.black_player_id === userId) ? "win" : "loss"
+        }));
+        const tacticalHistory = (duelsResult.data ?? []).map((duel: {id:string;challenger_id:string;opponent_id:string;puzzle_id:string;status:string;winner_id:string|null;created_at:string;finished_at:string|null}) => ({
+          id: duel.id,
+          puzzle_id: duel.puzzle_id,
+          status: duel.status,
+          winner_id: duel.winner_id,
+          created_at: duel.created_at,
+          finished_at: duel.finished_at,
+          my_result: duel.status === "completed" ? (duel.winner_id === userId ? "win" : "loss") : duel.status
+        }));
+        return json({ profile, games, tacticalHistory });
       }
       if (action === "weekly_league_snapshot") {
         const start = new Date(String(body.week_start ?? ""));
