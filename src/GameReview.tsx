@@ -4,8 +4,8 @@ import studyData from './studyData.json';
 import { saveAnalyzedMistakes } from './mistakeInsights';
 
 type ArchiveGame={id:number;pgn:string;result:string;date:string;moves:number;outcome?:string;mode?:string;provider?:string};
-type Props={archive:ArchiveGame[];onBack:()=>void;initialPgn?:string;autoStartDepth?:number};
-type MoveRecord={ply:number;san:string;color:'w'|'b';bestSan:string;bestUci:string;bestLine:string[];replyLine:string[];loss:number;evalCp:number;evalWhite:number;label:string;phase:string;fen:string;afterFen:string};
+type Props={archive:ArchiveGame[];onBack:()=>void;initialPgn?:string;autoStartDepth?:number;onEngineGuardReport?:(entries:Array<{ply:number;color:'w'|'b';bestUci:string;topCandidates:string[];lossCp:number;legalMoveCount:number}>)=>void};
+type MoveRecord={ply:number;san:string;color:'w'|'b';bestSan:string;bestUci:string;topCandidates:string[];legalMoveCount:number;bestLine:string[];replyLine:string[];loss:number;evalCp:number;evalWhite:number;label:string;phase:string;fen:string;afterFen:string};
 type Opening={id:string;eco:string;name:string;moves:string[];idea?:string;plan?:string;blackPlan?:string;mistake?:string};
 const openings=(studyData as {openings:Opening[]}).openings;
 const ENGINE_URL=import.meta.env.BASE_URL+'stockfish/stockfish-19-lite-single.js';
@@ -38,7 +38,7 @@ function explainMove(entry:MoveRecord):CoachInsight{
 }
 
 
-export default function GameReview({archive,onBack,initialPgn,autoStartDepth}:Props){
+export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onEngineGuardReport}:Props){
  const [pgn,setPgn]=useState('');
  const [selectedId,setSelectedId]=useState('');
  const [depth,setDepth]=useState(autoStartDepth??12);
@@ -87,24 +87,24 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth}:Pr
   const positions:string[]=[];const replay=new Chess(startFen);try{for(const move of moveList){positions.push(replay.fen());replay.move(move);}}catch(error){setNotice('PGN hamleleri doğrulanamadı: '+String(error));return;}
   workerRef.current?.terminate();if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);cancelRef.current=false;setReport([]);setProgress(0);setActivePly(1);setRetryGame(null);setRunning(true);setNotice('Stockfish 19 Lite başlatılıyor…');
   let worker:Worker;try{worker=new Worker(ENGINE_URL);}catch(error){setRunning(false);setNotice('Stockfish worker açılamadı: '+String(error));return;}workerRef.current=worker;
-  let stage:'before'|'after'='before',index=0,bestMove='',beforeCp=0,lastCp=0,bestPv='',replyPv='';const entries:MoveRecord[]=[];
+  let stage:'before'|'after'='before',index=0,bestMove='',beforeCp=0,lastCp=0,bestPv='',replyPv='',candidateMoves:string[]=[],candidateDepth=0;const entries:MoveRecord[]=[];
   const finish=(message:string)=>{if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}if(workerRef.current===worker)workerRef.current=null;worker.terminate();setRunning(false);setNotice(message);};
   const fail=(message:string)=>{if(workerRef.current===worker)finish(message);};
   timeoutRef.current=window.setTimeout(()=>fail('Analiz zaman aşımına uğradı. Daha düşük derinlikte tekrar deneyebilirsin.'),Math.max(180000,moves.length*runDepth*2200));
   const search=(fen:string,which:'before'|'after')=>{stage=which;lastCp=0;if(which==='before')bestPv='';else replyPv='';worker.postMessage('position fen '+fen);worker.postMessage('go depth '+runDepth);};
   worker.onerror=()=>fail('Stockfish motoru yüklenemedi.');worker.onmessage=(event:MessageEvent<string>)=>{
    if(workerRef.current!==worker||cancelRef.current)return;const line=String(event.data??'').trim();
-   if(line==='uciok'){worker.postMessage('setoption name Threads value 1');worker.postMessage('setoption name Hash value 64');worker.postMessage('isready');return;}
+   if(line==='uciok'){worker.postMessage('setoption name Threads value 1');worker.postMessage('setoption name Hash value 64');worker.postMessage('setoption name MultiPV value '+(onEngineGuardReport?3:1));worker.postMessage('isready');return;}
    if(line==='readyok'){setNotice('Stockfish gerçek motor analizi yapıyor…');search(positions[0],'before');return;}
-   if(line.startsWith('info ')&&line.includes(' score ')){const match=line.match(/\bscore (cp|mate) (-?\d+)/);if(match){const raw=Number(match[2]);lastCp=match[1]==='mate'?(raw>0?30000:-30000):raw;}const pv=line.match(/\bpv (.+)$/);if(pv){if(stage==='before')bestPv=pv[1];else replyPv=pv[1];}return;}
+   if(line.startsWith('info ')&&line.includes(' score ')){const match=line.match(/\bscore (cp|mate) (-?\d+)/);if(match){const raw=Number(match[2]);lastCp=match[1]==='mate'?(raw>0?30000:-30000):raw;}const pv=line.match(/\bpv (.+)$/);if(pv){if(stage==='before'){bestPv=pv[1];if(onEngineGuardReport){const depthMatch=line.match(/\bdepth (\d+)/);const infoDepth=depthMatch?Number(depthMatch[1]):0;if(infoDepth>candidateDepth){candidateDepth=infoDepth;candidateMoves=[];}const first=pv[1].trim().split(/\s+/)[0];if(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(first)&&!candidateMoves.includes(first))candidateMoves.push(first);}}else replyPv=pv[1];}return;}
    if(line.startsWith('bestmove ')){const best=line.split(/\s+/)[1]||'';
-    if(stage==='before'){beforeCp=lastCp;bestMove=best;if(!bestPv&&best!=='(none)')bestPv=best;const next=new Chess(positions[index]);next.move(moveList[index]);search(next.fen(),'after');return;}
+    if(stage==='before'){beforeCp=lastCp;bestMove=best;candidateDepth=0;if(!bestPv&&best!=='(none)')bestPv=best;if(best!=='(none)'&&!candidateMoves.includes(best))candidateMoves.unshift(best);const next=new Chess(positions[index]);next.move(moveList[index]);search(next.fen(),'after');return;}
     if(!replyPv&&best!=='(none)')replyPv=best;
     const mover=moves[index].color;const actualForMover=-lastCp;const loss=Math.max(0,Math.min(5000,beforeCp-actualForMover));const bestPosition=new Chess(positions[index]);let bestSan='—';
     if(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(bestMove)){try{const result=bestPosition.move({from:bestMove.slice(0,2) as Square,to:bestMove.slice(2,4) as Square,...(bestMove[4]?{promotion:bestMove[4]}:{})});if(result)bestSan=result.san;}catch{/* invalid engine token */}}
     const pieces=bestPosition.board().flat().filter(piece=>piece&&piece.type!=='p'&&piece.type!=='k').length;const phase=index<20?'Açılış':pieces<=6?'Oyun sonu':'Oyun ortası';const after=new Chess(positions[index]);after.move(moveList[index]);
-    entries.push({ply:index+1,san:moves[index].san,color:mover,bestSan,bestUci:bestMove,bestLine:pvToSan(positions[index],bestPv),replyLine:pvToSan(after.fen(),replyPv),loss,evalCp:actualForMover,evalWhite:mover==='w'?actualForMover:-actualForMover,label:labelFor(loss),phase,fen:positions[index],afterFen:after.fen()});
-    index++;setProgress(Math.round(index/moves.length*100));setReport([...entries]);if(index>=moves.length){saveAnalyzedMistakes(sourcePgn,entries);finish('İnceleme tamamlandı. Hata örüntülerin kişisel gelişim raporuna kaydedildi.');return;}search(positions[index],'before');
+    entries.push({ply:index+1,san:moves[index].san,color:mover,bestSan,bestUci:bestMove,topCandidates:(onEngineGuardReport?candidateMoves.slice(0,3):[bestMove]),legalMoveCount:new Chess(positions[index]).moves().length,bestLine:pvToSan(positions[index],bestPv),replyLine:pvToSan(after.fen(),replyPv),loss,evalCp:actualForMover,evalWhite:mover==='w'?actualForMover:-actualForMover,label:labelFor(loss),phase,fen:positions[index],afterFen:after.fen()});
+    index++;setProgress(Math.round(index/moves.length*100));setReport([...entries]);if(index>=moves.length){saveAnalyzedMistakes(sourcePgn,entries);if(onEngineGuardReport)onEngineGuardReport(entries.map(entry=>({ply:entry.ply,color:entry.color,bestUci:entry.bestUci,topCandidates:entry.topCandidates,lossCp:entry.loss,legalMoveCount:entry.legalMoveCount})));finish(onEngineGuardReport?'Stockfish Fair Play taraması tamamlandı. Sunucuya ön inceleme raporu gönderiliyor.':'İnceleme tamamlandı. Hata örüntülerin kişisel gelişim raporuna kaydedildi.');return;}search(positions[index],'before');
    }
   };try{worker.postMessage('uci');}catch(error){fail('Stockfish başlatılamadı: '+String(error));}
  };
