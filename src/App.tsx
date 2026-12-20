@@ -8,6 +8,7 @@ import AccountsCenter from './AccountsCenter';
 import OnlinePlay from './OnlinePlay';
 import AwardsCenter from './AwardsCenter';
 import FriendsCenter from './FriendsCenter';
+import VeyraFeatures, { type VeyraFeaturePage } from './VeyraFeatures';
 import PageTabs, { type AppPage } from './PageTabs';
 import VariantCenter from './VariantCenter';
 import RecordsCenter from './RecordsCenter';
@@ -18,7 +19,7 @@ function getPageFromLocation():AppPage{
  const query=new URLSearchParams(window.location.search);
  if(query.has('code')||query.has('error'))return 'accounts';
  const page=window.location.hash.replace(/^#\/?/,'').split('?')[0] as AppPage;
- return ['home','play','online','variants','academy','openings','coach','analysis','records','awards','friends','accounts','settings'].includes(page)?page:'home';
+ return ['home','play','online','variants','academy','openings','coach','analysis','records','awards','friends','accounts','settings','profile','statistics','messages','support','explorer','leaderboard','tv','vision'].includes(page)?page:'home';
 }
 type Clocks={w:number;b:number};
 const glyphs:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
@@ -405,6 +406,7 @@ export default function App(){
  if(activeVariant)return <>{pageTabs}<VariantBoard key={activeVariant} variant={activeVariant} onExit={()=>{setActiveVariant(null);navigateToPage('home');}} /></>;
  if(activePage==='variants')return <>{pageTabs}<VariantCenter onSelect={variant=>{setActiveVariant(variant);navigateToPage('play');}}/></>;
  if(activePage==='records')return <>{pageTabs}<RecordsCenter archive={archive} onOpenGame={(pgn,archivedFlag)=>{openArchivedGame(pgn,archivedFlag,true);navigateToPage('play');}}/></>;
+ if(['profile','statistics','messages','support','explorer','leaderboard','tv','vision'].includes(activePage))return <>{pageTabs}<VeyraFeatures page={activePage as VeyraFeaturePage} archive={archive}/></>;
  if(activePage==='academy')return <>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="paths"/></>;
  if(activePage==='openings')return <>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="openings"/></>;
  if(activePage==='coach')return <>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="coach"/></>;
