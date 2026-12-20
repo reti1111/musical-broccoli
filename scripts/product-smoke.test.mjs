@@ -309,5 +309,5 @@ test('Chess.com verification gives clear profile-edit instructions and never ask
   assert.ok(accounts.includes('Ad ve Soyad'));
   assert.ok(accounts.includes('Ayarlar → Profil → Details'));
   assert.ok(accounts.includes('how-do-i-fill-out-my-profile'));
-  assert.ok(!accounts.includes('Chess.com parolanı'));
+  assert.ok(!accounts.includes('type=\"password\"'));
 });
