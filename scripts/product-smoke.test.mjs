@@ -623,7 +623,7 @@ test('Veyra friend tactical duels are server-validated and integrated into the t
   assert.ok(api.includes('create_tactics_duel'));
   assert.ok(api.includes('respond_tactics_duel'));
   assert.ok(api.includes('solve_tactics_duel'));
-  assert.ok(api.includes('.is("winner_id", null)'));
+  assert.ok(api.includes("claim_tactics_duel_win"));
   assert.ok(migration.includes('enable row level security'));
   assert.ok(migration.includes('Participants can view their tactics duels'));
   assert.ok(migration.includes('challenger_id <> opponent_id'));
