@@ -917,3 +917,22 @@ test('Tournament check-in is time-boxed, server-validated and preserves no-show 
   assert.ok(center.includes('tournament_checkin'));
   assert.ok(center.includes('90 saniyelik check-in'));
 });
+
+test('Fair Play anti-cheat records server evidence, rate-limits move floods and never auto-bans on weak signals', () => {
+  const migration = read('supabase/migrations/20261220220000_anti_cheat_foundation.sql');
+  const edge = read('supabase/functions/veyra-game-api/index.ts');
+  const online = read('src/OnlinePlay.tsx');
+  const settings = read('src/SettingsCenter.tsx');
+  assert.ok(migration.includes('anti_cheat_events'));
+  assert.ok(migration.includes('anti_cheat_reports'));
+  assert.ok(migration.includes('anti_cheat_sanctions'));
+  assert.ok(migration.includes('veyra_anticheat_consume_move_request'));
+  assert.ok(migration.includes("interval '30 seconds'"));
+  assert.ok(migration.includes('enable row level security'));
+  assert.ok(edge.includes('activeAntiCheatSanction'));
+  assert.ok(edge.includes('move_request_flood'));
+  assert.ok(edge.includes('report_player'));
+  assert.ok(edge.includes('temporary_match_lock'));
+  assert.ok(online.includes('Rakibi Fair Play’e bildir'));
+  assert.ok(settings.includes('otomatik kalıcı ban uygulanmaz'));
+});
