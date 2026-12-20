@@ -339,7 +339,8 @@ test('online arena restores the authenticated player active game after a page re
   const online = read('src/OnlinePlay.tsx');
   assert.ok(online.includes('const restoreActiveGame=async()=>'));
   assert.ok(online.includes(".or('white_player_id.eq.'+session.user.id+',black_player_id.eq.'+session.user.id)"));
-  assert.ok(online.includes(".eq('status','in_progress').order('started_at'"));
+  assert.ok(online.includes(".eq('status','in_progress')"));
+  assert.ok(online.includes("if(requestedGameId)lookup=lookup.eq('id',requestedGameId)"));
   assert.ok(online.includes('setQueueState(\'matched\')'));
   assert.ok(online.includes('Aktif maçın geri yüklendi'));
 });
