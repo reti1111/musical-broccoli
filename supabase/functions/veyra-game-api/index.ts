@@ -1310,6 +1310,7 @@ const authenticatedHandler = withSupabase(
       if (action === "tournament_snapshot") {
         const tournamentId = String(body.tournament_id ?? "");
         const now = new Date().toISOString();
+        const liveStandingStats = new Map<string, Record<string, number>>();
         if (tournamentId) {
           const { data: tournamentForScores } = await admin.from("tournaments").select("current_round,rounds_total,status")
             .eq("id", tournamentId).maybeSingle();
@@ -1355,18 +1356,29 @@ const authenticatedHandler = withSupabase(
               }
             }
             if(activeRound!==-1)addProgressiveRound();
-            const { data: registered } = await admin.from("tournament_players").select("user_id").eq("tournament_id",tournamentId);
+            const { data: registered } = await admin.from("tournament_players")
+              .select("user_id,rating_snapshot,joined_at").eq("tournament_id",tournamentId);
+            const finalStatsRows: Array<Record<string, unknown>> = [];
             for (const p of registered ?? []) {
               const stat=ensureStats(p.user_id);
               const buchholz=stat.opponents.reduce((sum,op)=>sum+(stats.get(op.id)?.score??0),0);
               const sonnebornBerger=stat.opponents.reduce((sum,op)=>sum+(stats.get(op.id)?.score??0)*op.points,0);
-              await admin.from("tournament_players").update({
+              const computed = {
                 score:stat.score,wins:stat.wins,draws:stat.draws,losses:stat.losses,byes:stat.byes,
-                buchholz,sonneborn_berger:sonnebornBerger,progressive_score:stat.progressiveScore,color_balance:stat.colorBalance
-              }).eq("tournament_id",tournamentId).eq("user_id",p.user_id);
+                buchholz,sonneborn_berger:sonnebornBerger,
+                progressive_score:stat.progressiveScore,color_balance:stat.colorBalance
+              };
+              liveStandingStats.set(p.user_id,computed);
+              finalStatsRows.push({
+                tournament_id:tournamentId,user_id:p.user_id,rating_snapshot:p.rating_snapshot,
+                joined_at:p.joined_at,...computed
+              });
             }
             const gamesFinished=(allMatches??[]).filter((m: {result:string|null;game_id:string|null})=>m.result==="bye"||!!(m.game_id&&gameMap.get(m.game_id)?.status==="completed")).length;
             if(tournamentForScores.current_round>=tournamentForScores.rounds_total && gamesFinished===(allMatches??[]).length) {
+              const {error: standingsError}=await admin.from("tournament_players")
+                .upsert(finalStatsRows,{onConflict:"tournament_id,user_id"});
+              if(standingsError) return json({error:"Son turnuva puanları kaydedilemedi."},400);
               await admin.from("tournaments").update({status:"completed",finished_at:now}).eq("id",tournamentId).eq("status","active");
             }
           }
@@ -1458,7 +1470,11 @@ const authenticatedHandler = withSupabase(
           adjudication:adjudicationMap.get(m.id)??null
         }));
         const {data: tournamentResults}=await admin.from("tournament_results").select("placement,score,buchholz,award_points,trophy,completed_at,season_key").eq("tournament_id",tournamentId).order("placement");
-        return json({ tournaments: tournaments ?? [], tournament, players: players ?? [], profiles: profiles ?? [], matches: enrichedMatches, tournament_results:tournamentResults??[], season_key:currentSeason, season_standings:seasonStandings, hall_of_fame:hallOfFame, user_id: userId });
+        const enrichedPlayers=(players??[]).map((p: {user_id:string;[key:string]:unknown})=>({...p,...liveStandingStats.get(p.user_id)}))
+          .sort((a,b)=>Number(b.score)-Number(a.score)||Number(b.buchholz)-Number(a.buchholz)||
+            Number(b.sonneborn_berger)-Number(a.sonneborn_berger)||Number(b.progressive_score)-Number(a.progressive_score)||
+            Number(b.rating_snapshot)-Number(a.rating_snapshot));
+        return json({ tournaments: tournaments ?? [], tournament, players: enrichedPlayers, profiles: profiles ?? [], matches: enrichedMatches, tournament_results:tournamentResults??[], season_key:currentSeason, season_standings:seasonStandings, hall_of_fame:hallOfFame, user_id: userId });
       }
 
       if (action === "tournament_open_checkin") {
