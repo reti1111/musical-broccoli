@@ -70,10 +70,10 @@ export default function OnlinePlay(){
  useEffect(()=>{
    if(!gameRow?.id)return;
    const channel=supabase.channel('veyra-game-'+gameRow.id).on('postgres_changes',{event:'*',schema:'public',table:'games',filter:'id=eq.'+gameRow.id},payload=>{
-     if(payload.new && 'id' in payload.new){const next=payload.new as GameRow;setGameRow(next);if(next.status==='completed')setNotice(next.result==='1/2-1/2'?'Maç berabere bitti.':next.result==='1-0'?'Maçı beyaz kazandı.':'Maçı siyah kazandı.');}
+     if(payload.new && 'id' in payload.new){const next=payload.new as GameRow;setGameRow(next);if(next.status==='completed'){setNotice(next.result==='1/2-1/2'?'Maç berabere bitti.':next.result==='1-0'?'Maçı beyaz kazandı.':'Maçı siyah kazandı.');if(session)void refreshProfile(session.user.id).catch(e=>setError(messageOf(e)));}}
    }).subscribe();
    return()=>{void supabase.removeChannel(channel);};
- },[gameRow?.id]);
+ },[gameRow?.id,session?.user.id,refreshProfile]);
 
  useEffect(()=>{
    if(queueState!=='waiting'||!session)return;
@@ -168,7 +168,7 @@ export default function OnlinePlay(){
    <button className="online-text-button" onClick={()=>{setAuthMode(v=>v==='signup'?'signin':'signup');setError('');setNotice('');}}>{authMode==='signup'?'Zaten hesabın var mı? Giriş yap':'Hesabın yok mu? Kayıt ol'}</button>
    <p className="online-footnote">Bu hesap VEYRA CHESS içindir; Chess.com veya Lichess hesabınla aynı değildir. Parolanı başka yerde kullandığın parolayla aynı seçme.</p>
   </section>:<section className="online-content">
-   <div className="online-profile-bar"><div><small>VEYRA OYUNCUSU</small><b>{profile?.display_name??session.user.email}</b><span>@{profile?.username??'yükleniyor'}</span></div><button className="online-text-button" onClick={()=>void signOut()}>Çıkış yap</button></div>
+   <div className="online-profile-bar"><div><small>VEYRA OYUNCUSU</small><b>{profile?.display_name??session.user.email}</b><span>@{profile?.username??'yükleniyor'} · Bullet {profile?.rating_bullet??1200} · Blitz {profile?.rating_blitz??1200} · Rapid {profile?.rating_rapid??1200}</span></div><button className="online-text-button" onClick={()=>void signOut()}>Çıkış yap</button></div>
    {!verified?<div className="online-match-card online-verified-gate">
     <p className="online-kicker">GÜVENLİ EŞLEŞTİRME</p><h2>Doğrulanmış hesap gerekli</h2>
     <p>Hızlı eşleştirme, arkadaşlar ve özel dereceli maçlar yalnızca Veyra hesabına sunucuda kaydedilmiş Lichess OAuth veya Chess.com sahiplik doğrulamasıyla açılır.</p>
