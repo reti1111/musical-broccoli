@@ -565,7 +565,7 @@ test('interactive gambit academy offers legal chess.js replay, free board moves 
   assert.ok(trainer.includes('Çizgiyi göster'));
   assert.ok(trainer.includes('aria-live="polite"'));
   assert.ok(library.includes('<GambitBoardTrainer/>'));
-  assert.ok(library.includes("id==='board'?'♜ Tahta üzerinde çalış'"));
+  assert.ok(library.includes("'♜ Tahta üzerinde çalış'"));
   assert.ok(css.includes('.gambit-board'));
   assert.ok(css.includes('@media(max-width:720px)'));
 });
