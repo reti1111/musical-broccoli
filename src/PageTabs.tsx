@@ -1,6 +1,7 @@
-export type AppPage = 'home' | 'play' | 'online' | 'variants' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'accounts' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision' | 'training' | 'game-review' | 'tournaments';
+export type AppPage = 'home' | 'auth' | 'play' | 'online' | 'variants' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'accounts' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision' | 'training' | 'game-review' | 'tournaments';
 
 const PAGE_ITEMS: { id: AppPage; label: string; icon: string }[] = [
+  { id: 'auth', label: 'Giriş / Kayıt', icon: '↗' },
   { id: 'home', label: 'Ana sayfa', icon: '⌂' },
   { id: 'play', label: 'Oyna', icon: '♟' },
   { id: 'online', label: 'Çevrim içi', icon: '↔' },
