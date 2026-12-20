@@ -903,11 +903,14 @@ test('Tournament Live 2.0 allows registered tournament players to spectate and s
 test('Tournament check-in is time-boxed, server-validated and preserves no-show player history', () => {
   const migration = read('supabase/migrations/20261220210000_tournament_checkin_and_withdrawals.sql');
   const atomicMigration = read('supabase/migrations/20261220212000_atomic_tournament_checkin_start.sql');
+  const joinMigration = read('supabase/migrations/20261220213000_close_tournament_registration_on_checkin.sql');
   const center = read('src/TournamentCenter.tsx');
   assert.ok(migration.includes('veyra_open_tournament_checkin'));
   assert.ok(migration.includes('veyra_checkin_tournament'));
   assert.ok(migration.includes('veyra_finalize_tournament_checkin'));
   assert.ok(atomicMigration.includes('veyra_finalize_and_start_tournament_round'));
+  assert.ok(joinMigration.includes('t.check_in_opened_at is not null'));
+  assert.ok(center.includes("!selected.check_in_opened_at&&!registered"));
   assert.ok(migration.includes('withdrawn_at'));
   assert.ok(migration.includes('and withdrawn_at is null'));
   assert.ok(center.includes('tournament_open_checkin'));
