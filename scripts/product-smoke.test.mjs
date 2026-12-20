@@ -723,3 +723,31 @@ test('private rooms use one-time hashed invite codes, short-lived links and serv
   assert.ok(migration.includes('revoke all on public.private_game_rooms from anon, authenticated'));
   assert.ok(migration.includes('revoke all on function public.veyra_join_private_room'));
 });
+
+
+test('live game social keeps chat and reactions scoped to players and accepted friend spectators', () => {
+  const migration = read('supabase/migrations/20261220150000_add_live_game_social.sql');
+  const edge = read('supabase/functions/veyra-game-api/index.ts');
+  const social = read('src/LiveGameSocial.tsx');
+  const online = read('src/OnlinePlay.tsx');
+  const spectator = read('src/FriendSpectator.tsx');
+  assert.ok(migration.includes('veyra_can_access_game_social'));
+  assert.ok(migration.includes('enable row level security'));
+  assert.ok(migration.includes('grant select on public.game_chat_messages to authenticated'));
+  assert.ok(migration.includes('revoke all on public.game_chat_messages from anon, authenticated'));
+  assert.ok(migration.includes('alter publication supabase_realtime add table public.game_chat_messages'));
+  assert.ok(edge.includes('action === "game_social_snapshot"'));
+  assert.ok(edge.includes('action === "send_game_chat"'));
+  assert.ok(edge.includes('action === "send_game_reaction"'));
+  assert.ok(edge.includes('action === "spectator_ping"'));
+  assert.ok(edge.includes('message.length > 280'));
+  assert.ok(edge.includes('new Date(Date.now() - 1100)'));
+  assert.ok(social.includes("table:'game_chat_messages'"));
+  assert.ok(social.includes("table:'game_live_reactions'"));
+  assert.ok(social.includes('maxLength={280}'));
+  assert.ok(social.includes("action:'spectator_leave'"));
+  assert.ok(online.includes("import LiveGameSocial from './LiveGameSocial'"));
+  assert.ok(online.includes('<LiveGameSocial gameId={gameRow.id}/>'));
+  assert.ok(online.includes('Rakibin '+ '(lastSan??'));
+  assert.ok(spectator.includes('<LiveGameSocial gameId={gameId} isSpectator/>'));
+});
