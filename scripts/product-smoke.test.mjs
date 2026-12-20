@@ -949,3 +949,27 @@ test('Tournament standings use Sonneborn-Berger, progressive score and color bal
   assert.ok(center.includes('<th>S-B</th>'));
   assert.ok(center.includes('<th>Renk</th>'));
 });
+
+test('Veyra Engine Guard audits completed server PGN integrity without claiming engine-cheat detection', () => {
+  const migration = read('supabase/migrations/20261220223000_veyra_engine_guard_audits.sql');
+  const edge = read('supabase/functions/veyra-game-api/index.ts');
+  const online = read('src/OnlinePlay.tsx');
+  const settings = read('src/SettingsCenter.tsx');
+  assert.ok(migration.includes('anti_cheat_game_audits'));
+  assert.ok(migration.includes('enable row level security'));
+  assert.ok(migration.includes('revoke all'));
+  assert.ok(edge.includes('auditCompletedGameRecord'));
+  assert.ok(edge.includes('audit_completed_game'));
+  assert.ok(edge.includes('crypto.subtle.digest'));
+  assert.ok(edge.includes('final_fen_matches'));
+  assert.ok(edge.includes('engine_analysis_status: "not_run"'));
+  assert.ok(online.includes('Güvenlik kaydını denetle'));
+  assert.ok(settings.includes('maç kayıt denetimi'));
+  assert.ok(settings.includes('Stockfish benzerliği analizi henüz etkin değil'));
+});
+
+test('GitHub Pages deployment uses a unique artifact name for every workflow attempt', () => {
+  const workflow = read('.github/workflows/deploy.yml');
+  assert.ok(workflow.includes('name: github-pages-${{ github.run_attempt }}'));
+  assert.ok(workflow.includes('artifact_name: github-pages-${{ github.run_attempt }}'));
+});
