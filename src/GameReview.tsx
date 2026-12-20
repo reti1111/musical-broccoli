@@ -4,7 +4,7 @@ import studyData from './studyData.json';
 
 type ArchiveGame={id:number;pgn:string;result:string;date:string;moves:number;outcome?:string;mode?:string;provider?:string};
 type Props={archive:ArchiveGame[];onBack:()=>void};
-type MoveRecord={ply:number;san:string;color:'w'|'b';bestSan:string;bestUci:string;loss:number;evalCp:number;label:string;phase:string;fen:string;afterFen:string};
+type MoveRecord={ply:number;san:string;color:'w'|'b';bestSan:string;bestUci:string;loss:number;evalCp:number;evalWhite:number;label:string;phase:string;fen:string;afterFen:string};
 type Opening={id:string;eco:string;name:string;moves:string[];idea?:string;plan?:string;blackPlan?:string;mistake?:string};
 const openings=(studyData as {openings:Opening[]}).openings;
 const ENGINE_URL=import.meta.env.BASE_URL+'stockfish/stockfish-19-lite-single.js';
@@ -43,7 +43,7 @@ export default function GameReview({archive,onBack}:Props){
  const sideStats=(color:'w'|'b')=>{const list=report.filter(item=>item.color===color);return {count:list.length,avg:list.length?Math.round(list.reduce((sum,item)=>sum+Math.max(0,100-item.loss/12),0)/list.length):0,mistakes:list.filter(item=>item.loss>110).length,blunders:list.filter(item=>item.loss>300).length};};
  const white=sideStats('w'),black=sideStats('b');
  const average=report.length?Math.round(report.reduce((sum,item)=>sum+Math.max(0,100-item.loss/12),0)/report.length):0;
- const chartPoints=report.map((entry,index)=>({x:24+index*(552/Math.max(1,report.length-1)),y:100-Math.max(-8,Math.min(8,entry.evalCp/100))*10}));
+ const chartPoints=report.map((entry,index)=>({x:24+index*(552/Math.max(1,report.length-1)),y:100-Math.max(-8,Math.min(8,entry.evalWhite/100))*10}));
  const chartPath=chartPoints.map((point,index)=>(index?'L':'M')+' '+point.x+' '+point.y).join(' ');
  useEffect(()=>()=>{cancelRef.current=true;if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);workerRef.current?.terminate();},[]);
  const loadArchive=(id:string)=>{setSelectedId(id);const item=archive.find(game=>String(game.id)===id);if(item){setPgn(item.pgn);setReport([]);setActivePly(null);setRetryGame(null);setNotice('Oyun yüklendi. Gerçek Stockfish incelemesini başlatabilirsin.');}};
@@ -69,7 +69,7 @@ export default function GameReview({archive,onBack}:Props){
     const mover=moves[index].color;const actualForMover=-lastCp;const loss=Math.max(0,Math.min(5000,beforeCp-actualForMover));const bestPosition=new Chess(positions[index]);let bestSan='—';
     if(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(bestMove)){try{const result=bestPosition.move({from:bestMove.slice(0,2) as Square,to:bestMove.slice(2,4) as Square,...(bestMove[4]?{promotion:bestMove[4]}:{})});if(result)bestSan=result.san;}catch{/* invalid engine token */}}
     const pieces=bestPosition.board().flat().filter(piece=>piece&&piece.type!=='p'&&piece.type!=='k').length;const phase=index<20?'Açılış':pieces<=6?'Oyun sonu':'Oyun ortası';const after=new Chess(positions[index]);after.move(moveList[index]);
-    entries.push({ply:index+1,san:moves[index].san,color:mover,bestSan,bestUci:bestMove,loss,evalCp:actualForMover,label:labelFor(loss),phase,fen:positions[index],afterFen:after.fen()});
+    entries.push({ply:index+1,san:moves[index].san,color:mover,bestSan,bestUci:bestMove,loss,evalCp:actualForMover,evalWhite:mover==='w'?actualForMover:-actualForMover,label:labelFor(loss),phase,fen:positions[index],afterFen:after.fen()});
     index++;setProgress(Math.round(index/moves.length*100));setReport([...entries]);if(index>=moves.length){finish('İnceleme tamamlandı. Hamleler Stockfish 19 Lite ile değerlendirildi.');return;}search(positions[index],'before');
    }
   };try{worker.postMessage('uci');}catch(error){fail('Stockfish başlatılamadı: '+String(error));}
@@ -89,7 +89,7 @@ export default function GameReview({archive,onBack}:Props){
   </section>
   <p role="status" style={{margin:'16px 0',color:'var(--muted,#a8b8ae)'}}>{notice}</p>
   {report.length>0&&<section style={{marginTop:24,display:'grid',gap:20}}>
-   <div className="training-section-head"><div><p className="eyebrow">DEĞERLENDİRME GRAFİĞİ</p><h2>Oyunun gidişatı</h2></div><span>Centipawn · oynayan taraf açısından</span></div>
+   <div className="training-section-head"><div><p className="eyebrow">DEĞERLENDİRME GRAFİĞİ</p><h2>Oyunun gidişatı</h2></div><span>Centipawn · Beyaz açısından</span></div>
    <article className="training-course-card"><svg viewBox="0 0 600 130" role="img" aria-label="Hamle başına değerlendirme grafiği" style={{width:'100%',height:'auto'}}><line x1="24" y1="100" x2="576" y2="100" stroke="#718579" strokeDasharray="4 5"/><line x1="24" y1="20" x2="24" y2="116" stroke="#718579"/><path d={chartPath} fill="none" stroke="#70c9a0" strokeWidth="3" strokeLinejoin="round"/>{chartPoints.map((point,index)=><circle key={index} cx={point.x} cy={point.y} r={report[index].loss>110?4:2.4} fill={labelColor(report[index].label)}/> )}</svg><div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'var(--muted,#a8b8ae)'}}><span>Başlangıç</span><span>Oyun sonu</span></div></article>
    <div className="training-section-head"><div><p className="eyebrow">TARAF BAZLI PERFORMANS</p><h2>Beyaz ve Siyah raporu</h2></div></div>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:14}}>{sideCard('♔ Beyaz',white,'#f3f5f0')}{sideCard('♚ Siyah',black,'#70c9a0')}</div>
