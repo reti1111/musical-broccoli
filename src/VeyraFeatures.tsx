@@ -151,10 +151,10 @@ export default function VeyraFeatures({page,archive=[]}:{page:VeyraFeaturePage;a
   if(e)setError(errorText(e));else{setSupportSubject('');setSupportBody('');setNotice('Destek talebin güvenli şekilde kaydedildi.');}
   setBusy(false);
  };
- const loadExplorer=async(event?:FormEvent)=>{
+ const loadExplorer=async(event?:FormEvent,position?:string)=>{
   event?.preventDefault();setExplorerLoading(true);setExplorerError('');
   try{
-   const game=new Chess(fen.trim());
+   const game=new Chess((position??fen).trim());
    const params=new URLSearchParams({fen:game.fen(),moves:'12',topGames:'0',recentGames:'0'});
    const response=await fetch('https://explorer.lichess.ovh/masters?'+params.toString(),{headers:{Accept:'application/json'}});
    if(!response.ok)throw new Error('Açılış verisi şu anda alınamadı. Biraz sonra tekrar dene.');
@@ -165,7 +165,7 @@ export default function VeyraFeatures({page,archive=[]}:{page:VeyraFeaturePage;a
   finally{setExplorerLoading(false);}
  };
  const chooseExplorerMove=(uci:string)=>{
-  try{const game=new Chess(fen);game.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci.length>4?{promotion:uci[4]}:{})});setFen(game.fen());void loadExplorer();}
+  try{const game=new Chess(fen);game.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci.length>4?{promotion:uci[4]}:{})});setFen(game.fen());void loadExplorer(undefined,game.fen());}
   catch{setExplorerError('Bu devam hamlesi mevcut konumda uygulanamadı.');}
  };
  const nextVision=()=>{setTargetSquare(SQUARES[Math.floor(Math.random()*64)]);setVisionAnswer('');};
