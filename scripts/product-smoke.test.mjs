@@ -228,13 +228,15 @@ test('friends and custom rated challenges are gated by server-verified external 
   assert.ok(online.includes("action:'get_linked_status'"));
   assert.ok(online.includes("rated:true,rating_range:ratingRange"));
   assert.ok(online.includes('Hızlı eşleştir · Dereceli'));
+  assert.ok(online.includes("get('quick')==='1'"));
+  assert.ok(online.includes('void joinQueue(false)'));
   assert.ok(accounts.includes("action: 'verify_platform'"));
 });
 
 test('main play page links to verified online matchmaking', () => {
   const app = read('src/App.tsx');
   assert.ok(app.includes('Hızlı eşleştirme'));
-  assert.ok(app.includes('navigateToPage("online")'));
+  assert.ok(app.includes('navigateToQuickMatch'));
   assert.ok(app.includes("activePage==='friends'"));
   assert.ok(app.includes("activePage==='awards'"));
 });
