@@ -1296,6 +1296,17 @@ const authenticatedHandler = withSupabase(
         return json({ left: true });
       }
 
+      if (action === "tournament_withdraw") {
+        const tournamentId = String(body.tournament_id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(tournamentId)) return json({ error: "Geçersiz turnuva kimliği." }, 400);
+        const { data, error } = await admin.rpc("veyra_withdraw_from_tournament", {
+          p_tournament_id: tournamentId,
+          p_user_id: userId
+        });
+        if (error) return json({ error: error.message || "Turnuvadan çekilme kaydedilemedi." }, 409);
+        return json(data ?? { withdrawn: true });
+      }
+
       if (action === "tournament_snapshot") {
         const tournamentId = String(body.tournament_id ?? "");
         const now = new Date().toISOString();
