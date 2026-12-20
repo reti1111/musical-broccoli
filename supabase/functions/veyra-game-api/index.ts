@@ -1147,15 +1147,38 @@ const authenticatedHandler = withSupabase(
         return json({ tournaments: tournaments ?? [], tournament, players: players ?? [], profiles: profiles ?? [], matches: enrichedMatches, tournament_results:tournamentResults??[], season_key:currentSeason, season_standings:seasonStandings, hall_of_fame:hallOfFame, user_id: userId });
       }
 
+      if (action === "tournament_open_checkin") {
+        const tournamentId = String(body.tournament_id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(tournamentId)) return json({ error: "Geçersiz turnuva kimliği." }, 400);
+        const { data, error } = await admin.rpc("veyra_open_tournament_checkin", {
+          p_tournament_id: tournamentId, p_host_id: userId
+        });
+        if (error) return json({ error: error.message || "Check-in açılamadı." }, 409);
+        return json(data ?? { opened: true });
+      }
+
+      if (action === "tournament_checkin") {
+        const tournamentId = String(body.tournament_id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(tournamentId)) return json({ error: "Geçersiz turnuva kimliği." }, 400);
+        const { data, error } = await admin.rpc("veyra_checkin_tournament", {
+          p_tournament_id: tournamentId, p_user_id: userId
+        });
+        if (error) return json({ error: error.message || "Check-in kaydedilemedi." }, 409);
+        return json(data ?? { checked_in: true });
+      }
+
       if (action === "tournament_start_round") {
         const tournamentId = String(body.tournament_id ?? "");
         if (!/^[0-9a-f-]{36}$/i.test(tournamentId)) return json({ error: "Geçersiz turnuva kimliği." }, 400);
+        const { data: finalized, error: finalizeError } = await admin.rpc("veyra_finalize_tournament_checkin", {
+          p_tournament_id: tournamentId, p_host_id: userId
+        });
+        if (finalizeError) return json({ error: finalizeError.message || "Check-in doğrulanamadı." }, 409);
         const { data, error } = await admin.rpc("veyra_start_tournament_round", {
-          p_tournament_id: tournamentId,
-          p_host_id: userId
+          p_tournament_id: tournamentId, p_host_id: userId
         });
         if (error) return json({ error: error.message || "Tur eşleşmeleri güvenli şekilde oluşturulamadı." }, 409);
-        return json(data ?? { started: true });
+        return json({ ...(data ?? { started: true }), checkin: finalized });
       }
 
       if (action === "tournament_adjudicate_match") {
