@@ -9,7 +9,7 @@ type LocalProgress={solved:string[]};
 const STORAGE='veyra:daily-puzzles:2026-2027:v1';
 const FILES='abcdefgh';
 const PIECES:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
-function readLocal():LocalProgress{try{const value=JSON.parse(localStorage.getItem(STORAGE)||'{}');return {solved:Array.isArray(value.solved)?[...new Set(value.solved.filter((x:unknown):x is string=>typeof x==='string'))]:[]};}catch{return {solved:[]};}}
+function readLocal():LocalProgress{try{const value=JSON.parse(localStorage.getItem(STORAGE)||'{}');return {solved:Array.isArray(value.solved)?[...new Set<string>(value.solved.filter((x:unknown):x is string=>typeof x==='string'))]:[]};}catch{return {solved:[]};}}
 function writeLocal(solved:string[]){try{localStorage.setItem(STORAGE,JSON.stringify({solved:[...new Set(solved)]}));}catch{/* local progress remains usable in memory */}}
 function previousDay(key:string){const d=new Date(key+'T12:00:00');d.setDate(d.getDate()-1);return localPuzzleDay(d);}
 function calculateStats(solved:string[],today:string){
