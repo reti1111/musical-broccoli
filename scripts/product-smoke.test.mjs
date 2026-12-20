@@ -1026,3 +1026,22 @@ test('platform integrity migration indexes remaining foreign keys and consolidat
   assert.ok(migration.includes('(select auth.uid()) = white_player_id'));
   assert.ok(migration.includes('(select auth.uid()) = black_player_id'));
 });
+
+
+test('active tournament withdrawal is atomic, preserves existing pairings, and excludes the player from future rounds', () => {
+  const migration = read('supabase/migrations/20261220235000_veyra_active_tournament_withdrawal.sql');
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const ui = read('src/TournamentCenter.tsx');
+  assert.ok(migration.includes('for update'));
+  assert.ok(migration.includes("v_tournament.status <> 'active'"));
+  assert.ok(migration.includes('v_tournament.host_id = p_user_id'));
+  assert.ok(migration.includes('set withdrawn_at = now()'));
+  assert.ok(migration.includes('current_round_match_preserved'));
+  assert.ok(migration.includes('effective_from_round'));
+  assert.ok(migration.includes('revoke all on function public.veyra_withdraw_from_tournament'));
+  assert.ok(migration.includes('to service_role'));
+  assert.ok(api.includes('action === "tournament_withdraw"'));
+  assert.ok(api.includes('veyra_withdraw_from_tournament'));
+  assert.ok(ui.includes("act('tournament_withdraw'"));
+  assert.ok(ui.includes('Önceki sonuçların ve devam eden turun eşleşmen korunur'));
+});
