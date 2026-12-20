@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { DEFAULT_SETTINGS, loadSettings, normalizeSettings, saveSettings, type AppSettings } from './settingsStore';
 import { playChessSound } from './chessAudio';
 import { supabase } from './supabase';
