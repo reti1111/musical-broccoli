@@ -91,3 +91,46 @@
 .gambit-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,540px);aspect-ratio:1;margin-inline:auto;border:3px solid #344a39;border-radius:5px;overflow:hidden}.gambit-square{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1;padding:0;border:0;cursor:pointer}.gambit-square.light{background:#e3e8d8}.gambit-square.dark{background:#72947a}.gambit-square>span{z-index:1;font-family:"Arial Unicode MS",serif;font-size:clamp(23px,5vw,43px);line-height:1}.gambit-square>span.white{color:#fff;text-shadow:0 1px 2px #263326,1px 1px 2px #263326,-1px -1px 2px #263326}.gambit-square>span.black{color:#18211a;text-shadow:0 1px 1px #e2e9dc}.gambit-square>small{position:absolute;top:2px;left:3px;color:#354638;font-size:8px;font-weight:900}.gambit-square.selected{box-shadow:inset 0 0 0 4px #e6c879}.gambit-square .dot{position:absolute;width:22%;height:22%;border-radius:50%;background:#263d2d;opacity:.42}.gambit-square .capture{position:absolute;inset:3px;border:4px solid #344b36;border-radius:50%;opacity:.6}
 .gambit-board-controls{display:flex;flex-wrap:wrap;gap:6px}.gambit-board-controls button,.gambit-board-lesson button{padding:8px 10px;border:1px solid #405843;border-radius:7px;background:#223328;color:#dcebdc;font-size:10px;font-weight:800;cursor:pointer}.gambit-board-controls button.primary,.gambit-board-lesson button{border-color:#759a66;background:#31583a;color:#f2faee}.gambit-board-controls button:disabled{opacity:.4;cursor:not-allowed}.gambit-board-notice{margin:0;padding:9px 10px;border-radius:7px;background:#213127;color:#c6d8c4;font-size:10px;line-height:1.5}.gambit-move-list{display:flex;flex-wrap:wrap;gap:5px}.gambit-move-list button{padding:5px 7px;border:1px solid #3c5140;border-radius:5px;background:#1d2a21;color:#c8d6c7;font-size:10px;cursor:pointer}.gambit-move-list button.played{border-color:#63885a;background:#2a4931}.gambit-move-list button.next{border-color:#d2b76f;color:#f0dfa9}.gambit-board-lesson{display:grid;gap:7px;padding:12px;border:1px solid #405b40;border-radius:9px;background:#1d3022}.gambit-board-lesson p{margin:0;color:#c1d0c0;font-size:11px;line-height:1.65}.gambit-board-lesson button{justify-self:start}
 @media(max-width:720px){.gambit-trainer-layout{grid-template-columns:1fr}.gambit-course-list{grid-template-columns:repeat(2,minmax(0,1fr))}.gambit-board-panel{padding:9px}.gambit-board-controls button{flex:1}.gambit-square>span{font-size:clamp(20px,8vw,36px)}}
+
+
+/* Interactive Veyra tactics arena */
+.tactics-arena{display:grid;gap:16px;padding:clamp(14px,2.5vw,24px);border:1px solid #38513e;border-radius:16px;background:linear-gradient(145deg,#142019,#101a15);color:#edf4ed}
+.tactics-arena-head{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.tactics-arena-head h3{margin:5px 0;font-size:clamp(23px,3vw,32px);letter-spacing:-.04em}
+.tactics-arena-head p:not(.eyebrow){max-width:620px;margin:6px 0 0;color:#a9b9aa;font-size:12px;line-height:1.6}
+.tactics-arena-head>strong{display:grid;min-width:76px;padding:12px;border:1px solid #52755d;border-radius:12px;background:#1b3023;color:#c4e4b6;text-align:center;font-size:25px}
+.tactics-arena-head>strong small{color:#9fb39f;font-size:9px;font-weight:800}
+.tactics-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.tactics-stats article{display:grid;gap:5px;padding:12px;border:1px solid #334b39;border-radius:10px;background:#18271e}
+.tactics-stats small,.tactics-board-meta small,.tactics-concept>small{color:#a9ce96;font-size:9px;font-weight:900;letter-spacing:.12em}
+.tactics-stats b{font-size:21px;color:#f0f6ed}
+.tactics-layout{display:grid;grid-template-columns:minmax(190px,.72fr) minmax(0,1.6fr);gap:14px;align-items:start}
+.tactics-puzzle-list{display:grid;gap:7px}
+.tactics-puzzle-list button{display:grid;grid-template-columns:30px 1fr;gap:3px 9px;align-items:center;padding:12px;border:1px solid #354b3b;border-radius:9px;background:#17251d;color:#e9f1e8;text-align:left;cursor:pointer}
+.tactics-puzzle-list button.active{border-color:#91bd77;background:#263d2b}
+.tactics-puzzle-list button>span{grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#263b2b;color:#c6e4b7;font-weight:900}
+.tactics-puzzle-list button b{font-size:12px}.tactics-puzzle-list button small{color:#9eafa0;font-size:9px}
+.tactics-board-panel{display:grid;justify-items:center;gap:12px;min-width:0;padding:14px;border:1px solid #344a39;border-radius:12px;background:#142019}
+.tactics-board-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(100%,560px)}
+.tactics-board-meta>div{display:grid;gap:4px}.tactics-board-meta b{font-size:14px}.tactics-board-meta>span{color:#b8d8a4;font-size:10px;font-weight:800}
+.tactics-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,560px);aspect-ratio:1;border:4px solid #344b3a;border-radius:5px;overflow:hidden}
+.tactics-square{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1;border:0;padding:0;cursor:pointer}
+.tactics-square.light{background:#dce6d5}.tactics-square.dark{background:#6d967b}
+.tactics-square.selected{box-shadow:inset 0 0 0 4px #e6c879}
+.tactics-square.hint-square{box-shadow:inset 0 0 0 4px #e3b85d}
+.tactics-square>span{z-index:1;font-family:"Segoe UI Symbol",serif;font-size:clamp(23px,5.2vw,48px);line-height:1;text-shadow:0 1px 2px #0005}
+.tactics-square>span.white{color:#fffdf1;text-shadow:0 1px 2px #27352a,1px 1px 1px #27352a,-1px -1px 1px #27352a}
+.tactics-square>span.black{color:#18231d;text-shadow:0 1px 1px #f5f3e8}
+.tactics-square>small{position:absolute;top:2px;left:4px;z-index:2;color:#32483a;font-size:9px;font-weight:900}
+.tactics-square>i.dot{position:absolute;width:24%;height:24%;border-radius:50%;background:#253d2d66}
+.tactics-square>i.capture{position:absolute;inset:5%;border:4px solid #a94d42a8;border-radius:50%}
+.tactics-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;width:min(100%,560px)}
+.tactics-controls button{min-height:38px;padding:0 12px;border:1px solid #405744;border-radius:8px;background:#1b2b21;color:#dce9dc;font-size:10px;font-weight:850;cursor:pointer}
+.tactics-controls button.primary{border-color:#88b878;background:#2b5b39;color:#f3fff0}
+.tactics-controls button:disabled{opacity:.45;cursor:not-allowed}
+.tactics-notice{width:min(100%,560px);min-height:42px;margin:0;padding:11px 12px;border:1px solid #405543;border-radius:8px;background:#1a2a20;color:#d7e6d4;font-size:11px;line-height:1.6}
+.tactics-concept{width:min(100%,560px);padding:12px;border-left:3px solid #8eb77a;border-radius:7px;background:#192a20}
+.tactics-concept p{margin:6px 0 0;color:#b8c9b7;font-size:11px;line-height:1.65}
+.tactics-concept p.tactics-explanation{padding-top:8px;border-top:1px solid #354b3a;color:#e2efdc}
+@media(max-width:760px){.tactics-layout{grid-template-columns:1fr}.tactics-puzzle-list{grid-template-columns:repeat(2,minmax(0,1fr))}.tactics-arena-head{align-items:flex-start}.tactics-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tactics-square>span{font-size:clamp(21px,8vw,38px)}}
+@media(max-width:420px){.tactics-puzzle-list{grid-template-columns:1fr}.tactics-board-panel{padding:8px}.tactics-square>small{top:1px;left:2px;font-size:7px}.tactics-controls button{flex:1;padding:0 7px}}
