@@ -16,3 +16,9 @@ create index if not exists anti_cheat_game_audits_audited_by_idx on public.anti_
 alter table public.anti_cheat_game_audits enable row level security;
 revoke all on public.anti_cheat_game_audits from public,anon,authenticated;
 grant all on public.anti_cheat_game_audits to service_role;
+
+alter table public.anti_cheat_game_audits
+  add column if not exists move_log_matches boolean,
+  add column if not exists move_log_count integer not null default 0 check (move_log_count >= 0),
+  add column if not exists fast_move_count integer not null default 0 check (fast_move_count >= 0),
+  add column if not exists median_think_time_ms integer check (median_think_time_ms is null or median_think_time_ms >= 0);
