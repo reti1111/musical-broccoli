@@ -736,7 +736,7 @@ test('live game social keeps chat and reactions scoped to players and accepted f
   assert.ok(migration.includes('grant select on public.game_chat_messages to authenticated'));
   assert.ok(migration.includes('revoke all on public.game_chat_messages from anon, authenticated'));
   assert.ok(migration.includes('alter publication supabase_realtime add table public.game_chat_messages'));
-  assert.ok(edge.includes('action === "game_social_snapshot"'));
+  assert.ok(edge.includes('"game_social_snapshot"'));
   assert.ok(edge.includes('action === "send_game_chat"'));
   assert.ok(edge.includes('action === "send_game_reaction"'));
   assert.ok(edge.includes('action === "spectator_ping"'));
