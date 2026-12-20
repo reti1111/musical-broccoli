@@ -271,14 +271,15 @@ const authenticatedHandler = withSupabase(
           ? await admin.from("games").select("id,white_player_id,black_player_id,status,current_fen,time_control_seconds,increment_seconds,white_clock_ms,black_clock_ms,started_at,last_move_at,rated").eq("status", "in_progress").or("white_player_id.in.(" + friendIds.join(",") + "),black_player_id.in.(" + friendIds.join(",") + ")").order("started_at", { ascending: false }).limit(30)
           : { data: [], error: null };
         if (liveGamesError) return json({ error: "Could not load friends' live games." }, 400);
+        const spectatableGames = (liveGames ?? []).filter((game: {white_player_id:string;black_player_id:string}) => game.white_player_id !== userId && game.black_player_id !== userId);
         const ids = new Set<string>();
         for (const item of relations ?? []) { ids.add(item.requester_id); ids.add(item.addressee_id); }
         for (const item of challenges ?? []) { ids.add(item.challenger_id); ids.add(item.opponent_id); }
-        for (const game of liveGames ?? []) { ids.add(game.white_player_id); ids.add(game.black_player_id); }
+        for (const game of spectatableGames) { ids.add(game.white_player_id); ids.add(game.black_player_id); }
         ids.delete(userId);
         const { data: profiles, error: profilesError } = ids.size ? await admin.from("profiles").select("id,username,display_name,rating_bullet,rating_blitz,rating_rapid,rating_classical,last_seen_at").in("id", [...ids]) : { data: [], error: null };
         if (profilesError) return json({ error: "Could not load player profiles." }, 400);
-        return json({ relations: relations ?? [], challenges: challenges ?? [], profiles: profiles ?? [], liveGames: liveGames ?? [] });
+        return json({ relations: relations ?? [], challenges: challenges ?? [], profiles: profiles ?? [], liveGames: spectatableGames });
       }
       if (action === "spectator_snapshot") {
         const gameId = String(body.game_id ?? "");
