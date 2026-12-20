@@ -91,7 +91,7 @@ export default function LiveGameSocial({gameId,isSpectator=false}:{gameId:string
     </header>
     <div className="live-reaction-strip" aria-label="Hızlı tepkiler">
       <span>Canlı tepki</span>
-      {{REACTIONS.map(reaction=><button key={reaction} type="button" disabled={busy||!live} onClick={()=>void sendReaction(reaction)}>{reaction}</button>)}}
+      {REACTIONS.map(reaction=><button key={reaction} type="button" disabled={busy||!live} onClick={()=>void sendReaction(reaction)}>{reaction}</button>)}
     </div>
     {reactions.length>0&&<div className="live-recent-reactions">{reactions.slice(-6).map(item=><span key={item.id} title={'@'+(item.sender?.username??'oyuncu')}>{item.reaction}</span>)}</div>}
     <div className="live-chat-messages" role="log" aria-live="polite">
