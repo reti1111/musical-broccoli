@@ -1110,3 +1110,25 @@ test('optional product pages load on demand rather than in the initial app bundl
   assert.ok(app.includes('<Suspense fallback={pageFallback}>'));
   assert.ok(app.includes('const pageFallback='));
 });
+
+
+test('tournament organizer decisions require a reason and retain an immutable audit trail', () => {
+  const migration = read('supabase/migrations/20261220243000_veyra_tournament_adjudication_audit.sql');
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const ui = read('src/TournamentCenter.tsx');
+  assert.ok(migration.includes('create table if not exists public.tournament_match_adjudications'));
+  assert.ok(migration.includes('reason_code text not null'));
+  assert.ok(migration.includes('host_id uuid'));
+  assert.ok(migration.includes('unique references public.tournament_matches'));
+  assert.ok(migration.includes("v_match.round_number <> v_tournament.current_round"));
+  assert.ok(migration.includes("v_tournament.status <> 'active'"));
+  assert.ok(migration.includes('revoke all on function public.veyra_adjudicate_tournament_match'));
+  assert.ok(migration.includes('to service_role'));
+  assert.ok(api.includes('body.reason_code'));
+  assert.ok(api.includes('p_reason_code: reasonCode'));
+  assert.ok(api.includes('tournament_match_adjudications'));
+  assert.ok(api.includes('adjudication:adjudicationMap.get(m.id)'));
+  assert.ok(ui.includes('Karar nedeni'));
+  assert.ok(ui.includes('adjudicationReasonLabel'));
+  assert.ok(ui.includes('Organizatör kararı'));
+});
