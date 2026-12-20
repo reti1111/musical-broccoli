@@ -12,7 +12,7 @@ type FriendGame={id:string;my_result:'win'|'loss'|'draw';my_color:'white'|'black
 type TacticalHistory={id:string;puzzle_id:string;status:string;winner_id:string|null;created_at:string;finished_at:string|null;my_result:string};
 type ProfileSnapshot={profile:FriendProfile;games:FriendGame[];tacticalHistory:TacticalHistory[]};
 type LiveGame={id:string;white_player_id:string;black_player_id:string;status:string;current_fen:string;time_control_seconds:number;increment_seconds:number;white_clock_ms:number|null;black_clock_ms:number|null;started_at:string;last_move_at:string|null;rated:boolean};
-type PrivateRoom={id:string;status:string;expires_at:string;time_control_seconds:number;increment_seconds:number;invite_code:string;invite_token:string;game_id?:string|null};
+type PrivateRoom={id:string;host_id:string;status:string;expires_at:string;time_control_seconds:number;increment_seconds:number;invite_code:string;invite_token:string;game_id?:string|null};
 const TIMES=[{label:'1 + 0',seconds:60,increment:0},{label:'3 + 2',seconds:180,increment:2},{label:'5 + 3',seconds:300,increment:3},{label:'10 + 0',seconds:600,increment:0},{label:'15 + 10',seconds:900,increment:10}];
 function errorText(error:unknown){return error instanceof Error?error.message:'İşlem tamamlanamadı.';}
 export default function FriendsCenter({onBack}:{onBack:()=>void}){
@@ -30,6 +30,8 @@ export default function FriendsCenter({onBack}:{onBack:()=>void}){
   setRelations(data.relations??[]);setChallenges(data.challenges??[]);setPlayers(data.profiles??[]);setLiveGames(data.liveGames??[]);
  },[]);
  useEffect(()=>{let active=true;void supabase.auth.getSession().then(async({data})=>{if(!active)return;setSession(data.session);if(data.session){try{await refresh();}catch(e){setError(errorText(e));}}setLoading(false);});return()=>{active=false;};},[refresh]);
+ useEffect(()=>{if(!session)return;try{const raw=sessionStorage.getItem('veyra:private-room');if(raw){const room=JSON.parse(raw) as PrivateRoom;if(room.host_id===session.user.id&&room.status==='waiting'&&Date.parse(room.expires_at)>Date.now())setPrivateRoom(room);else if(room.host_id!==session.user.id)sessionStorage.removeItem('veyra:private-room');}}catch{sessionStorage.removeItem('veyra:private-room');}},[session?.user.id]);
+
  useEffect(()=>{if(!session)return;const timer=window.setInterval(()=>{void refresh().catch(e=>setError(errorText(e)));},10000);return()=>window.clearInterval(timer);},[session,refresh]);
  useEffect(()=>{
   if(!session||processedInvite.current)return;
@@ -48,7 +50,7 @@ export default function FriendsCenter({onBack}:{onBack:()=>void}){
    if(!active)return;
    if(invokeError||data?.error){setError(errorText(invokeError??new Error(data?.error)));return;}
    const room=data.room as PrivateRoom;setPrivateRoom(current=>current?.id===room.id?{...current,...room}:current);
-   if(room.status==='active'&&room.game_id){roomLaunched.current=true;sessionStorage.setItem('veyra-open-game-id',room.game_id);window.location.hash='#/online';}
+   if(room.status==='active'&&room.game_id){roomLaunched.current=true;sessionStorage.removeItem('veyra:private-room');sessionStorage.setItem('veyra-open-game-id',room.game_id);window.location.hash='#/online';}
   };
   void check();const timer=window.setInterval(()=>void check(),3000);
   return()=>{active=false;window.clearInterval(timer);};
@@ -64,7 +66,7 @@ export default function FriendsCenter({onBack}:{onBack:()=>void}){
   try{
    const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'create_private_room',time_control_seconds:selected.seconds,increment_seconds:selected.increment}});
    if(invokeError)throw invokeError;if(data?.error)throw new Error(data.error);
-   setPrivateRoom(data.room as PrivateRoom);setNotice('Özel oda oluşturuldu. Davet kodunu veya bağlantıyı arkadaşınla paylaş. Oda 30 dakika açık kalır.');
+   setPrivateRoom(data.room as PrivateRoom);try{sessionStorage.setItem('veyra:private-room',JSON.stringify(data.room));}catch{}setNotice('Özel oda oluşturuldu. Davet kodunu veya bağlantıyı arkadaşınla paylaş. Oda 30 dakika açık kalır.');
   }catch(e){setError(errorText(e));}finally{setRoomActionBusy(false);}
  }
  async function joinPrivateRoom(payload:{invite_code?:string;invite_token?:string}){
@@ -83,7 +85,7 @@ export default function FriendsCenter({onBack}:{onBack:()=>void}){
  }
  async function cancelPrivateRoom(){
   if(!privateRoom)return;setRoomActionBusy(true);setError('');
-  try{const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'cancel_private_room',room_id:privateRoom.id}});if(invokeError)throw invokeError;if(data?.error)throw new Error(data.error);setPrivateRoom(null);setNotice('Özel oda iptal edildi.');}
+  try{const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'cancel_private_room',room_id:privateRoom.id}});if(invokeError)throw invokeError;if(data?.error)throw new Error(data.error);setPrivateRoom(null);try{sessionStorage.removeItem('veyra:private-room');}catch{}setNotice('Özel oda iptal edildi.');}
   catch(e){setError(errorText(e));}finally{setRoomActionBusy(false);}
  }
  async function openProfile(userId:string){setProfileLoading(true);setError('');try{const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'social_profile_snapshot',user_id:userId}});if(invokeError)throw invokeError;setSelectedProfile(data as ProfileSnapshot);}catch(e){setError(errorText(e));setSelectedProfile(null);}finally{setProfileLoading(false);}}
