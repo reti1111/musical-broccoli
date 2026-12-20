@@ -1,4 +1,4 @@
-export type AnalyzedMove={ply:number;san:string;bestSan:string;loss:number;phase:string;fen?:string;bestUci?:string;bestLine?:string[];replyLine?:string[]};
+export type AnalyzedMove={ply:number;san:string;bestSan:string;loss:number;phase:string;color?:'w'|'b';fen?:string;bestUci?:string;bestLine?:string[];replyLine?:string[]};
 export type MistakeCategory='missed-check'|'missed-capture'|'missed-castle'|'missed-promotion'|'positional';
 export type StoredMistake={ply:number;san:string;bestSan:string;loss:number;phase:string;category:MistakeCategory;date:string;color?:'w'|'b';fen?:string;bestUci?:string;bestLine?:string[];replyLine?:string[]};
 type StoredGame={key:string;date:string;mistakes:StoredMistake[]};
