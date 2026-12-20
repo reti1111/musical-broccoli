@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Chess } from 'chess.js';
 import { buildPersonalExplorerMoves, deriveArchiveStats } from './archiveInsights.mjs';
 import type { Session } from '@supabase/supabase-js';
@@ -193,7 +193,7 @@ export default function VeyraFeatures({page,archive=[]}:{page:VeyraFeaturePage;a
   else{setVisionStreak(0);setVisionAnswer('wrong');}
  };
 
- const archiveStats=deriveArchiveStats(archive);
+ const archiveStats=useMemo(()=>deriveArchiveStats(archive),[archive]);
  const localWins=archiveStats.wins;
  const localLosses=archiveStats.losses;
  const localDraws=archiveStats.draws;
