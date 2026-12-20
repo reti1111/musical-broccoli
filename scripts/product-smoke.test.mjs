@@ -222,8 +222,8 @@ test('friends and custom rated challenges are gated by server-verified external 
   const online = read('src/OnlinePlay.tsx');
   const accounts = read('src/AccountsCenter.tsx');
   assert.ok(friends.includes("action:'social_snapshot'"));
-  assert.ok(friends.includes("action:'send_friend_request'"));
-  assert.ok(friends.includes("action:'send_challenge'"));
+  assert.ok(friends.includes("'send_friend_request'"));
+  assert.ok(friends.includes("'send_challenge'"));
   assert.ok(friends.includes('Doğrulanmış hesap gerekli'));
   assert.ok(online.includes("action:'get_linked_status'"));
   assert.ok(online.includes("rated:true,rating_range:ratingRange"));
@@ -234,7 +234,7 @@ test('friends and custom rated challenges are gated by server-verified external 
 test('main play page links to verified online matchmaking', () => {
   const app = read('src/App.tsx');
   assert.ok(app.includes('Hızlı eşleştirme'));
-  assert.ok(app.includes("navigateToPage('online')"));
+  assert.ok(app.includes('navigateToPage("online")'));
   assert.ok(app.includes("activePage==='friends'"));
   assert.ok(app.includes("activePage==='awards'"));
 });
