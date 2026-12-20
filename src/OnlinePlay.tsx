@@ -23,6 +23,7 @@ export default function OnlinePlay(){
  const [customSettings,setCustomSettings]=useState(false),[ratingRange,setRatingRange]=useState(500),[customSeconds,setCustomSeconds]=useState(300),[customIncrement,setCustomIncrement]=useState(2);
  const [gameRow,setGameRow]=useState<GameRow|null>(null),[selected,setSelected]=useState<Square|null>(null),[targets,setTargets]=useState<Square[]>([]);
  const [now,setNow]=useState(Date.now()),[flipping,setFlipping]=useState(false);
+ const timeoutClaimed=useRef<string|null>(null);
 
  const refreshProfile=useCallback(async(userId:string)=>{
    const {data,error:profileError}=await supabase.from('profiles').select('*').eq('id',userId).maybeSingle();
@@ -73,6 +74,27 @@ export default function OnlinePlay(){
  const myTurn=!!gameRow&&!!myColor&&chess.turn()===myColor&&gameRow.status==='in_progress';
  const whiteClock=gameRow?Math.max(0,(gameRow.white_clock_ms??gameRow.time_control_seconds*1000)-(chess.turn()==='w'&&gameRow.status==='in_progress'?now-new Date(gameRow.last_move_at??gameRow.started_at).getTime():0)):0;
  const blackClock=gameRow?Math.max(0,(gameRow.black_clock_ms??gameRow.time_control_seconds*1000)-(chess.turn()==='b'&&gameRow.status==='in_progress'?now-new Date(gameRow.last_move_at??gameRow.started_at).getTime():0)):0;
+ const myClock=myColor==='w'?whiteClock:blackClock;
+
+ useEffect(()=>{
+   if(!gameRow||!session||!myTurn||myClock>0)return;
+   const gameId=gameRow.id;
+   if(timeoutClaimed.current===gameId)return;
+   timeoutClaimed.current=gameId;
+   void (async()=>{
+     const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'claim_timeout',game_id:gameId}});
+     if(invokeError)throw invokeError;
+     if(data?.status==='active'){
+       timeoutClaimed.current=null;
+       window.setTimeout(()=>setNow(Date.now()),500);
+       return;
+     }
+     await refreshGame(gameId);
+   })().catch(e=>{
+     setError(messageOf(e));
+     timeoutClaimed.current=null;
+   });
+ },[gameRow?.id,gameRow?.status,session?.user.id,myTurn,myClock,now,refreshGame]);
 
  useEffect(()=>{
    if(!gameRow?.id)return;
