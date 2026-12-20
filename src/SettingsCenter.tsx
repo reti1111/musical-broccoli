@@ -1,9 +1,10 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { DEFAULT_SETTINGS, loadSettings, normalizeSettings, saveSettings, type AppSettings } from './settingsStore';
 import { playChessSound } from './chessAudio';
+import { supabase } from './supabase';
 
 type Props={onBack:()=>void};
-type Section='general'|'board'|'game'|'sound'|'analysis'|'coach'|'accessibility'|'shortcuts'|'privacy'|'advanced';
+type Section='general'|'board'|'game'|'sound'|'analysis'|'coach'|'accessibility'|'shortcuts'|'privacy'|'fairplay'|'advanced';
 type BooleanSetting={ [K in keyof AppSettings]: AppSettings[K] extends boolean?K:never }[keyof AppSettings];
 const SECTIONS:{id:Section;title:string;description:string;icon:string;keywords:string}[]=[
  {id:'general',title:'Genel ve görünüm',description:'Yazı tipi, ölçek ve arayüz yoğunluğu',icon:'Aa',keywords:'genel görünüm tema font yazı tipi boyut ölçek kompakt arayüz'},
@@ -15,6 +16,7 @@ const SECTIONS:{id:Section;title:string;description:string;icon:string;keywords:
  {id:'accessibility',title:'Erişilebilirlik',description:'Hareket, kontrast, odak ve okunabilirlik',icon:'◉',keywords:'erişilebilirlik kontrast odak hareket azalt yazı'},
  {id:'shortcuts',title:'Klavye kısayolları',description:'Hızlı kullanım ve klavye kontrolleri',icon:'⌨',keywords:'klavye kısayol tuş shortcut'},
  {id:'privacy',title:'Gizlilik ve veriler',description:'Yerel depolama, yedekleme ve silme',icon:'▣',keywords:'gizlilik veri depolama yedekleme dışa aktar içe aktar sil'},
+ {id:'fairplay',title:'Fair Play ve güvenlik',description:'Hile bildirimleri, hesap kısıtlamaları ve çevrimiçi oyun güvenliği',icon:'⚑',keywords:'fair play anti cheat hile güvenlik rapor bildirim ceza'},
  {id:'advanced',title:'Gelişmiş ve tanılama',description:'Sistem bilgisi, destek ve sıfırlama',icon:'⚙',keywords:'gelişmiş tanılama sistem tarayıcı depolama hata sıfırla'}
 ];
 const APP_PREFIX='checkmate-arena-';
@@ -26,9 +28,20 @@ export default function SettingsCenter({onBack}:Props){
  const [section,setSection]=useState<Section>('general');
  const [settings,setSettings]=useState<AppSettings>(()=>loadSettings());
  const [notice,setNotice]=useState('Değişiklikler bu cihazda otomatik kaydedilir.');
+ const [fairPlay,setFairPlay]=useState<{sanction:any;reports:any[]}|null>(null);
+ const [fairPlayLoading,setFairPlayLoading]=useState(false);
  const [search,setSearch]=useState('');
  const [storageBytes,setStorageBytes]=useState(()=>{let size=0;for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i)||'';if(key.startsWith(APP_PREFIX))size+=key.length+(localStorage.getItem(key)||'').length;}return size*2;});
  const importRef=useRef<HTMLInputElement>(null);
+ useEffect(()=>{
+  if(section!=='fairplay')return;
+  let alive=true;setFairPlayLoading(true);
+  void supabase.functions.invoke('veyra-game-api',{body:{action:'anti_cheat_snapshot'}})
+   .then(({data,error})=>{if(!alive)return;if(error)throw error;setFairPlay(data as {sanction:any;reports:any[]});})
+   .catch(()=>{if(alive)setFairPlay(null);})
+   .finally(()=>{if(alive)setFairPlayLoading(false);});
+  return ()=>{alive=false;};
+ },[section]);
  const update=<K extends keyof AppSettings>(key:K,value:AppSettings[K])=>{
   setSettings(current=>{const next=normalizeSettings({...current,[key]:value});saveSettings(next);return next;});
   setNotice('✓ Ayar kaydedildi ve uygulamaya uygulandı.');
@@ -162,6 +175,15 @@ export default function SettingsCenter({onBack}:Props){
      <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importBackup}/>
      {row('Ders ve analiz verilerini temizle','Oyun arşivini ve ayarlarını koruyarak çalışma ilerlemesi, varyantlar ve notları sil.',<button className="setting-danger" onClick={clearStudy}>Çalışma verilerini sil</button>)}
      {row('Tüm uygulama verilerini sil','Ayarlar, oyun arşivi, yerel kayıtlar ve bağlı profil bilgilerini bu cihazdan kaldır.',<button className="setting-danger" onClick={clearAll}>Tüm verileri sil</button>)}
+    </>}
+    {section==='fairplay'&&<>
+     {panelHeading('VEYRA FAIR PLAY','Adil oyun koruması','Çevrimiçi maçlarda hamleler sunucuda doğrulanır. Güvenlik sinyalleri kaydedilir; yaptırımlar kanıta ve incelemeye dayanır.')}
+     <div className="settings-info-note"><b>Sunucu taraflı koruma</b><span>Hamlelerin satranç kurallarına uygunluğu sunucuda kontrol edilir. Hamle istekleri hız sınırına tabidir. Yetkisiz maç hamleleri, sıra ihlalleri ve geçersiz istekler güvenlik kayıtlarına eklenebilir.</span></div>
+     <div className="settings-info-note"><b>Adil yaptırım ilkesi</b><span>Tek bir küçük anormallik veya güçlü oynama kalıcı ban sebebi değildir. Yanlış pozitifleri önlemek için otomatik kalıcı ban uygulanmaz. Kalıcı yaptırım, doğrulanmış kanıt ve yetkili incelemesi gerektirir; açık istek bombardımanı ise kısa süreli otomatik hız kısıtlaması alabilir.</span></div>
+     <div className="settings-diagnostics-grid"><div><small>HESAP DURUMU</small><b>{fairPlayLoading?'Kontrol ediliyor…':fairPlay?.sanction?'Kısıtlama mevcut':'Aktif yaptırım görünmüyor'}</b></div><div><small>GÖNDERDİĞİN BİLDİRİMLER</small><b>{fairPlay?.reports?.length??'—'}</b></div></div>
+     {fairPlay?.sanction&&<div className="settings-info-note"><b>Aktif kısıtlama</b><span>{fairPlay.sanction.reason} · {fairPlay.sanction.ends_at?new Date(fairPlay.sanction.ends_at).toLocaleString('tr-TR'):'Süresiz'}</span></div>}
+     {fairPlay?.reports?.length? <div className="settings-shortcut-list">{fairPlay.reports.map(report=><div key={report.id}><kbd>{report.status==='pending'?'BEKLİYOR':report.status==='confirmed'?'DOĞRULANDI':'KAPANDI'}</kbd><span>{new Date(report.created_at).toLocaleDateString('tr-TR')} · Bildirim kaydı</span></div>)}</div>:<div className="settings-info-note"><b>Bildirim geçmişi</b><span>Henüz gönderilmiş bir Fair Play bildirimin bulunmuyor veya oturum bilgisi yüklenemedi.</span></div>}
+     <div className="settings-preview-row"><button className="setting-action" onClick={()=>{setSection('fairplay');setFairPlayLoading(true);void supabase.functions.invoke('veyra-game-api',{body:{action:'anti_cheat_snapshot'}}).then(({data,error})=>{if(error)throw error;setFairPlay(data);}).catch(()=>setNotice('Fair Play durumu şu anda alınamadı.')).finally(()=>setFairPlayLoading(false));}}>↻ Durumu yenile</button></div>
     </>}
     {section==='advanced'&&<>
      {panelHeading('SİSTEM VE DESTEK','Gelişmiş tanılama','Tarayıcı ve uygulama depolama durumunu incele.')}
