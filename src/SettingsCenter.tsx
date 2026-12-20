@@ -28,7 +28,7 @@ export default function SettingsCenter({onBack}:Props){
  const [section,setSection]=useState<Section>('general');
  const [settings,setSettings]=useState<AppSettings>(()=>loadSettings());
  const [notice,setNotice]=useState('Değişiklikler bu cihazda otomatik kaydedilir.');
- const [fairPlay,setFairPlay]=useState<{sanction:any;reports:any[]}|null>(null);
+ const [fairPlay,setFairPlay]=useState<{sanction:any;reports:any[];audits:any[]}|null>(null);
  const [fairPlayLoading,setFairPlayLoading]=useState(false);
  const [search,setSearch]=useState('');
  const [storageBytes,setStorageBytes]=useState(()=>{let size=0;for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i)||'';if(key.startsWith(APP_PREFIX))size+=key.length+(localStorage.getItem(key)||'').length;}return size*2;});
@@ -183,6 +183,8 @@ export default function SettingsCenter({onBack}:Props){
      <div className="settings-diagnostics-grid"><div><small>HESAP DURUMU</small><b>{fairPlayLoading?'Kontrol ediliyor…':fairPlay?.sanction?'Kısıtlama mevcut':'Aktif yaptırım görünmüyor'}</b></div><div><small>GÖNDERDİĞİN BİLDİRİMLER</small><b>{fairPlay?.reports?.length??'—'}</b></div></div>
      {fairPlay?.sanction&&<div className="settings-info-note"><b>Aktif kısıtlama</b><span>{fairPlay.sanction.reason} · {fairPlay.sanction.ends_at?new Date(fairPlay.sanction.ends_at).toLocaleString('tr-TR'):'Süresiz'}</span></div>}
      {fairPlay?.reports?.length? <div className="settings-shortcut-list">{fairPlay.reports.map(report=><div key={report.id}><kbd>{report.status==='pending'?'BEKLİYOR':report.status==='confirmed'?'DOĞRULANDI':'KAPANDI'}</kbd><span>{new Date(report.created_at).toLocaleDateString('tr-TR')} · Bildirim kaydı</span></div>)}</div>:<div className="settings-info-note"><b>Bildirim geçmişi</b><span>Henüz gönderilmiş bir Fair Play bildirimin bulunmuyor veya oturum bilgisi yüklenemedi.</span></div>}
+     <div className="settings-info-note"><b>Veyra Engine Guard · maç kayıt denetimi</b><span>Sunucu, tamamlanan maçın PGN kaydını yeniden oynatır; hamle sayısını, son konumu ve kayıtlı sonucu karşılaştırır. Bu bütünlük kontrolü motor yardımı tespit ettiği anlamına gelmez; Stockfish benzerliği analizi henüz etkin değil.</span></div>
+     {fairPlay?.audits?.length?<div className="settings-shortcut-list">{fairPlay.audits.map(audit=><div key={audit.game_id}><kbd>{audit.audit_status==='verified_record'?'KAYIT DOĞRULANDI':audit.audit_status==='integrity_warning'?'UYUŞMAZLIK':'KAYIT YOK'}</kbd><span>{audit.move_count} yarım hamle · {new Date(audit.audited_at).toLocaleString('tr-TR')} · Motor analizi: {audit.engine_analysis_status==='completed'?'tamamlandı':'henüz çalıştırılmadı'}{audit.issues?.length?' · '+audit.issues.join(' '):''}</span></div>)}</div>:<div className="settings-info-note"><b>Maç denetimleri</b><span>Henüz bir tamamlanmış maç için güvenlik denetimi çalıştırmadın. Maç bitiş ekranındaki “Güvenlik kaydını denetle” düğmesini kullanabilirsin.</span></div>}
      <div className="settings-preview-row"><button className="setting-action" onClick={()=>{setSection('fairplay');setFairPlayLoading(true);void supabase.functions.invoke('veyra-game-api',{body:{action:'anti_cheat_snapshot'}}).then(({data,error})=>{if(error)throw error;setFairPlay(data);}).catch(()=>setNotice('Fair Play durumu şu anda alınamadı.')).finally(()=>setFairPlayLoading(false));}}>↻ Durumu yenile</button></div>
     </>}
     {section==='advanced'&&<>
