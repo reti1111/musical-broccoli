@@ -4,6 +4,7 @@ import App from './App';
 import './style.css';
 import './redesign.css';
 import './experience.css';
+import './training.css';
 
 // Resolve the worker and its scope from Vite's configured base path.
 // This supports both root hosting and deployments under a project sub-path.
