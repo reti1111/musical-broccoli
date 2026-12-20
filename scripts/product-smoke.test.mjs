@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Chess } from 'chess.js';
 import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
@@ -848,4 +849,45 @@ test('Swiss Engine 2.0 uses a database-locked atomic round transaction, balances
   assert.ok(center.includes('tournament_adjudicate_match'));
   assert.ok(center.includes('Sonuç kararı…'));
   assert.ok(center.includes('FIDE Dutch eşleştirme sertifikası iddiasında bulunmaz'));
+});
+
+
+test('Daily puzzle calendar covers all 730 days and every bank position is a legal mate-in-one', () => {
+  const source = read('src/dailyPuzzleBank.ts');
+  const match = source.match(/DAILY_PUZZLES:DailyPuzzle\\[\\]=(\\[[\\s\\S]*?\\]);\\nexport const DAILY_START/);
+  assert.ok(match, 'Daily puzzle bank must be a literal, testable puzzle list');
+  const puzzles = JSON.parse(match[1]);
+  assert.equal(puzzles.length, 16);
+  for (const puzzle of puzzles) {
+    const game = new Chess(puzzle.fen);
+    const move = game.move({ from: puzzle.solution.slice(0,2), to: puzzle.solution.slice(2,4), ...(puzzle.solution.length===5?{promotion:puzzle.solution[4]}:{}) });
+    assert.ok(move, 'Illegal solution in ' + puzzle.key);
+    assert.equal(move.from + move.to + (move.promotion ?? ''), puzzle.solution);
+    assert.ok(game.isCheckmate(), 'Puzzle must end in checkmate: ' + puzzle.key);
+  }
+  const migration = read('supabase/migrations/20261220200000_daily_puzzle_calendar.sql');
+  assert.ok(migration.includes("date '2026-01-01'"));
+  assert.ok(migration.includes("date '2027-12-31'"));
+  assert.ok(migration.includes('generate_series'));
+  assert.ok(migration.includes('daily_puzzle_completions'));
+  const center = read('src/DailyPuzzleCenter.tsx');
+  assert.ok(center.includes('730 GÜNLÜK TAKVİM'));
+  assert.ok(center.includes('GÜNCEL SERİ'));
+  assert.ok(center.includes('Arşiv modu'));
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  assert.ok(api.includes('daily_puzzle_solve'));
+  assert.ok(api.includes('validationGame.isCheckmate()'));
+  assert.ok(api.includes('longest_streak'));
+});
+
+test('Tournament Live 2.0 allows registered tournament players to spectate and shows live match controls', () => {
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const center = read('src/TournamentCenter.tsx');
+  const spectator = read('src/FriendSpectator.tsx');
+  assert.ok(api.includes('async function isTournamentParticipant'));
+  assert.ok(api.includes('const tournamentViewer = await isTournamentParticipant(gameId, userId)'));
+  assert.ok(center.includes("import FriendSpectator from './FriendSpectator'"));
+  assert.ok(center.includes('Canlı izle'));
+  assert.ok(center.includes('CANLI TUR VE EŞLEŞMELER'));
+  assert.ok(spectator.includes('salt okunur') || spectator.includes('Salt okunur'));
 });
