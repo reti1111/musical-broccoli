@@ -26,6 +26,19 @@ const admin = createClient(projectUrl, serviceKey, {
 });
 
 
+async function gameSocialAccess(gameId: string, userId: string) {
+  const { data: game, error: gameError } = await admin.from("games")
+    .select("id,white_player_id,black_player_id,status")
+    .eq("id", gameId).maybeSingle();
+  if (gameError || !game) return { game: null, isPlayer: false, allowed: false };
+  const isPlayer = game.white_player_id === userId || game.black_player_id === userId;
+  if (isPlayer) return { game, isPlayer: true, allowed: true };
+  const { data: friendship, error: friendshipError } = await admin.from("friendships").select("id")
+    .or("and(requester_id.eq." + userId + ",addressee_id.eq." + game.white_player_id + "),and(requester_id.eq." + game.white_player_id + ",addressee_id.eq." + userId + "),and(requester_id.eq." + userId + ",addressee_id.eq." + game.black_player_id + "),and(requester_id.eq." + game.black_player_id + ",addressee_id.eq." + userId + ")")
+    .eq("status", "accepted").limit(1).maybeSingle();
+  return { game, isPlayer: false, allowed: !friendshipError && !!friendship };
+}
+
 async function profileByUsername(username: string) {
   if (!/^[a-zA-Z0-9_-]{3,24}$/.test(username)) throw new Error("Kullanıcı adı 3–24 karakter olmalı.");
   const { data, error } = await admin.from("profiles").select("id,username,display_name").eq("username", username.toLowerCase()).maybeSingle();
@@ -281,6 +294,89 @@ const authenticatedHandler = withSupabase(
         if (profilesError) return json({ error: "Could not load player profiles." }, 400);
         return json({ relations: relations ?? [], challenges: challenges ?? [], profiles: profiles ?? [], liveGames: spectatableGames });
       }
+      if (["game_social_snapshot", "send_game_chat", "send_game_reaction", "spectator_ping", "spectator_leave"].includes(action)) {
+        const gameId = String(body.game_id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(gameId)) return json({ error: "Geçersiz maç kimliği." }, 400);
+        const access = await gameSocialAccess(gameId, userId);
+        if (!access.game) return json({ error: "Maç bulunamadı." }, 404);
+        if (!access.allowed) return json({ error: "Bu maçın sohbeti ve canlı alanı yalnızca oyunculara ve kabul edilmiş arkadaşlarına açıktır." }, 403);
+
+        if (action === "spectator_leave") {
+          const { error } = await admin.from("game_spectator_presence").delete().eq("game_id", gameId).eq("user_id", userId);
+          if (error) return json({ error: "İzleyici oturumu kapatılamadı." }, 400);
+          return json({ left: true });
+        }
+
+        if (action === "spectator_ping") {
+          if (access.isPlayer) return json({ error: "Oyuncular izleyici sayısına dahil edilmez." }, 409);
+          if (access.game.status !== "in_progress") return json({ spectator_count: 0, active: false });
+          const seenAt = new Date().toISOString();
+          const { error: upsertError } = await admin.from("game_spectator_presence")
+            .upsert({ game_id: gameId, user_id: userId, last_seen_at: seenAt }, { onConflict: "game_id,user_id" });
+          if (upsertError) return json({ error: "İzleyici durumu güncellenemedi." }, 400);
+          await admin.from("game_spectator_presence").delete().eq("game_id", gameId).lt("last_seen_at", new Date(Date.now() - 45000).toISOString());
+          const { count, error: countError } = await admin.from("game_spectator_presence").select("user_id", { count: "exact", head: true })
+            .eq("game_id", gameId).gte("last_seen_at", new Date(Date.now() - 45000).toISOString());
+          if (countError) return json({ error: "İzleyici sayısı alınamadı." }, 400);
+          return json({ spectator_count: count ?? 0, active: true });
+        }
+
+        if (action === "send_game_chat") {
+          if (access.game.status !== "in_progress") return json({ error: "Maç sohbeti yalnızca canlı maç sırasında açık." }, 409);
+          const message = String(body.body ?? "").trim();
+          if (!message || message.length > 280) return json({ error: "Mesaj 1–280 karakter arasında olmalı." }, 400);
+          const since = new Date(Date.now() - 1100).toISOString();
+          const { count: recentCount, error: rateError } = await admin.from("game_chat_messages").select("id", { count: "exact", head: true })
+            .eq("game_id", gameId).eq("sender_id", userId).gte("created_at", since);
+          if (rateError) return json({ error: "Mesaj sınırı kontrol edilemedi." }, 400);
+          if ((recentCount ?? 0) > 0) return json({ error: "Çok hızlı mesaj gönderiyorsun. Biraz bekle." }, 429);
+          const { data: saved, error: insertError } = await admin.from("game_chat_messages")
+            .insert({ game_id: gameId, sender_id: userId, body: message })
+            .select("id,game_id,sender_id,body,created_at").single();
+          if (insertError) return json({ error: "Mesaj gönderilemedi." }, 400);
+          return json({ message: saved });
+        }
+
+        if (action === "send_game_reaction") {
+          if (access.game.status !== "in_progress") return json({ error: "Tepkiler yalnızca canlı maç sırasında gönderilebilir." }, 409);
+          const reaction = String(body.reaction ?? "");
+          if (!["👏", "🔥", "✨", "💚", "♟️"].includes(reaction)) return json({ error: "Desteklenmeyen tepki." }, 400);
+          const since = new Date(Date.now() - 1400).toISOString();
+          const { count: recentCount, error: rateError } = await admin.from("game_live_reactions").select("id", { count: "exact", head: true })
+            .eq("game_id", gameId).eq("sender_id", userId).gte("created_at", since);
+          if (rateError) return json({ error: "Tepki sınırı kontrol edilemedi." }, 400);
+          if ((recentCount ?? 0) > 0) return json({ error: "Yeni tepki göndermeden önce biraz bekle." }, 429);
+          const { data: saved, error: insertError } = await admin.from("game_live_reactions")
+            .insert({ game_id: gameId, sender_id: userId, reaction })
+            .select("id,game_id,sender_id,reaction,created_at").single();
+          if (insertError) return json({ error: "Tepki gönderilemedi." }, 400);
+          return json({ reaction: saved });
+        }
+
+        await admin.from("game_spectator_presence").delete().eq("game_id", gameId).lt("last_seen_at", new Date(Date.now() - 45000).toISOString());
+        const [messagesResult, reactionsResult, presenceResult] = await Promise.all([
+          admin.from("game_chat_messages").select("id,game_id,sender_id,body,created_at").eq("game_id", gameId).order("created_at", { ascending: false }).limit(60),
+          admin.from("game_live_reactions").select("id,game_id,sender_id,reaction,created_at").eq("game_id", gameId).order("created_at", { ascending: false }).limit(10),
+          admin.from("game_spectator_presence").select("user_id", { count: "exact", head: true }).eq("game_id", gameId).gte("last_seen_at", new Date(Date.now() - 45000).toISOString())
+        ]);
+        if (messagesResult.error || reactionsResult.error || presenceResult.error) return json({ error: "Canlı maç alanı yüklenemedi." }, 400);
+        const rows = [...(messagesResult.data ?? []), ...(reactionsResult.data ?? [])];
+        const senderIds = [...new Set(rows.map((row: { sender_id: string }) => row.sender_id))];
+        const { data: senderProfiles, error: senderError } = senderIds.length
+          ? await admin.from("profiles").select("id,username,display_name").in("id", senderIds)
+          : { data: [], error: null };
+        if (senderError) return json({ error: "Mesaj gönderenler yüklenemedi." }, 400);
+        const profileMap = new Map((senderProfiles ?? []).map((profile: {id:string;username:string;display_name:string}) => [profile.id, profile]));
+        const attachSender = (row: Record<string, unknown>) => ({ ...row, sender: profileMap.get(String(row.sender_id)) ?? { username: "oyuncu", display_name: "Veyra oyuncusu" } });
+        return json({
+          messages: (messagesResult.data ?? []).reverse().map(attachSender),
+          reactions: (reactionsResult.data ?? []).reverse().map(attachSender),
+          spectator_count: presenceResult.count ?? 0,
+          is_player: access.isPlayer,
+          game_status: access.game.status
+        });
+      }
+
       if (action === "spectator_snapshot") {
         const gameId = String(body.game_id ?? "");
         if (!/^[0-9a-f-]{36}$/i.test(gameId)) return json({ error: "Invalid game id." }, 400);
