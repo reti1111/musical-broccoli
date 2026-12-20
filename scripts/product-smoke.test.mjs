@@ -436,3 +436,21 @@ test('Game Review teaches missed moves with real Stockfish principal variations 
   assert.ok(review.includes('İpucu 2:'));
   assert.ok(review.includes('uciKey(move)===selectedEntry.bestUci'));
 });
+
+
+test('completed Game Review analyses persist engine-scored mistakes for personalized training', () => {
+  const review = read('src/GameReview.tsx');
+  const insights = read('src/mistakeInsights.ts');
+  const training = read('src/TrainingHub.tsx');
+  assert.ok(review.includes("import { saveAnalyzedMistakes } from './mistakeInsights'"));
+  assert.ok(review.includes('saveAnalyzedMistakes(sourcePgn,entries)'));
+  assert.ok(insights.includes("const STORAGE_KEY='veyra:review-mistake-insights:v1'"));
+  assert.ok(insights.includes('move.loss>60'));
+  assert.ok(insights.includes('classify(move.bestSan)'));
+  assert.ok(insights.includes('games.slice(-50)'));
+  assert.ok(training.includes('readMistakeInsights'));
+  assert.ok(training.includes('Tekrarlayan hata örüntülerin'));
+  assert.ok(training.includes('Stockfish incelemelerinden'));
+  assert.ok(training.includes('mistakeInsights.categories.map'));
+  assert.ok(training.includes('ÖNERİLEN ÇALIŞMA'));
+});
