@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Chess } from 'chess.js';
+import { buildPersonalExplorerMoves, deriveArchiveStats } from './archiveInsights.mjs';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import './features.css';
 
 export type VeyraFeaturePage = 'profile'|'statistics'|'messages'|'support'|'explorer'|'leaderboard'|'tv'|'vision';
-type ArchiveGame = { id:number; pgn:string; result:string; date:string; moves:number; outcome?:'win'|'loss'|'draw'; mode?:'computer'|'local'|'external'; provider?:'lichess'|'chesscom' };
+type ArchiveGame = { id:number; pgn:string; result:string; date:string; moves:number; outcome?:'win'|'loss'|'draw'; mode?:'computer'|'local'|'external'; color?:'w'|'b'; provider?:'lichess'|'chesscom' };
 type Profile = { id:string; username:string; display_name:string; avatar_url:string|null; bio:string|null; rating_bullet:number; rating_blitz:number; rating_rapid:number; rating_classical:number; games_played:number; wins:number; draws:number; losses:number; created_at:string };
 type Friend = { id:string; username:string; display_name:string; rating_bullet:number; rating_blitz:number; rating_rapid:number; rating_classical:number };
 type Message = { id:string; sender_id:string; recipient_id:string; body:string; created_at:string };
-type ExplorerMove = { uci:string; san:string; white:number; draws:number; black:number; averageRating:number };
+type ExplorerMove = { uci:string; san:string; white:number; draws:number; black:number; averageRating?:number; games?:number };
 const DEFAULT_FEN = new Chess().fen();
 const RATING_KEYS = { bullet:'rating_bullet', blitz:'rating_blitz', rapid:'rating_rapid', classical:'rating_classical' } as const;
 const PIECES = ['♙','♘','♗','♖','♕','♔','♟','♞','♝','♜','♛','♚'];
@@ -45,6 +46,7 @@ export default function VeyraFeatures({page,archive=[]}:{page:VeyraFeaturePage;a
  const [supportSubject,setSupportSubject]=useState('');
  const [supportBody,setSupportBody]=useState('');
  const [fen,setFen]=useState(DEFAULT_FEN);
+ const [explorerSource,setExplorerSource]=useState<'masters'|'archive'>('masters');
  const [explorerMoves,setExplorerMoves]=useState<ExplorerMove[]>([]);
  const [explorerGames,setExplorerGames]=useState(0);
  const [explorerLoading,setExplorerLoading]=useState(false);
@@ -155,7 +157,7 @@ export default function VeyraFeatures({page,archive=[]}:{page:VeyraFeaturePage;a
   setBusy(false);
  };
  const loadExplorer=async(event?:FormEvent,position?:string)=>{
-  event?.preventDefault();setExplorerLoading(true);setExplorerError('');
+  event?.preventDefault();setExplorerSource('masters');setExplorerLoading(true);setExplorerError('');
   try{
    const game=new Chess((position??fen).trim());
    const params=new URLSearchParams({fen:game.fen(),moves:'12',topGames:'0',recentGames:'0'});
@@ -167,8 +169,19 @@ export default function VeyraFeatures({page,archive=[]}:{page:VeyraFeaturePage;a
   }catch(e){setExplorerError(errorText(e));setExplorerMoves([]);setExplorerGames(0);}
   finally{setExplorerLoading(false);}
  };
+ const loadArchiveExplorer=(position=fen)=>{
+  setExplorerSource('archive');setExplorerLoading(true);setExplorerError('');
+  try{
+   const game=new Chess(position);
+   const result=buildPersonalExplorerMoves(archive,game.fen(),150);
+   setExplorerMoves(result.moves);setExplorerGames(result.gamesAtPosition);
+   if(!result.scannedGames)setExplorerError('İncelenebilecek geçerli PGN kaydı bulunamadı.');
+   else if(!result.gamesAtPosition)setExplorerError('Bu konumu içeren bir arşiv maçı bulunamadı. FEN konumunu değiştirip yeniden dene.');
+  }catch(e){setExplorerMoves([]);setExplorerGames(0);setExplorerError('FEN konumu geçerli değil: '+errorText(e));}
+  finally{setExplorerLoading(false);}
+ };
  const chooseExplorerMove=(uci:string)=>{
-  try{const game=new Chess(fen);game.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci.length>4?{promotion:uci[4]}:{})});setFen(game.fen());void loadExplorer(undefined,game.fen());}
+  try{const game=new Chess(fen);game.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci.length>4?{promotion:uci[4]}:{})});const nextFen=game.fen();setFen(nextFen);if(explorerSource==='archive')loadArchiveExplorer(nextFen);else void loadExplorer(undefined,nextFen);}
   catch{setExplorerError('Bu devam hamlesi mevcut konumda uygulanamadı.');}
  };
  const playTvVideo=(event:FormEvent)=>{event.preventDefault();setTvError('');try{const url=new URL(tvUrl.trim());const id=url.hostname.includes('youtu.be')?url.pathname.split('/').filter(Boolean)[0]:url.searchParams.get('v')??url.pathname.split('/').filter(Boolean).at(-1);if(!id||!/^[a-zA-Z0-9_-]{11}$/.test(id))throw new Error('Geçerli bir YouTube yayın bağlantısı gir.');setTvVideoId(id);}catch(e){setTvError(errorText(e));}};
@@ -180,10 +193,11 @@ export default function VeyraFeatures({page,archive=[]}:{page:VeyraFeaturePage;a
   else{setVisionStreak(0);setVisionAnswer('wrong');}
  };
 
- const localWins=archive.filter(g=>g.outcome==='win').length;
- const localLosses=archive.filter(g=>g.outcome==='loss').length;
- const localDraws=archive.filter(g=>g.outcome==='draw').length;
- const winRate=localWins+localLosses?Math.round(localWins/(localWins+localLosses)*100):0;
+ const archiveStats=deriveArchiveStats(archive);
+ const localWins=archiveStats.wins;
+ const localLosses=archiveStats.losses;
+ const localDraws=archiveStats.draws;
+ const winRate=archiveStats.decisiveWinRate??0;
  const pageTitles:Record<VeyraFeaturePage,string>={profile:'Oyuncu profili',statistics:'İstatistikler',messages:'Mesajlar',support:'Destek merkezi',explorer:'Konum gezgini',leaderboard:'Liderlik tablosu',tv:'Veyra TV',vision:'Görüş antrenmanı'};
 
  return <main className="app-shell veyra-feature-shell">
