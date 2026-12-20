@@ -33,10 +33,50 @@ async function gameSocialAccess(gameId: string, userId: string) {
   if (gameError || !game) return { game: null, isPlayer: false, allowed: false };
   const isPlayer = game.white_player_id === userId || game.black_player_id === userId;
   if (isPlayer) return { game, isPlayer: true, allowed: true };
+  if (await isTournamentParticipant(gameId, userId)) return { game, isPlayer: false, allowed: true };
   const { data: friendship, error: friendshipError } = await admin.from("friendships").select("id")
     .or("and(requester_id.eq." + userId + ",addressee_id.eq." + game.white_player_id + "),and(requester_id.eq." + game.white_player_id + ",addressee_id.eq." + userId + "),and(requester_id.eq." + userId + ",addressee_id.eq." + game.black_player_id + "),and(requester_id.eq." + game.black_player_id + ",addressee_id.eq." + userId + ")")
     .eq("status", "accepted").limit(1).maybeSingle();
   return { game, isPlayer: false, allowed: !friendshipError && !!friendship };
+}
+
+
+async function isTournamentParticipant(gameId: string, userId: string) {
+  const { data: match } = await admin.from("tournament_matches").select("tournament_id").eq("game_id", gameId).maybeSingle();
+  if (!match) return false;
+  const [{ data: player }, { data: tournament }] = await Promise.all([
+    admin.from("tournament_players").select("user_id").eq("tournament_id", match.tournament_id).eq("user_id", userId).maybeSingle(),
+    admin.from("tournaments").select("host_id").eq("id", match.tournament_id).maybeSingle()
+  ]);
+  return !!player || tournament?.host_id === userId;
+}
+function shiftPuzzleDay(day: string, offset: number) {
+  const date = new Date(day + "T00:00:00.000Z");
+  date.setUTCDate(date.getUTCDate() + offset);
+  return date.toISOString().slice(0, 10);
+}
+async function dailyPuzzleStats(userId: string, dayKey: string) {
+  const { data, error } = await admin.from("daily_puzzle_completions").select("puzzle_date")
+    .eq("user_id", userId).order("puzzle_date", { ascending: true }).limit(730);
+  if (error) throw error;
+  const dates = (data ?? []).map((row: {puzzle_date:string}) => row.puzzle_date);
+  const completed = new Set(dates);
+  let streak = 0;
+  let cursor = completed.has(dayKey) ? dayKey : shiftPuzzleDay(dayKey, -1);
+  while (completed.has(cursor)) { streak++; cursor = shiftPuzzleDay(cursor, -1); }
+  let longest = 0, run = 0, previous = "";
+  for (const date of dates) {
+    run = previous && shiftPuzzleDay(previous, 1) === date ? run + 1 : 1;
+    longest = Math.max(longest, run);
+    previous = date;
+  }
+  return { streak, longest_streak: longest, total_solved: dates.length, completed: completed.has(dayKey) };
+}
+function validatePuzzleDate(dayKey: string) {
+  if (!/^202[67]-\d{2}-\d{2}$/.test(dayKey) || dayKey < "2026-01-01" || dayKey > "2027-12-31") return false;
+  const requested = Date.parse(dayKey + "T00:00:00.000Z");
+  const today = Date.parse(new Date().toISOString().slice(0, 10) + "T00:00:00.000Z");
+  return Number.isFinite(requested) && Math.abs(requested - today) <= 86400000;
 }
 
 async function profileByUsername(username: string) {
@@ -389,7 +429,8 @@ const authenticatedHandler = withSupabase(
         const { data: friendship, error: friendshipError } = await admin.from("friendships").select("id")
           .or("and(requester_id.eq." + userId + ",addressee_id.eq." + game.white_player_id + "),and(requester_id.eq." + game.white_player_id + ",addressee_id.eq." + userId + "),and(requester_id.eq." + userId + ",addressee_id.eq." + game.black_player_id + "),and(requester_id.eq." + game.black_player_id + ",addressee_id.eq." + userId + ")")
           .eq("status", "accepted").limit(1).maybeSingle();
-        if (friendshipError || !friendship) return json({ error: "Only accepted friends' games can be spectated." }, 403);
+        const tournamentViewer = await isTournamentParticipant(gameId, userId);
+        if ((friendshipError || !friendship) && !tournamentViewer) return json({ error: "Bu maç yalnızca kabul edilmiş arkadaşlar ve turnuva katılımcıları tarafından izlenebilir." }, 403);
         const { data: playerProfiles, error: playerProfilesError } = await admin.from("profiles").select("id,username,display_name,rating_blitz")
           .in("id", [game.white_player_id, game.black_player_id]);
         if (playerProfilesError) return json({ error: "Could not load game players." }, 400);
@@ -873,6 +914,43 @@ const authenticatedHandler = withSupabase(
         return json(data);
       }
 
+
+
+      if (action === "daily_puzzle_snapshot") {
+        const puzzleDate = String(body.puzzle_date ?? "");
+        if (!validatePuzzleDate(puzzleDate)) return json({ error: "Günlük bulmaca yalnızca bugünün takvim tarihi için açılabilir." }, 400);
+        const { data: calendar, error: calendarError } = await admin.from("daily_puzzles").select("puzzle_id").eq("puzzle_date", puzzleDate).maybeSingle();
+        if (calendarError || !calendar) return json({ error: "Bu tarihin günlük bulmacası bulunamadı." }, 404);
+        const { data: puzzle, error: puzzleError } = await admin.from("daily_puzzle_bank")
+          .select("id,puzzle_key,title,theme,difficulty,rating,fen").eq("id", calendar.puzzle_id).single();
+        if (puzzleError || !puzzle) return json({ error: "Bulmaca yüklenemedi." }, 400);
+        return json({ puzzle, stats: await dailyPuzzleStats(userId, puzzleDate) });
+      }
+      if (action === "daily_puzzle_solve") {
+        const puzzleDate = String(body.puzzle_date ?? "");
+        const puzzleId = Number(body.puzzle_id);
+        const uci = String(body.uci ?? "").toLowerCase();
+        if (!validatePuzzleDate(puzzleDate) || !Number.isInteger(puzzleId) || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) {
+          return json({ error: "Günlük bulmaca yanıtı geçersiz." }, 400);
+        }
+        const { data: calendar } = await admin.from("daily_puzzles").select("puzzle_id").eq("puzzle_date", puzzleDate).maybeSingle();
+        if (!calendar || calendar.puzzle_id !== puzzleId) return json({ error: "Bu bulmaca bugünün takvim kaydıyla eşleşmiyor." }, 409);
+        const { data: puzzle, error: puzzleError } = await admin.from("daily_puzzle_bank").select("fen,solution_uci").eq("id", puzzleId).single();
+        if (puzzleError || !puzzle || puzzle.solution_uci !== uci) return json({ error: "Hamle çözümle eşleşmiyor." }, 409);
+        const validationGame = new Chess(puzzle.fen);
+        try {
+          const move = validationGame.move({ from: uci.slice(0,2), to: uci.slice(2,4), ...(uci.length===5?{promotion:uci[4]}:{}) });
+          if (!move || (move.from+move.to+(move.promotion??"")) !== puzzle.solution_uci || !validationGame.isCheckmate()) {
+            return json({ error: "Bulmaca hamlesi doğrulanamadı." }, 409);
+          }
+        } catch {
+          return json({ error: "Bulmaca hamlesi yasal değil." }, 409);
+        }
+        const { error: saveError } = await admin.from("daily_puzzle_completions")
+          .upsert({ user_id: userId, puzzle_date: puzzleDate, puzzle_id: puzzleId }, { onConflict: "user_id,puzzle_date", ignoreDuplicates: true });
+        if (saveError) return json({ error: "Günlük çözüm kaydedilemedi." }, 400);
+        return json({ solved: true, stats: await dailyPuzzleStats(userId, puzzleDate) });
+      }
 
       if (action === "tournament_create") {
         const name = String(body.name ?? "").trim();
