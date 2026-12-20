@@ -1071,7 +1071,7 @@ test('archive analytics stay bounded, personal opening exploration is local, and
   assert.ok(features.includes('deriveArchiveStats'));
   assert.ok(features.includes('buildPersonalExplorerMoves'));
   assert.ok(features.includes('loadArchiveExplorer'));
-  assert.ok(features.includes('sonra'));
+  assert.ok(features.includes("explorerSource==='archive'"));
   assert.ok(insights.includes('Math.min(300, maxGames)'));
   assert.ok(insights.includes('entry.pgn.length > 80000'));
   assert.ok(storage.includes('MAX_DEFAULT_CHARACTERS') || storage.includes('DEFAULT_MAX_CHARACTERS'));
