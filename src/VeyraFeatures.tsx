@@ -226,10 +226,10 @@ export default function VeyraFeatures({page,archive=[]}:{page:VeyraFeaturePage;a
      <button type="button" className={explorerSource==='masters'?'active':''} onClick={()=>void loadExplorer(undefined,fen)}>Usta oyunları</button>
      <button type="button" className={explorerSource==='archive'?'active':''} onClick={()=>loadArchiveExplorer(fen)}>Kendi arşivim</button>
     </div>
-    <form className="vf-form" onSubmit={loadExplorer}>
+    <form className="vf-form" onSubmit={event=>{if(explorerSource==='archive'){event.preventDefault();loadArchiveExplorer(fen);}else void loadExplorer(event);}}>
      <label>FEN konumu<textarea rows={4} value={fen} onChange={e=>setFen(e.target.value)}/></label>
      <div className="vf-actions">
-      <button disabled={explorerLoading}>{explorerLoading?'Konum aranıyor…':'Usta oyunlarını getir'}</button>
+      <button disabled={explorerLoading}>{explorerLoading?'Konum aranıyor…':explorerSource==='masters'?'Usta oyunlarını getir':'Arşivimde ara'}</button>
       <button type="button" className="secondary" onClick={()=>{setFen(DEFAULT_FEN);setExplorerMoves([]);setExplorerGames(0);setExplorerError('');}}>Başlangıç konumu</button>
      </div>
     </form>
