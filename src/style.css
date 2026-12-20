@@ -367,3 +367,22 @@ html[data-board-theme="royal"] .board .square.light,html[data-board-theme="royal
 html[data-board-theme="royal"] .board .square.dark,html[data-board-theme="royal"] .online-board .online-square.dark{background:#277153}
 html[data-board-theme="dusk"] .board .square.light,html[data-board-theme="dusk"] .online-board .online-square.light{background:#e4dced}
 html[data-board-theme="dusk"] .board .square.dark,html[data-board-theme="dusk"] .online-board .online-square.dark{background:#79648d}
+
+
+/* Fullscreen fallback for browsers without the Fullscreen API */
+body.game-fallback-fullscreen{overflow:hidden!important}
+.game-layout.is-fullscreen{
+ position:fixed;inset:0;z-index:10000;width:100vw;max-width:none;height:100dvh;min-height:100dvh;
+ margin:0;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+ overflow:auto;overscroll-behavior:contain;background:#0b100e;
+ grid-template-columns:minmax(0,min(68vw,calc(100dvh - 28px))) minmax(250px,min(30vw,420px));
+ gap:16px;align-content:center;justify-content:center;
+}
+.game-layout.is-fullscreen .board-column{width:100%;min-width:0}
+.game-layout.is-fullscreen .board-frame{width:100%;max-width:calc(100dvh - 28px)}
+@media(max-width:760px){
+ .game-layout.is-fullscreen{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start;gap:8px;padding:8px;overflow-y:auto}
+ .game-layout.is-fullscreen .board-column{width:min(100%,min(72vh,620px));margin:0 auto}
+ .game-layout.is-fullscreen .board-frame{max-width:100%;width:100%;padding:5px}
+ .game-layout.is-fullscreen .side-panel{width:min(100%,680px);margin:0 auto;max-height:none;overflow:visible}
+}
