@@ -969,11 +969,35 @@ test('Veyra Engine Guard audits completed server PGN integrity without claiming 
   assert.ok(online.includes('Güvenlik kaydını denetle'));
   assert.ok(settings.includes('maç kayıt denetimi'));
   assert.ok(settings.includes('hamle günlüğü:'));
-  assert.ok(settings.includes('Stockfish benzerliği analizi henüz etkin değil'));
+  assert.ok(settings.includes('tarayıcıda üretilen motor verileri bağımsız sunucu motoruyla doğrulanmadığı'));
 });
 
 test('GitHub Pages deployment uses a unique artifact name for every workflow attempt', () => {
   const workflow = read('.github/workflows/deploy.yml');
   assert.ok(workflow.includes('name: github-pages-${{ github.run_attempt }}'));
   assert.ok(workflow.includes('artifact_name: github-pages-${{ github.run_attempt }}'));
+});
+
+test('Veyra Engine Guard records MultiPV Stockfish comparisons as unverified triage-only evidence', () => {
+  const migration = read('supabase/migrations/20261220224000_veyra_engine_guard_engine_reviews.sql');
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const review = read('src/GameReview.tsx');
+  const online = read('src/OnlinePlay.tsx');
+  const settings = read('src/SettingsCenter.tsx');
+  assert.ok(migration.includes('anti_cheat_engine_reviews'));
+  assert.ok(migration.includes('enable row level security'));
+  assert.ok(migration.includes('revoke all'));
+  assert.ok(migration.includes('unverified_client'));
+  assert.ok(api.includes('engine_guard_submit'));
+  assert.ok(api.includes('top1_matches'));
+  assert.ok(api.includes('top3_match_rate_percent'));
+  assert.ok(api.includes('legalMoveCount <= 2'));
+  assert.ok(api.includes('automatic_sanction: false'));
+  assert.ok(api.includes('trust_level: "unverified_client"'));
+  assert.ok(review.includes('MultiPV value'));
+  assert.ok(review.includes('onEngineGuardReport'));
+  assert.ok(review.includes('topCandidates'));
+  assert.ok(online.includes('Stockfish Fair Play taraması'));
+  assert.ok(online.includes('engine_guard_submit'));
+  assert.ok(settings.includes('bağımsız doğrulanmadı'));
 });
