@@ -256,18 +256,47 @@ const authenticatedHandler = withSupabase(
         if (error) return json({ error: "Could not load linked account status." }, 400);
         return json({ verified: (data ?? []).length > 0, accounts: data ?? [] });
       }
+      if (action === "presence_ping") {
+        const { error } = await admin.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", userId);
+        if (error) return json({ error: "Could not update online status." }, 400);
+        return json({ online: true, last_seen_at: new Date().toISOString() });
+      }
       if (action === "social_snapshot") {
         const { data: relations, error: relationError } = await admin.from("friendships").select("id,requester_id,addressee_id,status,created_at").or("requester_id.eq." + userId + ",addressee_id.eq." + userId).order("created_at", { ascending: false }).limit(100);
         if (relationError) return json({ error: "Could not load friend list." }, 400);
         const { data: challenges, error: challengeError } = await admin.from("game_challenges").select("id,challenger_id,opponent_id,status,time_control_seconds,increment_seconds,rated,created_at").or("challenger_id.eq." + userId + ",opponent_id.eq." + userId).eq("status", "pending").order("created_at", { ascending: false }).limit(50);
         if (challengeError) return json({ error: "Could not load challenges." }, 400);
+        const friendIds = [...new Set((relations ?? []).filter((item: {status:string;requester_id:string;addressee_id:string}) => item.status === "accepted").map((item: {requester_id:string;addressee_id:string}) => item.requester_id === userId ? item.addressee_id : item.requester_id))];
+        const { data: liveGames, error: liveGamesError } = friendIds.length
+          ? await admin.from("games").select("id,white_player_id,black_player_id,status,current_fen,time_control_seconds,increment_seconds,white_clock_ms,black_clock_ms,started_at,last_move_at,rated").eq("status", "in_progress").or("white_player_id.in.(" + friendIds.join(",") + "),black_player_id.in.(" + friendIds.join(",") + ")").order("started_at", { ascending: false }).limit(30)
+          : { data: [], error: null };
+        if (liveGamesError) return json({ error: "Could not load friends' live games." }, 400);
         const ids = new Set<string>();
         for (const item of relations ?? []) { ids.add(item.requester_id); ids.add(item.addressee_id); }
         for (const item of challenges ?? []) { ids.add(item.challenger_id); ids.add(item.opponent_id); }
+        for (const game of liveGames ?? []) { ids.add(game.white_player_id); ids.add(game.black_player_id); }
         ids.delete(userId);
-        const { data: profiles, error: profilesError } = ids.size ? await admin.from("profiles").select("id,username,display_name,rating_bullet,rating_blitz,rating_rapid,rating_classical").in("id", [...ids]) : { data: [], error: null };
+        const { data: profiles, error: profilesError } = ids.size ? await admin.from("profiles").select("id,username,display_name,rating_bullet,rating_blitz,rating_rapid,rating_classical,last_seen_at").in("id", [...ids]) : { data: [], error: null };
         if (profilesError) return json({ error: "Could not load player profiles." }, 400);
-        return json({ relations: relations ?? [], challenges: challenges ?? [], profiles: profiles ?? [] });
+        return json({ relations: relations ?? [], challenges: challenges ?? [], profiles: profiles ?? [], liveGames: liveGames ?? [] });
+      }
+      if (action === "spectator_snapshot") {
+        const gameId = String(body.game_id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(gameId)) return json({ error: "Invalid game id." }, 400);
+        const { data: game, error: gameError } = await admin.from("games")
+          .select("id,white_player_id,black_player_id,status,current_fen,time_control_seconds,increment_seconds,white_clock_ms,black_clock_ms,started_at,last_move_at,rated,result,termination,finished_at")
+          .eq("id", gameId).maybeSingle();
+        if (gameError || !game) return json({ error: "Game not found." }, 404);
+        if (game.white_player_id === userId || game.black_player_id === userId) return json({ error: "Your own game is available in the online game screen." }, 403);
+        if (!["in_progress", "completed"].includes(game.status)) return json({ error: "This game is not available to spectate." }, 409);
+        const { data: friendship, error: friendshipError } = await admin.from("friendships").select("id")
+          .or("and(requester_id.eq." + userId + ",addressee_id.eq." + game.white_player_id + "),and(requester_id.eq." + game.white_player_id + ",addressee_id.eq." + userId + "),and(requester_id.eq." + userId + ",addressee_id.eq." + game.black_player_id + "),and(requester_id.eq." + game.black_player_id + ",addressee_id.eq." + userId + ")")
+          .eq("status", "accepted").limit(1).maybeSingle();
+        if (friendshipError || !friendship) return json({ error: "Only accepted friends' games can be spectated." }, 403);
+        const { data: playerProfiles, error: playerProfilesError } = await admin.from("profiles").select("id,username,display_name,rating_blitz")
+          .in("id", [game.white_player_id, game.black_player_id]);
+        if (playerProfilesError) return json({ error: "Could not load game players." }, 400);
+        return json({ game, players: playerProfiles ?? [] });
       }
       if (action === "social_profile_snapshot") {
         const targetId = String(body.user_id ?? "");
