@@ -1105,34 +1105,55 @@ const authenticatedHandler = withSupabase(
             .eq("id", tournamentId).maybeSingle();
           if (tournamentForScores?.status === "active" && tournamentForScores.current_round > 0) {
             const { data: allMatches } = await admin.from("tournament_matches")
-              .select("white_player_id,black_player_id,result,game_id").eq("tournament_id", tournamentId);
+              .select("round_number,white_player_id,black_player_id,result,game_id").eq("tournament_id", tournamentId).order("round_number");
             const gameIds = (allMatches ?? []).map((m: {game_id:string|null}) => m.game_id).filter(Boolean);
             const { data: allGames } = gameIds.length
               ? await admin.from("games").select("id,result,status").in("id", gameIds)
               : { data: [] };
             const gameMap = new Map((allGames ?? []).map((g: {id:string;result:string|null;status:string}) => [g.id,g]));
-            const stats = new Map<string,{score:number;wins:number;draws:number;losses:number;opponents:string[];byes:number}>();
+            type StandingStats = {score:number;wins:number;draws:number;losses:number;opponents:Array<{id:string;points:number}>;byes:number;colorBalance:number;progressiveScore:number};
+            const stats = new Map<string,StandingStats>();
+            const ensureStats = (id:string) => {
+              if (!stats.has(id)) stats.set(id,{score:0,wins:0,draws:0,losses:0,opponents:[],byes:0,colorBalance:0,progressiveScore:0});
+              return stats.get(id)!;
+            };
+            let activeRound = -1;
+            const addProgressiveRound = () => { for (const value of stats.values()) value.progressiveScore += value.score; };
             for (const m of allMatches ?? []) {
+              if (activeRound !== -1 && m.round_number !== activeRound) addProgressiveRound();
+              activeRound = m.round_number;
               if (!m.white_player_id) continue;
-              const whiteId=m.white_player_id;
-              if (!stats.has(whiteId)) stats.set(whiteId,{score:0,wins:0,draws:0,losses:0,opponents:[],byes:0});
-              if (m.result==="bye") { const p=stats.get(whiteId)!;p.score+=1;p.wins++;p.byes++;continue; }
+              const white=ensureStats(m.white_player_id);
+              if (m.result==="bye") { white.score+=1;white.wins++;white.byes++;continue; }
               if (!m.black_player_id || !m.game_id) continue;
               const game=gameMap.get(m.game_id);
               if (!game || game.status!=="completed" || !game.result) continue;
-              if (!stats.has(m.black_player_id)) stats.set(m.black_player_id,{score:0,wins:0,draws:0,losses:0,opponents:[],byes:0});
-              const white=stats.get(whiteId)!;const black=stats.get(m.black_player_id)!;
-              white.opponents.push(m.black_player_id);black.opponents.push(whiteId);
-              if(game.result==="1-0"){white.score++;white.wins++;black.losses++;}
-              else if(game.result==="0-1"){black.score++;black.wins++;white.losses++;}
-              else{white.score+=0.5;black.score+=0.5;white.draws++;black.draws++;}
+              const black=ensureStats(m.black_player_id);
+              white.colorBalance++;black.colorBalance--;
+              if(game.result==="1-0"){
+                white.score++;white.wins++;black.losses++;
+                white.opponents.push({id:m.black_player_id,points:1});
+                black.opponents.push({id:m.white_player_id,points:0});
+              } else if(game.result==="0-1"){
+                black.score++;black.wins++;white.losses++;
+                white.opponents.push({id:m.black_player_id,points:0});
+                black.opponents.push({id:m.white_player_id,points:1});
+              } else {
+                white.score+=0.5;black.score+=0.5;white.draws++;black.draws++;
+                white.opponents.push({id:m.black_player_id,points:0.5});
+                black.opponents.push({id:m.white_player_id,points:0.5});
+              }
             }
+            if(activeRound!==-1)addProgressiveRound();
             const { data: registered } = await admin.from("tournament_players").select("user_id").eq("tournament_id",tournamentId);
             for (const p of registered ?? []) {
-              const stat=stats.get(p.user_id)??{score:0,wins:0,draws:0,losses:0,opponents:[],byes:0};
-              const buchholz=stat.opponents.reduce((sum,id)=>sum+(stats.get(id)?.score??0),0);
-              await admin.from("tournament_players").update({score:stat.score,wins:stat.wins,draws:stat.draws,losses:stat.losses,byes:stat.byes,buchholz})
-                .eq("tournament_id",tournamentId).eq("user_id",p.user_id);
+              const stat=ensureStats(p.user_id);
+              const buchholz=stat.opponents.reduce((sum,op)=>sum+(stats.get(op.id)?.score??0),0);
+              const sonnebornBerger=stat.opponents.reduce((sum,op)=>sum+(stats.get(op.id)?.score??0)*op.points,0);
+              await admin.from("tournament_players").update({
+                score:stat.score,wins:stat.wins,draws:stat.draws,losses:stat.losses,byes:stat.byes,
+                buchholz,sonneborn_berger:sonnebornBerger,progressive_score:stat.progressiveScore,color_balance:stat.colorBalance
+              }).eq("tournament_id",tournamentId).eq("user_id",p.user_id);
             }
             const gamesFinished=(allMatches??[]).filter((m: {result:string|null;game_id:string|null})=>m.result==="bye"||!!(m.game_id&&gameMap.get(m.game_id)?.status==="completed")).length;
             if(tournamentForScores.current_round>=tournamentForScores.rounds_total && gamesFinished===(allMatches??[]).length) {
@@ -1144,14 +1165,14 @@ const authenticatedHandler = withSupabase(
           const { data: finishedTournament } = await admin.from("tournaments").select("status,finished_at")
             .eq("id",tournamentId).maybeSingle();
           if (finishedTournament?.status === "completed") {
-            const { data: finalPlayers } = await admin.from("tournament_players").select("user_id,score,buchholz")
-              .eq("tournament_id",tournamentId).order("score",{ascending:false}).order("buchholz",{ascending:false});
+            const { data: finalPlayers } = await admin.from("tournament_players").select("user_id,score,buchholz,sonneborn_berger,progressive_score,color_balance")
+              .eq("tournament_id",tournamentId).order("score",{ascending:false}).order("buchholz",{ascending:false}).order("sonneborn_berger",{ascending:false}).order("progressive_score",{ascending:false});
             const completedAt=finishedTournament.finished_at??now;
             const date=new Date(completedAt);
             const seasonKey=date.getUTCFullYear()+"-Q"+(Math.floor(date.getUTCMonth()/3)+1);
-            const results=(finalPlayers??[]).map((p: {user_id:string;score:number;buchholz:number},index:number)=>({
+            const results=(finalPlayers??[]).map((p: {user_id:string;score:number;buchholz:number;sonneborn_berger:number;progressive_score:number;color_balance:number},index:number)=>({
               tournament_id:tournamentId,user_id:p.user_id,season_key:seasonKey,placement:index+1,
-              score:p.score,buchholz:p.buchholz,award_points:index===0?30:index===1?18:index===2?12:3,
+              score:p.score,buchholz:p.buchholz,sonneborn_berger:p.sonneborn_berger,progressive_score:p.progressive_score,color_balance:p.color_balance,award_points:index===0?30:index===1?18:index===2?12:3,
               trophy:index===0?"champion":index===1?"silver":index===2?"bronze":"participant",
               completed_at:completedAt
             }));
