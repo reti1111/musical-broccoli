@@ -5,6 +5,7 @@ import studyData from './studyData.json';
 import { readMistakeInsights, type MistakeInsightSnapshot } from './mistakeInsights';
 import PersonalMistakeTrainer from './PersonalMistakeTrainer';
 import WeeklyTrainingChallenge from './WeeklyTrainingChallenge';
+import WeeklyLeague from './WeeklyLeague';
 
 type ArchiveGame={id:number;pgn:string;result:string;date:string;moves:number;outcome?:'win'|'loss'|'draw';mode?:string;provider?:string};
 type Props={archive:ArchiveGame[];onNavigate:(page:AppPage)=>void};
@@ -70,7 +71,7 @@ export default function TrainingHub({archive,onNavigate}:Props){
   <header className="training-header"><div><p className="eyebrow">VEYRA CHESS · GELİŞİM MERKEZİ</p><h1>Eğitim <em>al.</em></h1><p>Öğren, tahtada dene, oyunlarını incele ve gelişimini takip et.</p></div><div className="training-mark">♞</div></header>
   <nav className="training-tabs" aria-label="Eğitim merkezi">{tabButton('home','Genel bakış')}{tabButton('courses','Kurslar')}{tabButton('class','Analiz sınıfı')}{tabButton('practice','Pratik yap')}{tabButton('insights','Veyra Insights')}</nav>
   {tab==='home'&&<section className="training-content">
-   <WeeklyTrainingChallenge/>\n   <div className="training-welcome"><div><span>BUGÜNÜN HEDEFİ</span><h2>Her oyundan bir şey öğren.</h2><p>Kısa bir ders, bir taktik sorusu ve bir oyun incelemesiyle düzenli gelişim sağla.</p></div><button onClick={()=>setTab('practice')}>Pratiğe başla →</button></div>
+   <WeeklyTrainingChallenge/><WeeklyLeague/>\n   <div className="training-welcome"><div><span>BUGÜNÜN HEDEFİ</span><h2>Her oyundan bir şey öğren.</h2><p>Kısa bir ders, bir taktik sorusu ve bir oyun incelemesiyle düzenli gelişim sağla.</p></div><button onClick={()=>setTab('practice')}>Pratiğe başla →</button></div>
    <div className="training-quick-grid">
     <button onClick={()=>setTab('courses')}><span>▤</span><b>Kurslar</b><small>{TRACKS.reduce((n,t)=>n+t.lessons.length,0)} ders · 4 seviye</small><i>İçeri gir →</i></button>
     <button onClick={()=>setTab('class')}><span>⌕</span><b>Analiz sınıfı</b><small>Hamleleri incele ve planını açıkla</small><i>Çalışmaya başla →</i></button>
