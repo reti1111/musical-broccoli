@@ -685,7 +685,7 @@ test('bot and coach profiles expose contextual chat, with voice controls reserve
   assert.ok(companion.includes('motor değerlendirmesi değildir'));
 });
 
-test('friend presence is server-stamped and live spectator reads are friendship-gated and read-only', () => {
+test('friend presence is server-stamped and live spectator reads are friendship- or tournament-gated and read-only', () => {
   const friends = read('src/FriendsCenter.tsx');
   const spectator = read('src/FriendSpectator.tsx');
   const api = read('supabase/functions/veyra-game-api/index.ts');
@@ -698,7 +698,8 @@ test('friend presence is server-stamped and live spectator reads are friendship-
   assert.ok(spectator.includes('2,5 saniyede bir'));
   assert.ok(api.includes('action === "presence_ping"'));
   assert.ok(api.includes('action === "spectator_snapshot"'));
-  assert.ok(api.includes('Only accepted friends'));
+  assert.ok(api.includes('kabul edilmiş arkadaşlar ve turnuva katılımcıları'));
+  assert.ok(api.includes('isTournamentParticipant'));
   assert.ok(api.includes('Your own game is available'));
   assert.ok(migration.includes('last_seen_at timestamptz'));
 });
