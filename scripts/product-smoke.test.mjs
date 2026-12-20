@@ -385,3 +385,15 @@ test('Veyra Game Review uses the bundled Stockfish WASM engine for PGN move revi
   assert.ok(app.includes("activePage==='game-review'"));
   assert.ok(tabs.includes("id: 'game-review'"));
 });
+
+
+test('Game Review 2.0 provides interactive board, evaluation graph, move retry, opening match and side reports', () => {
+  const review = read('src/GameReview.tsx');
+  assert.ok(review.includes('İnteraktif analiz tahtası'));
+  assert.ok(review.includes('DEĞERLENDİRME GRAFİĞİ'));
+  assert.ok(review.includes('Bu hamleyi tekrar dene'));
+  assert.ok(review.includes('AÇILIŞ KİTABI KARŞILAŞTIRMASI'));
+  assert.ok(review.includes('Beyaz ve Siyah raporu'));
+  assert.ok(review.includes('bestUci'));
+  assert.ok(review.includes('studyData.json'));
+});
