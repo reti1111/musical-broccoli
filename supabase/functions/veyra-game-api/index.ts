@@ -49,6 +49,55 @@ async function recordAntiCheatEvent(userId: string, gameId: string | null, event
   if (error) console.error("anti-cheat event could not be stored", error.message);
 }
 
+async function auditCompletedGameRecord(gameId: string, userId: string) {
+  const { data: game, error } = await admin.from("games")
+    .select("id,white_player_id,black_player_id,status,current_fen,pgn,result")
+    .eq("id", gameId).maybeSingle();
+  if (error) throw error;
+  if (!game) throw new Error("Maç bulunamadı.");
+  if (game.white_player_id !== userId && game.black_player_id !== userId) throw new Error("Bu maçın oyuncusu değilsin.");
+  if (game.status !== "completed") throw new Error("Güvenlik kontrolü yalnızca tamamlanmış maçlarda yapılabilir.");
+
+  const pgn = String(game.pgn ?? "");
+  const issues: string[] = [];
+  let moveCount = 0;
+  let pgnResult: string | null = null;
+  let finalFenMatches: boolean | null = null;
+  if (!pgn.trim()) {
+    issues.push("Sunucuda PGN kaydı bulunamadı.");
+  } else {
+    try {
+      const replay = new Chess();
+      replay.loadPgn(pgn);
+      moveCount = replay.history().length;
+      const headers = replay.getHeaders();
+      pgnResult = headers.Result && headers.Result !== "*" ? headers.Result : null;
+      finalFenMatches = replay.fen() === String(game.current_fen ?? "");
+      if (!finalFenMatches) issues.push("PGN son konumu ile sunucunun kayıtlı son konumu eşleşmiyor.");
+      if (pgnResult && game.result && pgnResult !== game.result) issues.push("PGN sonuç etiketi ile sunucu maç sonucu eşleşmiyor.");
+    } catch {
+      issues.push("Sunucuda saklanan PGN yeniden oynatılamadı.");
+    }
+  }
+  const digest = pgn.trim()
+    ? await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pgn))
+    : null;
+  const pgnSha256 = digest ? Array.from(new Uint8Array(digest)).map(value => value.toString(16).padStart(2, "0")).join("") : null;
+  const auditStatus = !pgn.trim() ? "unavailable" : issues.length ? "integrity_warning" : "verified_record";
+  const payload = {
+    game_id: gameId, audited_by: userId, audit_status: auditStatus,
+    engine_analysis_status: "not_run", pgn_sha256: pgnSha256, move_count: moveCount,
+    pgn_result: pgnResult, stored_result: game.result, final_fen_matches: finalFenMatches,
+    issues, audited_at: new Date().toISOString()
+  };
+  const { data: audit, error: saveError } = await admin.from("anti_cheat_game_audits")
+    .upsert(payload, { onConflict: "game_id" })
+    .select("game_id,audit_status,engine_analysis_status,pgn_sha256,move_count,pgn_result,stored_result,final_fen_matches,issues,audited_at")
+    .single();
+  if (saveError) throw saveError;
+  return audit;
+}
+
 async function activeAntiCheatSanction(userId: string) {
   const now = new Date().toISOString();
   const { data, error } = await admin.from("anti_cheat_sanctions")
@@ -118,11 +167,23 @@ const authenticatedHandler = withSupabase(
       const action = body?.action;
 
       if (action === "anti_cheat_snapshot") {
-        const [sanction, reports] = await Promise.all([
+        const [sanction, reports, audits] = await Promise.all([
           activeAntiCheatSanction(userId),
-          admin.from("anti_cheat_reports").select("id,status,created_at").eq("reporter_id", userId).order("created_at", { ascending: false }).limit(10)
+          admin.from("anti_cheat_reports").select("id,status,created_at").eq("reporter_id", userId).order("created_at", { ascending: false }).limit(10),
+          admin.from("anti_cheat_game_audits").select("game_id,audit_status,engine_analysis_status,move_count,final_fen_matches,issues,audited_at").eq("audited_by", userId).order("audited_at", { ascending: false }).limit(10)
         ]);
-        return json({ sanction, reports: reports.data ?? [] });
+        return json({ sanction, reports: reports.data ?? [], audits: audits.data ?? [] });
+      }
+
+      if (action === "audit_completed_game") {
+        const gameId = String(body.game_id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(gameId)) return json({ error: "Geçersiz maç kimliği." }, 400);
+        try {
+          const audit = await auditCompletedGameRecord(gameId, userId);
+          return json({ audit });
+        } catch (error) {
+          return json({ error: error instanceof Error ? error.message : "Maç güvenlik kontrolü tamamlanamadı." }, 409);
+        }
       }
 
       if (action === "report_player") {
