@@ -459,7 +459,7 @@ const authenticatedHandler = withSupabase(
         const { data: room, error: insertError } = await admin.from("private_game_rooms").insert({
           host_id: userId, invite_code_hash: codeHash, invite_token_hash: tokenHash,
           time_control_seconds: seconds, increment_seconds: increment, rated: false, expires_at: expiresAt
-        }).select("id,status,expires_at,time_control_seconds,increment_seconds").single();
+        }).select("id,host_id,status,expires_at,time_control_seconds,increment_seconds").single();
         if (insertError) return json({ error: "Özel oda oluşturulamadı.", detail: insertError.message }, 400);
         return json({ created: true, room: { ...room, invite_code: inviteCode, invite_token: inviteToken } });
       }
