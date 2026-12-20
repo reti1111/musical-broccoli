@@ -9,6 +9,10 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
  const [query,setQuery]=useState('');
  const [resultFilter,setResultFilter]=useState<'all'|'win'|'loss'|'draw'>('all');
  const [modeFilter,setModeFilter]=useState<'all'|'computer'|'local'|'external'>('all');
+ const [colorFilter,setColorFilter]=useState<'all'|'w'|'b'>('all');
+ const whiteGames=archive.filter(item=>item.color==='w'),blackGames=archive.filter(item=>item.color==='b');
+ const colorSummary=(items:ArchiveEntry[])=>({games:items.length,wins:items.filter(x=>x.outcome==='win').length,draws:items.filter(x=>x.outcome==='draw').length,losses:items.filter(x=>x.outcome==='loss').length});
+ const whiteSummary=colorSummary(whiteGames),blackSummary=colorSummary(blackGames);
  const wins=archive.filter(item=>item.outcome==='win').length;
  const losses=archive.filter(item=>item.outcome==='loss').length;
  const draws=archive.filter(item=>item.outcome==='draw').length;
@@ -36,7 +40,8 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
   const haystack=[item.result,item.date,item.pgn,item.mode==='computer'?'bilgisayar':item.mode==='external'?(item.provider==='lichess'?'lichess':'chess.com'):'yerel'].join(' ').toLocaleLowerCase('tr-TR');
   return (!query.trim()||haystack.includes(query.trim().toLocaleLowerCase('tr-TR')))
    &&(resultFilter==='all'||item.outcome===resultFilter)
-   &&(modeFilter==='all'||item.mode===modeFilter);
+   &&(modeFilter==='all'||item.mode===modeFilter)
+   &&(colorFilter==='all'||item.color===colorFilter);
  });
  const download=(content:string,name:string)=>{
   const url=URL.createObjectURL(new Blob([content],{type:'application/x-chess-pgn;charset=utf-8'}));
@@ -56,6 +61,10 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
    <div><small>GALİBİYET ORANI</small><b>{wins+losses?winRate+'%':'—'}</b><span>Beraberlikler hariç</span></div>
    <div><small>TOPLAM YARIM HAMLE</small><b>{totalMoves}</b><span>Arşivde bulunan hamleler</span></div>
   </div>
+  <section className="records-color-section">
+   <div className="records-list-heading"><div><p className="eyebrow">RENK BAZLI PERFORMANS</p><h2>Beyaz ve siyah</h2></div><span>Renk bilgisi kayıtlı oyunlar</span></div>
+   <div className="records-color-grid"><article><div><b>♔ Beyaz</b><strong>{whiteSummary.games} oyun</strong></div><p>{whiteSummary.wins} galibiyet · {whiteSummary.draws} beraberlik · {whiteSummary.losses} mağlubiyet</p></article><article><div><b>♚ Siyah</b><strong>{blackSummary.games} oyun</strong></div><p>{blackSummary.wins} galibiyet · {blackSummary.draws} beraberlik · {blackSummary.losses} mağlubiyet</p></article></div>
+  </section>
   {topOpenings.length>0&&<section className="records-opening-section">
    <div className="records-list-heading"><div><p className="eyebrow">KENDİ MAÇLARINDAN</p><h2>Açılış performansın</h2></div><span>{topOpenings.reduce((sum,item)=>sum+item.games,0)} eşleşen oyun</span></div>
    <p>Bu özet yalnızca bu cihazdaki arşivini, kayıtlı hamlelerle eşleştirir. Büyük usta verisi veya genel açılış kazanma oranı değildir.</p>
@@ -67,7 +76,8 @@ export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry
     <input aria-label="Arşivde ara" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Rakip, tarih veya hamlelerde ara…"/>
     <select aria-label="Sonuca göre filtrele" value={resultFilter} onChange={event=>setResultFilter(event.target.value as typeof resultFilter)}><option value="all">Tüm sonuçlar</option><option value="win">Galibiyet</option><option value="loss">Mağlubiyet</option><option value="draw">Beraberlik</option></select>
     <select aria-label="Oyun türüne göre filtrele" value={modeFilter} onChange={event=>setModeFilter(event.target.value as typeof modeFilter)}><option value="all">Tüm oyun türleri</option><option value="computer">Bilgisayara karşı</option><option value="local">Yerel oyun</option><option value="external">Dış platform</option></select>
-    {(query||resultFilter!=='all'||modeFilter!=='all')&&<button className="records-clear-filters" onClick={()=>{setQuery('');setResultFilter('all');setModeFilter('all');}}>Filtreleri temizle</button>}
+    <select aria-label="Taş rengine göre filtrele" value={colorFilter} onChange={event=>setColorFilter(event.target.value as typeof colorFilter)}><option value="all">Beyaz ve siyah</option><option value="w">Beyaz taşlarla</option><option value="b">Siyah taşlarla</option></select>
+    {(query||resultFilter!=='all'||modeFilter!=='all'||colorFilter!=='all')&&<button className="records-clear-filters" onClick={()=>{setQuery('');setResultFilter('all');setModeFilter('all');setColorFilter('all');}}>Filtreleri temizle</button>}
    </div>
    {filtered.length?<div className="records-list">{filtered.map(item=><article className="records-item" key={item.id}>
      <div className={'records-result '+(item.outcome||'local')}>{item.outcome==='win'?'KAZANÇ':item.outcome==='loss'?'KAYIP':item.outcome==='draw'?'BERABERE':'OYUN'}</div>
