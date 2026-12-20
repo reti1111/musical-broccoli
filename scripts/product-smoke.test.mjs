@@ -577,17 +577,25 @@ test('Veyra Tactics Arena validates its Legal, Scholar and Fool mate training li
   const puzzles = [
     { setup: ['e4','e5','Nf3','d6','Bc4','Bg4','Nc3','g6'], line: ['Nxe5','Bxd1','Bxf7+','Ke7','Nd5#'] },
     { setup: ['e4','e5','Bc4','Nc6','Qh5','Nf6'], line: ['Qxf7#'] },
-    { setup: ['f3','e5','g4'], line: ['Qh4#'] }
+    { setup: ['f3','e5','g4'], line: ['Qh4#'] },
+    { fen: '7k/6pp/5Q2/8/8/8/8/6RK w - - 0 1', line: ['Qxg7#'] },
+    { fen: 'k7/8/1QK5/8/8/8/8/8 w - - 0 1', line: ['Qb7#'] }
   ];
   for (const puzzle of puzzles) {
-    const game = new Chess();
-    for (const san of puzzle.setup) assert.ok(game.move(san), 'Illegal tactic setup move: '+san);
+    const game = puzzle.fen ? new Chess(puzzle.fen) : new Chess();
+    for (const san of puzzle.setup ?? []) assert.ok(game.move(san), 'Illegal tactic setup move: '+san);
     for (const san of puzzle.line) assert.ok(game.move(san), 'Illegal tactic solution move: '+san);
     assert.equal(game.isCheckmate(), true, 'Every curated tactical line should end in checkmate');
   }
-  assert.ok(arena.includes("veyra:tactics-arena:v1"));
+  assert.ok(arena.includes("veyra:tactics-arena:v2"));
   assert.ok(arena.includes('Rakibin cevabı otomatik oynandı'));
   assert.ok(arena.includes('hintLevel+1'));
+  assert.ok(arena.includes('dailyIndex()'));
+  assert.ok(arena.includes('dailySolvedDates'));
+  assert.ok(arena.includes('stockfish/stockfish-19-lite-single.js'));
+  assert.ok(arena.includes("worker.postMessage('go depth 12')"));
+  assert.ok(arena.includes('Stockfish değerlendirmesi'));
+  assert.ok(arena.includes("'Başlangıç'|'Orta'|'İleri'"));
   assert.ok(arena.includes('correct:progress.correct+1'));
   assert.ok(arena.includes('aria-live="polite"'));
   const academy = read('src/AcademyLibrary.tsx');
