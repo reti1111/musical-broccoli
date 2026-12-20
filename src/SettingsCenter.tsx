@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { DEFAULT_SETTINGS, loadSettings, normalizeSettings, saveSettings, type AppSettings } from './settingsStore';
+import { playChessSound } from './chessAudio';
 
 type Props={onBack:()=>void};
 type Section='general'|'board'|'game'|'sound'|'analysis'|'coach'|'accessibility'|'shortcuts'|'privacy'|'advanced';
@@ -106,6 +107,8 @@ export default function SettingsCenter({onBack}:Props){
      {row('Varsayılan zaman kontrolü','Yeni oyun ekranında başlangıçta seçilecek süre.',select(String(settings.defaultClock),v=>update('defaultClock',Number(v)),[{value:'0',label:'Süresiz'},{value:'1',label:'1 + 0 · Bullet'},{value:'2',label:'3 + 2 · Blitz'},{value:'3',label:'5 + 3 · Blitz'},{value:'4',label:'10 + 0 · Rapid'},{value:'5',label:'15 + 10 · Rapid'}]))}
      {row('Varsayılan taş rengi','Bilgisayara karşı oyunda tercih edilen taraf.',select(settings.defaultColor,v=>update('defaultColor',v as 'w'|'b'),[{value:'w',label:'Beyaz'},{value:'b',label:'Siyah'}]))}
      {row('Yeni oyun öncesi onay','Devam eden maçta yeni oyun başlatırken onay iste.',toggle('confirmNewGame'))}
+     {row('Premove / ön hamle','Botun sırası geldiğinde kendi hamleni önceden seç; sıra sana dönerse yasal ise otomatik oynansın.',toggle('premoves'))}
+     {row('Otomatik vezir','Piyon son sıraya ulaştığında terfiyi nasıl yapacağını belirle.',select(settings.autoQueen,v=>update('autoQueen',v as AppSettings['autoQueen']),[{value:'never',label:'Asla · her zaman seçim yap'},{value:'when-premove',label:'Yalnızca ön hamlede'},{value:'always',label:'Her zaman vezir'}]))}
      {row('Mod değişikliği öncesi onay','Süre veya oyun modu değişirken mevcut maçı korumak için sor.',toggle('confirmModeChanges'))}
      <div className="settings-info-note"><b>Notasyon ve kurallar</b><span>Satranç kuralları, rok, geçerken alma, terfi, mat ve beraberlik hükümleri ayarlardan kapatılamaz; bunlar oyunun kural motorunun parçasıdır.</span></div>
     </>}
@@ -113,9 +116,11 @@ export default function SettingsCenter({onBack}:Props){
      {panelHeading('İŞİTSEL DENEYİM','Ses ve animasyon','Hamle seslerini ve hareket efektlerini cihazına göre ayarla.')}
      {row('Hamle sesi','Normal hamlelerde kısa ses efekti çal.',toggle('moveSounds'))}
      {row('Taş alma sesi','Taş alındığında ayrı ses efekti kullan.',toggle('captureSounds'))}
+     {row('Ses teması','Taş hareketleri için özgün Veyra ses karakterini seç.',select(settings.soundTheme,v=>update('soundTheme',v as AppSettings['soundTheme']),[{value:'wood',label:'Veyra Wood · tok ahşap'},{value:'classic',label:'Classic · net ve kısa'},{value:'soft',label:'Soft · yumuşak'}]))}
      {row('Ses düzeyi','Uygulamanın ürettiği hamle seslerinin seviyesini ayarla.',<div className="setting-range"><input type="range" min="0" max="100" step="5" value={settings.soundVolume} onChange={event=>update('soundVolume',Number(event.target.value))}/><b>{settings.soundVolume}%</b></div>)}
+     <div className="settings-preview-row"><button type="button" className="setting-action" onClick={()=>playChessSound(false,settings.soundTheme,settings.soundVolume)}>▶ Hamle sesini dene</button><button type="button" className="setting-action" onClick={()=>playChessSound(true,settings.soundTheme,settings.soundVolume)}>♟ Taş alma sesini dene</button></div>
      {row('Tahta animasyonları','Taş hareketlerinde ve arayüz geçişlerinde animasyonları kullan.',toggle('animations'))}
-     <div className="settings-info-note"><b>Ses izni</b><span>Sesler harici dosya indirmeden tarayıcıda üretilir. Bazı telefonlarda ilk ses için sayfaya dokunmak gerekebilir. Sistem sessiz modu ayrıca geçerlidir.</span></div>
+     <div className="settings-info-note"><b>Ses tasarımı</b><span>Veyra Wood, Chess.com'daki kısa ve tok hamle hissini hedefleyen özgün bir tarayıcı sesidir; Chess.com ses dosyalarını kopyalamaz. İlk deneme için düğmeye dokunman gerekebilir.</span></div>
     </>}
     {section==='analysis'&&<>
      {panelHeading('STOCKFISH 19 LITE','Motor ve analiz','Analiz stüdyosunun başlangıç arama ayarlarını belirle. Daha yüksek değerler cihazı daha fazla zorlayabilir.')}
