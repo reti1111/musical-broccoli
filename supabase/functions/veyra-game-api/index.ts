@@ -1447,9 +1447,15 @@ const authenticatedHandler = withSupabase(
           ? await admin.from("games").select("id,status,result").in("id",matchGameIds)
           : { data: [] };
         const matchGameMap=new Map((matchGames??[]).map((g: {id:string;status:string;result:string|null})=>[g.id,g]));
-        const enrichedMatches=(matches??[]).map((m: {game_id:string|null;[key:string]:unknown})=>({
+        const matchIds=(matches??[]).map((m: {id:string})=>m.id);
+        const {data: adjudications}=matchIds.length
+          ?await admin.from("tournament_match_adjudications").select("match_id,host_id,result,reason_code,created_at").in("match_id",matchIds)
+          :{data:[]};
+        const adjudicationMap=new Map((adjudications??[]).map((a: {match_id:string;[key:string]:unknown})=>[a.match_id,a]));
+        const enrichedMatches=(matches??[]).map((m: {id:string;game_id:string|null;[key:string]:unknown})=>({
           ...m,game_status:m.game_id?matchGameMap.get(m.game_id)?.status??null:null,
-          game_result:m.game_id?matchGameMap.get(m.game_id)?.result??null:null
+          game_result:m.game_id?matchGameMap.get(m.game_id)?.result??null:null,
+          adjudication:adjudicationMap.get(m.id)??null
         }));
         const {data: tournamentResults}=await admin.from("tournament_results").select("placement,score,buchholz,award_points,trophy,completed_at,season_key").eq("tournament_id",tournamentId).order("placement");
         return json({ tournaments: tournaments ?? [], tournament, players: players ?? [], profiles: profiles ?? [], matches: enrichedMatches, tournament_results:tournamentResults??[], season_key:currentSeason, season_standings:seasonStandings, hall_of_fame:hallOfFame, user_id: userId });
@@ -1488,13 +1494,16 @@ const authenticatedHandler = withSupabase(
       if (action === "tournament_adjudicate_match") {
         const matchId = String(body.match_id ?? "");
         const result = String(body.result ?? "");
-        if (!/^[0-9a-f-]{36}$/i.test(matchId) || !["1-0","0-1","1/2-1/2"].includes(result)) {
-          return json({ error: "Geçersiz maç veya sonuç." }, 400);
+        const reasonCode = String(body.reason_code ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(matchId) || !["1-0","0-1","1/2-1/2"].includes(result) ||
+            !["opponent_no_show","connection_lost","technical_issue","other"].includes(reasonCode)) {
+          return json({ error: "Geçersiz maç, sonuç veya karar nedeni." }, 400);
         }
         const { data, error } = await admin.rpc("veyra_adjudicate_tournament_match", {
           p_match_id: matchId,
           p_host_id: userId,
-          p_result: result
+          p_result: result,
+          p_reason_code: reasonCode
         });
         if (error) return json({ error: error.message || "Organizatör kararı kaydedilemedi." }, 409);
         return json(data ?? { adjudicated: true });
