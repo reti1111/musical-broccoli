@@ -466,7 +466,7 @@ test('personal mistake trainer stores replayable engine positions and offers val
   assert.ok(insights.includes("color?:'w'|'b';fen?:string;bestUci?:string;bestLine?:string[];replyLine?:string[]"));
   assert.ok(insights.includes('fen:move.fen,bestUci:move.bestUci,bestLine:move.bestLine,replyLine:move.replyLine'));
   assert.ok(insights.includes('readPersonalMistakePuzzles'));
-  assert.ok(trainer.includes('return !!move;'));
+  assert.ok(trainer.includes('return !!game.moves({verbose:true}).find(candidate=>uciKey(candidate)===item.bestUci);'));
   assert.ok(trainer.includes('readPersonalMistakePuzzles'));
   assert.ok(trainer.includes('uciKey(move)===active.bestUci'));
   assert.ok(trainer.includes('Hata arşivinden kişisel bulmacalar'));
@@ -481,7 +481,7 @@ test('personal puzzle academy provides deterministic daily missions, difficulty 
   assert.ok(trainer.includes("slice(0,3)"));
   assert.ok(trainer.includes("item.loss<=100?'easy':item.loss<=200?'medium':'hard'"));
   assert.ok(trainer.includes("recordDailySolve(today,puzzleKey(active),dailyGoal)"));
-  assert.ok(trainer.includes('Günlük seri'));
+  assert.ok(trainer.includes('GÜNLÜK SERİ'));
   assert.ok(trainer.includes('Tüm bulmacalar'));
   assert.ok(trainer.includes("(['all','easy','medium','hard'] as Difficulty[])"));
   assert.ok(progress.includes("veyra:personal-training-progress:v1"));
