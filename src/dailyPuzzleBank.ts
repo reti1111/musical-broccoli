@@ -67,8 +67,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k1K5/2Q5/8/8/8/8/8/8 w - - 0 1",
-    "solution": "c7b8"
+    "fen": "k1K5/7Q/8/8/8/8/8/8 w - - 0 1",
+    "solution": "h7b7"
   },
   {
     "id": 8,
@@ -77,8 +77,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k1K5/3Q4/8/8/8/8/8/8 w - - 0 1",
-    "solution": "d7b7"
+    "fen": "2K5/k7/2Q5/8/8/8/8/8 w - - 0 1",
+    "solution": "c6b7"
   },
   {
     "id": 9,
@@ -87,8 +87,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k1K5/4Q3/8/8/8/8/8/8 w - - 0 1",
-    "solution": "e7b7"
+    "fen": "k1K5/8/6Q1/8/8/8/8/8 w - - 0 1",
+    "solution": "g6a6"
   },
   {
     "id": 10,
@@ -97,8 +97,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/5Q2/8/8/8/8/8/8 w - - 0 1",
-    "solution": "f7b7"
+    "fen": "k1K5/8/7Q/8/8/8/8/8 w - - 0 1",
+    "solution": "h6a6"
   },
   {
     "id": 11,
@@ -107,8 +107,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k1K5/6Q1/8/8/8/8/8/8 w - - 0 1",
-    "solution": "g7b7"
+    "fen": "2K5/k7/8/4Q3/8/8/8/8 w - - 0 1",
+    "solution": "e5a5"
   },
   {
     "id": 12,
@@ -117,8 +117,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/7Q/8/8/8/8/8/8 w - - 0 1",
-    "solution": "h7b7"
+    "fen": "k1K5/8/8/5Q2/8/8/8/8 w - - 0 1",
+    "solution": "f5a5"
   },
   {
     "id": 13,
@@ -127,8 +127,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k1K5/8/1Q6/8/8/8/8/8 w - - 0 1",
-    "solution": "b6b8"
+    "fen": "2K5/k7/8/5Q2/8/8/8/8 w - - 0 1",
+    "solution": "f5a5"
   },
   {
     "id": 14,
@@ -137,8 +137,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "2K5/k7/2Q5/8/8/8/8/8 w - - 0 1",
-    "solution": "c6b7"
+    "fen": "k1K5/8/8/6Q1/8/8/8/8 w - - 0 1",
+    "solution": "g5a5"
   },
   {
     "id": 15,
@@ -147,8 +147,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k1K5/8/3Q4/8/8/8/8/8 w - - 0 1",
-    "solution": "d6b8"
+    "fen": "2K5/k7/8/6Q1/8/8/8/8 w - - 0 1",
+    "solution": "g5a5"
   },
   {
     "id": 16,
@@ -157,8 +157,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/4Q3/8/8/8/8/8 w - - 0 1",
-    "solution": "e6a6"
+    "fen": "k1K5/8/8/7Q/8/8/8/8 w - - 0 1",
+    "solution": "h5a5"
   },
   {
     "id": 17,
@@ -167,8 +167,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k1K5/8/5Q2/8/8/8/8/8 w - - 0 1",
-    "solution": "f6a6"
+    "fen": "2K5/k7/8/7Q/8/8/8/8 w - - 0 1",
+    "solution": "h5a5"
   },
   {
     "id": 18,
@@ -177,8 +177,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/6Q1/8/8/8/8/8 w - - 0 1",
-    "solution": "g6a6"
+    "fen": "2K5/k7/8/8/4Q3/8/8/8 w - - 0 1",
+    "solution": "e4b7"
   },
   {
     "id": 19,
@@ -187,8 +187,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k1K5/8/7Q/8/8/8/8/8 w - - 0 1",
-    "solution": "h6a6"
+    "fen": "k1K5/8/8/8/6Q1/8/8/8 w - - 0 1",
+    "solution": "g4a4"
   },
   {
     "id": 20,
@@ -197,8 +197,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k1K5/8/8/1Q6/8/8/8/8 w - - 0 1",
-    "solution": "b5b8"
+    "fen": "k1K5/8/8/8/7Q/8/8/8 w - - 0 1",
+    "solution": "h4a4"
   },
   {
     "id": 21,
@@ -207,8 +207,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "2K5/k7/8/1Q6/8/8/8/8 w - - 0 1",
-    "solution": "b5b7"
+    "fen": "2K5/k7/8/8/8/1Q6/8/8 w - - 0 1",
+    "solution": "b3b7"
   },
   {
     "id": 22,
@@ -217,8 +217,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/8/2Q5/8/8/8/8 w - - 0 1",
-    "solution": "c5a5"
+    "fen": "2K5/k7/8/8/8/2Q5/8/8 w - - 0 1",
+    "solution": "c3a5"
   },
   {
     "id": 23,
@@ -227,8 +227,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "2K5/k7/8/3Q4/8/8/8/8 w - - 0 1",
-    "solution": "d5b7"
+    "fen": "k1K5/8/8/8/8/4Q3/8/8 w - - 0 1",
+    "solution": "e3a3"
   },
   {
     "id": 24,
@@ -237,8 +237,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/8/4Q3/8/8/8/8 w - - 0 1",
-    "solution": "e5b8"
+    "fen": "2K5/k7/8/8/8/5Q2/8/8 w - - 0 1",
+    "solution": "f3b7"
   },
   {
     "id": 25,
@@ -247,8 +247,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "2K5/k7/8/4Q3/8/8/8/8 w - - 0 1",
-    "solution": "e5a5"
+    "fen": "k1K5/8/8/8/8/7Q/8/8 w - - 0 1",
+    "solution": "h3a3"
   },
   {
     "id": 26,
@@ -257,8 +257,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k1K5/8/8/5Q2/8/8/8/8 w - - 0 1",
-    "solution": "f5a5"
+    "fen": "2K5/k7/8/8/8/8/1Q6/8 w - - 0 1",
+    "solution": "b2b7"
   },
   {
     "id": 27,
@@ -267,8 +267,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "2K5/k7/8/5Q2/8/8/8/8 w - - 0 1",
-    "solution": "f5a5"
+    "fen": "2K5/k7/8/8/8/8/3Q4/8 w - - 0 1",
+    "solution": "d2a5"
   },
   {
     "id": 28,
@@ -277,8 +277,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/8/6Q1/8/8/8/8 w - - 0 1",
-    "solution": "g5a5"
+    "fen": "k1K5/8/8/8/8/8/5Q2/8 w - - 0 1",
+    "solution": "f2a2"
   },
   {
     "id": 29,
@@ -287,8 +287,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "2K5/k7/8/6Q1/8/8/8/8 w - - 0 1",
-    "solution": "g5a5"
+    "fen": "2K5/k7/8/8/8/8/6Q1/8 w - - 0 1",
+    "solution": "g2b7"
   },
   {
     "id": 30,
@@ -297,8 +297,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/8/7Q/8/8/8/8 w - - 0 1",
-    "solution": "h5a5"
+    "fen": "2K5/k7/8/8/8/8/8/1Q6 w - - 0 1",
+    "solution": "b1b7"
   },
   {
     "id": 31,
@@ -307,8 +307,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "2K5/k7/8/7Q/8/8/8/8 w - - 0 1",
-    "solution": "h5a5"
+    "fen": "2K5/k7/8/8/8/8/8/4Q3 w - - 0 1",
+    "solution": "e1a5"
   },
   {
     "id": 32,
@@ -317,8 +317,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k1K5/8/8/8/1Q6/8/8/8 w - - 0 1",
-    "solution": "b4b8"
+    "fen": "k1K5/8/8/8/8/8/8/6Q1 w - - 0 1",
+    "solution": "g1a1"
   },
   {
     "id": 33,
@@ -327,8 +327,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "2K5/k7/8/8/1Q6/8/8/8 w - - 0 1",
-    "solution": "b4b7"
+    "fen": "2K5/k7/8/8/8/8/8/7Q w - - 0 1",
+    "solution": "h1b7"
   },
   {
     "id": 34,
@@ -337,8 +337,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/8/8/2Q5/8/8/8 w - - 0 1",
-    "solution": "c4a6"
+    "fen": "1Q6/2K5/k7/8/8/8/8/8 w - - 0 1",
+    "solution": "b8b6"
   },
   {
     "id": 35,
@@ -347,8 +347,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k1K5/8/8/8/3Q4/8/8/8 w - - 0 1",
-    "solution": "d4a4"
+    "fen": "2Q5/k1K5/8/8/8/8/8/8 w - - 0 1",
+    "solution": "c8b7"
   },
   {
     "id": 36,
@@ -357,8 +357,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "2K5/k7/8/8/4Q3/8/8/8 w - - 0 1",
-    "solution": "e4b7"
+    "fen": "4Q3/k1K5/8/8/8/8/8/8 w - - 0 1",
+    "solution": "e8a4"
   },
   {
     "id": 37,
@@ -367,8 +367,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k1K5/8/8/8/5Q2/8/8/8 w - - 0 1",
-    "solution": "f4b8"
+    "fen": "4Q3/2K5/k7/8/8/8/8/8 w - - 0 1",
+    "solution": "e8a4"
   },
   {
     "id": 38,
@@ -377,8 +377,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k1K5/8/8/8/6Q1/8/8/8 w - - 0 1",
-    "solution": "g4a4"
+    "fen": "5Q2/k1K5/8/8/8/8/8/8 w - - 0 1",
+    "solution": "f8a3"
   },
   {
     "id": 39,
@@ -387,8 +387,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k1K5/8/8/8/7Q/8/8/8 w - - 0 1",
-    "solution": "h4a4"
+    "fen": "6Q1/k1K5/8/8/8/8/8/8 w - - 0 1",
+    "solution": "g8a2"
   },
   {
     "id": 40,
@@ -397,8 +397,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/8/8/8/1Q6/8/8 w - - 0 1",
-    "solution": "b3b8"
+    "fen": "7Q/k1K5/8/8/8/8/8/8 w - - 0 1",
+    "solution": "h8a1"
   },
   {
     "id": 41,
@@ -407,8 +407,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "2K5/k7/8/8/8/1Q6/8/8 w - - 0 1",
-    "solution": "b3b7"
+    "fen": "k7/2KQ4/8/8/8/8/8/8 w - - 0 1",
+    "solution": "d7a4"
   },
   {
     "id": 42,
@@ -417,8 +417,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/8/8/8/2Q5/8/8 w - - 0 1",
-    "solution": "c3a5"
+    "fen": "8/k1KQ4/8/8/8/8/8/8 w - - 0 1",
+    "solution": "d7a4"
   },
   {
     "id": 43,
@@ -427,8 +427,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "2K5/k7/8/8/8/2Q5/8/8 w - - 0 1",
-    "solution": "c3a5"
+    "fen": "8/2KQ4/k7/8/8/8/8/8 w - - 0 1",
+    "solution": "d7a4"
   },
   {
     "id": 44,
@@ -437,8 +437,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k1K5/8/8/8/8/3Q4/8/8 w - - 0 1",
-    "solution": "d3a6"
+    "fen": "k7/2K1Q3/8/8/8/8/8/8 w - - 0 1",
+    "solution": "e7a3"
   },
   {
     "id": 45,
@@ -447,8 +447,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k1K5/8/8/8/8/4Q3/8/8 w - - 0 1",
-    "solution": "e3a3"
+    "fen": "8/k1K1Q3/8/8/8/8/8/8 w - - 0 1",
+    "solution": "e7a3"
   },
   {
     "id": 46,
@@ -457,8 +457,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "2K5/k7/8/8/8/5Q2/8/8 w - - 0 1",
-    "solution": "f3b7"
+    "fen": "k7/2K2Q2/8/8/8/8/8/8 w - - 0 1",
+    "solution": "f7a2"
   },
   {
     "id": 47,
@@ -467,8 +467,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k1K5/8/8/8/8/6Q1/8/8 w - - 0 1",
-    "solution": "g3b8"
+    "fen": "8/k1K2Q2/8/8/8/8/8/8 w - - 0 1",
+    "solution": "f7a2"
   },
   {
     "id": 48,
@@ -477,8 +477,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/8/8/8/7Q/8/8 w - - 0 1",
-    "solution": "h3a3"
+    "fen": "k7/2K3Q1/8/8/8/8/8/8 w - - 0 1",
+    "solution": "g7a1"
   },
   {
     "id": 49,
@@ -487,8 +487,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k1K5/8/8/8/8/8/1Q6/8 w - - 0 1",
-    "solution": "b2b8"
+    "fen": "8/k1K3Q1/8/8/8/8/8/8 w - - 0 1",
+    "solution": "g7a1"
   },
   {
     "id": 50,
@@ -497,8 +497,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "2K5/k7/8/8/8/8/1Q6/8 w - - 0 1",
-    "solution": "b2b7"
+    "fen": "8/k1K5/3Q4/8/8/8/8/8 w - - 0 1",
+    "solution": "d6a3"
   },
   {
     "id": 51,
@@ -507,8 +507,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k1K5/8/8/8/8/8/2Q5/8 w - - 0 1",
-    "solution": "c2a4"
+    "fen": "8/k1K5/4Q3/8/8/8/8/8 w - - 0 1",
+    "solution": "e6a2"
   },
   {
     "id": 52,
@@ -517,8 +517,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/8/8/8/8/3Q4/8 w - - 0 1",
-    "solution": "d2a5"
+    "fen": "8/k1K5/5Q2/8/8/8/8/8 w - - 0 1",
+    "solution": "f6a1"
   },
   {
     "id": 53,
@@ -527,8 +527,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "2K5/k7/8/8/8/8/3Q4/8 w - - 0 1",
-    "solution": "d2a5"
+    "fen": "k7/2K5/6Q1/8/8/8/8/8 w - - 0 1",
+    "solution": "g6a6"
   },
   {
     "id": 54,
@@ -537,8 +537,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/8/8/8/8/4Q3/8 w - - 0 1",
-    "solution": "e2a6"
+    "fen": "k7/2K5/7Q/8/8/8/8/8 w - - 0 1",
+    "solution": "h6a6"
   },
   {
     "id": 55,
@@ -547,8 +547,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k1K5/8/8/8/8/8/5Q2/8 w - - 0 1",
-    "solution": "f2a2"
+    "fen": "8/2K5/k7/2Q5/8/8/8/8 w - - 0 1",
+    "solution": "c5b6"
   },
   {
     "id": 56,
@@ -557,8 +557,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "2K5/k7/8/8/8/8/6Q1/8 w - - 0 1",
-    "solution": "g2b7"
+    "fen": "k7/2K5/8/5Q2/8/8/8/8 w - - 0 1",
+    "solution": "f5a5"
   },
   {
     "id": 57,
@@ -567,8 +567,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k1K5/8/8/8/8/8/7Q/8 w - - 0 1",
-    "solution": "h2b8"
+    "fen": "8/k1K5/8/5Q2/8/8/8/8 w - - 0 1",
+    "solution": "f5a5"
   },
   {
     "id": 58,
@@ -577,8 +577,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/8/8/8/8/8/1Q6 w - - 0 1",
-    "solution": "b1b8"
+    "fen": "k7/2K5/8/6Q1/8/8/8/8 w - - 0 1",
+    "solution": "g5a5"
   },
   {
     "id": 59,
@@ -587,8 +587,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "2K5/k7/8/8/8/8/8/1Q6 w - - 0 1",
-    "solution": "b1b7"
+    "fen": "8/k1K5/8/6Q1/8/8/8/8 w - - 0 1",
+    "solution": "g5a5"
   },
   {
     "id": 60,
@@ -597,8 +597,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/8/8/8/8/8/2Q5 w - - 0 1",
-    "solution": "c1a3"
+    "fen": "k7/2K5/8/7Q/8/8/8/8 w - - 0 1",
+    "solution": "h5a5"
   },
   {
     "id": 61,
@@ -607,8 +607,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k1K5/8/8/8/8/8/8/3Q4 w - - 0 1",
-    "solution": "d1a4"
+    "fen": "8/k1K5/8/7Q/8/8/8/8 w - - 0 1",
+    "solution": "h5a5"
   },
   {
     "id": 62,
@@ -617,8 +617,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k1K5/8/8/8/8/8/8/4Q3 w - - 0 1",
-    "solution": "e1a5"
+    "fen": "8/2K5/k7/8/4Q3/8/8/8 w - - 0 1",
+    "solution": "e4a4"
   },
   {
     "id": 63,
@@ -627,8 +627,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "2K5/k7/8/8/8/8/8/4Q3 w - - 0 1",
-    "solution": "e1a5"
+    "fen": "k7/2K5/8/8/5Q2/8/8/8 w - - 0 1",
+    "solution": "f4a4"
   },
   {
     "id": 64,
@@ -637,8 +637,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/8/8/8/8/8/5Q2 w - - 0 1",
-    "solution": "f1a6"
+    "fen": "8/k1K5/8/8/5Q2/8/8/8 w - - 0 1",
+    "solution": "f4a4"
   },
   {
     "id": 65,
@@ -647,8 +647,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k1K5/8/8/8/8/8/8/6Q1 w - - 0 1",
-    "solution": "g1a1"
+    "fen": "8/2K5/k7/8/5Q2/8/8/8 w - - 0 1",
+    "solution": "f4a4"
   },
   {
     "id": 66,
@@ -657,8 +657,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "2K5/k7/8/8/8/8/8/7Q w - - 0 1",
-    "solution": "h1b7"
+    "fen": "k7/2K5/8/8/6Q1/8/8/8 w - - 0 1",
+    "solution": "g4a4"
   },
   {
     "id": 67,
@@ -667,8 +667,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "1Q6/2K5/k7/8/8/8/8/8 w - - 0 1",
-    "solution": "b8b6"
+    "fen": "8/k1K5/8/8/6Q1/8/8/8 w - - 0 1",
+    "solution": "g4a4"
   },
   {
     "id": 68,
@@ -677,8 +677,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "2Q5/k1K5/8/8/8/8/8/8 w - - 0 1",
-    "solution": "c8b7"
+    "fen": "8/2K5/k7/8/6Q1/8/8/8 w - - 0 1",
+    "solution": "g4a4"
   },
   {
     "id": 69,
@@ -687,8 +687,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "4Q3/k1K5/8/8/8/8/8/8 w - - 0 1",
-    "solution": "e8a4"
+    "fen": "k7/2K5/8/8/7Q/8/8/8 w - - 0 1",
+    "solution": "h4a4"
   },
   {
     "id": 70,
@@ -697,8 +697,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "4Q3/2K5/k7/8/8/8/8/8 w - - 0 1",
-    "solution": "e8a4"
+    "fen": "8/k1K5/8/8/7Q/8/8/8 w - - 0 1",
+    "solution": "h4a4"
   },
   {
     "id": 71,
@@ -707,8 +707,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "5Q2/k1K5/8/8/8/8/8/8 w - - 0 1",
-    "solution": "f8a3"
+    "fen": "8/2K5/k7/8/7Q/8/8/8 w - - 0 1",
+    "solution": "h4a4"
   },
   {
     "id": 72,
@@ -717,8 +717,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "6Q1/k1K5/8/8/8/8/8/8 w - - 0 1",
-    "solution": "g8a2"
+    "fen": "8/k1K5/8/8/8/3Q4/8/8 w - - 0 1",
+    "solution": "d3a3"
   },
   {
     "id": 73,
@@ -727,8 +727,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "7Q/k1K5/8/8/8/8/8/8 w - - 0 1",
-    "solution": "h8a1"
+    "fen": "k7/2K5/8/8/8/4Q3/8/8 w - - 0 1",
+    "solution": "e3a3"
   },
   {
     "id": 74,
@@ -737,8 +737,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k7/2KQ4/8/8/8/8/8/8 w - - 0 1",
-    "solution": "d7a4"
+    "fen": "8/2K5/k7/8/8/4Q3/8/8 w - - 0 1",
+    "solution": "e3b6"
   },
   {
     "id": 75,
@@ -747,8 +747,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "8/k1KQ4/8/8/8/8/8/8 w - - 0 1",
-    "solution": "d7a4"
+    "fen": "k7/2K5/8/8/8/6Q1/8/8 w - - 0 1",
+    "solution": "g3a3"
   },
   {
     "id": 76,
@@ -757,8 +757,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "8/2KQ4/k7/8/8/8/8/8 w - - 0 1",
-    "solution": "d7a4"
+    "fen": "8/k1K5/8/8/8/6Q1/8/8 w - - 0 1",
+    "solution": "g3a3"
   },
   {
     "id": 77,
@@ -767,8 +767,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k7/2K1Q3/8/8/8/8/8/8 w - - 0 1",
-    "solution": "e7a3"
+    "fen": "k7/2K5/8/8/8/7Q/8/8 w - - 0 1",
+    "solution": "h3a3"
   },
   {
     "id": 78,
@@ -777,8 +777,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/k1K1Q3/8/8/8/8/8/8 w - - 0 1",
-    "solution": "e7a3"
+    "fen": "8/k1K5/8/8/8/7Q/8/8 w - - 0 1",
+    "solution": "h3a3"
   },
   {
     "id": 79,
@@ -787,8 +787,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k7/2K2Q2/8/8/8/8/8/8 w - - 0 1",
-    "solution": "f7a2"
+    "fen": "8/2K5/k7/8/8/8/1Q6/8 w - - 0 1",
+    "solution": "b2b6"
   },
   {
     "id": 80,
@@ -797,8 +797,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "8/k1K2Q2/8/8/8/8/8/8 w - - 0 1",
-    "solution": "f7a2"
+    "fen": "8/2K5/k7/8/8/8/2Q5/8 w - - 0 1",
+    "solution": "c2a4"
   },
   {
     "id": 81,
@@ -807,8 +807,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k7/2K3Q1/8/8/8/8/8/8 w - - 0 1",
-    "solution": "g7a1"
+    "fen": "8/k1K5/8/8/8/8/4Q3/8 w - - 0 1",
+    "solution": "e2a2"
   },
   {
     "id": 82,
@@ -817,8 +817,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "8/k1K3Q1/8/8/8/8/8/8 w - - 0 1",
-    "solution": "g7a1"
+    "fen": "k7/2K5/8/8/8/8/5Q2/8 w - - 0 1",
+    "solution": "f2a2"
   },
   {
     "id": 83,
@@ -827,8 +827,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k7/2K5/1Q6/8/8/8/8/8 w - - 0 1",
-    "solution": "b6b8"
+    "fen": "8/2K5/k7/8/8/8/5Q2/8 w - - 0 1",
+    "solution": "f2b6"
   },
   {
     "id": 84,
@@ -837,8 +837,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/k1K5/2Q5/8/8/8/8/8 w - - 0 1",
-    "solution": "c6b7"
+    "fen": "k7/2K5/8/8/8/8/7Q/8 w - - 0 1",
+    "solution": "h2a2"
   },
   {
     "id": 85,
@@ -847,8 +847,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k7/2K5/3Q4/8/8/8/8/8 w - - 0 1",
-    "solution": "d6a6"
+    "fen": "8/k1K5/8/8/8/8/7Q/8 w - - 0 1",
+    "solution": "h2a2"
   },
   {
     "id": 86,
@@ -857,8 +857,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "8/k1K5/3Q4/8/8/8/8/8 w - - 0 1",
-    "solution": "d6a3"
+    "fen": "8/2K5/k7/8/8/8/8/1Q6 w - - 0 1",
+    "solution": "b1b6"
   },
   {
     "id": 87,
@@ -867,8 +867,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k7/2K5/4Q3/8/8/8/8/8 w - - 0 1",
-    "solution": "e6a6"
+    "fen": "8/2K5/k7/8/8/8/8/3Q4 w - - 0 1",
+    "solution": "d1a4"
   },
   {
     "id": 88,
@@ -877,8 +877,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "8/k1K5/4Q3/8/8/8/8/8 w - - 0 1",
-    "solution": "e6a2"
+    "fen": "8/k1K5/8/8/8/8/8/5Q2 w - - 0 1",
+    "solution": "f1a1"
   },
   {
     "id": 89,
@@ -887,8 +887,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k7/2K5/5Q2/8/8/8/8/8 w - - 0 1",
-    "solution": "f6a6"
+    "fen": "k7/2K5/8/8/8/8/8/6Q1 w - - 0 1",
+    "solution": "g1a1"
   },
   {
     "id": 90,
@@ -897,8 +897,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/k1K5/5Q2/8/8/8/8/8 w - - 0 1",
-    "solution": "f6a1"
+    "fen": "8/2K5/k7/8/8/8/8/6Q1 w - - 0 1",
+    "solution": "g1b6"
   },
   {
     "id": 91,
@@ -907,8 +907,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k7/2K5/6Q1/8/8/8/8/8 w - - 0 1",
-    "solution": "g6a6"
+    "fen": "1Q6/8/2K5/k7/8/8/8/8 w - - 0 1",
+    "solution": "b8b5"
   },
   {
     "id": 92,
@@ -917,8 +917,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k7/2K5/7Q/8/8/8/8/8 w - - 0 1",
-    "solution": "h6a6"
+    "fen": "2Q5/k7/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "c8b7"
   },
   {
     "id": 93,
@@ -927,8 +927,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k7/2K5/8/1Q6/8/8/8/8 w - - 0 1",
-    "solution": "b5b8"
+    "fen": "4Q3/8/k1K5/8/8/8/8/8 w - - 0 1",
+    "solution": "e8a8"
   },
   {
     "id": 94,
@@ -937,8 +937,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "8/k1K5/8/1Q6/8/8/8/8 w - - 0 1",
-    "solution": "b5b7"
+    "fen": "5Q2/8/2K5/k7/8/8/8/8 w - - 0 1",
+    "solution": "f8a3"
   },
   {
     "id": 95,
@@ -947,8 +947,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k7/2K5/8/2Q5/8/8/8/8 w - - 0 1",
-    "solution": "c5a5"
+    "fen": "3k4/1Q6/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "b7d7"
   },
   {
     "id": 96,
@@ -957,8 +957,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/2K5/k7/2Q5/8/8/8/8 w - - 0 1",
-    "solution": "c5b6"
+    "fen": "k7/2Q5/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "c7b7"
   },
   {
     "id": 97,
@@ -967,8 +967,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "8/k1K5/8/3Q4/8/8/8/8 w - - 0 1",
-    "solution": "d5b7"
+    "fen": "8/2Q5/k1K5/8/8/8/8/8 w - - 0 1",
+    "solution": "c7b6"
   },
   {
     "id": 98,
@@ -977,8 +977,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k7/2K5/8/4Q3/8/8/8/8 w - - 0 1",
-    "solution": "e5a5"
+    "fen": "k7/3Q4/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "d7b7"
   },
   {
     "id": 99,
@@ -987,8 +987,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "8/k1K5/8/4Q3/8/8/8/8 w - - 0 1",
-    "solution": "e5a5"
+    "fen": "1k6/3Q4/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "d7b7"
   },
   {
     "id": 100,
@@ -997,8 +997,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k7/2K5/8/5Q2/8/8/8/8 w - - 0 1",
-    "solution": "f5a5"
+    "fen": "k7/4Q3/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "e7b7"
   },
   {
     "id": 101,
@@ -1007,8 +1007,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/k1K5/8/5Q2/8/8/8/8 w - - 0 1",
-    "solution": "f5a5"
+    "fen": "1k6/4Q3/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "e7b7"
   },
   {
     "id": 102,
@@ -1017,8 +1017,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k7/2K5/8/6Q1/8/8/8/8 w - - 0 1",
-    "solution": "g5a5"
+    "fen": "8/4Q3/k1K5/8/8/8/8/8 w - - 0 1",
+    "solution": "e7a3"
   },
   {
     "id": 103,
@@ -1027,8 +1027,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "8/k1K5/8/6Q1/8/8/8/8 w - - 0 1",
-    "solution": "g5a5"
+    "fen": "8/4Q3/2K5/k7/8/8/8/8 w - - 0 1",
+    "solution": "e7a3"
   },
   {
     "id": 104,
@@ -1037,8 +1037,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k7/2K5/8/7Q/8/8/8/8 w - - 0 1",
-    "solution": "h5a5"
+    "fen": "k7/5Q2/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "f7b7"
   },
   {
     "id": 105,
@@ -1047,8 +1047,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "8/k1K5/8/7Q/8/8/8/8 w - - 0 1",
-    "solution": "h5a5"
+    "fen": "1k6/5Q2/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "f7b7"
   },
   {
     "id": 106,
@@ -1057,8 +1057,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k7/2K5/8/8/1Q6/8/8/8 w - - 0 1",
-    "solution": "b4b8"
+    "fen": "8/5Q2/k1K5/8/8/8/8/8 w - - 0 1",
+    "solution": "f7a2"
   },
   {
     "id": 107,
@@ -1067,8 +1067,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/k1K5/8/8/1Q6/8/8/8 w - - 0 1",
-    "solution": "b4b7"
+    "fen": "k7/6Q1/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "g7b7"
   },
   {
     "id": 108,
@@ -1077,8 +1077,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/2K5/k7/8/1Q6/8/8/8 w - - 0 1",
-    "solution": "b4b6"
+    "fen": "1k6/6Q1/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "g7b7"
   },
   {
     "id": 109,
@@ -1087,8 +1087,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k7/2K5/8/8/2Q5/8/8/8 w - - 0 1",
-    "solution": "c4a6"
+    "fen": "8/6Q1/k1K5/8/8/8/8/8 w - - 0 1",
+    "solution": "g7a1"
   },
   {
     "id": 110,
@@ -1097,8 +1097,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "8/k1K5/8/8/2Q5/8/8/8 w - - 0 1",
-    "solution": "c4a4"
+    "fen": "k7/7Q/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "h7b7"
   },
   {
     "id": 111,
@@ -1107,8 +1107,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k7/2K5/8/8/3Q4/8/8/8 w - - 0 1",
-    "solution": "d4a4"
+    "fen": "1k6/7Q/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "h7b7"
   },
   {
     "id": 112,
@@ -1117,8 +1117,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "8/2K5/k7/8/3Q4/8/8/8 w - - 0 1",
-    "solution": "d4b6"
+    "fen": "3k4/7Q/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "h7d7"
   },
   {
     "id": 113,
@@ -1127,8 +1127,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/k1K5/8/8/4Q3/8/8/8 w - - 0 1",
-    "solution": "e4b7"
+    "fen": "8/8/k1KQ4/8/8/8/8/8 w - - 0 1",
+    "solution": "d6a3"
   },
   {
     "id": 114,
@@ -1137,8 +1137,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/2K5/k7/8/4Q3/8/8/8 w - - 0 1",
-    "solution": "e4a4"
+    "fen": "8/8/2KQ4/k7/8/8/8/8 w - - 0 1",
+    "solution": "d6a3"
   },
   {
     "id": 115,
@@ -1147,8 +1147,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k7/2K5/8/8/5Q2/8/8/8 w - - 0 1",
-    "solution": "f4a4"
+    "fen": "3k4/8/2K1Q3/8/8/8/8/8 w - - 0 1",
+    "solution": "e6d7"
   },
   {
     "id": 116,
@@ -1157,8 +1157,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "8/k1K5/8/8/5Q2/8/8/8 w - - 0 1",
-    "solution": "f4a4"
+    "fen": "8/8/k1K1Q3/8/8/8/8/8 w - - 0 1",
+    "solution": "e6a2"
   },
   {
     "id": 117,
@@ -1167,8 +1167,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "8/2K5/k7/8/5Q2/8/8/8 w - - 0 1",
-    "solution": "f4a4"
+    "fen": "8/8/k1K2Q2/8/8/8/8/8 w - - 0 1",
+    "solution": "f6a1"
   },
   {
     "id": 118,
@@ -1177,8 +1177,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k7/2K5/8/8/6Q1/8/8/8 w - - 0 1",
-    "solution": "g4a4"
+    "fen": "3k4/8/2K4Q/8/8/8/8/8 w - - 0 1",
+    "solution": "h6f8"
   },
   {
     "id": 119,
@@ -1187,8 +1187,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/k1K5/8/8/6Q1/8/8/8 w - - 0 1",
-    "solution": "g4a4"
+    "fen": "2k5/8/2K5/3Q4/8/8/8/8 w - - 0 1",
+    "solution": "d5g8"
   },
   {
     "id": 120,
@@ -1197,8 +1197,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/2K5/k7/8/6Q1/8/8/8 w - - 0 1",
-    "solution": "g4a4"
+    "fen": "8/8/k1K5/4Q3/8/8/8/8 w - - 0 1",
+    "solution": "e5a1"
   },
   {
     "id": 121,
@@ -1207,8 +1207,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k7/2K5/8/8/7Q/8/8/8 w - - 0 1",
-    "solution": "h4a4"
+    "fen": "2k5/8/2K5/6Q1/8/8/8/8 w - - 0 1",
+    "solution": "g5g8"
   },
   {
     "id": 122,
@@ -1217,8 +1217,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "8/k1K5/8/8/7Q/8/8/8 w - - 0 1",
-    "solution": "h4a4"
+    "fen": "2k5/8/2K5/8/4Q3/8/8/8 w - - 0 1",
+    "solution": "e4e8"
   },
   {
     "id": 123,
@@ -1227,8 +1227,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "8/2K5/k7/8/7Q/8/8/8 w - - 0 1",
-    "solution": "h4a4"
+    "fen": "3k4/8/2K5/8/5Q2/8/8/8 w - - 0 1",
+    "solution": "f4f8"
   },
   {
     "id": 124,
@@ -1237,8 +1237,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k7/2K5/8/8/8/1Q6/8/8 w - - 0 1",
-    "solution": "b3b8"
+    "fen": "8/8/k1K5/8/5Q2/8/8/8 w - - 0 1",
+    "solution": "f4a4"
   },
   {
     "id": 125,
@@ -1247,8 +1247,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/k1K5/8/8/8/1Q6/8/8 w - - 0 1",
-    "solution": "b3b7"
+    "fen": "3k4/8/2K5/8/6Q1/8/8/8 w - - 0 1",
+    "solution": "g4d7"
   },
   {
     "id": 126,
@@ -1257,8 +1257,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/2K5/k7/8/8/1Q6/8/8 w - - 0 1",
-    "solution": "b3b6"
+    "fen": "8/8/k1K5/8/6Q1/8/8/8 w - - 0 1",
+    "solution": "g4a4"
   },
   {
     "id": 127,
@@ -1267,8 +1267,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k7/2K5/8/8/8/2Q5/8/8 w - - 0 1",
-    "solution": "c3a5"
+    "fen": "2k5/8/2K5/8/7Q/8/8/8 w - - 0 1",
+    "solution": "h4h8"
   },
   {
     "id": 128,
@@ -1277,8 +1277,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "8/k1K5/8/8/8/2Q5/8/8 w - - 0 1",
-    "solution": "c3a5"
+    "fen": "8/8/k1K5/8/7Q/8/8/8 w - - 0 1",
+    "solution": "h4a4"
   },
   {
     "id": 129,
@@ -1287,8 +1287,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k7/2K5/8/8/8/3Q4/8/8 w - - 0 1",
-    "solution": "d3a6"
+    "fen": "2k5/8/2K5/8/8/5Q2/8/8 w - - 0 1",
+    "solution": "f3f8"
   },
   {
     "id": 130,
@@ -1297,8 +1297,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "8/k1K5/8/8/8/3Q4/8/8 w - - 0 1",
-    "solution": "d3a3"
+    "fen": "3k4/8/2K5/8/8/5Q2/8/8 w - - 0 1",
+    "solution": "f3f8"
   },
   {
     "id": 131,
@@ -1307,8 +1307,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k7/2K5/8/8/8/4Q3/8/8 w - - 0 1",
-    "solution": "e3a3"
+    "fen": "8/8/k1K5/8/8/6Q1/8/8 w - - 0 1",
+    "solution": "g3a3"
   },
   {
     "id": 132,
@@ -1317,8 +1317,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/2K5/k7/8/8/4Q3/8/8 w - - 0 1",
-    "solution": "e3b6"
+    "fen": "8/8/2K5/k7/8/6Q1/8/8 w - - 0 1",
+    "solution": "g3a3"
   },
   {
     "id": 133,
@@ -1327,8 +1327,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "8/k1K5/8/8/8/5Q2/8/8 w - - 0 1",
-    "solution": "f3b7"
+    "fen": "3k4/8/2K5/8/8/7Q/8/8 w - - 0 1",
+    "solution": "h3d7"
   },
   {
     "id": 134,
@@ -1337,8 +1337,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k7/2K5/8/8/8/6Q1/8/8 w - - 0 1",
-    "solution": "g3a3"
+    "fen": "8/8/k1K5/8/8/7Q/8/8 w - - 0 1",
+    "solution": "h3a3"
   },
   {
     "id": 135,
@@ -1347,8 +1347,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "8/k1K5/8/8/8/6Q1/8/8 w - - 0 1",
-    "solution": "g3a3"
+    "fen": "8/8/2K5/k7/8/7Q/8/8 w - - 0 1",
+    "solution": "h3a3"
   },
   {
     "id": 136,
@@ -1357,8 +1357,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k7/2K5/8/8/8/7Q/8/8 w - - 0 1",
-    "solution": "h3a3"
+    "fen": "2k5/8/2K5/8/8/8/6Q1/8 w - - 0 1",
+    "solution": "g2g8"
   },
   {
     "id": 137,
@@ -1367,8 +1367,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/k1K5/8/8/8/7Q/8/8 w - - 0 1",
-    "solution": "h3a3"
+    "fen": "8/8/k1K5/8/8/8/7Q/8 w - - 0 1",
+    "solution": "h2a2"
   },
   {
     "id": 138,
@@ -1377,8 +1377,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k7/2K5/8/8/8/8/1Q6/8 w - - 0 1",
-    "solution": "b2b8"
+    "fen": "2k5/8/2K5/8/8/8/8/7Q w - - 0 1",
+    "solution": "h1h8"
   },
   {
     "id": 139,
@@ -1387,8 +1387,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "8/k1K5/8/8/8/8/1Q6/8 w - - 0 1",
-    "solution": "b2b7"
+    "fen": "4k3/Q7/3K4/8/8/8/8/8 w - - 0 1",
+    "solution": "a7e7"
   },
   {
     "id": 140,
@@ -1397,8 +1397,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "8/2K5/k7/8/8/8/1Q6/8 w - - 0 1",
-    "solution": "b2b6"
+    "fen": "4k3/1Q6/3K4/8/8/8/8/8 w - - 0 1",
+    "solution": "b7e7"
   },
   {
     "id": 141,
@@ -1407,8 +1407,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k7/2K5/8/8/8/8/2Q5/8 w - - 0 1",
-    "solution": "c2a4"
+    "fen": "4k3/2Q5/3K4/8/8/8/8/8 w - - 0 1",
+    "solution": "c7e7"
   },
   {
     "id": 142,
@@ -1417,8 +1417,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "8/k1K5/8/8/8/8/2Q5/8 w - - 0 1",
-    "solution": "c2a4"
+    "fen": "2k5/4Q3/3K4/8/8/8/8/8 w - - 0 1",
+    "solution": "e7c7"
   },
   {
     "id": 143,
@@ -1427,8 +1427,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/2K5/k7/8/8/8/2Q5/8 w - - 0 1",
-    "solution": "c2a4"
+    "fen": "2k5/5Q2/3K4/8/8/8/8/8 w - - 0 1",
+    "solution": "f7c7"
   },
   {
     "id": 144,
@@ -1437,8 +1437,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k7/2K5/8/8/8/8/3Q4/8 w - - 0 1",
-    "solution": "d2a5"
+    "fen": "2k5/6Q1/3K4/8/8/8/8/8 w - - 0 1",
+    "solution": "g7c7"
   },
   {
     "id": 145,
@@ -1447,8 +1447,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "8/k1K5/8/8/8/8/3Q4/8 w - - 0 1",
-    "solution": "d2a5"
+    "fen": "2k5/7Q/3K4/8/8/8/8/8 w - - 0 1",
+    "solution": "h7c7"
   },
   {
     "id": 146,
@@ -1457,8 +1457,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k7/2K5/8/8/8/8/4Q3/8 w - - 0 1",
-    "solution": "e2a6"
+    "fen": "3k4/8/Q2K4/8/8/8/8/8 w - - 0 1",
+    "solution": "a6a8"
   },
   {
     "id": 147,
@@ -1467,8 +1467,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "8/k1K5/8/8/8/8/4Q3/8 w - - 0 1",
-    "solution": "e2a2"
+    "fen": "2k5/8/1Q1K4/8/8/8/8/8 w - - 0 1",
+    "solution": "b6c7"
   },
   {
     "id": 148,
@@ -1477,8 +1477,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k7/2K5/8/8/8/8/5Q2/8 w - - 0 1",
-    "solution": "f2a2"
+    "fen": "4k3/8/3K1Q2/8/8/8/8/8 w - - 0 1",
+    "solution": "f6e7"
   },
   {
     "id": 149,
@@ -1487,8 +1487,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/2K5/k7/8/8/8/5Q2/8 w - - 0 1",
-    "solution": "f2b6"
+    "fen": "3k4/8/3K2Q1/8/8/8/8/8 w - - 0 1",
+    "solution": "g6g8"
   },
   {
     "id": 150,
@@ -1497,8 +1497,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/k1K5/8/8/8/8/6Q1/8 w - - 0 1",
-    "solution": "g2b7"
+    "fen": "2k5/8/3K4/3Q4/8/8/8/8 w - - 0 1",
+    "solution": "d5a8"
   },
   {
     "id": 151,
@@ -1507,8 +1507,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k7/2K5/8/8/8/8/7Q/8 w - - 0 1",
-    "solution": "h2a2"
+    "fen": "4k3/8/3K4/3Q4/8/8/8/8 w - - 0 1",
+    "solution": "d5g8"
   },
   {
     "id": 152,
@@ -1517,8 +1517,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "8/k1K5/8/8/8/8/7Q/8 w - - 0 1",
-    "solution": "h2a2"
+    "fen": "3k4/8/3K4/4Q3/8/8/8/8 w - - 0 1",
+    "solution": "e5h8"
   },
   {
     "id": 153,
@@ -1527,8 +1527,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k7/2K5/8/8/8/8/8/1Q6 w - - 0 1",
-    "solution": "b1b8"
+    "fen": "3k4/8/3K4/7Q/8/8/8/8 w - - 0 1",
+    "solution": "h5h8"
   },
   {
     "id": 154,
@@ -1537,8 +1537,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "8/k1K5/8/8/8/8/8/1Q6 w - - 0 1",
-    "solution": "b1b7"
+    "fen": "2k5/8/3K4/8/Q7/8/8/8 w - - 0 1",
+    "solution": "a4a8"
   },
   {
     "id": 155,
@@ -1547,8 +1547,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/2K5/k7/8/8/8/8/1Q6 w - - 0 1",
-    "solution": "b1b6"
+    "fen": "3k4/8/3K4/8/1Q6/8/8/8 w - - 0 1",
+    "solution": "b4b8"
   },
   {
     "id": 156,
@@ -1557,8 +1557,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k7/2K5/8/8/8/8/8/2Q5 w - - 0 1",
-    "solution": "c1a3"
+    "fen": "3k4/8/3K4/8/2Q5/8/8/8 w - - 0 1",
+    "solution": "c4g8"
   },
   {
     "id": 157,
@@ -1567,8 +1567,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "8/k1K5/8/8/8/8/8/2Q5 w - - 0 1",
-    "solution": "c1a3"
+    "fen": "4k3/8/3K4/8/2Q5/8/8/8 w - - 0 1",
+    "solution": "c4g8"
   },
   {
     "id": 158,
@@ -1577,8 +1577,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k7/2K5/8/8/8/8/8/3Q4 w - - 0 1",
-    "solution": "d1a4"
+    "fen": "3k4/8/3K4/8/3Q4/8/8/8 w - - 0 1",
+    "solution": "d4h8"
   },
   {
     "id": 159,
@@ -1587,8 +1587,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "8/k1K5/8/8/8/8/8/3Q4 w - - 0 1",
-    "solution": "d1a4"
+    "fen": "2k5/8/3K4/8/4Q3/8/8/8 w - - 0 1",
+    "solution": "e4a8"
   },
   {
     "id": 160,
@@ -1597,8 +1597,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "8/2K5/k7/8/8/8/8/3Q4 w - - 0 1",
-    "solution": "d1a4"
+    "fen": "3k4/8/3K4/8/4Q3/8/8/8 w - - 0 1",
+    "solution": "e4a8"
   },
   {
     "id": 161,
@@ -1607,8 +1607,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k7/2K5/8/8/8/8/8/4Q3 w - - 0 1",
-    "solution": "e1a5"
+    "fen": "3k4/8/3K4/8/5Q2/8/8/8 w - - 0 1",
+    "solution": "f4f8"
   },
   {
     "id": 162,
@@ -1617,8 +1617,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/k1K5/8/8/8/8/8/4Q3 w - - 0 1",
-    "solution": "e1a5"
+    "fen": "4k3/8/3K4/8/6Q1/8/8/8 w - - 0 1",
+    "solution": "g4g8"
   },
   {
     "id": 163,
@@ -1627,8 +1627,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k7/2K5/8/8/8/8/8/5Q2 w - - 0 1",
-    "solution": "f1a6"
+    "fen": "4k3/8/3K4/8/7Q/8/8/8 w - - 0 1",
+    "solution": "h4e7"
   },
   {
     "id": 164,
@@ -1637,8 +1637,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "8/k1K5/8/8/8/8/8/5Q2 w - - 0 1",
-    "solution": "f1a1"
+    "fen": "2k5/8/3K4/8/8/Q7/8/8 w - - 0 1",
+    "solution": "a3a8"
   },
   {
     "id": 165,
@@ -1647,8 +1647,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k7/2K5/8/8/8/8/8/6Q1 w - - 0 1",
-    "solution": "g1a1"
+    "fen": "3k4/8/3K4/8/8/Q7/8/8 w - - 0 1",
+    "solution": "a3a8"
   },
   {
     "id": 166,
@@ -1657,8 +1657,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "8/2K5/k7/8/8/8/8/6Q1 w - - 0 1",
-    "solution": "g1b6"
+    "fen": "4k3/8/3K4/8/8/1Q6/8/8 w - - 0 1",
+    "solution": "b3g8"
   },
   {
     "id": 167,
@@ -1667,8 +1667,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/k1K5/8/8/8/8/8/7Q w - - 0 1",
-    "solution": "h1b7"
+    "fen": "3k4/8/3K4/8/8/2Q5/8/8 w - - 0 1",
+    "solution": "c3h8"
   },
   {
     "id": 168,
@@ -1677,8 +1677,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "1Q6/8/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "b8a8"
+    "fen": "2k5/8/3K4/8/8/5Q2/8/8 w - - 0 1",
+    "solution": "f3a8"
   },
   {
     "id": 169,
@@ -1687,8 +1687,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "1Q6/8/2K5/k7/8/8/8/8 w - - 0 1",
-    "solution": "b8b5"
+    "fen": "3k4/8/3K4/8/8/6Q1/8/8 w - - 0 1",
+    "solution": "g3g8"
   },
   {
     "id": 170,
@@ -1697,8 +1697,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "2Q5/k7/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "c8b7"
+    "fen": "4k3/8/3K4/8/8/6Q1/8/8 w - - 0 1",
+    "solution": "g3g8"
   },
   {
     "id": 171,
@@ -1707,8 +1707,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "3Q4/8/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "d8a8"
+    "fen": "2k5/8/3K4/8/8/8/Q7/8 w - - 0 1",
+    "solution": "a2a8"
   },
   {
     "id": 172,
@@ -1717,8 +1717,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "4Q3/8/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "e8a8"
+    "fen": "4k3/8/3K4/8/8/8/Q7/8 w - - 0 1",
+    "solution": "a2g8"
   },
   {
     "id": 173,
@@ -1727,8 +1727,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "5Q2/8/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "f8a8"
+    "fen": "3k4/8/3K4/8/8/8/5Q2/8 w - - 0 1",
+    "solution": "f2f8"
   },
   {
     "id": 174,
@@ -1737,8 +1737,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "5Q2/8/2K5/k7/8/8/8/8 w - - 0 1",
-    "solution": "f8a3"
+    "fen": "2k5/8/3K4/8/8/8/6Q1/8 w - - 0 1",
+    "solution": "g2a8"
   },
   {
     "id": 175,
@@ -1747,8 +1747,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "6Q1/8/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "g8a8"
+    "fen": "4k3/8/3K4/8/8/8/6Q1/8 w - - 0 1",
+    "solution": "g2g8"
   },
   {
     "id": 176,
@@ -1757,8 +1757,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "7Q/8/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "h8a8"
+    "fen": "3k4/8/3K4/8/8/8/7Q/8 w - - 0 1",
+    "solution": "h2h8"
   },
   {
     "id": 177,
@@ -1767,8 +1767,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "3k4/1Q6/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "b7d7"
+    "fen": "2k5/8/3K4/8/8/8/8/Q7 w - - 0 1",
+    "solution": "a1a8"
   },
   {
     "id": 178,
@@ -1777,8 +1777,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k7/2Q5/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "c7b7"
+    "fen": "3k4/8/3K4/8/8/8/8/1Q6 w - - 0 1",
+    "solution": "b1b8"
   },
   {
     "id": 179,
@@ -1787,8 +1787,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/2Q5/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "c7b6"
+    "fen": "3k4/8/3K4/8/8/8/8/5Q2 w - - 0 1",
+    "solution": "f1f8"
   },
   {
     "id": 180,
@@ -1797,8 +1797,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k7/3Q4/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "d7b7"
+    "fen": "3k4/8/3K4/8/8/8/8/6Q1 w - - 0 1",
+    "solution": "g1g8"
   },
   {
     "id": 181,
@@ -1807,8 +1807,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "1k6/3Q4/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "d7b7"
+    "fen": "4k3/8/3K4/8/8/8/8/6Q1 w - - 0 1",
+    "solution": "g1g8"
   },
   {
     "id": 182,
@@ -1817,1248 +1817,1248 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k7/4Q3/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "e7b7"
-  },
-  {
-    "id": 183,
-    "key": "queen-mate-183",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "1k6/4Q3/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "e7b7"
-  },
-  {
-    "id": 184,
-    "key": "queen-mate-184",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "2k5/4Q3/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "e7e8"
-  },
-  {
-    "id": 185,
-    "key": "queen-mate-185",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/4Q3/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "e7a3"
-  },
-  {
-    "id": 186,
-    "key": "queen-mate-186",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "8/4Q3/2K5/k7/8/8/8/8 w - - 0 1",
-    "solution": "e7a3"
-  },
-  {
-    "id": 187,
-    "key": "queen-mate-187",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "k7/5Q2/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "f7b7"
-  },
-  {
-    "id": 188,
-    "key": "queen-mate-188",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "1k6/5Q2/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "f7b7"
-  },
-  {
-    "id": 189,
-    "key": "queen-mate-189",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "2k5/5Q2/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "f7e8"
-  },
-  {
-    "id": 190,
-    "key": "queen-mate-190",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/5Q2/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "f7f8"
-  },
-  {
-    "id": 191,
-    "key": "queen-mate-191",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/5Q2/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "f7a2"
-  },
-  {
-    "id": 192,
-    "key": "queen-mate-192",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "k7/6Q1/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "g7b7"
-  },
-  {
-    "id": 193,
-    "key": "queen-mate-193",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "1k6/6Q1/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "g7b7"
-  },
-  {
-    "id": 194,
-    "key": "queen-mate-194",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "2k5/6Q1/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "g7f8"
-  },
-  {
-    "id": 195,
-    "key": "queen-mate-195",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "3k4/6Q1/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "g7f8"
-  },
-  {
-    "id": 196,
-    "key": "queen-mate-196",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "8/6Q1/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "g7a1"
-  },
-  {
-    "id": 197,
-    "key": "queen-mate-197",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "k7/7Q/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "h7b7"
-  },
-  {
-    "id": 198,
-    "key": "queen-mate-198",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "1k6/7Q/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "h7b7"
-  },
-  {
-    "id": 199,
-    "key": "queen-mate-199",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "2k5/7Q/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "h7g8"
-  },
-  {
-    "id": 200,
-    "key": "queen-mate-200",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "3k4/7Q/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "h7d7"
-  },
-  {
-    "id": 201,
-    "key": "queen-mate-201",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "2k5/8/2KQ4/8/8/8/8/8 w - - 0 1",
-    "solution": "d6f8"
-  },
-  {
-    "id": 202,
-    "key": "queen-mate-202",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "8/8/k1KQ4/8/8/8/8/8 w - - 0 1",
-    "solution": "d6a3"
-  },
-  {
-    "id": 203,
-    "key": "queen-mate-203",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/8/2KQ4/k7/8/8/8/8 w - - 0 1",
-    "solution": "d6a3"
-  },
-  {
-    "id": 204,
-    "key": "queen-mate-204",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/2K1Q3/8/8/8/8/8 w - - 0 1",
-    "solution": "e6d7"
-  },
-  {
-    "id": 205,
-    "key": "queen-mate-205",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/k1K1Q3/8/8/8/8/8 w - - 0 1",
-    "solution": "e6a2"
-  },
-  {
-    "id": 206,
-    "key": "queen-mate-206",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "2k5/8/2K2Q2/8/8/8/8/8 w - - 0 1",
-    "solution": "f6f8"
-  },
-  {
-    "id": 207,
-    "key": "queen-mate-207",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/8/k1K2Q2/8/8/8/8/8 w - - 0 1",
-    "solution": "f6a1"
-  },
-  {
-    "id": 208,
-    "key": "queen-mate-208",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "2k5/8/2K3Q1/8/8/8/8/8 w - - 0 1",
-    "solution": "g6e8"
-  },
-  {
-    "id": 209,
-    "key": "queen-mate-209",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "2k5/8/2K4Q/8/8/8/8/8 w - - 0 1",
-    "solution": "h6f8"
-  },
-  {
-    "id": 210,
-    "key": "queen-mate-210",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/2K4Q/8/8/8/8/8 w - - 0 1",
-    "solution": "h6f8"
-  },
-  {
-    "id": 211,
-    "key": "queen-mate-211",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "2k5/8/2K5/3Q4/8/8/8/8 w - - 0 1",
-    "solution": "d5g8"
-  },
-  {
-    "id": 212,
-    "key": "queen-mate-212",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "2k5/8/2K5/4Q3/8/8/8/8 w - - 0 1",
-    "solution": "e5e8"
-  },
-  {
-    "id": 213,
-    "key": "queen-mate-213",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/8/k1K5/4Q3/8/8/8/8 w - - 0 1",
-    "solution": "e5a1"
-  },
-  {
-    "id": 214,
-    "key": "queen-mate-214",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/8/2K5/5Q2/8/8/8/8 w - - 0 1",
-    "solution": "f5f8"
-  },
-  {
-    "id": 215,
-    "key": "queen-mate-215",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "2k5/8/2K5/6Q1/8/8/8/8 w - - 0 1",
-    "solution": "g5g8"
-  },
-  {
-    "id": 216,
-    "key": "queen-mate-216",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "2k5/8/2K5/7Q/8/8/8/8 w - - 0 1",
-    "solution": "h5e8"
-  },
-  {
-    "id": 217,
-    "key": "queen-mate-217",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "2k5/8/2K5/8/4Q3/8/8/8 w - - 0 1",
-    "solution": "e4e8"
-  },
-  {
-    "id": 218,
-    "key": "queen-mate-218",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "2k5/8/2K5/8/5Q2/8/8/8 w - - 0 1",
-    "solution": "f4f8"
-  },
-  {
-    "id": 219,
-    "key": "queen-mate-219",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "3k4/8/2K5/8/5Q2/8/8/8 w - - 0 1",
-    "solution": "f4f8"
-  },
-  {
-    "id": 220,
-    "key": "queen-mate-220",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "8/8/k1K5/8/5Q2/8/8/8 w - - 0 1",
-    "solution": "f4a4"
-  },
-  {
-    "id": 221,
-    "key": "queen-mate-221",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "3k4/8/2K5/8/6Q1/8/8/8 w - - 0 1",
-    "solution": "g4d7"
-  },
-  {
-    "id": 222,
-    "key": "queen-mate-222",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "8/8/k1K5/8/6Q1/8/8/8 w - - 0 1",
-    "solution": "g4a4"
-  },
-  {
-    "id": 223,
-    "key": "queen-mate-223",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "2k5/8/2K5/8/7Q/8/8/8 w - - 0 1",
-    "solution": "h4h8"
-  },
-  {
-    "id": 224,
-    "key": "queen-mate-224",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "8/8/k1K5/8/7Q/8/8/8 w - - 0 1",
-    "solution": "h4a4"
-  },
-  {
-    "id": 225,
-    "key": "queen-mate-225",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "2k5/8/2K5/8/8/5Q2/8/8 w - - 0 1",
-    "solution": "f3f8"
-  },
-  {
-    "id": 226,
-    "key": "queen-mate-226",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/8/2K5/8/8/5Q2/8/8 w - - 0 1",
-    "solution": "f3f8"
-  },
-  {
-    "id": 227,
-    "key": "queen-mate-227",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "2k5/8/2K5/8/8/6Q1/8/8 w - - 0 1",
-    "solution": "g3g8"
-  },
-  {
-    "id": 228,
-    "key": "queen-mate-228",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "8/8/k1K5/8/8/6Q1/8/8 w - - 0 1",
-    "solution": "g3a3"
-  },
-  {
-    "id": 229,
-    "key": "queen-mate-229",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/2K5/k7/8/6Q1/8/8 w - - 0 1",
-    "solution": "g3a3"
-  },
-  {
-    "id": 230,
-    "key": "queen-mate-230",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "3k4/8/2K5/8/8/7Q/8/8 w - - 0 1",
-    "solution": "h3d7"
-  },
-  {
-    "id": 231,
-    "key": "queen-mate-231",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/8/k1K5/8/8/7Q/8/8 w - - 0 1",
-    "solution": "h3a3"
-  },
-  {
-    "id": 232,
-    "key": "queen-mate-232",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "8/8/2K5/k7/8/7Q/8/8 w - - 0 1",
-    "solution": "h3a3"
-  },
-  {
-    "id": 233,
-    "key": "queen-mate-233",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "2k5/8/2K5/8/8/8/6Q1/8 w - - 0 1",
-    "solution": "g2g8"
-  },
-  {
-    "id": 234,
-    "key": "queen-mate-234",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "2k5/8/2K5/8/8/8/7Q/8 w - - 0 1",
-    "solution": "h2h8"
-  },
-  {
-    "id": 235,
-    "key": "queen-mate-235",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/k1K5/8/8/8/7Q/8 w - - 0 1",
-    "solution": "h2a2"
-  },
-  {
-    "id": 236,
-    "key": "queen-mate-236",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "2k5/8/2K5/8/8/8/8/7Q w - - 0 1",
-    "solution": "h1h8"
-  },
-  {
-    "id": 237,
-    "key": "queen-mate-237",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "2k5/Q7/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "a7a8"
-  },
-  {
-    "id": 238,
-    "key": "queen-mate-238",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/Q7/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "a7a8"
-  },
-  {
-    "id": 239,
-    "key": "queen-mate-239",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "4k3/Q7/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "a7e7"
-  },
-  {
-    "id": 240,
-    "key": "queen-mate-240",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/1Q6/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "b7a8"
-  },
-  {
-    "id": 241,
-    "key": "queen-mate-241",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "4k3/1Q6/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "b7e7"
-  },
-  {
-    "id": 242,
-    "key": "queen-mate-242",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "4k3/2Q5/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "c7e7"
-  },
-  {
-    "id": 243,
-    "key": "queen-mate-243",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "2k5/4Q3/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "e7c7"
-  },
-  {
-    "id": 244,
-    "key": "queen-mate-244",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "2k5/5Q2/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "f7c7"
-  },
-  {
-    "id": 245,
-    "key": "queen-mate-245",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "3k4/5Q2/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "f7f8"
-  },
-  {
-    "id": 246,
-    "key": "queen-mate-246",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "2k5/6Q1/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "g7c7"
-  },
-  {
-    "id": 247,
-    "key": "queen-mate-247",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "3k4/6Q1/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "g7f8"
-  },
-  {
-    "id": 248,
-    "key": "queen-mate-248",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "4k3/6Q1/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "g7g8"
-  },
-  {
-    "id": 249,
-    "key": "queen-mate-249",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "2k5/7Q/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "h7c7"
-  },
-  {
-    "id": 250,
-    "key": "queen-mate-250",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/7Q/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "h7g8"
-  },
-  {
-    "id": 251,
-    "key": "queen-mate-251",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "4k3/7Q/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "h7g8"
-  },
-  {
-    "id": 252,
-    "key": "queen-mate-252",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/Q2K4/8/8/8/8/8 w - - 0 1",
-    "solution": "a6a8"
-  },
-  {
-    "id": 253,
-    "key": "queen-mate-253",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "2k5/8/1Q1K4/8/8/8/8/8 w - - 0 1",
-    "solution": "b6c7"
-  },
-  {
-    "id": 254,
-    "key": "queen-mate-254",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "3k4/8/2QK4/8/8/8/8/8 w - - 0 1",
-    "solution": "c6a8"
-  },
-  {
-    "id": 255,
-    "key": "queen-mate-255",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "3k4/8/3KQ3/8/8/8/8/8 w - - 0 1",
-    "solution": "e6g8"
-  },
-  {
-    "id": 256,
-    "key": "queen-mate-256",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "4k3/8/3K1Q2/8/8/8/8/8 w - - 0 1",
-    "solution": "f6e7"
-  },
-  {
-    "id": 257,
-    "key": "queen-mate-257",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "3k4/8/3K2Q1/8/8/8/8/8 w - - 0 1",
-    "solution": "g6g8"
-  },
-  {
-    "id": 258,
-    "key": "queen-mate-258",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/3K3Q/8/8/8/8/8 w - - 0 1",
-    "solution": "h6f8"
-  },
-  {
-    "id": 259,
-    "key": "queen-mate-259",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "2k5/8/3K4/Q7/8/8/8/8 w - - 0 1",
-    "solution": "a5a8"
-  },
-  {
-    "id": 260,
-    "key": "queen-mate-260",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "3k4/8/3K4/1Q6/8/8/8/8 w - - 0 1",
-    "solution": "b5b8"
-  },
-  {
-    "id": 261,
-    "key": "queen-mate-261",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "2k5/8/3K4/3Q4/8/8/8/8 w - - 0 1",
-    "solution": "d5a8"
-  },
-  {
-    "id": 262,
-    "key": "queen-mate-262",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/8/3K4/3Q4/8/8/8/8 w - - 0 1",
-    "solution": "d5a8"
-  },
-  {
-    "id": 263,
-    "key": "queen-mate-263",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "4k3/8/3K4/3Q4/8/8/8/8 w - - 0 1",
-    "solution": "d5g8"
-  },
-  {
-    "id": 264,
-    "key": "queen-mate-264",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/3K4/4Q3/8/8/8/8 w - - 0 1",
-    "solution": "e5h8"
-  },
-  {
-    "id": 265,
-    "key": "queen-mate-265",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "3k4/8/3K4/5Q2/8/8/8/8 w - - 0 1",
-    "solution": "f5f8"
-  },
-  {
-    "id": 266,
-    "key": "queen-mate-266",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "4k3/8/3K4/6Q1/8/8/8/8 w - - 0 1",
-    "solution": "g5g8"
-  },
-  {
-    "id": 267,
-    "key": "queen-mate-267",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "3k4/8/3K4/7Q/8/8/8/8 w - - 0 1",
-    "solution": "h5h8"
-  },
-  {
-    "id": 268,
-    "key": "queen-mate-268",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "2k5/8/3K4/8/Q7/8/8/8 w - - 0 1",
-    "solution": "a4a8"
-  },
-  {
-    "id": 269,
-    "key": "queen-mate-269",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "3k4/8/3K4/8/Q7/8/8/8 w - - 0 1",
-    "solution": "a4a8"
-  },
-  {
-    "id": 270,
-    "key": "queen-mate-270",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/3K4/8/1Q6/8/8/8 w - - 0 1",
-    "solution": "b4b8"
-  },
-  {
-    "id": 271,
-    "key": "queen-mate-271",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "3k4/8/3K4/8/2Q5/8/8/8 w - - 0 1",
-    "solution": "c4g8"
-  },
-  {
-    "id": 272,
-    "key": "queen-mate-272",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "4k3/8/3K4/8/2Q5/8/8/8 w - - 0 1",
-    "solution": "c4g8"
-  },
-  {
-    "id": 273,
-    "key": "queen-mate-273",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "3k4/8/3K4/8/3Q4/8/8/8 w - - 0 1",
-    "solution": "d4h8"
-  },
-  {
-    "id": 274,
-    "key": "queen-mate-274",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "2k5/8/3K4/8/4Q3/8/8/8 w - - 0 1",
-    "solution": "e4a8"
-  },
-  {
-    "id": 275,
-    "key": "queen-mate-275",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "3k4/8/3K4/8/4Q3/8/8/8 w - - 0 1",
-    "solution": "e4a8"
-  },
-  {
-    "id": 276,
-    "key": "queen-mate-276",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/3K4/8/5Q2/8/8/8 w - - 0 1",
-    "solution": "f4f8"
-  },
-  {
-    "id": 277,
-    "key": "queen-mate-277",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "3k4/8/3K4/8/6Q1/8/8/8 w - - 0 1",
-    "solution": "g4g8"
-  },
-  {
-    "id": 278,
-    "key": "queen-mate-278",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "4k3/8/3K4/8/6Q1/8/8/8 w - - 0 1",
-    "solution": "g4g8"
-  },
-  {
-    "id": 279,
-    "key": "queen-mate-279",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "4k3/8/3K4/8/7Q/8/8/8 w - - 0 1",
-    "solution": "h4e7"
-  },
-  {
-    "id": 280,
-    "key": "queen-mate-280",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "2k5/8/3K4/8/8/Q7/8/8 w - - 0 1",
-    "solution": "a3a8"
-  },
-  {
-    "id": 281,
-    "key": "queen-mate-281",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "3k4/8/3K4/8/8/Q7/8/8 w - - 0 1",
-    "solution": "a3a8"
-  },
-  {
-    "id": 282,
-    "key": "queen-mate-282",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/3K4/8/8/1Q6/8/8 w - - 0 1",
-    "solution": "b3b8"
-  },
-  {
-    "id": 283,
-    "key": "queen-mate-283",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "4k3/8/3K4/8/8/1Q6/8/8 w - - 0 1",
-    "solution": "b3g8"
-  },
-  {
-    "id": 284,
-    "key": "queen-mate-284",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "3k4/8/3K4/8/8/2Q5/8/8 w - - 0 1",
-    "solution": "c3h8"
-  },
-  {
-    "id": 285,
-    "key": "queen-mate-285",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "2k5/8/3K4/8/8/5Q2/8/8 w - - 0 1",
-    "solution": "f3a8"
-  },
-  {
-    "id": 286,
-    "key": "queen-mate-286",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/8/3K4/8/8/5Q2/8/8 w - - 0 1",
-    "solution": "f3a8"
-  },
-  {
-    "id": 287,
-    "key": "queen-mate-287",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "3k4/8/3K4/8/8/6Q1/8/8 w - - 0 1",
-    "solution": "g3g8"
-  },
-  {
-    "id": 288,
-    "key": "queen-mate-288",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "4k3/8/3K4/8/8/6Q1/8/8 w - - 0 1",
-    "solution": "g3g8"
-  },
-  {
-    "id": 289,
-    "key": "queen-mate-289",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "3k4/8/3K4/8/8/7Q/8/8 w - - 0 1",
-    "solution": "h3h8"
-  },
-  {
-    "id": 290,
-    "key": "queen-mate-290",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "2k5/8/3K4/8/8/8/Q7/8 w - - 0 1",
-    "solution": "a2a8"
-  },
-  {
-    "id": 291,
-    "key": "queen-mate-291",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "3k4/8/3K4/8/8/8/Q7/8 w - - 0 1",
-    "solution": "a2a8"
-  },
-  {
-    "id": 292,
-    "key": "queen-mate-292",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "4k3/8/3K4/8/8/8/Q7/8 w - - 0 1",
-    "solution": "a2g8"
-  },
-  {
-    "id": 293,
-    "key": "queen-mate-293",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "3k4/8/3K4/8/8/8/1Q6/8 w - - 0 1",
-    "solution": "b2b8"
-  },
-  {
-    "id": 294,
-    "key": "queen-mate-294",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/3K4/8/8/8/5Q2/8 w - - 0 1",
-    "solution": "f2f8"
-  },
-  {
-    "id": 295,
-    "key": "queen-mate-295",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "2k5/8/3K4/8/8/8/6Q1/8 w - - 0 1",
-    "solution": "g2a8"
-  },
-  {
-    "id": 296,
-    "key": "queen-mate-296",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "3k4/8/3K4/8/8/8/6Q1/8 w - - 0 1",
-    "solution": "g2a8"
-  },
-  {
-    "id": 297,
-    "key": "queen-mate-297",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "4k3/8/3K4/8/8/8/6Q1/8 w - - 0 1",
-    "solution": "g2g8"
-  },
-  {
-    "id": 298,
-    "key": "queen-mate-298",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/8/3K4/8/8/8/7Q/8 w - - 0 1",
-    "solution": "h2h8"
-  },
-  {
-    "id": 299,
-    "key": "queen-mate-299",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "2k5/8/3K4/8/8/8/8/Q7 w - - 0 1",
-    "solution": "a1a8"
-  },
-  {
-    "id": 300,
-    "key": "queen-mate-300",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/3K4/8/8/8/8/Q7 w - - 0 1",
-    "solution": "a1a8"
-  },
-  {
-    "id": 301,
-    "key": "queen-mate-301",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "3k4/8/3K4/8/8/8/8/1Q6 w - - 0 1",
-    "solution": "b1b8"
-  },
-  {
-    "id": 302,
-    "key": "queen-mate-302",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "3k4/8/3K4/8/8/8/8/5Q2 w - - 0 1",
-    "solution": "f1f8"
-  },
-  {
-    "id": 303,
-    "key": "queen-mate-303",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "3k4/8/3K4/8/8/8/8/6Q1 w - - 0 1",
-    "solution": "g1g8"
-  },
-  {
-    "id": 304,
-    "key": "queen-mate-304",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "4k3/8/3K4/8/8/8/8/6Q1 w - - 0 1",
-    "solution": "g1g8"
-  },
-  {
-    "id": 305,
-    "key": "queen-mate-305",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
     "fen": "2k5/8/3K4/8/8/8/8/7Q w - - 0 1",
     "solution": "h1a8"
   },
   {
-    "id": 306,
-    "key": "queen-mate-306",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
+    "id": 183,
+    "key": "rook-mate-183",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "k1K5/8/1R6/8/8/8/8/8 w - - 0 1",
+    "solution": "b6a6"
+  },
+  {
+    "id": 184,
+    "key": "rook-mate-184",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "3k4/8/3K4/8/8/8/8/7Q w - - 0 1",
-    "solution": "h1a8"
+    "fen": "k1K5/8/2R5/8/8/8/8/8 w - - 0 1",
+    "solution": "c6a6"
+  },
+  {
+    "id": 185,
+    "key": "rook-mate-185",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "k1K5/8/3R4/8/8/8/8/8 w - - 0 1",
+    "solution": "d6a6"
+  },
+  {
+    "id": 186,
+    "key": "rook-mate-186",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k1K5/8/4R3/8/8/8/8/8 w - - 0 1",
+    "solution": "e6a6"
+  },
+  {
+    "id": 187,
+    "key": "rook-mate-187",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "k1K5/8/5R2/8/8/8/8/8 w - - 0 1",
+    "solution": "f6a6"
+  },
+  {
+    "id": 188,
+    "key": "rook-mate-188",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k1K5/8/6R1/8/8/8/8/8 w - - 0 1",
+    "solution": "g6a6"
+  },
+  {
+    "id": 189,
+    "key": "rook-mate-189",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "k1K5/8/7R/8/8/8/8/8 w - - 0 1",
+    "solution": "h6a6"
+  },
+  {
+    "id": 190,
+    "key": "rook-mate-190",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k1K5/8/8/1R6/8/8/8/8 w - - 0 1",
+    "solution": "b5a5"
+  },
+  {
+    "id": 191,
+    "key": "rook-mate-191",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "k1K5/8/8/2R5/8/8/8/8 w - - 0 1",
+    "solution": "c5a5"
+  },
+  {
+    "id": 192,
+    "key": "rook-mate-192",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k1K5/8/8/3R4/8/8/8/8 w - - 0 1",
+    "solution": "d5a5"
+  },
+  {
+    "id": 193,
+    "key": "rook-mate-193",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "k1K5/8/8/4R3/8/8/8/8 w - - 0 1",
+    "solution": "e5a5"
+  },
+  {
+    "id": 194,
+    "key": "rook-mate-194",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k1K5/8/8/5R2/8/8/8/8 w - - 0 1",
+    "solution": "f5a5"
+  },
+  {
+    "id": 195,
+    "key": "rook-mate-195",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "k1K5/8/8/6R1/8/8/8/8 w - - 0 1",
+    "solution": "g5a5"
+  },
+  {
+    "id": 196,
+    "key": "rook-mate-196",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k1K5/8/8/7R/8/8/8/8 w - - 0 1",
+    "solution": "h5a5"
+  },
+  {
+    "id": 197,
+    "key": "rook-mate-197",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "k1K5/8/8/8/1R6/8/8/8 w - - 0 1",
+    "solution": "b4a4"
+  },
+  {
+    "id": 198,
+    "key": "rook-mate-198",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k1K5/8/8/8/2R5/8/8/8 w - - 0 1",
+    "solution": "c4a4"
+  },
+  {
+    "id": 199,
+    "key": "rook-mate-199",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "k1K5/8/8/8/3R4/8/8/8 w - - 0 1",
+    "solution": "d4a4"
+  },
+  {
+    "id": 200,
+    "key": "rook-mate-200",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k1K5/8/8/8/4R3/8/8/8 w - - 0 1",
+    "solution": "e4a4"
+  },
+  {
+    "id": 201,
+    "key": "rook-mate-201",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "k1K5/8/8/8/5R2/8/8/8 w - - 0 1",
+    "solution": "f4a4"
+  },
+  {
+    "id": 202,
+    "key": "rook-mate-202",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k1K5/8/8/8/6R1/8/8/8 w - - 0 1",
+    "solution": "g4a4"
+  },
+  {
+    "id": 203,
+    "key": "rook-mate-203",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "k1K5/8/8/8/7R/8/8/8 w - - 0 1",
+    "solution": "h4a4"
+  },
+  {
+    "id": 204,
+    "key": "rook-mate-204",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k1K5/8/8/8/8/1R6/8/8 w - - 0 1",
+    "solution": "b3a3"
+  },
+  {
+    "id": 205,
+    "key": "rook-mate-205",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "k1K5/8/8/8/8/2R5/8/8 w - - 0 1",
+    "solution": "c3a3"
+  },
+  {
+    "id": 206,
+    "key": "rook-mate-206",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k1K5/8/8/8/8/3R4/8/8 w - - 0 1",
+    "solution": "d3a3"
+  },
+  {
+    "id": 207,
+    "key": "rook-mate-207",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "k1K5/8/8/8/8/4R3/8/8 w - - 0 1",
+    "solution": "e3a3"
+  },
+  {
+    "id": 208,
+    "key": "rook-mate-208",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k1K5/8/8/8/8/5R2/8/8 w - - 0 1",
+    "solution": "f3a3"
+  },
+  {
+    "id": 209,
+    "key": "rook-mate-209",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "k1K5/8/8/8/8/6R1/8/8 w - - 0 1",
+    "solution": "g3a3"
+  },
+  {
+    "id": 210,
+    "key": "rook-mate-210",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k1K5/8/8/8/8/7R/8/8 w - - 0 1",
+    "solution": "h3a3"
+  },
+  {
+    "id": 211,
+    "key": "rook-mate-211",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "k1K5/8/8/8/8/8/1R6/8 w - - 0 1",
+    "solution": "b2a2"
+  },
+  {
+    "id": 212,
+    "key": "rook-mate-212",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k1K5/8/8/8/8/8/2R5/8 w - - 0 1",
+    "solution": "c2a2"
+  },
+  {
+    "id": 213,
+    "key": "rook-mate-213",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "k1K5/8/8/8/8/8/3R4/8 w - - 0 1",
+    "solution": "d2a2"
+  },
+  {
+    "id": 214,
+    "key": "rook-mate-214",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k1K5/8/8/8/8/8/4R3/8 w - - 0 1",
+    "solution": "e2a2"
+  },
+  {
+    "id": 215,
+    "key": "rook-mate-215",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "k1K5/8/8/8/8/8/5R2/8 w - - 0 1",
+    "solution": "f2a2"
+  },
+  {
+    "id": 216,
+    "key": "rook-mate-216",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k1K5/8/8/8/8/8/6R1/8 w - - 0 1",
+    "solution": "g2a2"
+  },
+  {
+    "id": 217,
+    "key": "rook-mate-217",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "k1K5/8/8/8/8/8/7R/8 w - - 0 1",
+    "solution": "h2a2"
+  },
+  {
+    "id": 218,
+    "key": "rook-mate-218",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k1K5/8/8/8/8/8/8/1R6 w - - 0 1",
+    "solution": "b1a1"
+  },
+  {
+    "id": 219,
+    "key": "rook-mate-219",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "k1K5/8/8/8/8/8/8/2R5 w - - 0 1",
+    "solution": "c1a1"
+  },
+  {
+    "id": 220,
+    "key": "rook-mate-220",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k1K5/8/8/8/8/8/8/3R4 w - - 0 1",
+    "solution": "d1a1"
+  },
+  {
+    "id": 221,
+    "key": "rook-mate-221",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "k1K5/8/8/8/8/8/8/4R3 w - - 0 1",
+    "solution": "e1a1"
+  },
+  {
+    "id": 222,
+    "key": "rook-mate-222",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k1K5/8/8/8/8/8/8/5R2 w - - 0 1",
+    "solution": "f1a1"
+  },
+  {
+    "id": 223,
+    "key": "rook-mate-223",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "k1K5/8/8/8/8/8/8/6R1 w - - 0 1",
+    "solution": "g1a1"
+  },
+  {
+    "id": 224,
+    "key": "rook-mate-224",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k1K5/8/8/8/8/8/8/7R w - - 0 1",
+    "solution": "h1a1"
+  },
+  {
+    "id": 225,
+    "key": "rook-mate-225",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "k7/2K5/1R6/8/8/8/8/8 w - - 0 1",
+    "solution": "b6a6"
+  },
+  {
+    "id": 226,
+    "key": "rook-mate-226",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/2K5/2R5/8/8/8/8/8 w - - 0 1",
+    "solution": "c6a6"
+  },
+  {
+    "id": 227,
+    "key": "rook-mate-227",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "k7/2K5/3R4/8/8/8/8/8 w - - 0 1",
+    "solution": "d6a6"
+  },
+  {
+    "id": 228,
+    "key": "rook-mate-228",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k7/2K5/4R3/8/8/8/8/8 w - - 0 1",
+    "solution": "e6a6"
+  },
+  {
+    "id": 229,
+    "key": "rook-mate-229",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "k7/2K5/5R2/8/8/8/8/8 w - - 0 1",
+    "solution": "f6a6"
+  },
+  {
+    "id": 230,
+    "key": "rook-mate-230",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/2K5/6R1/8/8/8/8/8 w - - 0 1",
+    "solution": "g6a6"
+  },
+  {
+    "id": 231,
+    "key": "rook-mate-231",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "k7/2K5/7R/8/8/8/8/8 w - - 0 1",
+    "solution": "h6a6"
+  },
+  {
+    "id": 232,
+    "key": "rook-mate-232",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/2K5/8/1R6/8/8/8/8 w - - 0 1",
+    "solution": "b5a5"
+  },
+  {
+    "id": 233,
+    "key": "rook-mate-233",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "8/k1K5/8/1R6/8/8/8/8 w - - 0 1",
+    "solution": "b5a5"
+  },
+  {
+    "id": 234,
+    "key": "rook-mate-234",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k7/2K5/8/2R5/8/8/8/8 w - - 0 1",
+    "solution": "c5a5"
+  },
+  {
+    "id": 235,
+    "key": "rook-mate-235",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/k1K5/8/2R5/8/8/8/8 w - - 0 1",
+    "solution": "c5a5"
+  },
+  {
+    "id": 236,
+    "key": "rook-mate-236",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/2K5/8/3R4/8/8/8/8 w - - 0 1",
+    "solution": "d5a5"
+  },
+  {
+    "id": 237,
+    "key": "rook-mate-237",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/k1K5/8/3R4/8/8/8/8 w - - 0 1",
+    "solution": "d5a5"
+  },
+  {
+    "id": 238,
+    "key": "rook-mate-238",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/2K5/8/4R3/8/8/8/8 w - - 0 1",
+    "solution": "e5a5"
+  },
+  {
+    "id": 239,
+    "key": "rook-mate-239",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "8/k1K5/8/4R3/8/8/8/8 w - - 0 1",
+    "solution": "e5a5"
+  },
+  {
+    "id": 240,
+    "key": "rook-mate-240",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k7/2K5/8/5R2/8/8/8/8 w - - 0 1",
+    "solution": "f5a5"
+  },
+  {
+    "id": 241,
+    "key": "rook-mate-241",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/k1K5/8/5R2/8/8/8/8 w - - 0 1",
+    "solution": "f5a5"
+  },
+  {
+    "id": 242,
+    "key": "rook-mate-242",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/2K5/8/6R1/8/8/8/8 w - - 0 1",
+    "solution": "g5a5"
+  },
+  {
+    "id": 243,
+    "key": "rook-mate-243",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/k1K5/8/6R1/8/8/8/8 w - - 0 1",
+    "solution": "g5a5"
+  },
+  {
+    "id": 244,
+    "key": "rook-mate-244",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/2K5/8/7R/8/8/8/8 w - - 0 1",
+    "solution": "h5a5"
+  },
+  {
+    "id": 245,
+    "key": "rook-mate-245",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "8/k1K5/8/7R/8/8/8/8 w - - 0 1",
+    "solution": "h5a5"
+  },
+  {
+    "id": 246,
+    "key": "rook-mate-246",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k7/2K5/8/8/1R6/8/8/8 w - - 0 1",
+    "solution": "b4a4"
+  },
+  {
+    "id": 247,
+    "key": "rook-mate-247",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/k1K5/8/8/1R6/8/8/8 w - - 0 1",
+    "solution": "b4a4"
+  },
+  {
+    "id": 248,
+    "key": "rook-mate-248",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/2K5/8/8/2R5/8/8/8 w - - 0 1",
+    "solution": "c4a4"
+  },
+  {
+    "id": 249,
+    "key": "rook-mate-249",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/k1K5/8/8/2R5/8/8/8 w - - 0 1",
+    "solution": "c4a4"
+  },
+  {
+    "id": 250,
+    "key": "rook-mate-250",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/2K5/8/8/3R4/8/8/8 w - - 0 1",
+    "solution": "d4a4"
+  },
+  {
+    "id": 251,
+    "key": "rook-mate-251",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "8/k1K5/8/8/3R4/8/8/8 w - - 0 1",
+    "solution": "d4a4"
+  },
+  {
+    "id": 252,
+    "key": "rook-mate-252",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k7/2K5/8/8/4R3/8/8/8 w - - 0 1",
+    "solution": "e4a4"
+  },
+  {
+    "id": 253,
+    "key": "rook-mate-253",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/k1K5/8/8/4R3/8/8/8 w - - 0 1",
+    "solution": "e4a4"
+  },
+  {
+    "id": 254,
+    "key": "rook-mate-254",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/2K5/8/8/5R2/8/8/8 w - - 0 1",
+    "solution": "f4a4"
+  },
+  {
+    "id": 255,
+    "key": "rook-mate-255",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/k1K5/8/8/5R2/8/8/8 w - - 0 1",
+    "solution": "f4a4"
+  },
+  {
+    "id": 256,
+    "key": "rook-mate-256",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/2K5/8/8/6R1/8/8/8 w - - 0 1",
+    "solution": "g4a4"
+  },
+  {
+    "id": 257,
+    "key": "rook-mate-257",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "8/k1K5/8/8/6R1/8/8/8 w - - 0 1",
+    "solution": "g4a4"
+  },
+  {
+    "id": 258,
+    "key": "rook-mate-258",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k7/2K5/8/8/7R/8/8/8 w - - 0 1",
+    "solution": "h4a4"
+  },
+  {
+    "id": 259,
+    "key": "rook-mate-259",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/k1K5/8/8/7R/8/8/8 w - - 0 1",
+    "solution": "h4a4"
+  },
+  {
+    "id": 260,
+    "key": "rook-mate-260",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/2K5/8/8/8/1R6/8/8 w - - 0 1",
+    "solution": "b3a3"
+  },
+  {
+    "id": 261,
+    "key": "rook-mate-261",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/k1K5/8/8/8/1R6/8/8 w - - 0 1",
+    "solution": "b3a3"
+  },
+  {
+    "id": 262,
+    "key": "rook-mate-262",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/2K5/8/8/8/2R5/8/8 w - - 0 1",
+    "solution": "c3a3"
+  },
+  {
+    "id": 263,
+    "key": "rook-mate-263",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "8/k1K5/8/8/8/2R5/8/8 w - - 0 1",
+    "solution": "c3a3"
+  },
+  {
+    "id": 264,
+    "key": "rook-mate-264",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k7/2K5/8/8/8/3R4/8/8 w - - 0 1",
+    "solution": "d3a3"
+  },
+  {
+    "id": 265,
+    "key": "rook-mate-265",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/k1K5/8/8/8/3R4/8/8 w - - 0 1",
+    "solution": "d3a3"
+  },
+  {
+    "id": 266,
+    "key": "rook-mate-266",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/2K5/8/8/8/4R3/8/8 w - - 0 1",
+    "solution": "e3a3"
+  },
+  {
+    "id": 267,
+    "key": "rook-mate-267",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/k1K5/8/8/8/4R3/8/8 w - - 0 1",
+    "solution": "e3a3"
+  },
+  {
+    "id": 268,
+    "key": "rook-mate-268",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/2K5/8/8/8/5R2/8/8 w - - 0 1",
+    "solution": "f3a3"
+  },
+  {
+    "id": 269,
+    "key": "rook-mate-269",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "8/k1K5/8/8/8/5R2/8/8 w - - 0 1",
+    "solution": "f3a3"
+  },
+  {
+    "id": 270,
+    "key": "rook-mate-270",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k7/2K5/8/8/8/6R1/8/8 w - - 0 1",
+    "solution": "g3a3"
+  },
+  {
+    "id": 271,
+    "key": "rook-mate-271",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/k1K5/8/8/8/6R1/8/8 w - - 0 1",
+    "solution": "g3a3"
+  },
+  {
+    "id": 272,
+    "key": "rook-mate-272",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/2K5/8/8/8/7R/8/8 w - - 0 1",
+    "solution": "h3a3"
+  },
+  {
+    "id": 273,
+    "key": "rook-mate-273",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/k1K5/8/8/8/7R/8/8 w - - 0 1",
+    "solution": "h3a3"
+  },
+  {
+    "id": 274,
+    "key": "rook-mate-274",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/2K5/8/8/8/8/1R6/8 w - - 0 1",
+    "solution": "b2a2"
+  },
+  {
+    "id": 275,
+    "key": "rook-mate-275",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "8/k1K5/8/8/8/8/1R6/8 w - - 0 1",
+    "solution": "b2a2"
+  },
+  {
+    "id": 276,
+    "key": "rook-mate-276",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k7/2K5/8/8/8/8/2R5/8 w - - 0 1",
+    "solution": "c2a2"
+  },
+  {
+    "id": 277,
+    "key": "rook-mate-277",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/k1K5/8/8/8/8/2R5/8 w - - 0 1",
+    "solution": "c2a2"
+  },
+  {
+    "id": 278,
+    "key": "rook-mate-278",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/2K5/8/8/8/8/3R4/8 w - - 0 1",
+    "solution": "d2a2"
+  },
+  {
+    "id": 279,
+    "key": "rook-mate-279",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/k1K5/8/8/8/8/3R4/8 w - - 0 1",
+    "solution": "d2a2"
+  },
+  {
+    "id": 280,
+    "key": "rook-mate-280",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/2K5/8/8/8/8/4R3/8 w - - 0 1",
+    "solution": "e2a2"
+  },
+  {
+    "id": 281,
+    "key": "rook-mate-281",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "8/k1K5/8/8/8/8/4R3/8 w - - 0 1",
+    "solution": "e2a2"
+  },
+  {
+    "id": 282,
+    "key": "rook-mate-282",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k7/2K5/8/8/8/8/5R2/8 w - - 0 1",
+    "solution": "f2a2"
+  },
+  {
+    "id": 283,
+    "key": "rook-mate-283",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/k1K5/8/8/8/8/5R2/8 w - - 0 1",
+    "solution": "f2a2"
+  },
+  {
+    "id": 284,
+    "key": "rook-mate-284",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/2K5/8/8/8/8/6R1/8 w - - 0 1",
+    "solution": "g2a2"
+  },
+  {
+    "id": 285,
+    "key": "rook-mate-285",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/k1K5/8/8/8/8/6R1/8 w - - 0 1",
+    "solution": "g2a2"
+  },
+  {
+    "id": 286,
+    "key": "rook-mate-286",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/2K5/8/8/8/8/7R/8 w - - 0 1",
+    "solution": "h2a2"
+  },
+  {
+    "id": 287,
+    "key": "rook-mate-287",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "8/k1K5/8/8/8/8/7R/8 w - - 0 1",
+    "solution": "h2a2"
+  },
+  {
+    "id": 288,
+    "key": "rook-mate-288",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k7/2K5/8/8/8/8/8/1R6 w - - 0 1",
+    "solution": "b1a1"
+  },
+  {
+    "id": 289,
+    "key": "rook-mate-289",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/k1K5/8/8/8/8/8/1R6 w - - 0 1",
+    "solution": "b1a1"
+  },
+  {
+    "id": 290,
+    "key": "rook-mate-290",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/2K5/8/8/8/8/8/2R5 w - - 0 1",
+    "solution": "c1a1"
+  },
+  {
+    "id": 291,
+    "key": "rook-mate-291",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/k1K5/8/8/8/8/8/2R5 w - - 0 1",
+    "solution": "c1a1"
+  },
+  {
+    "id": 292,
+    "key": "rook-mate-292",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/2K5/8/8/8/8/8/3R4 w - - 0 1",
+    "solution": "d1a1"
+  },
+  {
+    "id": 293,
+    "key": "rook-mate-293",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "8/k1K5/8/8/8/8/8/3R4 w - - 0 1",
+    "solution": "d1a1"
+  },
+  {
+    "id": 294,
+    "key": "rook-mate-294",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k7/2K5/8/8/8/8/8/4R3 w - - 0 1",
+    "solution": "e1a1"
+  },
+  {
+    "id": 295,
+    "key": "rook-mate-295",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/k1K5/8/8/8/8/8/4R3 w - - 0 1",
+    "solution": "e1a1"
+  },
+  {
+    "id": 296,
+    "key": "rook-mate-296",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/2K5/8/8/8/8/8/5R2 w - - 0 1",
+    "solution": "f1a1"
+  },
+  {
+    "id": 297,
+    "key": "rook-mate-297",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/k1K5/8/8/8/8/8/5R2 w - - 0 1",
+    "solution": "f1a1"
+  },
+  {
+    "id": 298,
+    "key": "rook-mate-298",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/2K5/8/8/8/8/8/6R1 w - - 0 1",
+    "solution": "g1a1"
+  },
+  {
+    "id": 299,
+    "key": "rook-mate-299",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "8/k1K5/8/8/8/8/8/6R1 w - - 0 1",
+    "solution": "g1a1"
+  },
+  {
+    "id": 300,
+    "key": "rook-mate-300",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "k7/2K5/8/8/8/8/8/7R w - - 0 1",
+    "solution": "h1a1"
+  },
+  {
+    "id": 301,
+    "key": "rook-mate-301",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/k1K5/8/8/8/8/8/7R w - - 0 1",
+    "solution": "h1a1"
+  },
+  {
+    "id": 302,
+    "key": "rook-mate-302",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "1R6/8/k1K5/8/8/8/8/8 w - - 0 1",
+    "solution": "b8a8"
+  },
+  {
+    "id": 303,
+    "key": "rook-mate-303",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "2R5/8/k1K5/8/8/8/8/8 w - - 0 1",
+    "solution": "c8a8"
+  },
+  {
+    "id": 304,
+    "key": "rook-mate-304",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "3R4/8/k1K5/8/8/8/8/8 w - - 0 1",
+    "solution": "d8a8"
+  },
+  {
+    "id": 305,
+    "key": "rook-mate-305",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1450,
+    "fen": "4R3/8/k1K5/8/8/8/8/8 w - - 0 1",
+    "solution": "e8a8"
+  },
+  {
+    "id": 306,
+    "key": "rook-mate-306",
+    "title": "Kale ile mat",
+    "theme": "Açık hattı kullan",
+    "difficulty": "Zor",
+    "rating": 1550,
+    "fen": "5R2/8/k1K5/8/8/8/8/8 w - - 0 1",
+    "solution": "f8a8"
   },
   {
     "id": 307,
@@ -3067,8 +3067,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k1K5/8/1R6/8/8/8/8/8 w - - 0 1",
-    "solution": "b6a6"
+    "fen": "6R1/8/k1K5/8/8/8/8/8 w - - 0 1",
+    "solution": "g8a8"
   },
   {
     "id": 308,
@@ -3077,8 +3077,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/2R5/8/8/8/8/8 w - - 0 1",
-    "solution": "c6a6"
+    "fen": "7R/8/k1K5/8/8/8/8/8 w - - 0 1",
+    "solution": "h8a8"
   },
   {
     "id": 309,
@@ -3087,8 +3087,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k1K5/8/3R4/8/8/8/8/8 w - - 0 1",
-    "solution": "d6a6"
+    "fen": "2k5/4R3/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "e7e8"
   },
   {
     "id": 310,
@@ -3097,8 +3097,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/4R3/8/8/8/8/8 w - - 0 1",
-    "solution": "e6a6"
+    "fen": "2k5/5R2/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "f7f8"
   },
   {
     "id": 311,
@@ -3107,8 +3107,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1450,
-    "fen": "k1K5/8/5R2/8/8/8/8/8 w - - 0 1",
-    "solution": "f6a6"
+    "fen": "2k5/6R1/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "g7g8"
   },
   {
     "id": 312,
@@ -3117,8 +3117,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1550,
-    "fen": "k1K5/8/6R1/8/8/8/8/8 w - - 0 1",
-    "solution": "g6a6"
+    "fen": "2k5/7R/2K5/8/8/8/8/8 w - - 0 1",
+    "solution": "h7h8"
   },
   {
     "id": 313,
@@ -3127,8 +3127,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k1K5/8/7R/8/8/8/8/8 w - - 0 1",
-    "solution": "h6a6"
+    "fen": "2k5/8/2K1R3/8/8/8/8/8 w - - 0 1",
+    "solution": "e6e8"
   },
   {
     "id": 314,
@@ -3137,8 +3137,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/8/1R6/8/8/8/8 w - - 0 1",
-    "solution": "b5a5"
+    "fen": "2k5/8/2K2R2/8/8/8/8/8 w - - 0 1",
+    "solution": "f6f8"
   },
   {
     "id": 315,
@@ -3147,8 +3147,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k1K5/8/8/2R5/8/8/8/8 w - - 0 1",
-    "solution": "c5a5"
+    "fen": "2k5/8/2K3R1/8/8/8/8/8 w - - 0 1",
+    "solution": "g6g8"
   },
   {
     "id": 316,
@@ -3157,8 +3157,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/8/3R4/8/8/8/8 w - - 0 1",
-    "solution": "d5a5"
+    "fen": "2k5/8/2K4R/8/8/8/8/8 w - - 0 1",
+    "solution": "h6h8"
   },
   {
     "id": 317,
@@ -3167,8 +3167,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1450,
-    "fen": "k1K5/8/8/4R3/8/8/8/8 w - - 0 1",
-    "solution": "e5a5"
+    "fen": "2k5/8/2K5/4R3/8/8/8/8 w - - 0 1",
+    "solution": "e5e8"
   },
   {
     "id": 318,
@@ -3177,8 +3177,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1550,
-    "fen": "k1K5/8/8/5R2/8/8/8/8 w - - 0 1",
-    "solution": "f5a5"
+    "fen": "2k5/8/2K5/5R2/8/8/8/8 w - - 0 1",
+    "solution": "f5f8"
   },
   {
     "id": 319,
@@ -3187,8 +3187,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k1K5/8/8/6R1/8/8/8/8 w - - 0 1",
-    "solution": "g5a5"
+    "fen": "2k5/8/2K5/6R1/8/8/8/8 w - - 0 1",
+    "solution": "g5g8"
   },
   {
     "id": 320,
@@ -3197,8 +3197,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/8/7R/8/8/8/8 w - - 0 1",
-    "solution": "h5a5"
+    "fen": "2k5/8/2K5/7R/8/8/8/8 w - - 0 1",
+    "solution": "h5h8"
   },
   {
     "id": 321,
@@ -3207,8 +3207,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k1K5/8/8/8/1R6/8/8/8 w - - 0 1",
-    "solution": "b4a4"
+    "fen": "2k5/8/2K5/8/4R3/8/8/8 w - - 0 1",
+    "solution": "e4e8"
   },
   {
     "id": 322,
@@ -3217,8 +3217,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/8/8/2R5/8/8/8 w - - 0 1",
-    "solution": "c4a4"
+    "fen": "2k5/8/2K5/8/5R2/8/8/8 w - - 0 1",
+    "solution": "f4f8"
   },
   {
     "id": 323,
@@ -3227,8 +3227,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1450,
-    "fen": "k1K5/8/8/8/3R4/8/8/8 w - - 0 1",
-    "solution": "d4a4"
+    "fen": "8/8/k1K5/8/5R2/8/8/8 w - - 0 1",
+    "solution": "f4a4"
   },
   {
     "id": 324,
@@ -3237,8 +3237,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1550,
-    "fen": "k1K5/8/8/8/4R3/8/8/8 w - - 0 1",
-    "solution": "e4a4"
+    "fen": "2k5/8/2K5/8/6R1/8/8/8 w - - 0 1",
+    "solution": "g4g8"
   },
   {
     "id": 325,
@@ -3247,8 +3247,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k1K5/8/8/8/5R2/8/8/8 w - - 0 1",
-    "solution": "f4a4"
+    "fen": "8/8/k1K5/8/6R1/8/8/8 w - - 0 1",
+    "solution": "g4a4"
   },
   {
     "id": 326,
@@ -3257,8 +3257,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/8/8/6R1/8/8/8 w - - 0 1",
-    "solution": "g4a4"
+    "fen": "2k5/8/2K5/8/7R/8/8/8 w - - 0 1",
+    "solution": "h4h8"
   },
   {
     "id": 327,
@@ -3267,7 +3267,7 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k1K5/8/8/8/7R/8/8/8 w - - 0 1",
+    "fen": "8/8/k1K5/8/7R/8/8/8 w - - 0 1",
     "solution": "h4a4"
   },
   {
@@ -3277,8 +3277,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/8/8/8/1R6/8/8 w - - 0 1",
-    "solution": "b3a3"
+    "fen": "2k5/8/2K5/8/8/5R2/8/8 w - - 0 1",
+    "solution": "f3f8"
   },
   {
     "id": 329,
@@ -3287,8 +3287,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1450,
-    "fen": "k1K5/8/8/8/8/2R5/8/8 w - - 0 1",
-    "solution": "c3a3"
+    "fen": "2k5/8/2K5/8/8/6R1/8/8 w - - 0 1",
+    "solution": "g3g8"
   },
   {
     "id": 330,
@@ -3297,8 +3297,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1550,
-    "fen": "k1K5/8/8/8/8/3R4/8/8 w - - 0 1",
-    "solution": "d3a3"
+    "fen": "8/8/k1K5/8/8/6R1/8/8 w - - 0 1",
+    "solution": "g3a3"
   },
   {
     "id": 331,
@@ -3307,8 +3307,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k1K5/8/8/8/8/4R3/8/8 w - - 0 1",
-    "solution": "e3a3"
+    "fen": "2k5/8/2K5/8/8/7R/8/8 w - - 0 1",
+    "solution": "h3h8"
   },
   {
     "id": 332,
@@ -3317,8 +3317,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/8/8/8/5R2/8/8 w - - 0 1",
-    "solution": "f3a3"
+    "fen": "8/8/k1K5/8/8/7R/8/8 w - - 0 1",
+    "solution": "h3a3"
   },
   {
     "id": 333,
@@ -3327,8 +3327,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k1K5/8/8/8/8/6R1/8/8 w - - 0 1",
-    "solution": "g3a3"
+    "fen": "2k5/8/2K5/8/8/8/6R1/8 w - - 0 1",
+    "solution": "g2g8"
   },
   {
     "id": 334,
@@ -3337,8 +3337,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/8/8/8/7R/8/8 w - - 0 1",
-    "solution": "h3a3"
+    "fen": "2k5/8/2K5/8/8/8/7R/8 w - - 0 1",
+    "solution": "h2h8"
   },
   {
     "id": 335,
@@ -3347,8 +3347,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1450,
-    "fen": "k1K5/8/8/8/8/8/1R6/8 w - - 0 1",
-    "solution": "b2a2"
+    "fen": "8/8/k1K5/8/8/8/7R/8 w - - 0 1",
+    "solution": "h2a2"
   },
   {
     "id": 336,
@@ -3357,8 +3357,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1550,
-    "fen": "k1K5/8/8/8/8/8/2R5/8 w - - 0 1",
-    "solution": "c2a2"
+    "fen": "2k5/8/2K5/8/8/8/8/7R w - - 0 1",
+    "solution": "h1h8"
   },
   {
     "id": 337,
@@ -3367,8 +3367,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k1K5/8/8/8/8/8/3R4/8 w - - 0 1",
-    "solution": "d2a2"
+    "fen": "3k4/R7/3K4/8/8/8/8/8 w - - 0 1",
+    "solution": "a7a8"
   },
   {
     "id": 338,
@@ -3377,8 +3377,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/8/8/8/8/4R3/8 w - - 0 1",
-    "solution": "e2a2"
+    "fen": "3k4/1R6/3K4/8/8/8/8/8 w - - 0 1",
+    "solution": "b7b8"
   },
   {
     "id": 339,
@@ -3387,8 +3387,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k1K5/8/8/8/8/8/5R2/8 w - - 0 1",
-    "solution": "f2a2"
+    "fen": "3k4/5R2/3K4/8/8/8/8/8 w - - 0 1",
+    "solution": "f7f8"
   },
   {
     "id": 340,
@@ -3397,8 +3397,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/8/8/8/8/6R1/8 w - - 0 1",
-    "solution": "g2a2"
+    "fen": "3k4/6R1/3K4/8/8/8/8/8 w - - 0 1",
+    "solution": "g7g8"
   },
   {
     "id": 341,
@@ -3407,8 +3407,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1450,
-    "fen": "k1K5/8/8/8/8/8/7R/8 w - - 0 1",
-    "solution": "h2a2"
+    "fen": "3k4/7R/3K4/8/8/8/8/8 w - - 0 1",
+    "solution": "h7h8"
   },
   {
     "id": 342,
@@ -3417,8 +3417,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1550,
-    "fen": "k1K5/8/8/8/8/8/8/1R6 w - - 0 1",
-    "solution": "b1a1"
+    "fen": "3k4/8/R2K4/8/8/8/8/8 w - - 0 1",
+    "solution": "a6a8"
   },
   {
     "id": 343,
@@ -3427,8 +3427,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k1K5/8/8/8/8/8/8/2R5 w - - 0 1",
-    "solution": "c1a1"
+    "fen": "3k4/8/1R1K4/8/8/8/8/8 w - - 0 1",
+    "solution": "b6b8"
   },
   {
     "id": 344,
@@ -3437,8 +3437,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k1K5/8/8/8/8/8/8/3R4 w - - 0 1",
-    "solution": "d1a1"
+    "fen": "3k4/8/3K1R2/8/8/8/8/8 w - - 0 1",
+    "solution": "f6f8"
   },
   {
     "id": 345,
@@ -3447,8 +3447,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k1K5/8/8/8/8/8/8/4R3 w - - 0 1",
-    "solution": "e1a1"
+    "fen": "3k4/8/3K2R1/8/8/8/8/8 w - - 0 1",
+    "solution": "g6g8"
   },
   {
     "id": 346,
@@ -3457,8 +3457,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k1K5/8/8/8/8/8/8/5R2 w - - 0 1",
-    "solution": "f1a1"
+    "fen": "3k4/8/3K3R/8/8/8/8/8 w - - 0 1",
+    "solution": "h6h8"
   },
   {
     "id": 347,
@@ -3467,8 +3467,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1450,
-    "fen": "k1K5/8/8/8/8/8/8/6R1 w - - 0 1",
-    "solution": "g1a1"
+    "fen": "3k4/8/3K4/R7/8/8/8/8 w - - 0 1",
+    "solution": "a5a8"
   },
   {
     "id": 348,
@@ -3477,8 +3477,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1550,
-    "fen": "k1K5/8/8/8/8/8/8/7R w - - 0 1",
-    "solution": "h1a1"
+    "fen": "3k4/8/3K4/1R6/8/8/8/8 w - - 0 1",
+    "solution": "b5b8"
   },
   {
     "id": 349,
@@ -3487,8 +3487,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k7/2K5/1R6/8/8/8/8/8 w - - 0 1",
-    "solution": "b6a6"
+    "fen": "3k4/8/3K4/5R2/8/8/8/8 w - - 0 1",
+    "solution": "f5f8"
   },
   {
     "id": 350,
@@ -3497,8 +3497,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k7/2K5/2R5/8/8/8/8/8 w - - 0 1",
-    "solution": "c6a6"
+    "fen": "3k4/8/3K4/6R1/8/8/8/8 w - - 0 1",
+    "solution": "g5g8"
   },
   {
     "id": 351,
@@ -3507,8 +3507,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "k7/2K5/3R4/8/8/8/8/8 w - - 0 1",
-    "solution": "d6a6"
+    "fen": "3k4/8/3K4/7R/8/8/8/8 w - - 0 1",
+    "solution": "h5h8"
   },
   {
     "id": 352,
@@ -3517,8 +3517,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k7/2K5/4R3/8/8/8/8/8 w - - 0 1",
-    "solution": "e6a6"
+    "fen": "3k4/8/3K4/8/R7/8/8/8 w - - 0 1",
+    "solution": "a4a8"
   },
   {
     "id": 353,
@@ -3527,8 +3527,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1450,
-    "fen": "k7/2K5/5R2/8/8/8/8/8 w - - 0 1",
-    "solution": "f6a6"
+    "fen": "3k4/8/3K4/8/1R6/8/8/8 w - - 0 1",
+    "solution": "b4b8"
   },
   {
     "id": 354,
@@ -3537,8 +3537,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1550,
-    "fen": "k7/2K5/6R1/8/8/8/8/8 w - - 0 1",
-    "solution": "g6a6"
+    "fen": "3k4/8/3K4/8/5R2/8/8/8 w - - 0 1",
+    "solution": "f4f8"
   },
   {
     "id": 355,
@@ -3547,8 +3547,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "k7/2K5/7R/8/8/8/8/8 w - - 0 1",
-    "solution": "h6a6"
+    "fen": "3k4/8/3K4/8/6R1/8/8/8 w - - 0 1",
+    "solution": "g4g8"
   },
   {
     "id": 356,
@@ -3557,8 +3557,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k7/2K5/8/1R6/8/8/8/8 w - - 0 1",
-    "solution": "b5a5"
+    "fen": "3k4/8/3K4/8/7R/8/8/8 w - - 0 1",
+    "solution": "h4h8"
   },
   {
     "id": 357,
@@ -3567,8 +3567,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/k1K5/8/1R6/8/8/8/8 w - - 0 1",
-    "solution": "b5a5"
+    "fen": "3k4/8/3K4/8/8/R7/8/8 w - - 0 1",
+    "solution": "a3a8"
   },
   {
     "id": 358,
@@ -3577,8 +3577,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k7/2K5/8/2R5/8/8/8/8 w - - 0 1",
-    "solution": "c5a5"
+    "fen": "3k4/8/3K4/8/8/1R6/8/8 w - - 0 1",
+    "solution": "b3b8"
   },
   {
     "id": 359,
@@ -3587,8 +3587,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1450,
-    "fen": "8/k1K5/8/2R5/8/8/8/8 w - - 0 1",
-    "solution": "c5a5"
+    "fen": "3k4/8/3K4/8/8/5R2/8/8 w - - 0 1",
+    "solution": "f3f8"
   },
   {
     "id": 360,
@@ -3597,8 +3597,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1550,
-    "fen": "k7/2K5/8/3R4/8/8/8/8 w - - 0 1",
-    "solution": "d5a5"
+    "fen": "3k4/8/3K4/8/8/6R1/8/8 w - - 0 1",
+    "solution": "g3g8"
   },
   {
     "id": 361,
@@ -3607,8 +3607,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "8/k1K5/8/3R4/8/8/8/8 w - - 0 1",
-    "solution": "d5a5"
+    "fen": "3k4/8/3K4/8/8/7R/8/8 w - - 0 1",
+    "solution": "h3h8"
   },
   {
     "id": 362,
@@ -3617,8 +3617,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k7/2K5/8/4R3/8/8/8/8 w - - 0 1",
-    "solution": "e5a5"
+    "fen": "3k4/8/3K4/8/8/8/R7/8 w - - 0 1",
+    "solution": "a2a8"
   },
   {
     "id": 363,
@@ -3627,8 +3627,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/k1K5/8/4R3/8/8/8/8 w - - 0 1",
-    "solution": "e5a5"
+    "fen": "3k4/8/3K4/8/8/8/1R6/8 w - - 0 1",
+    "solution": "b2b8"
   },
   {
     "id": 364,
@@ -3637,8 +3637,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k7/2K5/8/5R2/8/8/8/8 w - - 0 1",
-    "solution": "f5a5"
+    "fen": "3k4/8/3K4/8/8/8/5R2/8 w - - 0 1",
+    "solution": "f2f8"
   },
   {
     "id": 365,
@@ -3647,8 +3647,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1450,
-    "fen": "8/k1K5/8/5R2/8/8/8/8 w - - 0 1",
-    "solution": "f5a5"
+    "fen": "3k4/8/3K4/8/8/8/6R1/8 w - - 0 1",
+    "solution": "g2g8"
   },
   {
     "id": 366,
@@ -3657,8 +3657,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1550,
-    "fen": "k7/2K5/8/6R1/8/8/8/8 w - - 0 1",
-    "solution": "g5a5"
+    "fen": "3k4/8/3K4/8/8/8/7R/8 w - - 0 1",
+    "solution": "h2h8"
   },
   {
     "id": 367,
@@ -3667,8 +3667,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "8/k1K5/8/6R1/8/8/8/8 w - - 0 1",
-    "solution": "g5a5"
+    "fen": "3k4/8/3K4/8/8/8/8/R7 w - - 0 1",
+    "solution": "a1a8"
   },
   {
     "id": 368,
@@ -3677,8 +3677,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k7/2K5/8/7R/8/8/8/8 w - - 0 1",
-    "solution": "h5a5"
+    "fen": "3k4/8/3K4/8/8/8/8/1R6 w - - 0 1",
+    "solution": "b1b8"
   },
   {
     "id": 369,
@@ -3687,8 +3687,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/k1K5/8/7R/8/8/8/8 w - - 0 1",
-    "solution": "h5a5"
+    "fen": "3k4/8/3K4/8/8/8/8/5R2 w - - 0 1",
+    "solution": "f1f8"
   },
   {
     "id": 370,
@@ -3697,8 +3697,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "k7/2K5/8/8/1R6/8/8/8 w - - 0 1",
-    "solution": "b4a4"
+    "fen": "3k4/8/3K4/8/8/8/8/6R1 w - - 0 1",
+    "solution": "g1g8"
   },
   {
     "id": 371,
@@ -3707,2932 +3707,712 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Açık hattı kullan",
     "difficulty": "Zor",
     "rating": 1450,
-    "fen": "8/k1K5/8/8/1R6/8/8/8 w - - 0 1",
-    "solution": "b4a4"
-  },
-  {
-    "id": 372,
-    "key": "rook-mate-372",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "k7/2K5/8/8/2R5/8/8/8 w - - 0 1",
-    "solution": "c4a4"
-  },
-  {
-    "id": 373,
-    "key": "rook-mate-373",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/k1K5/8/8/2R5/8/8/8 w - - 0 1",
-    "solution": "c4a4"
-  },
-  {
-    "id": 374,
-    "key": "rook-mate-374",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "k7/2K5/8/8/3R4/8/8/8 w - - 0 1",
-    "solution": "d4a4"
-  },
-  {
-    "id": 375,
-    "key": "rook-mate-375",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/k1K5/8/8/3R4/8/8/8 w - - 0 1",
-    "solution": "d4a4"
-  },
-  {
-    "id": 376,
-    "key": "rook-mate-376",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "k7/2K5/8/8/4R3/8/8/8 w - - 0 1",
-    "solution": "e4a4"
-  },
-  {
-    "id": 377,
-    "key": "rook-mate-377",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "8/k1K5/8/8/4R3/8/8/8 w - - 0 1",
-    "solution": "e4a4"
-  },
-  {
-    "id": 378,
-    "key": "rook-mate-378",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "k7/2K5/8/8/5R2/8/8/8 w - - 0 1",
-    "solution": "f4a4"
-  },
-  {
-    "id": 379,
-    "key": "rook-mate-379",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/k1K5/8/8/5R2/8/8/8 w - - 0 1",
-    "solution": "f4a4"
-  },
-  {
-    "id": 380,
-    "key": "rook-mate-380",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "k7/2K5/8/8/6R1/8/8/8 w - - 0 1",
-    "solution": "g4a4"
-  },
-  {
-    "id": 381,
-    "key": "rook-mate-381",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/k1K5/8/8/6R1/8/8/8 w - - 0 1",
-    "solution": "g4a4"
-  },
-  {
-    "id": 382,
-    "key": "rook-mate-382",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "k7/2K5/8/8/7R/8/8/8 w - - 0 1",
-    "solution": "h4a4"
-  },
-  {
-    "id": 383,
-    "key": "rook-mate-383",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "8/k1K5/8/8/7R/8/8/8 w - - 0 1",
-    "solution": "h4a4"
-  },
-  {
-    "id": 384,
-    "key": "rook-mate-384",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "k7/2K5/8/8/8/1R6/8/8 w - - 0 1",
-    "solution": "b3a3"
-  },
-  {
-    "id": 385,
-    "key": "rook-mate-385",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/k1K5/8/8/8/1R6/8/8 w - - 0 1",
-    "solution": "b3a3"
-  },
-  {
-    "id": 386,
-    "key": "rook-mate-386",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "k7/2K5/8/8/8/2R5/8/8 w - - 0 1",
-    "solution": "c3a3"
-  },
-  {
-    "id": 387,
-    "key": "rook-mate-387",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/k1K5/8/8/8/2R5/8/8 w - - 0 1",
-    "solution": "c3a3"
-  },
-  {
-    "id": 388,
-    "key": "rook-mate-388",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "k7/2K5/8/8/8/3R4/8/8 w - - 0 1",
-    "solution": "d3a3"
-  },
-  {
-    "id": 389,
-    "key": "rook-mate-389",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "8/k1K5/8/8/8/3R4/8/8 w - - 0 1",
-    "solution": "d3a3"
-  },
-  {
-    "id": 390,
-    "key": "rook-mate-390",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "k7/2K5/8/8/8/4R3/8/8 w - - 0 1",
-    "solution": "e3a3"
-  },
-  {
-    "id": 391,
-    "key": "rook-mate-391",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/k1K5/8/8/8/4R3/8/8 w - - 0 1",
-    "solution": "e3a3"
-  },
-  {
-    "id": 392,
-    "key": "rook-mate-392",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "k7/2K5/8/8/8/5R2/8/8 w - - 0 1",
-    "solution": "f3a3"
-  },
-  {
-    "id": 393,
-    "key": "rook-mate-393",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/k1K5/8/8/8/5R2/8/8 w - - 0 1",
-    "solution": "f3a3"
-  },
-  {
-    "id": 394,
-    "key": "rook-mate-394",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "k7/2K5/8/8/8/6R1/8/8 w - - 0 1",
-    "solution": "g3a3"
-  },
-  {
-    "id": 395,
-    "key": "rook-mate-395",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "8/k1K5/8/8/8/6R1/8/8 w - - 0 1",
-    "solution": "g3a3"
-  },
-  {
-    "id": 396,
-    "key": "rook-mate-396",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "k7/2K5/8/8/8/7R/8/8 w - - 0 1",
-    "solution": "h3a3"
-  },
-  {
-    "id": 397,
-    "key": "rook-mate-397",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/k1K5/8/8/8/7R/8/8 w - - 0 1",
-    "solution": "h3a3"
-  },
-  {
-    "id": 398,
-    "key": "rook-mate-398",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "k7/2K5/8/8/8/8/1R6/8 w - - 0 1",
-    "solution": "b2a2"
-  },
-  {
-    "id": 399,
-    "key": "rook-mate-399",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/k1K5/8/8/8/8/1R6/8 w - - 0 1",
-    "solution": "b2a2"
-  },
-  {
-    "id": 400,
-    "key": "rook-mate-400",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "k7/2K5/8/8/8/8/2R5/8 w - - 0 1",
-    "solution": "c2a2"
-  },
-  {
-    "id": 401,
-    "key": "rook-mate-401",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "8/k1K5/8/8/8/8/2R5/8 w - - 0 1",
-    "solution": "c2a2"
-  },
-  {
-    "id": 402,
-    "key": "rook-mate-402",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "k7/2K5/8/8/8/8/3R4/8 w - - 0 1",
-    "solution": "d2a2"
-  },
-  {
-    "id": 403,
-    "key": "rook-mate-403",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/k1K5/8/8/8/8/3R4/8 w - - 0 1",
-    "solution": "d2a2"
-  },
-  {
-    "id": 404,
-    "key": "rook-mate-404",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "k7/2K5/8/8/8/8/4R3/8 w - - 0 1",
-    "solution": "e2a2"
-  },
-  {
-    "id": 405,
-    "key": "rook-mate-405",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/k1K5/8/8/8/8/4R3/8 w - - 0 1",
-    "solution": "e2a2"
-  },
-  {
-    "id": 406,
-    "key": "rook-mate-406",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "k7/2K5/8/8/8/8/5R2/8 w - - 0 1",
-    "solution": "f2a2"
-  },
-  {
-    "id": 407,
-    "key": "rook-mate-407",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "8/k1K5/8/8/8/8/5R2/8 w - - 0 1",
-    "solution": "f2a2"
-  },
-  {
-    "id": 408,
-    "key": "rook-mate-408",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "k7/2K5/8/8/8/8/6R1/8 w - - 0 1",
-    "solution": "g2a2"
-  },
-  {
-    "id": 409,
-    "key": "rook-mate-409",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/k1K5/8/8/8/8/6R1/8 w - - 0 1",
-    "solution": "g2a2"
-  },
-  {
-    "id": 410,
-    "key": "rook-mate-410",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "k7/2K5/8/8/8/8/7R/8 w - - 0 1",
-    "solution": "h2a2"
-  },
-  {
-    "id": 411,
-    "key": "rook-mate-411",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/k1K5/8/8/8/8/7R/8 w - - 0 1",
-    "solution": "h2a2"
-  },
-  {
-    "id": 412,
-    "key": "rook-mate-412",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "k7/2K5/8/8/8/8/8/1R6 w - - 0 1",
-    "solution": "b1a1"
-  },
-  {
-    "id": 413,
-    "key": "rook-mate-413",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "8/k1K5/8/8/8/8/8/1R6 w - - 0 1",
-    "solution": "b1a1"
-  },
-  {
-    "id": 414,
-    "key": "rook-mate-414",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "k7/2K5/8/8/8/8/8/2R5 w - - 0 1",
-    "solution": "c1a1"
-  },
-  {
-    "id": 415,
-    "key": "rook-mate-415",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/k1K5/8/8/8/8/8/2R5 w - - 0 1",
-    "solution": "c1a1"
-  },
-  {
-    "id": 416,
-    "key": "rook-mate-416",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "k7/2K5/8/8/8/8/8/3R4 w - - 0 1",
-    "solution": "d1a1"
-  },
-  {
-    "id": 417,
-    "key": "rook-mate-417",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/k1K5/8/8/8/8/8/3R4 w - - 0 1",
-    "solution": "d1a1"
-  },
-  {
-    "id": 418,
-    "key": "rook-mate-418",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "k7/2K5/8/8/8/8/8/4R3 w - - 0 1",
-    "solution": "e1a1"
-  },
-  {
-    "id": 419,
-    "key": "rook-mate-419",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "8/k1K5/8/8/8/8/8/4R3 w - - 0 1",
-    "solution": "e1a1"
-  },
-  {
-    "id": 420,
-    "key": "rook-mate-420",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "k7/2K5/8/8/8/8/8/5R2 w - - 0 1",
-    "solution": "f1a1"
-  },
-  {
-    "id": 421,
-    "key": "rook-mate-421",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/k1K5/8/8/8/8/8/5R2 w - - 0 1",
-    "solution": "f1a1"
-  },
-  {
-    "id": 422,
-    "key": "rook-mate-422",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "k7/2K5/8/8/8/8/8/6R1 w - - 0 1",
-    "solution": "g1a1"
-  },
-  {
-    "id": 423,
-    "key": "rook-mate-423",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/k1K5/8/8/8/8/8/6R1 w - - 0 1",
-    "solution": "g1a1"
-  },
-  {
-    "id": 424,
-    "key": "rook-mate-424",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "k7/2K5/8/8/8/8/8/7R w - - 0 1",
-    "solution": "h1a1"
-  },
-  {
-    "id": 425,
-    "key": "rook-mate-425",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "8/k1K5/8/8/8/8/8/7R w - - 0 1",
-    "solution": "h1a1"
-  },
-  {
-    "id": 426,
-    "key": "rook-mate-426",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "1R6/8/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "b8a8"
-  },
-  {
-    "id": 427,
-    "key": "rook-mate-427",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "2R5/8/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "c8a8"
-  },
-  {
-    "id": 428,
-    "key": "rook-mate-428",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3R4/8/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "d8a8"
-  },
-  {
-    "id": 429,
-    "key": "rook-mate-429",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "4R3/8/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "e8a8"
-  },
-  {
-    "id": 430,
-    "key": "rook-mate-430",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "5R2/8/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "f8a8"
-  },
-  {
-    "id": 431,
-    "key": "rook-mate-431",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "6R1/8/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "g8a8"
-  },
-  {
-    "id": 432,
-    "key": "rook-mate-432",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "7R/8/k1K5/8/8/8/8/8 w - - 0 1",
-    "solution": "h8a8"
-  },
-  {
-    "id": 433,
-    "key": "rook-mate-433",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "2k5/4R3/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "e7e8"
-  },
-  {
-    "id": 434,
-    "key": "rook-mate-434",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "2k5/5R2/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "f7f8"
-  },
-  {
-    "id": 435,
-    "key": "rook-mate-435",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "2k5/6R1/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "g7g8"
-  },
-  {
-    "id": 436,
-    "key": "rook-mate-436",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "2k5/7R/2K5/8/8/8/8/8 w - - 0 1",
-    "solution": "h7h8"
-  },
-  {
-    "id": 437,
-    "key": "rook-mate-437",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "2k5/8/2K1R3/8/8/8/8/8 w - - 0 1",
-    "solution": "e6e8"
-  },
-  {
-    "id": 438,
-    "key": "rook-mate-438",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "2k5/8/2K2R2/8/8/8/8/8 w - - 0 1",
-    "solution": "f6f8"
-  },
-  {
-    "id": 439,
-    "key": "rook-mate-439",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "2k5/8/2K3R1/8/8/8/8/8 w - - 0 1",
-    "solution": "g6g8"
-  },
-  {
-    "id": 440,
-    "key": "rook-mate-440",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "2k5/8/2K4R/8/8/8/8/8 w - - 0 1",
-    "solution": "h6h8"
-  },
-  {
-    "id": 441,
-    "key": "rook-mate-441",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "2k5/8/2K5/4R3/8/8/8/8 w - - 0 1",
-    "solution": "e5e8"
-  },
-  {
-    "id": 442,
-    "key": "rook-mate-442",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "2k5/8/2K5/5R2/8/8/8/8 w - - 0 1",
-    "solution": "f5f8"
-  },
-  {
-    "id": 443,
-    "key": "rook-mate-443",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "2k5/8/2K5/6R1/8/8/8/8 w - - 0 1",
-    "solution": "g5g8"
-  },
-  {
-    "id": 444,
-    "key": "rook-mate-444",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "2k5/8/2K5/7R/8/8/8/8 w - - 0 1",
-    "solution": "h5h8"
-  },
-  {
-    "id": 445,
-    "key": "rook-mate-445",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "2k5/8/2K5/8/4R3/8/8/8 w - - 0 1",
-    "solution": "e4e8"
-  },
-  {
-    "id": 446,
-    "key": "rook-mate-446",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "2k5/8/2K5/8/5R2/8/8/8 w - - 0 1",
-    "solution": "f4f8"
-  },
-  {
-    "id": 447,
-    "key": "rook-mate-447",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/8/k1K5/8/5R2/8/8/8 w - - 0 1",
-    "solution": "f4a4"
-  },
-  {
-    "id": 448,
-    "key": "rook-mate-448",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "2k5/8/2K5/8/6R1/8/8/8 w - - 0 1",
-    "solution": "g4g8"
-  },
-  {
-    "id": 449,
-    "key": "rook-mate-449",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "8/8/k1K5/8/6R1/8/8/8 w - - 0 1",
-    "solution": "g4a4"
-  },
-  {
-    "id": 450,
-    "key": "rook-mate-450",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "2k5/8/2K5/8/7R/8/8/8 w - - 0 1",
-    "solution": "h4h8"
-  },
-  {
-    "id": 451,
-    "key": "rook-mate-451",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/8/k1K5/8/7R/8/8/8 w - - 0 1",
-    "solution": "h4a4"
-  },
-  {
-    "id": 452,
-    "key": "rook-mate-452",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "2k5/8/2K5/8/8/5R2/8/8 w - - 0 1",
-    "solution": "f3f8"
-  },
-  {
-    "id": 453,
-    "key": "rook-mate-453",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "2k5/8/2K5/8/8/6R1/8/8 w - - 0 1",
-    "solution": "g3g8"
-  },
-  {
-    "id": 454,
-    "key": "rook-mate-454",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "8/8/k1K5/8/8/6R1/8/8 w - - 0 1",
-    "solution": "g3a3"
-  },
-  {
-    "id": 455,
-    "key": "rook-mate-455",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "2k5/8/2K5/8/8/7R/8/8 w - - 0 1",
-    "solution": "h3h8"
-  },
-  {
-    "id": 456,
-    "key": "rook-mate-456",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "8/8/k1K5/8/8/7R/8/8 w - - 0 1",
-    "solution": "h3a3"
-  },
-  {
-    "id": 457,
-    "key": "rook-mate-457",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "2k5/8/2K5/8/8/8/6R1/8 w - - 0 1",
-    "solution": "g2g8"
-  },
-  {
-    "id": 458,
-    "key": "rook-mate-458",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "2k5/8/2K5/8/8/8/7R/8 w - - 0 1",
-    "solution": "h2h8"
-  },
-  {
-    "id": 459,
-    "key": "rook-mate-459",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/8/k1K5/8/8/8/7R/8 w - - 0 1",
-    "solution": "h2a2"
-  },
-  {
-    "id": 460,
-    "key": "rook-mate-460",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "2k5/8/2K5/8/8/8/8/7R w - - 0 1",
-    "solution": "h1h8"
-  },
-  {
-    "id": 461,
-    "key": "rook-mate-461",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "3k4/R7/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "a7a8"
-  },
-  {
-    "id": 462,
-    "key": "rook-mate-462",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "3k4/1R6/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "b7b8"
-  },
-  {
-    "id": 463,
-    "key": "rook-mate-463",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "3k4/5R2/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "f7f8"
-  },
-  {
-    "id": 464,
-    "key": "rook-mate-464",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/6R1/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "g7g8"
-  },
-  {
-    "id": 465,
-    "key": "rook-mate-465",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "3k4/7R/3K4/8/8/8/8/8 w - - 0 1",
-    "solution": "h7h8"
-  },
-  {
-    "id": 466,
-    "key": "rook-mate-466",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/R2K4/8/8/8/8/8 w - - 0 1",
-    "solution": "a6a8"
-  },
-  {
-    "id": 467,
-    "key": "rook-mate-467",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "3k4/8/1R1K4/8/8/8/8/8 w - - 0 1",
-    "solution": "b6b8"
-  },
-  {
-    "id": 468,
-    "key": "rook-mate-468",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "3k4/8/3K1R2/8/8/8/8/8 w - - 0 1",
-    "solution": "f6f8"
-  },
-  {
-    "id": 469,
-    "key": "rook-mate-469",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "3k4/8/3K2R1/8/8/8/8/8 w - - 0 1",
-    "solution": "g6g8"
-  },
-  {
-    "id": 470,
-    "key": "rook-mate-470",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/8/3K3R/8/8/8/8/8 w - - 0 1",
-    "solution": "h6h8"
-  },
-  {
-    "id": 471,
-    "key": "rook-mate-471",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "3k4/8/3K4/R7/8/8/8/8 w - - 0 1",
-    "solution": "a5a8"
-  },
-  {
-    "id": 472,
-    "key": "rook-mate-472",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/3K4/1R6/8/8/8/8 w - - 0 1",
-    "solution": "b5b8"
-  },
-  {
-    "id": 473,
-    "key": "rook-mate-473",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "3k4/8/3K4/5R2/8/8/8/8 w - - 0 1",
-    "solution": "f5f8"
-  },
-  {
-    "id": 474,
-    "key": "rook-mate-474",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "3k4/8/3K4/6R1/8/8/8/8 w - - 0 1",
-    "solution": "g5g8"
-  },
-  {
-    "id": 475,
-    "key": "rook-mate-475",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "3k4/8/3K4/7R/8/8/8/8 w - - 0 1",
-    "solution": "h5h8"
-  },
-  {
-    "id": 476,
-    "key": "rook-mate-476",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/8/3K4/8/R7/8/8/8 w - - 0 1",
-    "solution": "a4a8"
-  },
-  {
-    "id": 477,
-    "key": "rook-mate-477",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "3k4/8/3K4/8/1R6/8/8/8 w - - 0 1",
-    "solution": "b4b8"
-  },
-  {
-    "id": 478,
-    "key": "rook-mate-478",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/3K4/8/5R2/8/8/8 w - - 0 1",
-    "solution": "f4f8"
-  },
-  {
-    "id": 479,
-    "key": "rook-mate-479",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "3k4/8/3K4/8/6R1/8/8/8 w - - 0 1",
-    "solution": "g4g8"
-  },
-  {
-    "id": 480,
-    "key": "rook-mate-480",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "3k4/8/3K4/8/7R/8/8/8 w - - 0 1",
-    "solution": "h4h8"
-  },
-  {
-    "id": 481,
-    "key": "rook-mate-481",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "3k4/8/3K4/8/8/R7/8/8 w - - 0 1",
-    "solution": "a3a8"
-  },
-  {
-    "id": 482,
-    "key": "rook-mate-482",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/8/3K4/8/8/1R6/8/8 w - - 0 1",
-    "solution": "b3b8"
-  },
-  {
-    "id": 483,
-    "key": "rook-mate-483",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "3k4/8/3K4/8/8/5R2/8/8 w - - 0 1",
-    "solution": "f3f8"
-  },
-  {
-    "id": 484,
-    "key": "rook-mate-484",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/3K4/8/8/6R1/8/8 w - - 0 1",
-    "solution": "g3g8"
-  },
-  {
-    "id": 485,
-    "key": "rook-mate-485",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "3k4/8/3K4/8/8/7R/8/8 w - - 0 1",
-    "solution": "h3h8"
-  },
-  {
-    "id": 486,
-    "key": "rook-mate-486",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "3k4/8/3K4/8/8/8/R7/8 w - - 0 1",
-    "solution": "a2a8"
-  },
-  {
-    "id": 487,
-    "key": "rook-mate-487",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "3k4/8/3K4/8/8/8/1R6/8 w - - 0 1",
-    "solution": "b2b8"
-  },
-  {
-    "id": 488,
-    "key": "rook-mate-488",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/8/3K4/8/8/8/5R2/8 w - - 0 1",
-    "solution": "f2f8"
-  },
-  {
-    "id": 489,
-    "key": "rook-mate-489",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "3k4/8/3K4/8/8/8/6R1/8 w - - 0 1",
-    "solution": "g2g8"
-  },
-  {
-    "id": 490,
-    "key": "rook-mate-490",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "3k4/8/3K4/8/8/8/7R/8 w - - 0 1",
-    "solution": "h2h8"
-  },
-  {
-    "id": 491,
-    "key": "rook-mate-491",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1450,
-    "fen": "3k4/8/3K4/8/8/8/8/R7 w - - 0 1",
-    "solution": "a1a8"
-  },
-  {
-    "id": 492,
-    "key": "rook-mate-492",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Zor",
-    "rating": 1550,
-    "fen": "3k4/8/3K4/8/8/8/8/1R6 w - - 0 1",
-    "solution": "b1b8"
-  },
-  {
-    "id": 493,
-    "key": "rook-mate-493",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "3k4/8/3K4/8/8/8/8/5R2 w - - 0 1",
-    "solution": "f1f8"
-  },
-  {
-    "id": 494,
-    "key": "rook-mate-494",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "3k4/8/3K4/8/8/8/8/6R1 w - - 0 1",
-    "solution": "g1g8"
-  },
-  {
-    "id": 495,
-    "key": "rook-mate-495",
-    "title": "Kale ile mat",
-    "theme": "Açık hattı kullan",
-    "difficulty": "Orta",
-    "rating": 1250,
     "fen": "3k4/8/3K4/8/8/8/8/7R w - - 0 1",
     "solution": "h1h8"
   },
   {
-    "id": 496,
-    "key": "queen-mate-496",
+    "id": 372,
+    "key": "queen-mate-372",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
-    "rating": 1150,
+    "rating": 1350,
     "fen": "4QK1k/8/8/8/8/8/8/8 w - - 0 1",
     "solution": "e8h5"
   },
   {
-    "id": 497,
-    "key": "queen-mate-497",
+    "id": 373,
+    "key": "queen-mate-373",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
+    "difficulty": "Kolay",
+    "rating": 850,
     "fen": "8/8/8/8/8/8/8/k1KQ4 w - - 0 1",
     "solution": "d1a4"
   },
   {
-    "id": 498,
-    "key": "queen-mate-498",
+    "id": 374,
+    "key": "queen-mate-374",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
+    "difficulty": "Kolay",
+    "rating": 950,
     "fen": "8/8/8/8/8/8/8/4QK1k w - - 0 1",
     "solution": "e1h4"
   },
   {
-    "id": 499,
-    "key": "queen-mate-499",
+    "id": 375,
+    "key": "queen-mate-375",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
-    "rating": 850,
+    "rating": 1050,
     "fen": "k7/8/K7/Q7/8/8/8/8 w - - 0 1",
     "solution": "a5d8"
   },
   {
-    "id": 500,
-    "key": "queen-mate-500",
+    "id": 376,
+    "key": "queen-mate-376",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
+    "difficulty": "Orta",
+    "rating": 1150,
     "fen": "7k/8/7K/7Q/8/8/8/8 w - - 0 1",
     "solution": "h5e8"
   },
   {
-    "id": 501,
-    "key": "queen-mate-501",
+    "id": 377,
+    "key": "queen-mate-377",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
+    "difficulty": "Orta",
+    "rating": 1250,
     "fen": "8/8/8/8/Q7/K7/8/k7 w - - 0 1",
     "solution": "a4d1"
   },
   {
-    "id": 502,
-    "key": "queen-mate-502",
+    "id": 378,
+    "key": "queen-mate-378",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
-    "rating": 1150,
+    "rating": 1350,
     "fen": "8/8/8/8/7Q/7K/8/7k w - - 0 1",
     "solution": "h4e1"
   },
   {
-    "id": 503,
-    "key": "queen-mate-503",
+    "id": 379,
+    "key": "queen-mate-379",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
+    "difficulty": "Kolay",
+    "rating": 850,
     "fen": "4QK2/7k/8/8/8/8/8/8 w - - 0 1",
     "solution": "e8h5"
   },
   {
-    "id": 504,
-    "key": "queen-mate-504",
+    "id": 380,
+    "key": "queen-mate-380",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
+    "difficulty": "Kolay",
+    "rating": 950,
     "fen": "8/8/8/8/8/8/k7/2KQ4 w - - 0 1",
     "solution": "d1a4"
   },
   {
-    "id": 505,
-    "key": "queen-mate-505",
+    "id": 381,
+    "key": "queen-mate-381",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
-    "rating": 850,
+    "rating": 1050,
     "fen": "8/8/8/8/8/8/7k/4QK2 w - - 0 1",
     "solution": "e1h4"
   },
   {
-    "id": 506,
-    "key": "queen-mate-506",
+    "id": 382,
+    "key": "queen-mate-382",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
+    "difficulty": "Orta",
+    "rating": 1150,
     "fen": "1k6/8/K7/Q7/8/8/8/8 w - - 0 1",
     "solution": "a5d8"
   },
   {
-    "id": 507,
-    "key": "queen-mate-507",
+    "id": 383,
+    "key": "queen-mate-383",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
+    "difficulty": "Orta",
+    "rating": 1250,
     "fen": "6k1/8/7K/7Q/8/8/8/8 w - - 0 1",
     "solution": "h5e8"
   },
   {
-    "id": 508,
-    "key": "queen-mate-508",
+    "id": 384,
+    "key": "queen-mate-384",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
-    "rating": 1150,
+    "rating": 1350,
     "fen": "8/8/8/8/Q7/K7/8/1k6 w - - 0 1",
     "solution": "a4d1"
   },
   {
-    "id": 509,
-    "key": "queen-mate-509",
+    "id": 385,
+    "key": "queen-mate-385",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
+    "difficulty": "Kolay",
+    "rating": 850,
     "fen": "8/8/8/8/7Q/7K/8/6k1 w - - 0 1",
     "solution": "h4e1"
   },
   {
-    "id": 510,
-    "key": "queen-mate-510",
+    "id": 386,
+    "key": "queen-mate-386",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
+    "difficulty": "Kolay",
+    "rating": 950,
     "fen": "3Q1K1k/8/8/8/8/8/8/8 w - - 0 1",
     "solution": "d8h4"
   },
   {
-    "id": 511,
-    "key": "queen-mate-511",
+    "id": 387,
+    "key": "queen-mate-387",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
-    "rating": 850,
+    "rating": 1050,
     "fen": "8/8/8/8/8/8/8/k1K1Q3 w - - 0 1",
     "solution": "e1a5"
   },
   {
-    "id": 512,
-    "key": "queen-mate-512",
+    "id": 388,
+    "key": "queen-mate-388",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
+    "difficulty": "Orta",
+    "rating": 1150,
     "fen": "8/8/8/8/8/8/8/3Q1K1k w - - 0 1",
     "solution": "d1h5"
   },
   {
-    "id": 513,
-    "key": "queen-mate-513",
+    "id": 389,
+    "key": "queen-mate-389",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
+    "difficulty": "Orta",
+    "rating": 1250,
     "fen": "k7/8/K7/8/Q7/8/8/8 w - - 0 1",
     "solution": "a4e8"
   },
   {
-    "id": 514,
-    "key": "queen-mate-514",
+    "id": 390,
+    "key": "queen-mate-390",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
-    "rating": 1150,
+    "rating": 1350,
     "fen": "7k/8/7K/8/7Q/8/8/8 w - - 0 1",
     "solution": "h4d8"
   },
   {
-    "id": 515,
-    "key": "queen-mate-515",
+    "id": 391,
+    "key": "queen-mate-391",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
+    "difficulty": "Kolay",
+    "rating": 850,
     "fen": "8/8/8/Q7/8/K7/8/k7 w - - 0 1",
     "solution": "a5e1"
   },
   {
-    "id": 516,
-    "key": "queen-mate-516",
+    "id": 392,
+    "key": "queen-mate-392",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
+    "difficulty": "Kolay",
+    "rating": 950,
     "fen": "8/8/8/7Q/8/7K/8/7k w - - 0 1",
     "solution": "h5d1"
   },
   {
-    "id": 517,
-    "key": "queen-mate-517",
+    "id": 393,
+    "key": "queen-mate-393",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
-    "rating": 850,
+    "rating": 1050,
     "fen": "2Q2K1k/8/8/8/8/8/8/8 w - - 0 1",
     "solution": "c8h3"
   },
   {
-    "id": 518,
-    "key": "queen-mate-518",
+    "id": 394,
+    "key": "queen-mate-394",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
+    "difficulty": "Orta",
+    "rating": 1150,
     "fen": "8/8/8/8/8/8/8/k1K2Q2 w - - 0 1",
     "solution": "f1a6"
   },
   {
-    "id": 519,
-    "key": "queen-mate-519",
+    "id": 395,
+    "key": "queen-mate-395",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
+    "difficulty": "Orta",
+    "rating": 1250,
     "fen": "8/8/8/8/8/8/8/2Q2K1k w - - 0 1",
     "solution": "c1h6"
   },
   {
-    "id": 520,
-    "key": "queen-mate-520",
+    "id": 396,
+    "key": "queen-mate-396",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
-    "rating": 1150,
+    "rating": 1350,
     "fen": "k7/8/K7/8/8/Q7/8/8 w - - 0 1",
     "solution": "a3f8"
   },
   {
-    "id": 521,
-    "key": "queen-mate-521",
+    "id": 397,
+    "key": "queen-mate-397",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
+    "difficulty": "Kolay",
+    "rating": 850,
     "fen": "7k/8/7K/8/8/7Q/8/8 w - - 0 1",
     "solution": "h3c8"
   },
   {
-    "id": 522,
-    "key": "queen-mate-522",
+    "id": 398,
+    "key": "queen-mate-398",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
+    "difficulty": "Kolay",
+    "rating": 950,
     "fen": "8/8/Q7/8/8/K7/8/k7 w - - 0 1",
     "solution": "a6f1"
   },
   {
-    "id": 523,
-    "key": "queen-mate-523",
+    "id": 399,
+    "key": "queen-mate-399",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
-    "rating": 850,
+    "rating": 1050,
     "fen": "8/8/7Q/8/8/7K/8/7k w - - 0 1",
     "solution": "h6c1"
   },
   {
-    "id": 524,
-    "key": "queen-mate-524",
+    "id": 400,
+    "key": "queen-mate-400",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
+    "difficulty": "Orta",
+    "rating": 1150,
     "fen": "1Q3K1k/8/8/8/8/8/8/8 w - - 0 1",
     "solution": "b8h2"
   },
   {
-    "id": 525,
-    "key": "queen-mate-525",
+    "id": 401,
+    "key": "queen-mate-401",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
+    "difficulty": "Orta",
+    "rating": 1250,
     "fen": "8/8/8/8/8/8/8/k1K3Q1 w - - 0 1",
     "solution": "g1a7"
   },
   {
-    "id": 526,
-    "key": "queen-mate-526",
+    "id": 402,
+    "key": "queen-mate-402",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
-    "rating": 1150,
+    "rating": 1350,
     "fen": "8/8/8/8/8/8/8/1Q3K1k w - - 0 1",
     "solution": "b1h7"
   },
   {
-    "id": 527,
-    "key": "queen-mate-527",
+    "id": 403,
+    "key": "queen-mate-403",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
+    "difficulty": "Kolay",
+    "rating": 850,
     "fen": "k7/8/K7/8/8/8/Q7/8 w - - 0 1",
     "solution": "a2g8"
   },
   {
-    "id": 528,
-    "key": "queen-mate-528",
+    "id": 404,
+    "key": "queen-mate-404",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
+    "difficulty": "Kolay",
+    "rating": 950,
     "fen": "7k/8/7K/8/8/8/7Q/8 w - - 0 1",
     "solution": "h2b8"
   },
   {
-    "id": 529,
-    "key": "queen-mate-529",
+    "id": 405,
+    "key": "queen-mate-405",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
-    "rating": 850,
+    "rating": 1050,
     "fen": "8/Q7/8/8/8/K7/8/k7 w - - 0 1",
     "solution": "a7g1"
   },
   {
-    "id": 530,
-    "key": "queen-mate-530",
+    "id": 406,
+    "key": "queen-mate-406",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
+    "difficulty": "Orta",
+    "rating": 1150,
     "fen": "8/7Q/8/8/8/7K/8/7k w - - 0 1",
     "solution": "h7b1"
   },
   {
-    "id": 531,
-    "key": "queen-mate-531",
+    "id": 407,
+    "key": "queen-mate-407",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
+    "difficulty": "Orta",
+    "rating": 1250,
     "fen": "Q4K1k/8/8/8/8/8/8/8 w - - 0 1",
     "solution": "a8h1"
   },
   {
-    "id": 532,
-    "key": "queen-mate-532",
+    "id": 408,
+    "key": "queen-mate-408",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
-    "rating": 1150,
+    "rating": 1350,
     "fen": "8/8/8/8/8/8/8/k1K4Q w - - 0 1",
     "solution": "h1a8"
   },
   {
-    "id": 533,
-    "key": "queen-mate-533",
+    "id": 409,
+    "key": "queen-mate-409",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
+    "difficulty": "Kolay",
+    "rating": 850,
     "fen": "8/8/8/8/8/8/8/Q4K1k w - - 0 1",
     "solution": "a1h8"
   },
   {
-    "id": 534,
-    "key": "queen-mate-534",
+    "id": 410,
+    "key": "queen-mate-410",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
+    "difficulty": "Kolay",
+    "rating": 950,
     "fen": "k7/8/K7/8/8/8/8/Q7 w - - 0 1",
     "solution": "a1h8"
   },
   {
-    "id": 535,
-    "key": "queen-mate-535",
+    "id": 411,
+    "key": "queen-mate-411",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
-    "rating": 850,
+    "rating": 1050,
     "fen": "7k/8/7K/8/8/8/8/7Q w - - 0 1",
     "solution": "h1a8"
   },
   {
-    "id": 536,
-    "key": "queen-mate-536",
+    "id": 412,
+    "key": "queen-mate-412",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
+    "difficulty": "Orta",
+    "rating": 1150,
     "fen": "Q7/8/8/8/8/K7/8/k7 w - - 0 1",
     "solution": "a8h1"
   },
   {
-    "id": 537,
-    "key": "queen-mate-537",
+    "id": 413,
+    "key": "queen-mate-413",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
+    "difficulty": "Orta",
+    "rating": 1250,
     "fen": "7Q/8/8/8/8/7K/8/7k w - - 0 1",
     "solution": "h8a1"
   },
   {
-    "id": 538,
-    "key": "queen-mate-538",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "5K1k/5Q2/8/8/8/8/8/8 w - - 0 1",
-    "solution": "f7g8"
-  },
-  {
-    "id": 539,
-    "key": "queen-mate-539",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/8/8/8/8/8/2Q5/k1K5 w - - 0 1",
-    "solution": "c2b1"
-  },
-  {
-    "id": 540,
-    "key": "queen-mate-540",
+    "id": 414,
+    "key": "queen-mate-414",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/8/8/8/8/8/5Q2/5K1k w - - 0 1",
-    "solution": "f2g1"
-  },
-  {
-    "id": 541,
-    "key": "queen-mate-541",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "k7/8/KQ6/8/8/8/8/8 w - - 0 1",
-    "solution": "b6a7"
-  },
-  {
-    "id": 542,
-    "key": "queen-mate-542",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "7k/8/6QK/8/8/8/8/8 w - - 0 1",
-    "solution": "g6h7"
-  },
-  {
-    "id": 543,
-    "key": "queen-mate-543",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/8/8/8/8/KQ6/8/k7 w - - 0 1",
-    "solution": "b3a2"
-  },
-  {
-    "id": 544,
-    "key": "queen-mate-544",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "8/8/8/8/8/6QK/8/7k w - - 0 1",
-    "solution": "g3h2"
-  },
-  {
-    "id": 545,
-    "key": "queen-mate-545",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "5K1k/4Q3/8/8/8/8/8/8 w - - 0 1",
-    "solution": "e7g7"
-  },
-  {
-    "id": 546,
-    "key": "queen-mate-546",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "8/8/8/8/8/8/3Q4/k1K5 w - - 0 1",
-    "solution": "d2b2"
-  },
-  {
-    "id": 547,
-    "key": "queen-mate-547",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/8/8/8/8/4Q3/5K1k w - - 0 1",
-    "solution": "e2g2"
-  },
-  {
-    "id": 548,
-    "key": "queen-mate-548",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "k7/8/K7/1Q6/8/8/8/8 w - - 0 1",
-    "solution": "b5b7"
-  },
-  {
-    "id": 549,
-    "key": "queen-mate-549",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "7k/8/7K/6Q1/8/8/8/8 w - - 0 1",
-    "solution": "g5g7"
-  },
-  {
-    "id": 550,
-    "key": "queen-mate-550",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "8/8/8/8/1Q6/K7/8/k7 w - - 0 1",
-    "solution": "b4b2"
-  },
-  {
-    "id": 551,
-    "key": "queen-mate-551",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/8/8/8/6Q1/7K/8/7k w - - 0 1",
-    "solution": "g4g2"
-  },
-  {
-    "id": 552,
-    "key": "queen-mate-552",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "5K1k/3Q4/8/8/8/8/8/8 w - - 0 1",
-    "solution": "d7g7"
-  },
-  {
-    "id": 553,
-    "key": "queen-mate-553",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/8/8/8/8/4Q3/k1K5 w - - 0 1",
-    "solution": "e2b2"
-  },
-  {
-    "id": 554,
-    "key": "queen-mate-554",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "8/8/8/8/8/8/3Q4/5K1k w - - 0 1",
-    "solution": "d2g2"
-  },
-  {
-    "id": 555,
-    "key": "queen-mate-555",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "k7/8/K7/8/1Q6/8/8/8 w - - 0 1",
-    "solution": "b4b7"
-  },
-  {
-    "id": 556,
-    "key": "queen-mate-556",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "7k/8/7K/8/6Q1/8/8/8 w - - 0 1",
-    "solution": "g4g7"
-  },
-  {
-    "id": 557,
-    "key": "queen-mate-557",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/8/8/1Q6/8/K7/8/k7 w - - 0 1",
-    "solution": "b5b2"
-  },
-  {
-    "id": 558,
-    "key": "queen-mate-558",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "8/8/8/6Q1/8/7K/8/7k w - - 0 1",
-    "solution": "g5g2"
-  },
-  {
-    "id": 559,
-    "key": "queen-mate-559",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "5K1k/2Q5/8/8/8/8/8/8 w - - 0 1",
-    "solution": "c7g7"
-  },
-  {
-    "id": 560,
-    "key": "queen-mate-560",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "8/8/8/8/8/8/5Q2/k1K5 w - - 0 1",
-    "solution": "f2b2"
-  },
-  {
-    "id": 561,
-    "key": "queen-mate-561",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/8/8/8/8/8/2Q5/5K1k w - - 0 1",
-    "solution": "c2g2"
-  },
-  {
-    "id": 562,
-    "key": "queen-mate-562",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "k7/8/K7/8/8/1Q6/8/8 w - - 0 1",
-    "solution": "b3b7"
-  },
-  {
-    "id": 563,
-    "key": "queen-mate-563",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "7k/8/7K/8/8/6Q1/8/8 w - - 0 1",
-    "solution": "g3g7"
-  },
-  {
-    "id": 564,
-    "key": "queen-mate-564",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "8/8/1Q6/8/8/K7/8/k7 w - - 0 1",
-    "solution": "b6b2"
-  },
-  {
-    "id": 565,
-    "key": "queen-mate-565",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/6Q1/8/8/7K/8/7k w - - 0 1",
-    "solution": "g6g2"
-  },
-  {
-    "id": 566,
-    "key": "queen-mate-566",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "5K1k/1Q6/8/8/8/8/8/8 w - - 0 1",
-    "solution": "b7g7"
-  },
-  {
-    "id": 567,
-    "key": "queen-mate-567",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/8/8/8/8/8/6Q1/k1K5 w - - 0 1",
-    "solution": "g2b2"
-  },
-  {
-    "id": 568,
-    "key": "queen-mate-568",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "8/8/8/8/8/8/1Q6/5K1k w - - 0 1",
-    "solution": "b2g2"
-  },
-  {
-    "id": 569,
-    "key": "queen-mate-569",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "k7/8/K7/8/8/8/1Q6/8 w - - 0 1",
-    "solution": "b2b7"
-  },
-  {
-    "id": 570,
-    "key": "queen-mate-570",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "7k/8/7K/8/8/8/6Q1/8 w - - 0 1",
-    "solution": "g2g7"
-  },
-  {
-    "id": 571,
-    "key": "queen-mate-571",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/1Q6/8/8/8/K7/8/k7 w - - 0 1",
-    "solution": "b7b2"
-  },
-  {
-    "id": 572,
-    "key": "queen-mate-572",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "8/6Q1/8/8/8/7K/8/7k w - - 0 1",
-    "solution": "g7g2"
-  },
-  {
-    "id": 573,
-    "key": "queen-mate-573",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
     "fen": "5K1k/Q7/8/8/8/8/8/8 w - - 0 1",
     "solution": "a7g7"
   },
   {
-    "id": 574,
-    "key": "queen-mate-574",
+    "id": 415,
+    "key": "queen-mate-415",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
+    "difficulty": "Kolay",
+    "rating": 850,
     "fen": "8/8/8/8/8/8/7Q/k1K5 w - - 0 1",
     "solution": "h2b2"
   },
   {
-    "id": 575,
-    "key": "queen-mate-575",
+    "id": 416,
+    "key": "queen-mate-416",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
+    "difficulty": "Kolay",
+    "rating": 950,
     "fen": "8/8/8/8/8/8/Q7/5K1k w - - 0 1",
     "solution": "a2g2"
   },
   {
-    "id": 576,
-    "key": "queen-mate-576",
+    "id": 417,
+    "key": "queen-mate-417",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
+    "difficulty": "Kolay",
+    "rating": 1050,
     "fen": "k7/8/K7/8/8/8/8/1Q6 w - - 0 1",
     "solution": "b1b7"
   },
   {
-    "id": 577,
-    "key": "queen-mate-577",
+    "id": 418,
+    "key": "queen-mate-418",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
+    "difficulty": "Orta",
+    "rating": 1150,
     "fen": "7k/8/7K/8/8/8/8/6Q1 w - - 0 1",
     "solution": "g1g7"
   },
   {
-    "id": 578,
-    "key": "queen-mate-578",
+    "id": 419,
+    "key": "queen-mate-419",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
+    "difficulty": "Orta",
+    "rating": 1250,
     "fen": "1Q6/8/8/8/8/K7/8/k7 w - - 0 1",
     "solution": "b8b2"
   },
   {
-    "id": 579,
-    "key": "queen-mate-579",
+    "id": 420,
+    "key": "queen-mate-420",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
+    "difficulty": "Orta",
+    "rating": 1350,
     "fen": "6Q1/8/8/8/8/7K/8/7k w - - 0 1",
     "solution": "g8g2"
   },
   {
-    "id": 580,
-    "key": "queen-mate-580",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "5K1k/8/6Q1/8/8/8/8/8 w - - 0 1",
-    "solution": "g6g8"
-  },
-  {
-    "id": 581,
-    "key": "queen-mate-581",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/8/8/8/8/1Q6/8/k1K5 w - - 0 1",
-    "solution": "b3b1"
-  },
-  {
-    "id": 582,
-    "key": "queen-mate-582",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "8/8/8/8/8/6Q1/8/5K1k w - - 0 1",
-    "solution": "g3g1"
-  },
-  {
-    "id": 583,
-    "key": "queen-mate-583",
+    "id": 421,
+    "key": "queen-mate-421",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "k7/2Q5/K7/8/8/8/8/8 w - - 0 1",
-    "solution": "c7a7"
-  },
-  {
-    "id": 584,
-    "key": "queen-mate-584",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "7k/5Q2/7K/8/8/8/8/8 w - - 0 1",
-    "solution": "f7h7"
-  },
-  {
-    "id": 585,
-    "key": "queen-mate-585",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/8/8/8/8/K7/2Q5/k7 w - - 0 1",
-    "solution": "c2a2"
-  },
-  {
-    "id": 586,
-    "key": "queen-mate-586",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "8/8/8/8/8/7K/5Q2/7k w - - 0 1",
-    "solution": "f2h2"
-  },
-  {
-    "id": 587,
-    "key": "queen-mate-587",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
     "fen": "5K2/7k/5Q2/8/8/8/8/8 w - - 0 1",
     "solution": "f6g7"
   },
   {
-    "id": 588,
-    "key": "queen-mate-588",
+    "id": 422,
+    "key": "queen-mate-422",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
+    "difficulty": "Kolay",
+    "rating": 950,
     "fen": "8/8/8/8/8/2Q5/k7/2K5 w - - 0 1",
     "solution": "c3b2"
   },
   {
-    "id": 589,
-    "key": "queen-mate-589",
+    "id": 423,
+    "key": "queen-mate-423",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
-    "rating": 850,
+    "rating": 1050,
     "fen": "8/8/8/8/8/5Q2/7k/5K2 w - - 0 1",
     "solution": "f3g2"
   },
   {
-    "id": 590,
-    "key": "queen-mate-590",
+    "id": 424,
+    "key": "queen-mate-424",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
+    "difficulty": "Orta",
+    "rating": 1150,
     "fen": "1k6/8/K1Q5/8/8/8/8/8 w - - 0 1",
     "solution": "c6b7"
   },
   {
-    "id": 591,
-    "key": "queen-mate-591",
+    "id": 425,
+    "key": "queen-mate-425",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
+    "difficulty": "Orta",
+    "rating": 1250,
     "fen": "6k1/8/5Q1K/8/8/8/8/8 w - - 0 1",
     "solution": "f6g7"
   },
   {
-    "id": 592,
-    "key": "queen-mate-592",
+    "id": 426,
+    "key": "queen-mate-426",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
-    "rating": 1150,
+    "rating": 1350,
     "fen": "8/8/8/8/8/K1Q5/8/1k6 w - - 0 1",
     "solution": "c3b2"
   },
   {
-    "id": 593,
-    "key": "queen-mate-593",
+    "id": 427,
+    "key": "queen-mate-427",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
+    "difficulty": "Kolay",
+    "rating": 850,
     "fen": "8/8/8/8/8/5Q1K/8/6k1 w - - 0 1",
     "solution": "f3g2"
   },
   {
-    "id": 594,
-    "key": "queen-mate-594",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "5K1k/8/4Q3/8/8/8/8/8 w - - 0 1",
-    "solution": "e6g8"
-  },
-  {
-    "id": 595,
-    "key": "queen-mate-595",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/8/8/8/3Q4/8/k1K5 w - - 0 1",
-    "solution": "d3b1"
-  },
-  {
-    "id": 596,
-    "key": "queen-mate-596",
+    "id": 428,
+    "key": "queen-mate-428",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "8/8/8/8/8/4Q3/8/5K1k w - - 0 1",
-    "solution": "e3g1"
-  },
-  {
-    "id": 597,
-    "key": "queen-mate-597",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "k7/8/K7/2Q5/8/8/8/8 w - - 0 1",
-    "solution": "c5a7"
-  },
-  {
-    "id": 598,
-    "key": "queen-mate-598",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "7k/8/7K/5Q2/8/8/8/8 w - - 0 1",
-    "solution": "f5h7"
-  },
-  {
-    "id": 599,
-    "key": "queen-mate-599",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/8/8/8/2Q5/K7/8/k7 w - - 0 1",
-    "solution": "c4a2"
-  },
-  {
-    "id": 600,
-    "key": "queen-mate-600",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "8/8/8/8/5Q2/7K/8/7k w - - 0 1",
-    "solution": "f4h2"
-  },
-  {
-    "id": 601,
-    "key": "queen-mate-601",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "5K1k/8/3Q4/8/8/8/8/8 w - - 0 1",
-    "solution": "d6h6"
-  },
-  {
-    "id": 602,
-    "key": "queen-mate-602",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "8/8/8/8/8/4Q3/8/k1K5 w - - 0 1",
-    "solution": "e3a3"
-  },
-  {
-    "id": 603,
-    "key": "queen-mate-603",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/8/8/8/8/3Q4/8/5K1k w - - 0 1",
-    "solution": "d3h3"
-  },
-  {
-    "id": 604,
-    "key": "queen-mate-604",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "k7/8/K7/8/2Q5/8/8/8 w - - 0 1",
-    "solution": "c4c8"
-  },
-  {
-    "id": 605,
-    "key": "queen-mate-605",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "7k/8/7K/8/5Q2/8/8/8 w - - 0 1",
-    "solution": "f4f8"
-  },
-  {
-    "id": 606,
-    "key": "queen-mate-606",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "8/8/8/2Q5/8/K7/8/k7 w - - 0 1",
-    "solution": "c5c1"
-  },
-  {
-    "id": 607,
-    "key": "queen-mate-607",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/8/5Q2/8/7K/8/7k w - - 0 1",
-    "solution": "f5f1"
-  },
-  {
-    "id": 608,
-    "key": "queen-mate-608",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "5K1k/8/2Q5/8/8/8/8/8 w - - 0 1",
-    "solution": "c6h6"
-  },
-  {
-    "id": 609,
-    "key": "queen-mate-609",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/8/8/8/8/5Q2/8/k1K5 w - - 0 1",
-    "solution": "f3a3"
-  },
-  {
-    "id": 610,
-    "key": "queen-mate-610",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "8/8/8/8/8/2Q5/8/5K1k w - - 0 1",
-    "solution": "c3h3"
-  },
-  {
-    "id": 611,
-    "key": "queen-mate-611",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "k7/8/K7/8/8/2Q5/8/8 w - - 0 1",
-    "solution": "c3c8"
-  },
-  {
-    "id": 612,
-    "key": "queen-mate-612",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "7k/8/7K/8/8/5Q2/8/8 w - - 0 1",
-    "solution": "f3f8"
-  },
-  {
-    "id": 613,
-    "key": "queen-mate-613",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/2Q5/8/8/K7/8/k7 w - - 0 1",
-    "solution": "c6c1"
-  },
-  {
-    "id": 614,
-    "key": "queen-mate-614",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "8/8/5Q2/8/8/7K/8/7k w - - 0 1",
-    "solution": "f6f1"
-  },
-  {
-    "id": 615,
-    "key": "queen-mate-615",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
     "fen": "5K1k/8/1Q6/8/8/8/8/8 w - - 0 1",
     "solution": "b6h6"
   },
   {
-    "id": 616,
-    "key": "queen-mate-616",
+    "id": 429,
+    "key": "queen-mate-429",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
+    "difficulty": "Kolay",
+    "rating": 1050,
     "fen": "8/8/8/8/8/6Q1/8/k1K5 w - - 0 1",
     "solution": "g3a3"
   },
   {
-    "id": 617,
-    "key": "queen-mate-617",
+    "id": 430,
+    "key": "queen-mate-430",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
-    "rating": 1250,
+    "rating": 1150,
     "fen": "8/8/8/8/8/1Q6/8/5K1k w - - 0 1",
     "solution": "b3h3"
   },
   {
-    "id": 618,
-    "key": "queen-mate-618",
+    "id": 431,
+    "key": "queen-mate-431",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
-    "rating": 1350,
+    "rating": 1250,
     "fen": "k7/8/K7/8/8/8/2Q5/8 w - - 0 1",
     "solution": "c2c8"
   },
   {
-    "id": 619,
-    "key": "queen-mate-619",
+    "id": 432,
+    "key": "queen-mate-432",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
+    "difficulty": "Orta",
+    "rating": 1350,
     "fen": "7k/8/7K/8/8/8/5Q2/8 w - - 0 1",
     "solution": "f2f8"
   },
   {
-    "id": 620,
-    "key": "queen-mate-620",
+    "id": 433,
+    "key": "queen-mate-433",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
-    "rating": 950,
+    "rating": 850,
     "fen": "8/2Q5/8/8/8/K7/8/k7 w - - 0 1",
     "solution": "c7c1"
   },
   {
-    "id": 621,
-    "key": "queen-mate-621",
+    "id": 434,
+    "key": "queen-mate-434",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
-    "rating": 1050,
+    "rating": 950,
     "fen": "8/5Q2/8/8/8/7K/8/7k w - - 0 1",
     "solution": "f7f1"
   },
   {
-    "id": 622,
-    "key": "queen-mate-622",
+    "id": 435,
+    "key": "queen-mate-435",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
+    "difficulty": "Kolay",
+    "rating": 1050,
     "fen": "5K1k/8/Q7/8/8/8/8/8 w - - 0 1",
     "solution": "a6h6"
   },
   {
-    "id": 623,
-    "key": "queen-mate-623",
+    "id": 436,
+    "key": "queen-mate-436",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
-    "rating": 1250,
+    "rating": 1150,
     "fen": "8/8/8/8/8/7Q/8/k1K5 w - - 0 1",
     "solution": "h3a3"
   },
   {
-    "id": 624,
-    "key": "queen-mate-624",
+    "id": 437,
+    "key": "queen-mate-437",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
-    "rating": 1350,
+    "rating": 1250,
     "fen": "8/8/8/8/8/Q7/8/5K1k w - - 0 1",
     "solution": "a3h3"
   },
   {
-    "id": 625,
-    "key": "queen-mate-625",
+    "id": 438,
+    "key": "queen-mate-438",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
+    "difficulty": "Orta",
+    "rating": 1350,
     "fen": "k7/8/K7/8/8/8/8/2Q5 w - - 0 1",
     "solution": "c1c8"
   },
   {
-    "id": 626,
-    "key": "queen-mate-626",
+    "id": 439,
+    "key": "queen-mate-439",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
-    "rating": 950,
+    "rating": 850,
     "fen": "7k/8/7K/8/8/8/8/5Q2 w - - 0 1",
     "solution": "f1f8"
   },
   {
-    "id": 627,
-    "key": "queen-mate-627",
+    "id": 440,
+    "key": "queen-mate-440",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
-    "rating": 1050,
+    "rating": 950,
     "fen": "2Q5/8/8/8/8/K7/8/k7 w - - 0 1",
     "solution": "c8c1"
   },
   {
-    "id": 628,
-    "key": "queen-mate-628",
+    "id": 441,
+    "key": "queen-mate-441",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
+    "difficulty": "Kolay",
+    "rating": 1050,
     "fen": "5Q2/8/8/8/8/7K/8/7k w - - 0 1",
     "solution": "f8f1"
   },
   {
-    "id": 629,
-    "key": "queen-mate-629",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "5K1k/8/8/6Q1/8/8/8/8 w - - 0 1",
-    "solution": "g5g8"
-  },
-  {
-    "id": 630,
-    "key": "queen-mate-630",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "8/8/8/8/1Q6/8/8/k1K5 w - - 0 1",
-    "solution": "b4b1"
-  },
-  {
-    "id": 631,
-    "key": "queen-mate-631",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/8/8/6Q1/8/8/5K1k w - - 0 1",
-    "solution": "g4g1"
-  },
-  {
-    "id": 632,
-    "key": "queen-mate-632",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "k7/3Q4/K7/8/8/8/8/8 w - - 0 1",
-    "solution": "d7a7"
-  },
-  {
-    "id": 633,
-    "key": "queen-mate-633",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "7k/4Q3/7K/8/8/8/8/8 w - - 0 1",
-    "solution": "e7h7"
-  },
-  {
-    "id": 634,
-    "key": "queen-mate-634",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "8/8/8/8/8/K7/3Q4/k7 w - - 0 1",
-    "solution": "d2a2"
-  },
-  {
-    "id": 635,
-    "key": "queen-mate-635",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/8/8/8/8/7K/4Q3/7k w - - 0 1",
-    "solution": "e2h2"
-  },
-  {
-    "id": 636,
-    "key": "queen-mate-636",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "5K2/7k/8/6Q1/8/8/8/8 w - - 0 1",
-    "solution": "g5g7"
-  },
-  {
-    "id": 637,
-    "key": "queen-mate-637",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/8/8/1Q6/8/k7/2K5 w - - 0 1",
-    "solution": "b4b2"
-  },
-  {
-    "id": 638,
-    "key": "queen-mate-638",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "8/8/8/8/6Q1/8/7k/5K2 w - - 0 1",
-    "solution": "g4g2"
-  },
-  {
-    "id": 639,
-    "key": "queen-mate-639",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "1k6/3Q4/K7/8/8/8/8/8 w - - 0 1",
-    "solution": "d7b7"
-  },
-  {
-    "id": 640,
-    "key": "queen-mate-640",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "6k1/4Q3/7K/8/8/8/8/8 w - - 0 1",
-    "solution": "e7g7"
-  },
-  {
-    "id": 641,
-    "key": "queen-mate-641",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/8/8/8/8/K7/3Q4/1k6 w - - 0 1",
-    "solution": "d2b2"
-  },
-  {
-    "id": 642,
-    "key": "queen-mate-642",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "8/8/8/8/8/7K/4Q3/6k1 w - - 0 1",
-    "solution": "e2g2"
-  },
-  {
-    "id": 643,
-    "key": "queen-mate-643",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "5K1k/8/8/5Q2/8/8/8/8 w - - 0 1",
-    "solution": "f5h5"
-  },
-  {
-    "id": 644,
-    "key": "queen-mate-644",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "8/8/8/8/2Q5/8/8/k1K5 w - - 0 1",
-    "solution": "c4a4"
-  },
-  {
-    "id": 645,
-    "key": "queen-mate-645",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/8/8/8/5Q2/8/8/5K1k w - - 0 1",
-    "solution": "f4h4"
-  },
-  {
-    "id": 646,
-    "key": "queen-mate-646",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "k7/8/K2Q4/8/8/8/8/8 w - - 0 1",
-    "solution": "d6d8"
-  },
-  {
-    "id": 647,
-    "key": "queen-mate-647",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "7k/8/4Q2K/8/8/8/8/8 w - - 0 1",
-    "solution": "e6e8"
-  },
-  {
-    "id": 648,
-    "key": "queen-mate-648",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "8/8/8/8/8/K2Q4/8/k7 w - - 0 1",
-    "solution": "d3d1"
-  },
-  {
-    "id": 649,
-    "key": "queen-mate-649",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/8/8/8/4Q2K/8/7k w - - 0 1",
-    "solution": "e3e1"
-  },
-  {
-    "id": 650,
-    "key": "queen-mate-650",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "5K2/7k/8/4Q3/8/8/8/8 w - - 0 1",
-    "solution": "e5g7"
-  },
-  {
-    "id": 651,
-    "key": "queen-mate-651",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/8/8/8/3Q4/8/k7/2K5 w - - 0 1",
-    "solution": "d4b2"
-  },
-  {
-    "id": 652,
-    "key": "queen-mate-652",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "8/8/8/8/4Q3/8/7k/5K2 w - - 0 1",
-    "solution": "e4g2"
-  },
-  {
-    "id": 653,
-    "key": "queen-mate-653",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "1k6/8/K7/3Q4/8/8/8/8 w - - 0 1",
-    "solution": "d5b7"
-  },
-  {
-    "id": 654,
-    "key": "queen-mate-654",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "6k1/8/7K/4Q3/8/8/8/8 w - - 0 1",
-    "solution": "e5g7"
-  },
-  {
-    "id": 655,
-    "key": "queen-mate-655",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/8/8/3Q4/K7/8/1k6 w - - 0 1",
-    "solution": "d4b2"
-  },
-  {
-    "id": 656,
-    "key": "queen-mate-656",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "8/8/8/8/4Q3/7K/8/6k1 w - - 0 1",
-    "solution": "e4g2"
-  },
-  {
-    "id": 657,
-    "key": "queen-mate-657",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "5K1k/8/8/3Q4/8/8/8/8 w - - 0 1",
-    "solution": "d5g8"
-  },
-  {
-    "id": 658,
-    "key": "queen-mate-658",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "8/8/8/8/4Q3/8/8/k1K5 w - - 0 1",
-    "solution": "e4b1"
-  },
-  {
-    "id": 659,
-    "key": "queen-mate-659",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1250,
-    "fen": "8/8/8/8/3Q4/8/8/5K1k w - - 0 1",
-    "solution": "d4g1"
-  },
-  {
-    "id": 660,
-    "key": "queen-mate-660",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Orta",
-    "rating": 1350,
-    "fen": "k7/8/K7/8/3Q4/8/8/8 w - - 0 1",
-    "solution": "d4a7"
-  },
-  {
-    "id": 661,
-    "key": "queen-mate-661",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "7k/8/7K/8/4Q3/8/8/8 w - - 0 1",
-    "solution": "e4h7"
-  },
-  {
-    "id": 662,
-    "key": "queen-mate-662",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "8/8/8/3Q4/8/K7/8/k7 w - - 0 1",
-    "solution": "d5a2"
-  },
-  {
-    "id": 663,
-    "key": "queen-mate-663",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/8/8/4Q3/8/7K/8/7k w - - 0 1",
-    "solution": "e5h2"
-  },
-  {
-    "id": 664,
-    "key": "queen-mate-664",
+    "id": 442,
+    "key": "queen-mate-442",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6641,8 +4421,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d5h5"
   },
   {
-    "id": 665,
-    "key": "queen-mate-665",
+    "id": 443,
+    "key": "queen-mate-443",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6651,8 +4431,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e4a4"
   },
   {
-    "id": 666,
-    "key": "queen-mate-666",
+    "id": 444,
+    "key": "queen-mate-444",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6661,8 +4441,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d4h4"
   },
   {
-    "id": 667,
-    "key": "queen-mate-667",
+    "id": 445,
+    "key": "queen-mate-445",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6671,8 +4451,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d4d8"
   },
   {
-    "id": 668,
-    "key": "queen-mate-668",
+    "id": 446,
+    "key": "queen-mate-446",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6681,8 +4461,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e4e8"
   },
   {
-    "id": 669,
-    "key": "queen-mate-669",
+    "id": 447,
+    "key": "queen-mate-447",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6691,8 +4471,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d5d1"
   },
   {
-    "id": 670,
-    "key": "queen-mate-670",
+    "id": 448,
+    "key": "queen-mate-448",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6701,8 +4481,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e5e1"
   },
   {
-    "id": 671,
-    "key": "queen-mate-671",
+    "id": 449,
+    "key": "queen-mate-449",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6711,8 +4491,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "c5h5"
   },
   {
-    "id": 672,
-    "key": "queen-mate-672",
+    "id": 450,
+    "key": "queen-mate-450",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6721,8 +4501,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "f4a4"
   },
   {
-    "id": 673,
-    "key": "queen-mate-673",
+    "id": 451,
+    "key": "queen-mate-451",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6731,8 +4511,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "c4h4"
   },
   {
-    "id": 674,
-    "key": "queen-mate-674",
+    "id": 452,
+    "key": "queen-mate-452",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6741,8 +4521,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d3d8"
   },
   {
-    "id": 675,
-    "key": "queen-mate-675",
+    "id": 453,
+    "key": "queen-mate-453",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6751,8 +4531,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e3e8"
   },
   {
-    "id": 676,
-    "key": "queen-mate-676",
+    "id": 454,
+    "key": "queen-mate-454",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6761,8 +4541,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d6d1"
   },
   {
-    "id": 677,
-    "key": "queen-mate-677",
+    "id": 455,
+    "key": "queen-mate-455",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6771,8 +4551,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e6e1"
   },
   {
-    "id": 678,
-    "key": "queen-mate-678",
+    "id": 456,
+    "key": "queen-mate-456",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6781,8 +4561,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "c5h5"
   },
   {
-    "id": 679,
-    "key": "queen-mate-679",
+    "id": 457,
+    "key": "queen-mate-457",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6791,8 +4571,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "f4a4"
   },
   {
-    "id": 680,
-    "key": "queen-mate-680",
+    "id": 458,
+    "key": "queen-mate-458",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6801,8 +4581,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "c4h4"
   },
   {
-    "id": 681,
-    "key": "queen-mate-681",
+    "id": 459,
+    "key": "queen-mate-459",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6811,8 +4591,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d3d8"
   },
   {
-    "id": 682,
-    "key": "queen-mate-682",
+    "id": 460,
+    "key": "queen-mate-460",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6821,8 +4601,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e3e8"
   },
   {
-    "id": 683,
-    "key": "queen-mate-683",
+    "id": 461,
+    "key": "queen-mate-461",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6831,8 +4611,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d6d1"
   },
   {
-    "id": 684,
-    "key": "queen-mate-684",
+    "id": 462,
+    "key": "queen-mate-462",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6841,8 +4621,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e6e1"
   },
   {
-    "id": 685,
-    "key": "queen-mate-685",
+    "id": 463,
+    "key": "queen-mate-463",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6851,8 +4631,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "b5h5"
   },
   {
-    "id": 686,
-    "key": "queen-mate-686",
+    "id": 464,
+    "key": "queen-mate-464",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6861,8 +4641,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "g4a4"
   },
   {
-    "id": 687,
-    "key": "queen-mate-687",
+    "id": 465,
+    "key": "queen-mate-465",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6871,8 +4651,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "b4h4"
   },
   {
-    "id": 688,
-    "key": "queen-mate-688",
+    "id": 466,
+    "key": "queen-mate-466",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6881,8 +4661,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d2d8"
   },
   {
-    "id": 689,
-    "key": "queen-mate-689",
+    "id": 467,
+    "key": "queen-mate-467",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6891,8 +4671,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e2e8"
   },
   {
-    "id": 690,
-    "key": "queen-mate-690",
+    "id": 468,
+    "key": "queen-mate-468",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6901,8 +4681,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d7d1"
   },
   {
-    "id": 691,
-    "key": "queen-mate-691",
+    "id": 469,
+    "key": "queen-mate-469",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6911,8 +4691,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e7e1"
   },
   {
-    "id": 692,
-    "key": "queen-mate-692",
+    "id": 470,
+    "key": "queen-mate-470",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6921,8 +4701,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "b5h5"
   },
   {
-    "id": 693,
-    "key": "queen-mate-693",
+    "id": 471,
+    "key": "queen-mate-471",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6931,8 +4711,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "g4a4"
   },
   {
-    "id": 694,
-    "key": "queen-mate-694",
+    "id": 472,
+    "key": "queen-mate-472",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6941,8 +4721,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "b4h4"
   },
   {
-    "id": 695,
-    "key": "queen-mate-695",
+    "id": 473,
+    "key": "queen-mate-473",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6951,8 +4731,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d2d8"
   },
   {
-    "id": 696,
-    "key": "queen-mate-696",
+    "id": 474,
+    "key": "queen-mate-474",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -6961,8 +4741,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e2e8"
   },
   {
-    "id": 697,
-    "key": "queen-mate-697",
+    "id": 475,
+    "key": "queen-mate-475",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6971,8 +4751,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d7d1"
   },
   {
-    "id": 698,
-    "key": "queen-mate-698",
+    "id": 476,
+    "key": "queen-mate-476",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6981,8 +4761,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e7e1"
   },
   {
-    "id": 699,
-    "key": "queen-mate-699",
+    "id": 477,
+    "key": "queen-mate-477",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -6991,8 +4771,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "a5h5"
   },
   {
-    "id": 700,
-    "key": "queen-mate-700",
+    "id": 478,
+    "key": "queen-mate-478",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -7001,8 +4781,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "h4a4"
   },
   {
-    "id": 701,
-    "key": "queen-mate-701",
+    "id": 479,
+    "key": "queen-mate-479",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -7011,8 +4791,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "a4h4"
   },
   {
-    "id": 702,
-    "key": "queen-mate-702",
+    "id": 480,
+    "key": "queen-mate-480",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -7021,8 +4801,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d1d8"
   },
   {
-    "id": 703,
-    "key": "queen-mate-703",
+    "id": 481,
+    "key": "queen-mate-481",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -7031,8 +4811,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e1e8"
   },
   {
-    "id": 704,
-    "key": "queen-mate-704",
+    "id": 482,
+    "key": "queen-mate-482",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -7041,8 +4821,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d8d1"
   },
   {
-    "id": 705,
-    "key": "queen-mate-705",
+    "id": 483,
+    "key": "queen-mate-483",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -7051,8 +4831,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e8e1"
   },
   {
-    "id": 706,
-    "key": "queen-mate-706",
+    "id": 484,
+    "key": "queen-mate-484",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -7061,8 +4841,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "a5h5"
   },
   {
-    "id": 707,
-    "key": "queen-mate-707",
+    "id": 485,
+    "key": "queen-mate-485",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -7071,8 +4851,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "h4a4"
   },
   {
-    "id": 708,
-    "key": "queen-mate-708",
+    "id": 486,
+    "key": "queen-mate-486",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -7081,8 +4861,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "a4h4"
   },
   {
-    "id": 709,
-    "key": "queen-mate-709",
+    "id": 487,
+    "key": "queen-mate-487",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -7091,8 +4871,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d1d8"
   },
   {
-    "id": 710,
-    "key": "queen-mate-710",
+    "id": 488,
+    "key": "queen-mate-488",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -7101,8 +4881,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e1e8"
   },
   {
-    "id": 711,
-    "key": "queen-mate-711",
+    "id": 489,
+    "key": "queen-mate-489",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
@@ -7111,8 +4891,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "d8d1"
   },
   {
-    "id": 712,
-    "key": "queen-mate-712",
+    "id": 490,
+    "key": "queen-mate-490",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
@@ -7121,14 +4901,2234 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "solution": "e8e1"
   },
   {
+    "id": 491,
+    "key": "queen-mate-491",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "5K2/7k/8/8/3Q4/8/8/8 w - - 0 1",
+    "solution": "d4g7"
+  },
+  {
+    "id": 492,
+    "key": "queen-mate-492",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/8/4Q3/8/8/k7/2K5 w - - 0 1",
+    "solution": "e5b2"
+  },
+  {
+    "id": 493,
+    "key": "queen-mate-493",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/8/3Q4/8/8/7k/5K2 w - - 0 1",
+    "solution": "d5g2"
+  },
+  {
+    "id": 494,
+    "key": "queen-mate-494",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "1k6/8/K7/8/4Q3/8/8/8 w - - 0 1",
+    "solution": "e4b7"
+  },
+  {
+    "id": 495,
+    "key": "queen-mate-495",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "6k1/8/7K/8/3Q4/8/8/8 w - - 0 1",
+    "solution": "d4g7"
+  },
+  {
+    "id": 496,
+    "key": "queen-mate-496",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/8/4Q3/8/K7/8/1k6 w - - 0 1",
+    "solution": "e5b2"
+  },
+  {
+    "id": 497,
+    "key": "queen-mate-497",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/8/3Q4/8/7K/8/6k1 w - - 0 1",
+    "solution": "d5g2"
+  },
+  {
+    "id": 498,
+    "key": "queen-mate-498",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "5K1k/8/8/8/1Q6/8/8/8 w - - 0 1",
+    "solution": "b4h4"
+  },
+  {
+    "id": 499,
+    "key": "queen-mate-499",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/8/6Q1/8/8/8/k1K5 w - - 0 1",
+    "solution": "g5a5"
+  },
+  {
+    "id": 500,
+    "key": "queen-mate-500",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/8/1Q6/8/8/8/5K1k w - - 0 1",
+    "solution": "b5h5"
+  },
+  {
+    "id": 501,
+    "key": "queen-mate-501",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "k7/8/K7/8/8/8/4Q3/8 w - - 0 1",
+    "solution": "e2e8"
+  },
+  {
+    "id": 502,
+    "key": "queen-mate-502",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "7k/8/7K/8/8/8/3Q4/8 w - - 0 1",
+    "solution": "d2d8"
+  },
+  {
+    "id": 503,
+    "key": "queen-mate-503",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/4Q3/8/8/8/K7/8/k7 w - - 0 1",
+    "solution": "e7e1"
+  },
+  {
+    "id": 504,
+    "key": "queen-mate-504",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/3Q4/8/8/8/7K/8/7k w - - 0 1",
+    "solution": "d7d1"
+  },
+  {
+    "id": 505,
+    "key": "queen-mate-505",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "5K1k/8/8/8/Q7/8/8/8 w - - 0 1",
+    "solution": "a4h4"
+  },
+  {
+    "id": 506,
+    "key": "queen-mate-506",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/8/7Q/8/8/8/k1K5 w - - 0 1",
+    "solution": "h5a5"
+  },
+  {
+    "id": 507,
+    "key": "queen-mate-507",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/8/Q7/8/8/8/5K1k w - - 0 1",
+    "solution": "a5h5"
+  },
+  {
+    "id": 508,
+    "key": "queen-mate-508",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/8/K7/8/8/8/8/4Q3 w - - 0 1",
+    "solution": "e1e8"
+  },
+  {
+    "id": 509,
+    "key": "queen-mate-509",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "7k/8/7K/8/8/8/8/3Q4 w - - 0 1",
+    "solution": "d1d8"
+  },
+  {
+    "id": 510,
+    "key": "queen-mate-510",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "4Q3/8/8/8/8/K7/8/k7 w - - 0 1",
+    "solution": "e8e1"
+  },
+  {
+    "id": 511,
+    "key": "queen-mate-511",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "3Q4/8/8/8/8/7K/8/7k w - - 0 1",
+    "solution": "d8d1"
+  },
+  {
+    "id": 512,
+    "key": "queen-mate-512",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "5K2/7k/8/8/8/6Q1/8/8 w - - 0 1",
+    "solution": "g3g7"
+  },
+  {
+    "id": 513,
+    "key": "queen-mate-513",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/1Q6/8/8/8/k7/2K5 w - - 0 1",
+    "solution": "b6b2"
+  },
+  {
+    "id": 514,
+    "key": "queen-mate-514",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/6Q1/8/8/8/7k/5K2 w - - 0 1",
+    "solution": "g6g2"
+  },
+  {
+    "id": 515,
+    "key": "queen-mate-515",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "1k6/5Q2/K7/8/8/8/8/8 w - - 0 1",
+    "solution": "f7b7"
+  },
+  {
+    "id": 516,
+    "key": "queen-mate-516",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "6k1/2Q5/7K/8/8/8/8/8 w - - 0 1",
+    "solution": "c7g7"
+  },
+  {
+    "id": 517,
+    "key": "queen-mate-517",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/8/8/8/K7/5Q2/1k6 w - - 0 1",
+    "solution": "f2b2"
+  },
+  {
+    "id": 518,
+    "key": "queen-mate-518",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/8/8/8/7K/2Q5/6k1 w - - 0 1",
+    "solution": "c2g2"
+  },
+  {
+    "id": 519,
+    "key": "queen-mate-519",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "5K2/7k/8/8/8/5Q2/8/8 w - - 0 1",
+    "solution": "f3h5"
+  },
+  {
+    "id": 520,
+    "key": "queen-mate-520",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/2Q5/8/8/8/k7/2K5 w - - 0 1",
+    "solution": "c6a4"
+  },
+  {
+    "id": 521,
+    "key": "queen-mate-521",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/5Q2/8/8/8/7k/5K2 w - - 0 1",
+    "solution": "f6h4"
+  },
+  {
+    "id": 522,
+    "key": "queen-mate-522",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "1k6/8/K4Q2/8/8/8/8/8 w - - 0 1",
+    "solution": "f6d8"
+  },
+  {
+    "id": 523,
+    "key": "queen-mate-523",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "6k1/8/2Q4K/8/8/8/8/8 w - - 0 1",
+    "solution": "c6e8"
+  },
+  {
+    "id": 524,
+    "key": "queen-mate-524",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/8/8/8/K4Q2/8/1k6 w - - 0 1",
+    "solution": "f3d1"
+  },
+  {
+    "id": 525,
+    "key": "queen-mate-525",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/8/8/8/2Q4K/8/6k1 w - - 0 1",
+    "solution": "c3e1"
+  },
+  {
+    "id": 526,
+    "key": "queen-mate-526",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "5K1k/8/8/8/8/3Q4/8/8 w - - 0 1",
+    "solution": "d3h3"
+  },
+  {
+    "id": 527,
+    "key": "queen-mate-527",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/4Q3/8/8/8/8/k1K5 w - - 0 1",
+    "solution": "e6a6"
+  },
+  {
+    "id": 528,
+    "key": "queen-mate-528",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/3Q4/8/8/8/8/5K1k w - - 0 1",
+    "solution": "d6h6"
+  },
+  {
+    "id": 529,
+    "key": "queen-mate-529",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "k7/8/K7/8/5Q2/8/8/8 w - - 0 1",
+    "solution": "f4f8"
+  },
+  {
+    "id": 530,
+    "key": "queen-mate-530",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "7k/8/7K/8/2Q5/8/8/8 w - - 0 1",
+    "solution": "c4c8"
+  },
+  {
+    "id": 531,
+    "key": "queen-mate-531",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/8/5Q2/8/K7/8/k7 w - - 0 1",
+    "solution": "f5f1"
+  },
+  {
+    "id": 532,
+    "key": "queen-mate-532",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/8/2Q5/8/7K/8/7k w - - 0 1",
+    "solution": "c5c1"
+  },
+  {
+    "id": 533,
+    "key": "queen-mate-533",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "5K2/7k/8/8/8/2Q5/8/8 w - - 0 1",
+    "solution": "c3g7"
+  },
+  {
+    "id": 534,
+    "key": "queen-mate-534",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/5Q2/8/8/8/k7/2K5 w - - 0 1",
+    "solution": "f6b2"
+  },
+  {
+    "id": 535,
+    "key": "queen-mate-535",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/2Q5/8/8/8/7k/5K2 w - - 0 1",
+    "solution": "c6g2"
+  },
+  {
+    "id": 536,
+    "key": "queen-mate-536",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "1k6/8/K7/8/8/5Q2/8/8 w - - 0 1",
+    "solution": "f3b7"
+  },
+  {
+    "id": 537,
+    "key": "queen-mate-537",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "6k1/8/7K/8/8/2Q5/8/8 w - - 0 1",
+    "solution": "c3g7"
+  },
+  {
+    "id": 538,
+    "key": "queen-mate-538",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/5Q2/8/8/K7/8/1k6 w - - 0 1",
+    "solution": "f6b2"
+  },
+  {
+    "id": 539,
+    "key": "queen-mate-539",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/2Q5/8/8/7K/8/6k1 w - - 0 1",
+    "solution": "c6g2"
+  },
+  {
+    "id": 540,
+    "key": "queen-mate-540",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "5K1k/8/8/8/8/Q7/8/8 w - - 0 1",
+    "solution": "a3h3"
+  },
+  {
+    "id": 541,
+    "key": "queen-mate-541",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/7Q/8/8/8/8/k1K5 w - - 0 1",
+    "solution": "h6a6"
+  },
+  {
+    "id": 542,
+    "key": "queen-mate-542",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/Q7/8/8/8/8/5K1k w - - 0 1",
+    "solution": "a6h6"
+  },
+  {
+    "id": 543,
+    "key": "queen-mate-543",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "k7/8/K7/8/8/8/8/5Q2 w - - 0 1",
+    "solution": "f1f8"
+  },
+  {
+    "id": 544,
+    "key": "queen-mate-544",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "7k/8/7K/8/8/8/8/2Q5 w - - 0 1",
+    "solution": "c1c8"
+  },
+  {
+    "id": 545,
+    "key": "queen-mate-545",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "5Q2/8/8/8/8/K7/8/k7 w - - 0 1",
+    "solution": "f8f1"
+  },
+  {
+    "id": 546,
+    "key": "queen-mate-546",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "2Q5/8/8/8/8/7K/8/7k w - - 0 1",
+    "solution": "c8c1"
+  },
+  {
+    "id": 547,
+    "key": "queen-mate-547",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "5K2/7k/8/8/8/8/6Q1/8 w - - 0 1",
+    "solution": "g2g7"
+  },
+  {
+    "id": 548,
+    "key": "queen-mate-548",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/1Q6/8/8/8/8/k7/2K5 w - - 0 1",
+    "solution": "b7b2"
+  },
+  {
+    "id": 549,
+    "key": "queen-mate-549",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/6Q1/8/8/8/8/7k/5K2 w - - 0 1",
+    "solution": "g7g2"
+  },
+  {
+    "id": 550,
+    "key": "queen-mate-550",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "1k6/6Q1/K7/8/8/8/8/8 w - - 0 1",
+    "solution": "g7b7"
+  },
+  {
+    "id": 551,
+    "key": "queen-mate-551",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "6k1/1Q6/7K/8/8/8/8/8 w - - 0 1",
+    "solution": "b7g7"
+  },
+  {
+    "id": 552,
+    "key": "queen-mate-552",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/8/8/8/K7/6Q1/1k6 w - - 0 1",
+    "solution": "g2b2"
+  },
+  {
+    "id": 553,
+    "key": "queen-mate-553",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/8/8/8/7K/1Q6/6k1 w - - 0 1",
+    "solution": "b2g2"
+  },
+  {
+    "id": 554,
+    "key": "queen-mate-554",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "5K2/7k/8/8/8/8/4Q3/8 w - - 0 1",
+    "solution": "e2h5"
+  },
+  {
+    "id": 555,
+    "key": "queen-mate-555",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/3Q4/8/8/8/8/k7/2K5 w - - 0 1",
+    "solution": "d7a4"
+  },
+  {
+    "id": 556,
+    "key": "queen-mate-556",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/4Q3/8/8/8/8/7k/5K2 w - - 0 1",
+    "solution": "e7h4"
+  },
+  {
+    "id": 557,
+    "key": "queen-mate-557",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "1k6/8/K7/6Q1/8/8/8/8 w - - 0 1",
+    "solution": "g5d8"
+  },
+  {
+    "id": 558,
+    "key": "queen-mate-558",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "6k1/8/7K/1Q6/8/8/8/8 w - - 0 1",
+    "solution": "b5e8"
+  },
+  {
+    "id": 559,
+    "key": "queen-mate-559",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/8/8/6Q1/K7/8/1k6 w - - 0 1",
+    "solution": "g4d1"
+  },
+  {
+    "id": 560,
+    "key": "queen-mate-560",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/8/8/1Q6/7K/8/6k1 w - - 0 1",
+    "solution": "b4e1"
+  },
+  {
+    "id": 561,
+    "key": "queen-mate-561",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "5K1k/8/8/8/8/8/2Q5/8 w - - 0 1",
+    "solution": "c2h2"
+  },
+  {
+    "id": 562,
+    "key": "queen-mate-562",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/5Q2/8/8/8/8/8/k1K5 w - - 0 1",
+    "solution": "f7a7"
+  },
+  {
+    "id": 563,
+    "key": "queen-mate-563",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/2Q5/8/8/8/8/8/5K1k w - - 0 1",
+    "solution": "c7h7"
+  },
+  {
+    "id": 564,
+    "key": "queen-mate-564",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/8/K7/8/8/6Q1/8/8 w - - 0 1",
+    "solution": "g3g8"
+  },
+  {
+    "id": 565,
+    "key": "queen-mate-565",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "7k/8/7K/8/8/1Q6/8/8 w - - 0 1",
+    "solution": "b3b8"
+  },
+  {
+    "id": 566,
+    "key": "queen-mate-566",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/6Q1/8/8/K7/8/k7 w - - 0 1",
+    "solution": "g6g1"
+  },
+  {
+    "id": 567,
+    "key": "queen-mate-567",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/1Q6/8/8/7K/8/7k w - - 0 1",
+    "solution": "b6b1"
+  },
+  {
+    "id": 568,
+    "key": "queen-mate-568",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "5K2/7k/8/8/8/8/1Q6/8 w - - 0 1",
+    "solution": "b2g7"
+  },
+  {
+    "id": 569,
+    "key": "queen-mate-569",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/6Q1/8/8/8/8/k7/2K5 w - - 0 1",
+    "solution": "g7b2"
+  },
+  {
+    "id": 570,
+    "key": "queen-mate-570",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/1Q6/8/8/8/8/7k/5K2 w - - 0 1",
+    "solution": "b7g2"
+  },
+  {
+    "id": 571,
+    "key": "queen-mate-571",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "1k6/8/K7/8/8/8/6Q1/8 w - - 0 1",
+    "solution": "g2b7"
+  },
+  {
+    "id": 572,
+    "key": "queen-mate-572",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "6k1/8/7K/8/8/8/1Q6/8 w - - 0 1",
+    "solution": "b2g7"
+  },
+  {
+    "id": 573,
+    "key": "queen-mate-573",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/6Q1/8/8/8/K7/8/1k6 w - - 0 1",
+    "solution": "g7b2"
+  },
+  {
+    "id": 574,
+    "key": "queen-mate-574",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/1Q6/8/8/8/7K/8/6k1 w - - 0 1",
+    "solution": "b7g2"
+  },
+  {
+    "id": 575,
+    "key": "queen-mate-575",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "5K2/7k/8/8/8/8/8/6Q1 w - - 0 1",
+    "solution": "g1g7"
+  },
+  {
+    "id": 576,
+    "key": "queen-mate-576",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "1Q6/8/8/8/8/8/k7/2K5 w - - 0 1",
+    "solution": "b8b2"
+  },
+  {
+    "id": 577,
+    "key": "queen-mate-577",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "6Q1/8/8/8/8/8/7k/5K2 w - - 0 1",
+    "solution": "g8g2"
+  },
+  {
+    "id": 578,
+    "key": "queen-mate-578",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "1k6/7Q/K7/8/8/8/8/8 w - - 0 1",
+    "solution": "h7b7"
+  },
+  {
+    "id": 579,
+    "key": "queen-mate-579",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "6k1/Q7/7K/8/8/8/8/8 w - - 0 1",
+    "solution": "a7g7"
+  },
+  {
+    "id": 580,
+    "key": "queen-mate-580",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/8/8/8/K7/7Q/1k6 w - - 0 1",
+    "solution": "h2b2"
+  },
+  {
+    "id": 581,
+    "key": "queen-mate-581",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/8/8/8/7K/Q7/6k1 w - - 0 1",
+    "solution": "a2g2"
+  },
+  {
+    "id": 582,
+    "key": "queen-mate-582",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "5K2/7k/8/8/8/8/8/3Q4 w - - 0 1",
+    "solution": "d1h5"
+  },
+  {
+    "id": 583,
+    "key": "queen-mate-583",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "4Q3/8/8/8/8/8/k7/2K5 w - - 0 1",
+    "solution": "e8a4"
+  },
+  {
+    "id": 584,
+    "key": "queen-mate-584",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "3Q4/8/8/8/8/8/7k/5K2 w - - 0 1",
+    "solution": "d8h4"
+  },
+  {
+    "id": 585,
+    "key": "queen-mate-585",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "1k6/8/K7/8/7Q/8/8/8 w - - 0 1",
+    "solution": "h4d8"
+  },
+  {
+    "id": 586,
+    "key": "queen-mate-586",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "6k1/8/7K/8/Q7/8/8/8 w - - 0 1",
+    "solution": "a4e8"
+  },
+  {
+    "id": 587,
+    "key": "queen-mate-587",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/8/7Q/8/K7/8/1k6 w - - 0 1",
+    "solution": "h5d1"
+  },
+  {
+    "id": 588,
+    "key": "queen-mate-588",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/8/Q7/8/7K/8/6k1 w - - 0 1",
+    "solution": "a5e1"
+  },
+  {
+    "id": 589,
+    "key": "queen-mate-589",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "5K1k/8/8/8/8/8/8/1Q6 w - - 0 1",
+    "solution": "b1h1"
+  },
+  {
+    "id": 590,
+    "key": "queen-mate-590",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "6Q1/8/8/8/8/8/8/k1K5 w - - 0 1",
+    "solution": "g8a8"
+  },
+  {
+    "id": 591,
+    "key": "queen-mate-591",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "1Q6/8/8/8/8/8/8/5K1k w - - 0 1",
+    "solution": "b8h8"
+  },
+  {
+    "id": 592,
+    "key": "queen-mate-592",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/8/K7/8/8/8/7Q/8 w - - 0 1",
+    "solution": "h2h8"
+  },
+  {
+    "id": 593,
+    "key": "queen-mate-593",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "7k/8/7K/8/8/8/Q7/8 w - - 0 1",
+    "solution": "a2a8"
+  },
+  {
+    "id": 594,
+    "key": "queen-mate-594",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/7Q/8/8/8/K7/8/k7 w - - 0 1",
+    "solution": "h7h1"
+  },
+  {
+    "id": 595,
+    "key": "queen-mate-595",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/Q7/8/8/8/7K/8/7k w - - 0 1",
+    "solution": "a7a1"
+  },
+  {
+    "id": 596,
+    "key": "queen-mate-596",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "5K2/7k/8/8/8/8/8/Q7 w - - 0 1",
+    "solution": "a1g7"
+  },
+  {
+    "id": 597,
+    "key": "queen-mate-597",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "7Q/8/8/8/8/8/k7/2K5 w - - 0 1",
+    "solution": "h8b2"
+  },
+  {
+    "id": 598,
+    "key": "queen-mate-598",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "Q7/8/8/8/8/8/7k/5K2 w - - 0 1",
+    "solution": "a8g2"
+  },
+  {
+    "id": 599,
+    "key": "queen-mate-599",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "1k6/8/K7/8/8/8/8/7Q w - - 0 1",
+    "solution": "h1b7"
+  },
+  {
+    "id": 600,
+    "key": "queen-mate-600",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "6k1/8/7K/8/8/8/8/Q7 w - - 0 1",
+    "solution": "a1g7"
+  },
+  {
+    "id": 601,
+    "key": "queen-mate-601",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "7Q/8/8/8/8/K7/8/1k6 w - - 0 1",
+    "solution": "h8b2"
+  },
+  {
+    "id": 602,
+    "key": "queen-mate-602",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "Q7/8/8/8/8/7K/8/6k1 w - - 0 1",
+    "solution": "a8g2"
+  },
+  {
+    "id": 603,
+    "key": "queen-mate-603",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "6Q1/5K2/7k/8/8/8/8/8 w - - 0 1",
+    "solution": "g8g6"
+  },
+  {
+    "id": 604,
+    "key": "queen-mate-604",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/8/8/8/k7/2K5/1Q6 w - - 0 1",
+    "solution": "b1b3"
+  },
+  {
+    "id": 605,
+    "key": "queen-mate-605",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/8/8/8/7k/5K2/6Q1 w - - 0 1",
+    "solution": "g1g3"
+  },
+  {
+    "id": 606,
+    "key": "queen-mate-606",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "2k5/Q7/1K6/8/8/8/8/8 w - - 0 1",
+    "solution": "a7c7"
+  },
+  {
+    "id": 607,
+    "key": "queen-mate-607",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "5k2/7Q/6K1/8/8/8/8/8 w - - 0 1",
+    "solution": "h7f7"
+  },
+  {
+    "id": 608,
+    "key": "queen-mate-608",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/8/8/8/1K6/Q7/2k5 w - - 0 1",
+    "solution": "a2c2"
+  },
+  {
+    "id": 609,
+    "key": "queen-mate-609",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/8/8/8/6K1/7Q/5k2 w - - 0 1",
+    "solution": "h2f2"
+  },
+  {
+    "id": 610,
+    "key": "queen-mate-610",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "5Q2/5K1k/8/8/8/8/8/8 w - - 0 1",
+    "solution": "f8g7"
+  },
+  {
+    "id": 611,
+    "key": "queen-mate-611",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/8/8/8/8/k1K5/2Q5 w - - 0 1",
+    "solution": "c1b2"
+  },
+  {
+    "id": 612,
+    "key": "queen-mate-612",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/8/8/8/8/5K1k/5Q2 w - - 0 1",
+    "solution": "f1g2"
+  },
+  {
+    "id": 613,
+    "key": "queen-mate-613",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "1k6/8/QK6/8/8/8/8/8 w - - 0 1",
+    "solution": "a6b7"
+  },
+  {
+    "id": 614,
+    "key": "queen-mate-614",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "6k1/8/6KQ/8/8/8/8/8 w - - 0 1",
+    "solution": "h6g7"
+  },
+  {
+    "id": 615,
+    "key": "queen-mate-615",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/8/8/8/QK6/8/1k6 w - - 0 1",
+    "solution": "a3b2"
+  },
+  {
+    "id": 616,
+    "key": "queen-mate-616",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/8/8/8/6KQ/8/6k1 w - - 0 1",
+    "solution": "h3g2"
+  },
+  {
+    "id": 617,
+    "key": "queen-mate-617",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "3Q4/5K1k/8/8/8/8/8/8 w - - 0 1",
+    "solution": "d8h4"
+  },
+  {
+    "id": 618,
+    "key": "queen-mate-618",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/8/8/8/8/k1K5/4Q3 w - - 0 1",
+    "solution": "e1a5"
+  },
+  {
+    "id": 619,
+    "key": "queen-mate-619",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/8/8/8/8/5K1k/3Q4 w - - 0 1",
+    "solution": "d1h5"
+  },
+  {
+    "id": 620,
+    "key": "queen-mate-620",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "1k6/8/1K6/8/Q7/8/8/8 w - - 0 1",
+    "solution": "a4e8"
+  },
+  {
+    "id": 621,
+    "key": "queen-mate-621",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "6k1/8/6K1/8/7Q/8/8/8 w - - 0 1",
+    "solution": "h4d8"
+  },
+  {
+    "id": 622,
+    "key": "queen-mate-622",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/8/Q7/8/1K6/8/1k6 w - - 0 1",
+    "solution": "a5e1"
+  },
+  {
+    "id": 623,
+    "key": "queen-mate-623",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/8/7Q/8/6K1/8/6k1 w - - 0 1",
+    "solution": "h5d1"
+  },
+  {
+    "id": 624,
+    "key": "queen-mate-624",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "3Q4/5K2/7k/8/8/8/8/8 w - - 0 1",
+    "solution": "d8h4"
+  },
+  {
+    "id": 625,
+    "key": "queen-mate-625",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/8/8/8/k7/2K5/4Q3 w - - 0 1",
+    "solution": "e1a5"
+  },
+  {
+    "id": 626,
+    "key": "queen-mate-626",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/8/8/8/7k/5K2/3Q4 w - - 0 1",
+    "solution": "d1h5"
+  },
+  {
+    "id": 627,
+    "key": "queen-mate-627",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "2k5/8/1K6/8/Q7/8/8/8 w - - 0 1",
+    "solution": "a4e8"
+  },
+  {
+    "id": 628,
+    "key": "queen-mate-628",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "5k2/8/6K1/8/7Q/8/8/8 w - - 0 1",
+    "solution": "h4d8"
+  },
+  {
+    "id": 629,
+    "key": "queen-mate-629",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/8/Q7/8/1K6/8/2k5 w - - 0 1",
+    "solution": "a5e1"
+  },
+  {
+    "id": 630,
+    "key": "queen-mate-630",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/8/7Q/8/6K1/8/5k2 w - - 0 1",
+    "solution": "h5d1"
+  },
+  {
+    "id": 631,
+    "key": "queen-mate-631",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "2Q5/5K1k/8/8/8/8/8/8 w - - 0 1",
+    "solution": "c8h3"
+  },
+  {
+    "id": 632,
+    "key": "queen-mate-632",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/8/8/8/8/k1K5/5Q2 w - - 0 1",
+    "solution": "f1a6"
+  },
+  {
+    "id": 633,
+    "key": "queen-mate-633",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/8/8/8/8/5K1k/2Q5 w - - 0 1",
+    "solution": "c1h6"
+  },
+  {
+    "id": 634,
+    "key": "queen-mate-634",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "1k6/8/1K6/8/8/Q7/8/8 w - - 0 1",
+    "solution": "a3f8"
+  },
+  {
+    "id": 635,
+    "key": "queen-mate-635",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "6k1/8/6K1/8/8/7Q/8/8 w - - 0 1",
+    "solution": "h3c8"
+  },
+  {
+    "id": 636,
+    "key": "queen-mate-636",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/Q7/8/8/1K6/8/1k6 w - - 0 1",
+    "solution": "a6f1"
+  },
+  {
+    "id": 637,
+    "key": "queen-mate-637",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/7Q/8/8/6K1/8/6k1 w - - 0 1",
+    "solution": "h6c1"
+  },
+  {
+    "id": 638,
+    "key": "queen-mate-638",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "1Q6/5K1k/8/8/8/8/8/8 w - - 0 1",
+    "solution": "b8h2"
+  },
+  {
+    "id": 639,
+    "key": "queen-mate-639",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/8/8/8/8/k1K5/6Q1 w - - 0 1",
+    "solution": "g1a7"
+  },
+  {
+    "id": 640,
+    "key": "queen-mate-640",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/8/8/8/8/5K1k/1Q6 w - - 0 1",
+    "solution": "b1h7"
+  },
+  {
+    "id": 641,
+    "key": "queen-mate-641",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "1k6/8/1K6/8/8/8/Q7/8 w - - 0 1",
+    "solution": "a2g8"
+  },
+  {
+    "id": 642,
+    "key": "queen-mate-642",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "6k1/8/6K1/8/8/8/7Q/8 w - - 0 1",
+    "solution": "h2b8"
+  },
+  {
+    "id": 643,
+    "key": "queen-mate-643",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/Q7/8/8/8/1K6/8/1k6 w - - 0 1",
+    "solution": "a7g1"
+  },
+  {
+    "id": 644,
+    "key": "queen-mate-644",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/7Q/8/8/8/6K1/8/6k1 w - - 0 1",
+    "solution": "h7b1"
+  },
+  {
+    "id": 645,
+    "key": "queen-mate-645",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "Q7/5K1k/8/8/8/8/8/8 w - - 0 1",
+    "solution": "a8h1"
+  },
+  {
+    "id": 646,
+    "key": "queen-mate-646",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/8/8/8/8/k1K5/7Q w - - 0 1",
+    "solution": "h1a8"
+  },
+  {
+    "id": 647,
+    "key": "queen-mate-647",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/8/8/8/8/5K1k/Q7 w - - 0 1",
+    "solution": "a1h8"
+  },
+  {
+    "id": 648,
+    "key": "queen-mate-648",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "1k6/8/1K6/8/8/8/8/Q7 w - - 0 1",
+    "solution": "a1h8"
+  },
+  {
+    "id": 649,
+    "key": "queen-mate-649",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "6k1/8/6K1/8/8/8/8/7Q w - - 0 1",
+    "solution": "h1a8"
+  },
+  {
+    "id": 650,
+    "key": "queen-mate-650",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "Q7/8/8/8/8/1K6/8/1k6 w - - 0 1",
+    "solution": "a8h1"
+  },
+  {
+    "id": 651,
+    "key": "queen-mate-651",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "7Q/8/8/8/8/6K1/8/6k1 w - - 0 1",
+    "solution": "h8a1"
+  },
+  {
+    "id": 652,
+    "key": "queen-mate-652",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "7k/4QK2/8/8/8/8/8/8 w - - 0 1",
+    "solution": "e7h4"
+  },
+  {
+    "id": 653,
+    "key": "queen-mate-653",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/8/8/8/8/2KQ4/k7 w - - 0 1",
+    "solution": "d2a5"
+  },
+  {
+    "id": 654,
+    "key": "queen-mate-654",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/8/8/8/8/4QK2/7k w - - 0 1",
+    "solution": "e2h5"
+  },
+  {
+    "id": 655,
+    "key": "queen-mate-655",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "k7/8/1K6/1Q6/8/8/8/8 w - - 0 1",
+    "solution": "b5e8"
+  },
+  {
+    "id": 656,
+    "key": "queen-mate-656",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "7k/8/6K1/6Q1/8/8/8/8 w - - 0 1",
+    "solution": "g5d8"
+  },
+  {
+    "id": 657,
+    "key": "queen-mate-657",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/8/8/1Q6/1K6/8/k7 w - - 0 1",
+    "solution": "b4e1"
+  },
+  {
+    "id": 658,
+    "key": "queen-mate-658",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/8/8/6Q1/6K1/8/7k w - - 0 1",
+    "solution": "g4d1"
+  },
+  {
+    "id": 659,
+    "key": "queen-mate-659",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/4QK1k/8/8/8/8/8/8 w - - 0 1",
+    "solution": "e7h4"
+  },
+  {
+    "id": 660,
+    "key": "queen-mate-660",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/8/8/8/8/k1KQ4/8 w - - 0 1",
+    "solution": "d2a5"
+  },
+  {
+    "id": 661,
+    "key": "queen-mate-661",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/8/8/8/8/4QK1k/8 w - - 0 1",
+    "solution": "e2h5"
+  },
+  {
+    "id": 662,
+    "key": "queen-mate-662",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "1k6/8/1K6/1Q6/8/8/8/8 w - - 0 1",
+    "solution": "b5e8"
+  },
+  {
+    "id": 663,
+    "key": "queen-mate-663",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "6k1/8/6K1/6Q1/8/8/8/8 w - - 0 1",
+    "solution": "g5d8"
+  },
+  {
+    "id": 664,
+    "key": "queen-mate-664",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/8/8/1Q6/1K6/8/1k6 w - - 0 1",
+    "solution": "b4e1"
+  },
+  {
+    "id": 665,
+    "key": "queen-mate-665",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/8/8/6Q1/6K1/8/6k1 w - - 0 1",
+    "solution": "g4d1"
+  },
+  {
+    "id": 666,
+    "key": "queen-mate-666",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/4QK2/7k/8/8/8/8/8 w - - 0 1",
+    "solution": "e7h4"
+  },
+  {
+    "id": 667,
+    "key": "queen-mate-667",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/8/8/8/k7/2KQ4/8 w - - 0 1",
+    "solution": "d2a5"
+  },
+  {
+    "id": 668,
+    "key": "queen-mate-668",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/8/8/8/7k/4QK2/8 w - - 0 1",
+    "solution": "e2h5"
+  },
+  {
+    "id": 669,
+    "key": "queen-mate-669",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "2k5/8/1K6/1Q6/8/8/8/8 w - - 0 1",
+    "solution": "b5e8"
+  },
+  {
+    "id": 670,
+    "key": "queen-mate-670",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "5k2/8/6K1/6Q1/8/8/8/8 w - - 0 1",
+    "solution": "g5d8"
+  },
+  {
+    "id": 671,
+    "key": "queen-mate-671",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/8/8/1Q6/1K6/8/2k5 w - - 0 1",
+    "solution": "b4e1"
+  },
+  {
+    "id": 672,
+    "key": "queen-mate-672",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/8/8/6Q1/6K1/8/5k2 w - - 0 1",
+    "solution": "g4d1"
+  },
+  {
+    "id": 673,
+    "key": "queen-mate-673",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "7k/3Q1K2/8/8/8/8/8/8 w - - 0 1",
+    "solution": "d7h3"
+  },
+  {
+    "id": 674,
+    "key": "queen-mate-674",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/8/8/8/8/2K1Q3/k7 w - - 0 1",
+    "solution": "e2a6"
+  },
+  {
+    "id": 675,
+    "key": "queen-mate-675",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/8/8/8/8/3Q1K2/7k w - - 0 1",
+    "solution": "d2h6"
+  },
+  {
+    "id": 676,
+    "key": "queen-mate-676",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "k7/8/1K6/8/1Q6/8/8/8 w - - 0 1",
+    "solution": "b4f8"
+  },
+  {
+    "id": 677,
+    "key": "queen-mate-677",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "7k/8/6K1/8/6Q1/8/8/8 w - - 0 1",
+    "solution": "g4c8"
+  },
+  {
+    "id": 678,
+    "key": "queen-mate-678",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/8/1Q6/8/1K6/8/k7 w - - 0 1",
+    "solution": "b5f1"
+  },
+  {
+    "id": 679,
+    "key": "queen-mate-679",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/8/6Q1/8/6K1/8/7k w - - 0 1",
+    "solution": "g5c1"
+  },
+  {
+    "id": 680,
+    "key": "queen-mate-680",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/3Q1K1k/8/8/8/8/8/8 w - - 0 1",
+    "solution": "d7h3"
+  },
+  {
+    "id": 681,
+    "key": "queen-mate-681",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/8/8/8/8/k1K1Q3/8 w - - 0 1",
+    "solution": "e2a6"
+  },
+  {
+    "id": 682,
+    "key": "queen-mate-682",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/8/8/8/8/3Q1K1k/8 w - - 0 1",
+    "solution": "d2h6"
+  },
+  {
+    "id": 683,
+    "key": "queen-mate-683",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "1k6/8/1K6/8/1Q6/8/8/8 w - - 0 1",
+    "solution": "b4f8"
+  },
+  {
+    "id": 684,
+    "key": "queen-mate-684",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "6k1/8/6K1/8/6Q1/8/8/8 w - - 0 1",
+    "solution": "g4c8"
+  },
+  {
+    "id": 685,
+    "key": "queen-mate-685",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/8/1Q6/8/1K6/8/1k6 w - - 0 1",
+    "solution": "b5f1"
+  },
+  {
+    "id": 686,
+    "key": "queen-mate-686",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/8/6Q1/8/6K1/8/6k1 w - - 0 1",
+    "solution": "g5c1"
+  },
+  {
+    "id": 687,
+    "key": "queen-mate-687",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "7k/2Q2K2/8/8/8/8/8/8 w - - 0 1",
+    "solution": "c7h2"
+  },
+  {
+    "id": 688,
+    "key": "queen-mate-688",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/8/8/8/8/2K2Q2/k7 w - - 0 1",
+    "solution": "f2a7"
+  },
+  {
+    "id": 689,
+    "key": "queen-mate-689",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/8/8/8/8/2Q2K2/7k w - - 0 1",
+    "solution": "c2h7"
+  },
+  {
+    "id": 690,
+    "key": "queen-mate-690",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "k7/8/1K6/8/8/1Q6/8/8 w - - 0 1",
+    "solution": "b3g8"
+  },
+  {
+    "id": 691,
+    "key": "queen-mate-691",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "7k/8/6K1/8/8/6Q1/8/8 w - - 0 1",
+    "solution": "g3b8"
+  },
+  {
+    "id": 692,
+    "key": "queen-mate-692",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/1Q6/8/8/1K6/8/k7 w - - 0 1",
+    "solution": "b6g1"
+  },
+  {
+    "id": 693,
+    "key": "queen-mate-693",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/6Q1/8/8/6K1/8/7k w - - 0 1",
+    "solution": "g6b1"
+  },
+  {
+    "id": 694,
+    "key": "queen-mate-694",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/2Q2K1k/8/8/8/8/8/8 w - - 0 1",
+    "solution": "c7h2"
+  },
+  {
+    "id": 695,
+    "key": "queen-mate-695",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/8/8/8/8/8/k1K2Q2/8 w - - 0 1",
+    "solution": "f2a7"
+  },
+  {
+    "id": 696,
+    "key": "queen-mate-696",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/8/8/8/8/2Q2K1k/8 w - - 0 1",
+    "solution": "c2h7"
+  },
+  {
+    "id": 697,
+    "key": "queen-mate-697",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "1k6/8/1K6/8/8/1Q6/8/8 w - - 0 1",
+    "solution": "b3g8"
+  },
+  {
+    "id": 698,
+    "key": "queen-mate-698",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "6k1/8/6K1/8/8/6Q1/8/8 w - - 0 1",
+    "solution": "g3b8"
+  },
+  {
+    "id": 699,
+    "key": "queen-mate-699",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "8/8/1Q6/8/8/1K6/8/1k6 w - - 0 1",
+    "solution": "b6g1"
+  },
+  {
+    "id": 700,
+    "key": "queen-mate-700",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/8/6Q1/8/8/6K1/8/6k1 w - - 0 1",
+    "solution": "g6b1"
+  },
+  {
+    "id": 701,
+    "key": "queen-mate-701",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "7k/1Q3K2/8/8/8/8/8/8 w - - 0 1",
+    "solution": "b7h1"
+  },
+  {
+    "id": 702,
+    "key": "queen-mate-702",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/8/8/8/8/8/2K3Q1/k7 w - - 0 1",
+    "solution": "g2a8"
+  },
+  {
+    "id": 703,
+    "key": "queen-mate-703",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/8/8/8/8/1Q3K2/7k w - - 0 1",
+    "solution": "b2h8"
+  },
+  {
+    "id": 704,
+    "key": "queen-mate-704",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "k7/8/1K6/8/8/8/1Q6/8 w - - 0 1",
+    "solution": "b2h8"
+  },
+  {
+    "id": 705,
+    "key": "queen-mate-705",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "7k/8/6K1/8/8/8/6Q1/8 w - - 0 1",
+    "solution": "g2a8"
+  },
+  {
+    "id": 706,
+    "key": "queen-mate-706",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "8/1Q6/8/8/8/1K6/8/k7 w - - 0 1",
+    "solution": "b7h1"
+  },
+  {
+    "id": 707,
+    "key": "queen-mate-707",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/6Q1/8/8/8/6K1/8/7k w - - 0 1",
+    "solution": "g7a1"
+  },
+  {
+    "id": 708,
+    "key": "queen-mate-708",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1350,
+    "fen": "8/1Q3K1k/8/8/8/8/8/8 w - - 0 1",
+    "solution": "b7h1"
+  },
+  {
+    "id": 709,
+    "key": "queen-mate-709",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 850,
+    "fen": "8/8/8/8/8/8/k1K3Q1/8 w - - 0 1",
+    "solution": "g2a8"
+  },
+  {
+    "id": 710,
+    "key": "queen-mate-710",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 950,
+    "fen": "8/8/8/8/8/8/1Q3K1k/8 w - - 0 1",
+    "solution": "b2h8"
+  },
+  {
+    "id": 711,
+    "key": "queen-mate-711",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Kolay",
+    "rating": 1050,
+    "fen": "1k6/8/1K6/8/8/8/1Q6/8 w - - 0 1",
+    "solution": "b2h8"
+  },
+  {
+    "id": 712,
+    "key": "queen-mate-712",
+    "title": "Vezirle mat",
+    "theme": "Şah kaçış karelerini kapat",
+    "difficulty": "Orta",
+    "rating": 1150,
+    "fen": "6k1/8/6K1/8/8/8/6Q1/8 w - - 0 1",
+    "solution": "g2a8"
+  },
+  {
     "id": 713,
     "key": "queen-mate-713",
     "title": "Vezirle mat",
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "5K1k/8/8/8/6Q1/8/8/8 w - - 0 1",
-    "solution": "g4g8"
+    "fen": "8/1Q6/8/8/8/1K6/8/1k6 w - - 0 1",
+    "solution": "b7h1"
   },
   {
     "id": 714,
@@ -7137,8 +7137,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/8/8/1Q6/8/8/8/k1K5 w - - 0 1",
-    "solution": "b5b1"
+    "fen": "8/6Q1/8/8/8/6K1/8/6k1 w - - 0 1",
+    "solution": "g7a1"
   },
   {
     "id": 715,
@@ -7147,8 +7147,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "8/8/8/6Q1/8/8/8/5K1k w - - 0 1",
-    "solution": "g5g1"
+    "fen": "8/5K1k/4Q3/8/8/8/8/8 w - - 0 1",
+    "solution": "e6h3"
   },
   {
     "id": 716,
@@ -7157,8 +7157,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "k7/4Q3/K7/8/8/8/8/8 w - - 0 1",
-    "solution": "e7a7"
+    "fen": "8/8/8/8/8/3Q4/k1K5/8 w - - 0 1",
+    "solution": "d3a6"
   },
   {
     "id": 717,
@@ -7167,8 +7167,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "7k/3Q4/7K/8/8/8/8/8 w - - 0 1",
-    "solution": "d7h7"
+    "fen": "8/8/8/8/8/4Q3/5K1k/8 w - - 0 1",
+    "solution": "e3h6"
   },
   {
     "id": 718,
@@ -7177,8 +7177,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "8/8/8/8/8/K7/4Q3/k7 w - - 0 1",
-    "solution": "e2a2"
+    "fen": "1k6/8/1K6/2Q5/8/8/8/8 w - - 0 1",
+    "solution": "c5f8"
   },
   {
     "id": 719,
@@ -7187,8 +7187,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/8/8/8/8/7K/3Q4/7k w - - 0 1",
-    "solution": "d2h2"
+    "fen": "6k1/8/6K1/5Q2/8/8/8/8 w - - 0 1",
+    "solution": "f5c8"
   },
   {
     "id": 720,
@@ -7197,8 +7197,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "5K2/7k/8/8/6Q1/8/8/8 w - - 0 1",
-    "solution": "g4g7"
+    "fen": "8/8/8/8/2Q5/1K6/8/1k6 w - - 0 1",
+    "solution": "c4f1"
   },
   {
     "id": 721,
@@ -7207,8 +7207,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "8/8/8/1Q6/8/8/k7/2K5 w - - 0 1",
-    "solution": "b5b2"
+    "fen": "8/8/8/8/5Q2/6K1/8/6k1 w - - 0 1",
+    "solution": "f4c1"
   },
   {
     "id": 722,
@@ -7217,8 +7217,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "8/8/8/6Q1/8/8/7k/5K2 w - - 0 1",
-    "solution": "g5g2"
+    "fen": "8/5K1k/3Q4/8/8/8/8/8 w - - 0 1",
+    "solution": "d6h2"
   },
   {
     "id": 723,
@@ -7227,8 +7227,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "1k6/4Q3/K7/8/8/8/8/8 w - - 0 1",
-    "solution": "e7b7"
+    "fen": "8/8/8/8/8/4Q3/k1K5/8 w - - 0 1",
+    "solution": "e3a7"
   },
   {
     "id": 724,
@@ -7237,8 +7237,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "6k1/3Q4/7K/8/8/8/8/8 w - - 0 1",
-    "solution": "d7g7"
+    "fen": "8/8/8/8/8/3Q4/5K1k/8 w - - 0 1",
+    "solution": "d3h7"
   },
   {
     "id": 725,
@@ -7247,8 +7247,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1250,
-    "fen": "8/8/8/8/8/K7/4Q3/1k6 w - - 0 1",
-    "solution": "e2b2"
+    "fen": "1k6/8/1K6/8/2Q5/8/8/8 w - - 0 1",
+    "solution": "c4g8"
   },
   {
     "id": 726,
@@ -7257,8 +7257,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1350,
-    "fen": "8/8/8/8/8/7K/3Q4/6k1 w - - 0 1",
-    "solution": "d2g2"
+    "fen": "6k1/8/6K1/8/5Q2/8/8/8 w - - 0 1",
+    "solution": "f4b8"
   },
   {
     "id": 727,
@@ -7267,8 +7267,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 850,
-    "fen": "5K1k/8/8/8/5Q2/8/8/8 w - - 0 1",
-    "solution": "f4h6"
+    "fen": "8/8/8/2Q5/8/1K6/8/1k6 w - - 0 1",
+    "solution": "c5g1"
   },
   {
     "id": 728,
@@ -7277,8 +7277,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 950,
-    "fen": "8/8/8/2Q5/8/8/8/k1K5 w - - 0 1",
-    "solution": "c5a3"
+    "fen": "8/8/8/5Q2/8/6K1/8/6k1 w - - 0 1",
+    "solution": "f5b1"
   },
   {
     "id": 729,
@@ -7287,8 +7287,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Kolay",
     "rating": 1050,
-    "fen": "8/8/8/5Q2/8/8/8/5K1k w - - 0 1",
-    "solution": "f5h3"
+    "fen": "8/5K1k/2Q5/8/8/8/8/8 w - - 0 1",
+    "solution": "c6h1"
   },
   {
     "id": 730,
@@ -7297,8 +7297,8 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "theme": "Şah kaçış karelerini kapat",
     "difficulty": "Orta",
     "rating": 1150,
-    "fen": "k7/8/K3Q3/8/8/8/8/8 w - - 0 1",
-    "solution": "e6c8"
+    "fen": "8/8/8/8/8/5Q2/k1K5/8 w - - 0 1",
+    "solution": "f3a8"
   }
 ];
 export const DAILY_START='2026-01-01';
