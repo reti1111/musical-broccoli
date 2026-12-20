@@ -983,11 +983,62 @@ const authenticatedHandler = withSupabase(
             }
           }
         }
+        if (tournamentId) {
+          const { data: finishedTournament } = await admin.from("tournaments").select("status,finished_at")
+            .eq("id",tournamentId).maybeSingle();
+          if (finishedTournament?.status === "completed") {
+            const { data: finalPlayers } = await admin.from("tournament_players").select("user_id,score,buchholz")
+              .eq("tournament_id",tournamentId).order("score",{ascending:false}).order("buchholz",{ascending:false});
+            const completedAt=finishedTournament.finished_at??now;
+            const date=new Date(completedAt);
+            const seasonKey=date.getUTCFullYear()+"-Q"+(Math.floor(date.getUTCMonth()/3)+1);
+            const results=(finalPlayers??[]).map((p: {user_id:string;score:number;buchholz:number},index:number)=>({
+              tournament_id:tournamentId,user_id:p.user_id,season_key:seasonKey,placement:index+1,
+              score:p.score,buchholz:p.buchholz,award_points:index===0?30:index===1?18:index===2?12:3,
+              trophy:index===0?"champion":index===1?"silver":index===2?"bronze":"participant",
+              completed_at:completedAt
+            }));
+            if(results.length) {
+              const {error:archiveError}=await admin.from("tournament_results").upsert(results,{onConflict:"tournament_id,user_id"});
+              if(archiveError) return json({error:"Turnuva sonuçları arşive kaydedilemedi."},400);
+            }
+          }
+        }
+        const currentDate=new Date();
+        const currentSeason=currentDate.getUTCFullYear()+"-Q"+(Math.floor(currentDate.getUTCMonth()/3)+1);
+        const {data:seasonRows}=await admin.from("tournament_results").select("user_id,award_points,placement,tournament_id,trophy")
+          .eq("season_key",currentSeason).limit(5000);
+        const seasonMap=new Map<string,{points:number;events:number;championships:number;podiums:number}>();
+        for(const row of seasonRows??[]){
+          const v=seasonMap.get(row.user_id)??{points:0,events:0,championships:0,podiums:0};
+          v.points+=row.award_points;v.events++;if(row.placement===1)v.championships++;if(row.placement<=3)v.podiums++;
+          seasonMap.set(row.user_id,v);
+        }
+        const seasonIds=[...seasonMap.keys()];
+        const {data:seasonProfiles}=seasonIds.length
+          ?await admin.from("profiles").select("id,username,display_name,avatar_url").in("id",seasonIds)
+          :{data:[]};
+        const seasonProfileMap=new Map((seasonProfiles??[]).map((p: {id:string})=>[p.id,p]));
+        const seasonStandings=[...seasonMap.entries()].map(([id,v])=>({user_id:id,...v,profile:seasonProfileMap.get(id)??null}))
+          .sort((a,b)=>b.points-a.points||b.championships-a.championships||b.podiums-a.podiums).slice(0,50);
+        const {data:hallRows}=await admin.from("tournament_results").select("user_id,tournament_id,placement,score,award_points,trophy,completed_at")
+          .eq("placement",1).order("completed_at",{ascending:false}).limit(20);
+        const hallIds=[...new Set((hallRows??[]).map((r: {user_id:string})=>r.user_id))];
+        const hallTournamentIds=[...new Set((hallRows??[]).map((r: {tournament_id:string})=>r.tournament_id))];
+        const [{data:hallProfiles},{data:hallTournaments}]=await Promise.all([
+          hallIds.length?admin.from("profiles").select("id,username,display_name,avatar_url").in("id",hallIds):Promise.resolve({data:[]}),
+          hallTournamentIds.length?admin.from("tournaments").select("id,name").in("id",hallTournamentIds):Promise.resolve({data:[]})
+        ]);
+        const hallProfileMap=new Map((hallProfiles??[]).map((p: {id:string})=>[p.id,p]));
+        const hallTournamentMap=new Map((hallTournaments??[]).map((t: {id:string})=>[t.id,t]));
+        const hallOfFame=(hallRows??[]).map((r: {user_id:string;tournament_id:string;placement:number;score:number;award_points:number;trophy:string;completed_at:string})=>({
+          ...r,profile:hallProfileMap.get(r.user_id)??null,tournament:hallTournamentMap.get(r.tournament_id)??null
+        }));
         const { data: tournaments, error: listError } = await admin.from("tournaments")
           .select("id,name,description,host_id,status,time_control_seconds,increment_seconds,max_players,rounds_total,current_round,created_at,started_at,finished_at")
           .in("status", ["registration","active","completed"]).order("created_at", { ascending: false }).limit(50);
         if (listError) return json({ error: "Turnuvalar yüklenemedi." }, 400);
-        if (!tournamentId) return json({ tournaments: tournaments ?? [] });
+        if (!tournamentId) return json({ tournaments: tournaments ?? [], season_key: currentSeason, season_standings: seasonStandings, hall_of_fame: hallOfFame });
         const { data: tournament, error: tournamentError } = await admin.from("tournaments")
           .select("*").eq("id", tournamentId).maybeSingle();
         if (tournamentError || !tournament) return json({ error: "Turnuva bulunamadı." }, 404);
@@ -1012,7 +1063,8 @@ const authenticatedHandler = withSupabase(
           ...m,game_status:m.game_id?matchGameMap.get(m.game_id)?.status??null:null,
           game_result:m.game_id?matchGameMap.get(m.game_id)?.result??null:null
         }));
-        return json({ tournaments: tournaments ?? [], tournament, players: players ?? [], profiles: profiles ?? [], matches: enrichedMatches, user_id: userId });
+        const {data: tournamentResults}=await admin.from("tournament_results").select("placement,score,buchholz,award_points,trophy,completed_at,season_key").eq("tournament_id",tournamentId).order("placement");
+        return json({ tournaments: tournaments ?? [], tournament, players: players ?? [], profiles: profiles ?? [], matches: enrichedMatches, tournament_results:tournamentResults??[], season_key:currentSeason, season_standings:seasonStandings, hall_of_fame:hallOfFame, user_id: userId });
       }
 
       if (action === "tournament_start_round") {
