@@ -431,6 +431,84 @@ const authenticatedHandler = withSupabase(
         return json({ declined: true });
       }
 
+
+      if (action === "create_private_room") {
+        const seconds = Number(body.time_control_seconds ?? 180);
+        const increment = Number(body.increment_seconds ?? 2);
+        if (!Number.isInteger(seconds) || seconds < 10 || seconds > 86400 ||
+            !Number.isInteger(increment) || increment < 0 || increment > 120) {
+          return json({ error: "Geçersiz özel maç süresi." }, 400);
+        }
+        const { data: activeGame, error: activeError } = await admin.from("games").select("id")
+          .eq("status", "in_progress").or("white_player_id.eq." + userId + ",black_player_id.eq." + userId).limit(1).maybeSingle();
+        if (activeError) return json({ error: "Aktif maç kontrol edilemedi." }, 400);
+        if (activeGame) return json({ error: "Önce devam eden maçını tamamlamalısın." }, 409);
+        const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const random = new Uint8Array(10);
+        crypto.getRandomValues(random);
+        const inviteCode = Array.from(random, byte => alphabet[byte % alphabet.length]).join("");
+        const tokenBytes = new Uint8Array(32);
+        crypto.getRandomValues(tokenBytes);
+        const inviteToken = Array.from(tokenBytes, byte => byte.toString(16).padStart(2, "0")).join("");
+        const digest = async (value: string) => {
+          const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+          return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
+        };
+        const [codeHash, tokenHash] = await Promise.all([digest(inviteCode), digest(inviteToken)]);
+        const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+        const { data: room, error: insertError } = await admin.from("private_game_rooms").insert({
+          host_id: userId, invite_code_hash: codeHash, invite_token_hash: tokenHash,
+          time_control_seconds: seconds, increment_seconds: increment, rated: false, expires_at: expiresAt
+        }).select("id,status,expires_at,time_control_seconds,increment_seconds").single();
+        if (insertError) return json({ error: "Özel oda oluşturulamadı.", detail: insertError.message }, 400);
+        return json({ created: true, room: { ...room, invite_code: inviteCode, invite_token: inviteToken } });
+      }
+
+      if (action === "join_private_room") {
+        const token = String(body.invite_token ?? "").trim().toLowerCase();
+        const code = String(body.invite_code ?? "").trim().toUpperCase();
+        if (!token && !/^[A-HJ-NP-Z2-9]{10}$/.test(code)) return json({ error: "10 karakterli geçerli oda kodunu veya davet bağlantısını gir." }, 400);
+        if (token && !/^[a-f0-9]{64}$/.test(token)) return json({ error: "Davet bağlantısı geçersiz." }, 400);
+        const raw = token || code;
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+        const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        const column = token ? "invite_token_hash" : "invite_code_hash";
+        const { data: room, error: roomError } = await admin.from("private_game_rooms")
+          .select("id,host_id,guest_id,status,expires_at").eq(column, hash).maybeSingle();
+        if (roomError || !room) return json({ error: "Oda bulunamadı. Kod yanlış olabilir." }, 404);
+        if (room.host_id === userId) return json({ error: "Kendi odana katılamazsın. Rakibinin katılmasını bekle." }, 409);
+        if (room.status !== "waiting" || room.guest_id) return json({ error: "Bu oda artık katılıma açık değil." }, 409);
+        if (new Date(room.expires_at).getTime() <= Date.now()) {
+          await admin.from("private_game_rooms").update({ status: "expired" }).eq("id", room.id).eq("status", "waiting");
+          return json({ error: "Bu davetin süresi dolmuş." }, 410);
+        }
+        const { data, error } = await admin.rpc("veyra_join_private_room", { p_room_id: room.id, p_guest_id: userId });
+        if (error) return json({ error: error.message.includes("active game") ? "Oyunculardan birinin devam eden maçı var." : "Odaya katılınamadı: " + error.message }, 409);
+        return json(data);
+      }
+
+      if (action === "private_room_snapshot") {
+        const roomId = String(body.room_id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(roomId)) return json({ error: "Geçersiz oda." }, 400);
+        const { data: room, error } = await admin.from("private_game_rooms")
+          .select("id,host_id,guest_id,status,game_id,time_control_seconds,increment_seconds,expires_at,created_at,joined_at")
+          .eq("id", roomId).maybeSingle();
+        if (error || !room) return json({ error: "Oda bulunamadı." }, 404);
+        if (room.host_id !== userId && room.guest_id !== userId) return json({ error: "Bu odanın katılımcısı değilsin." }, 403);
+        return json({ room });
+      }
+
+      if (action === "cancel_private_room") {
+        const roomId = String(body.room_id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(roomId)) return json({ error: "Geçersiz oda." }, 400);
+        const { data, error } = await admin.from("private_game_rooms").update({ status: "cancelled" })
+          .eq("id", roomId).eq("host_id", userId).eq("status", "waiting")
+          .select("id,status").maybeSingle();
+        if (error) return json({ error: "Oda iptal edilemedi." }, 400);
+        if (!data) return json({ error: "Oda artık beklemede değil veya sana ait değil." }, 409);
+        return json({ cancelled: true });
+      }
+
       if (action === "join_queue") {
         const timeControl = Number(body.time_control_seconds);
         const increment = Number(body.increment_seconds ?? 0);
