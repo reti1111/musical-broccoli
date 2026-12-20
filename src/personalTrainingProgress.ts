@@ -28,6 +28,7 @@ export function recordDailySolve(day:string,puzzleKey:string,goal:number):Traini
  const safeGoal=Math.max(1,Math.min(3,Math.floor(goal)));
  progress.days[day]={solved,goal:safeGoal,completed:solved.length>=safeGoal};
  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress));}catch{/* Keep training usable when storage is unavailable. */}
+ if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('veyra:training-progress'));
  return progress;
 }
 export function getTrainingStats(progress:TrainingProgress,today=localDayKey()){
@@ -42,4 +43,16 @@ export function getTrainingStats(progress:TrainingProgress,today=localDayKey()){
   const previous=new Date(cursor+'T12:00:00');previous.setDate(previous.getDate()-1);cursor=localDayKey(previous);
  }
  return {totalSolved,completedDays:completedDays.length,streak,today:days[today]??{solved:[],goal:0,completed:false}};
+}
+
+export function getWeeklyTrainingStats(progress:TrainingProgress,date=new Date()){
+ const monday=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+ const weekday=(monday.getDay()+6)%7;
+ monday.setDate(monday.getDate()-weekday);
+ const keys=Array.from({length:7},(_,index)=>{const day=new Date(monday);day.setDate(monday.getDate()+index);return localDayKey(day);});
+ const completedDays=keys.filter(key=>progress.days[key]?.completed).length;
+ const solved=keys.reduce((sum,key)=>sum+(progress.days[key]?.solved.length??0),0);
+ const xp=keys.reduce((sum,key)=>{const day=progress.days[key];return sum+(day?day.solved.length*10+(day.completed?20:0):0);},0);
+ const lifetimeXp=Object.values(progress.days).reduce((sum,day)=>sum+day.solved.length*10+(day.completed?20:0),0);
+ return {keys,completedDays,solved,xp,lifetimeXp,dayIndex:weekday,todayKey:localDayKey(date)};
 }
