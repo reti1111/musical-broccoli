@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import { supabase } from './supabase';
+import './friend-spectator.css';
 
 type Player={id:string;username:string;display_name:string;rating_blitz:number};
 type Game={id:string;white_player_id:string;black_player_id:string;status:string;current_fen:string;time_control_seconds:number;increment_seconds:number;white_clock_ms:number|null;black_clock_ms:number|null;started_at:string;last_move_at:string|null;rated:boolean;result:string|null;termination:string|null;finished_at:string|null};
