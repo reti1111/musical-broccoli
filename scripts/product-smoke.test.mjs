@@ -46,12 +46,12 @@ test('changing Chess.com usernames resets old ownership proof', () => {
   assert.ok(accounts.includes('...(sameProfile && previous?.verifiedAt'));
 });
 
-test('dual-linked accounts can choose one verified primary identity', () => {
+test('dual-linked accounts can choose a primary public profile', () => {
   const accounts = read('src/AccountsCenter.tsx');
   assert.ok(accounts.includes("primary?: 'lichess' | 'chesscom'"));
   assert.ok(accounts.includes('function choosePrimary'));
   assert.ok(accounts.includes('primary-account-select'));
-  assert.ok(accounts.includes('current.chesscom?.verified'));
+  assert.ok(accounts.includes("links.primary === 'chesscom' && links.chesscom ? 'chesscom'"));
   assert.ok(accounts.includes('Lichess ve Chess.com hesaplarını birleştirmez'));
 });
 
