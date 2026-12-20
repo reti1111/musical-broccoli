@@ -820,3 +820,11 @@ test('tournament UI shows the configured increment and hides start controls for 
   assert.ok(center.includes("['registration','active'].includes(selected.status)"));
   assert.ok(!center.includes("setRounds(Number(e.target.value)>=600?5:5)"));
 });
+
+
+test('online timeout logic preserves a real zero clock instead of resetting to the initial time', () => {
+  const edge = read('supabase/functions/veyra-game-api/index.ts');
+  assert.equal((edge.match(/const rawClock = side === "w" \? game\.white_clock_ms : game\.black_clock_ms;/g) ?? []).length, 2);
+  assert.equal((edge.match(/rawClock == null \? Number\(game\.time_control_seconds \?\? 300\) \* 1000 : Number\(rawClock\)/g) ?? []).length, 2);
+  assert.ok(!edge.includes('Number(game.white_clock_ms) || Number(game.time_control_seconds)'));
+});
