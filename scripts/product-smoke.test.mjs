@@ -796,3 +796,18 @@ test('tournament registration capacity is serialized and callable only by the se
   assert.ok(migration.includes('to service_role'));
   assert.ok(edge.includes('admin.rpc("veyra_join_tournament"'));
 });
+
+
+test('tournament championship archive exposes season standings, hall of fame and auto-refresh', () => {
+  const center = read('src/TournamentCenter.tsx');
+  const edge = read('supabase/functions/veyra-game-api/index.ts');
+  const migration = read('supabase/migrations/20261220173000_tournament_championship_archive.sql');
+  for (const feature of ['SEZON LİDERLİĞİ','VEYRA ONUR LİSTESİ','seasonStandings','hallOfFame','tournamentResults','window.setInterval']) {
+    assert.ok(center.includes(feature), 'Missing championship UI: ' + feature);
+  }
+  assert.ok(edge.includes('season_standings'));
+  assert.ok(edge.includes('hall_of_fame'));
+  assert.ok(edge.includes('award_points'));
+  assert.ok(migration.includes('create table if not exists public.tournament_results'));
+  assert.ok(migration.includes('enable row level security'));
+});
