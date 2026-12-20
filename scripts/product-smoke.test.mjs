@@ -866,6 +866,12 @@ test('Daily puzzle calendar covers all 730 days and every bank position is a leg
     assert.ok(move, 'Illegal solution in ' + puzzle.key);
     assert.equal(move.from + move.to + (move.promotion ?? ''), puzzle.solution);
     assert.ok(game.isCheckmate(), 'Puzzle must end in checkmate: ' + puzzle.key);
+    const matingMoves = new Chess(puzzle.fen).moves({ verbose: true }).filter(candidate => {
+      const position = new Chess(puzzle.fen);
+      position.move({ from: candidate.from, to: candidate.to, ...(candidate.promotion?{promotion:candidate.promotion}:{}) });
+      return position.isCheckmate();
+    });
+    assert.equal(matingMoves.length, 1, 'Puzzle must have exactly one mating solution: ' + puzzle.key);
   }
   const migration = read('supabase/migrations/20261220200000_daily_puzzle_calendar.sql');
   assert.ok(migration.includes("date '2026-01-01'"));
