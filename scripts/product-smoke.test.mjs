@@ -811,3 +811,12 @@ test('tournament championship archive exposes season standings, hall of fame and
   assert.ok(migration.includes('create table if not exists public.tournament_results'));
   assert.ok(migration.includes('enable row level security'));
 });
+
+
+test('tournament UI shows the configured increment and hides start controls for closed events', () => {
+  const center = read('src/TournamentCenter.tsx');
+  assert.ok(center.includes('clockLabel=(seconds:number,increment=0)'));
+  assert.ok(center.includes('clockLabel(selected.time_control_seconds,selected.increment_seconds)'));
+  assert.ok(center.includes("['registration','active'].includes(selected.status)"));
+  assert.ok(!center.includes("setRounds(Number(e.target.value)>=600?5:5)"));
+});
