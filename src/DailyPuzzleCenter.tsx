@@ -55,9 +55,9 @@ export default function DailyPuzzleCenter(){
   if(!canSolve||solved||!puzzle)return;
   if(selected&&targets.includes(square)){
    try{
-    const move=game.move({from:selected,to:square,promotion:'q'});
+    const attemptGame=new Chess(puzzle.fen);const move=attemptGame.move({from:selected,to:square,promotion:'q'});
     const uci=move.from+move.to+(move.promotion??'');
-    if(uci===puzzle.solution&&game.isCheckmate()){void finish();return;}
+    if(uci===puzzle.solution&&attemptGame.isCheckmate()){void finish();return;}
     setAttempts(v=>v+1);setNotice('Bu hamle değil. Rakibin şahının kaçış karelerini yeniden incele.');
    }catch{setAttempts(v=>v+1);setNotice('Bu hamle yasal değil. Başka bir devam yolu ara.');}
    setSelected(null);setTargets([]);return;
