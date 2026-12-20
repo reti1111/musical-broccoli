@@ -352,3 +352,21 @@ test('online arena automatically claims an expired clock through the server', ()
   assert.ok(online.includes('timeoutClaimed.current===gameId'));
   assert.ok(online.includes("if(data?.status==='active')"));
 });
+
+
+test('online arena supports secure resignation, draw negotiation, and rematch invitations', () => {
+  const online = read('src/OnlinePlay.tsx');
+  assert.ok(online.includes("action:'resign_game'"));
+  assert.ok(online.includes("action:'offer_draw'"));
+  assert.ok(online.includes("action:'respond_draw'"));
+  assert.ok(online.includes("action:'request_rematch'"));
+  assert.ok(online.includes('Beraberlik teklif et'));
+  assert.ok(online.includes('Rakibin beraberlik teklif etti.'));
+  assert.ok(online.includes('Maçı terk et'));
+  assert.ok(online.includes('Aynı rakiple rövanş iste'));
+  assert.ok(online.includes('draw_offer_by'));
+  assert.ok(online.includes('window.confirm('));
+  const friends = read('src/FriendsCenter.tsx');
+  assert.ok(friends.includes('incomingChallenges'));
+  assert.ok(friends.includes('Bekleyen davetler'));
+});
