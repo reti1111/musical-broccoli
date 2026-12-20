@@ -11,6 +11,9 @@ export type AppSettings={
  showLegalMoves:boolean;
  showLastMove:boolean;
  movement:'click'|'drag'|'both';
+ premoves:boolean;
+ autoQueen:'never'|'when-premove'|'always';
+ soundTheme:'wood'|'classic'|'soft';
  moveSounds:boolean;
  captureSounds:boolean;
  soundVolume:number;
@@ -33,7 +36,7 @@ export const SETTINGS_KEY='checkmate-arena-user-settings-v1';
 export const DEFAULT_SETTINGS:AppSettings={
  fontScale:1,fontFamily:'inter',compactMode:false,reducedMotion:false,highContrast:false,focusIndicators:true,
  boardTheme:'forest',pieceStyle:'classic',showCoordinates:true,showLegalMoves:true,showLastMove:true,
- movement:'both',moveSounds:true,captureSounds:true,soundVolume:70,animations:true,confirmNewGame:true,confirmModeChanges:true,
+ movement:'both',premoves:true,autoQueen:'when-premove',soundTheme:'wood',moveSounds:true,captureSounds:true,soundVolume:70,animations:true,confirmNewGame:true,confirmModeChanges:true,
  defaultClock:0,defaultColor:'w',analysisDepth:16,analysisSeconds:8,multiPv:3,
  showEvaluationBar:true,showEngineArrows:true,coachEnabled:true,coachHints:true,coachFeedback:true,autoSaveStudy:true
 };
@@ -46,6 +49,9 @@ export function normalizeSettings(value:unknown):AppSettings{
   fontFamily:saved.fontFamily==='system'?'system':'inter',
   pieceStyle:saved.pieceStyle==='minimal'?'minimal':'classic',
   movement:['click','drag','both'].includes(String(saved.movement))?saved.movement as AppSettings['movement']:'both',
+  premoves:saved.premoves!==false,
+  autoQueen:['never','when-premove','always'].includes(String(saved.autoQueen))?saved.autoQueen as AppSettings['autoQueen']:'when-premove',
+  soundTheme:['wood','classic','soft'].includes(String(saved.soundTheme))?saved.soundTheme as AppSettings['soundTheme']:'wood',
   defaultClock:[0,1,2,3,4,5].includes(Number(saved.defaultClock))?Number(saved.defaultClock):0,
   defaultColor:saved.defaultColor==='b'?'b':'w',
   analysisDepth:[8,10,12,14,16,18,20].includes(Number(saved.analysisDepth))?Number(saved.analysisDepth):16,
@@ -76,6 +82,9 @@ export function applySettings(settings:AppSettings){
  root.dataset.lastMove=settings.showLastMove?'true':'false';
  root.dataset.pieceStyle=settings.pieceStyle;
  root.dataset.moveInput=settings.movement;
+ root.dataset.premoves=settings.premoves?'true':'false';
+ root.dataset.autoQueen=settings.autoQueen;
+ root.dataset.soundTheme=settings.soundTheme;
  root.dataset.highContrast=settings.highContrast?'true':'false';
  root.dataset.focusIndicators=settings.focusIndicators?'true':'false';
 }
