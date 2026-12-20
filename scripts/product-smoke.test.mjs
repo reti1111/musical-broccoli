@@ -616,9 +616,9 @@ test('Veyra friend tactical duels are server-validated and integrated into the t
   assert.ok(hub.includes("tabButton('duels','Arkadaş düellosu')"));
   assert.ok(hub.includes('<TacticalDuelCenter/>'));
   assert.ok(duel.includes("action:'tactics_duel_snapshot'"));
-  assert.ok(duel.includes("action:'create_tactics_duel'"));
-  assert.ok(duel.includes("action:'respond_tactics_duel'"));
-  assert.ok(duel.includes("action:'solve_tactics_duel'"));
+  assert.ok(duel.includes("act('create_tactics_duel'"));
+  assert.ok(duel.includes("act('respond_tactics_duel'"));
+  assert.ok(duel.includes("act('solve_tactics_duel'"));
   assert.ok(api.includes('tactics_duel_snapshot'));
   assert.ok(api.includes('create_tactics_duel'));
   assert.ok(api.includes('respond_tactics_duel'));
