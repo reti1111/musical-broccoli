@@ -1071,102 +1071,28 @@ const authenticatedHandler = withSupabase(
 
       if (action === "tournament_start_round") {
         const tournamentId = String(body.tournament_id ?? "");
-        const { data: tournament, error: tournamentError } = await admin.from("tournaments").select("*")
-          .eq("id", tournamentId).maybeSingle();
-        if (tournamentError || !tournament) return json({ error: "Turnuva bulunamadı." }, 404);
-        if (tournament.host_id !== userId) return json({ error: "Yalnızca turnuva sahibi tur başlatabilir." }, 403);
-        if (!["registration","active"].includes(tournament.status)) return json({ error: "Turnuva başlatılamaz." }, 409);
-        const nextRound = Number(tournament.current_round) + 1;
-        if (nextRound > tournament.rounds_total) return json({ error: "Turnuvadaki tüm turlar tamamlandı." }, 409);
-        const { data: existingMatches } = await admin.from("tournament_matches").select("id,round_number,game_id,result")
-          .eq("tournament_id", tournamentId).eq("round_number", tournament.current_round);
-        if (tournament.current_round > 0 && (existingMatches ?? []).some((m: {game_id:string|null;result:string|null}) => !m.game_id && m.result !== "bye")) {
-          return json({ error: "Önceki turun sonuçları henüz tamamlanmadı." }, 409);
+        if (!/^[0-9a-f-]{36}$/i.test(tournamentId)) return json({ error: "Geçersiz turnuva kimliği." }, 400);
+        const { data, error } = await admin.rpc("veyra_start_tournament_round", {
+          p_tournament_id: tournamentId,
+          p_host_id: userId
+        });
+        if (error) return json({ error: error.message || "Tur eşleşmeleri güvenli şekilde oluşturulamadı." }, 409);
+        return json(data ?? { started: true });
+      }
+
+      if (action === "tournament_adjudicate_match") {
+        const matchId = String(body.match_id ?? "");
+        const result = String(body.result ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(matchId) || !["1-0","0-1","1/2-1/2"].includes(result)) {
+          return json({ error: "Geçersiz maç veya sonuç." }, 400);
         }
-        if (tournament.current_round > 0) {
-          const ids = (existingMatches ?? []).map((m: {game_id:string|null}) => m.game_id).filter(Boolean);
-          if (ids.length) {
-            const { data: games } = await admin.from("games").select("id,status,result").in("id", ids);
-            if ((games ?? []).some((g: {status:string}) => g.status !== "completed")) {
-              return json({ error: "Önce tüm maçların bitmesini bekle." }, 409);
-            }
-            const { data: allMatches } = await admin.from("tournament_matches").select("white_player_id,black_player_id,result,game_id")
-              .eq("tournament_id", tournamentId);
-            const { data: allGames } = await admin.from("games").select("id,result,status").in("id", (allMatches ?? []).map((m: {game_id:string|null})=>m.game_id).filter(Boolean));
-            const gameMap = new Map((allGames ?? []).map((g: {id:string;result:string|null;status:string})=>[g.id,g]));
-            const points = new Map<string,{score:number;wins:number;draws:number;losses:number;opponents:string[];byes:number}>();
-            for (const match of allMatches ?? []) {
-              if (!match.white_player_id || !match.black_player_id) continue;
-              const game = match.game_id ? gameMap.get(match.game_id) : null;
-              if (!game || game.status !== "completed" || !game.result) continue;
-              for (const id of [match.white_player_id,match.black_player_id]) if (!points.has(id)) points.set(id,{score:0,wins:0,draws:0,losses:0,opponents:[],byes:0});
-              const white=points.get(match.white_player_id)!; const black=points.get(match.black_player_id)!;
-              white.opponents.push(match.black_player_id); black.opponents.push(match.white_player_id);
-              if (game.result==="1-0") {white.score+=1;white.wins++;black.losses++;}
-              else if (game.result==="0-1") {black.score+=1;black.wins++;white.losses++;}
-              else {white.score+=0.5;black.score+=0.5;white.draws++;black.draws++;}
-            }
-            for (const match of allMatches ?? []) if (match.result==="bye" && match.white_player_id) {
-              const p=points.get(match.white_player_id)??{score:0,wins:0,draws:0,losses:0,opponents:[],byes:0};
-              p.score+=1;p.wins++;p.byes++;points.set(match.white_player_id,p);
-            }
-            const playerRows = (await admin.from("tournament_players").select("user_id").eq("tournament_id",tournamentId)).data ?? [];
-            for (const p of playerRows) {
-              const stat=points.get(p.user_id)??{score:0,wins:0,draws:0,losses:0,opponents:[],byes:0};
-              const buchholz=stat.opponents.reduce((sum,id)=>sum+(points.get(id)?.score??0),0);
-              await admin.from("tournament_players").update({score:stat.score,wins:stat.wins,draws:stat.draws,losses:stat.losses,byes:stat.byes,buchholz}).eq("tournament_id",tournamentId).eq("user_id",p.user_id);
-            }
-          }
-        }
-        const { data: players, error: playersError } = await admin.from("tournament_players").select("user_id,score,rating_snapshot,byes")
-          .eq("tournament_id", tournamentId).order("score",{ascending:false}).order("rating_snapshot",{ascending:false});
-        if (playersError || !players || players.length < 4) return json({ error: "Turnuvayı başlatmak için en az 4 oyuncu gerekli." }, 409);
-        const participantIds=players.map((p: {user_id:string})=>p.user_id);
-        const { data: activeGames, error: activeGamesError } = await admin.from("games")
-          .select("id,white_player_id,black_player_id").eq("status","in_progress").limit(200);
-        if (activeGamesError) return json({ error: "Oyuncuların aktif maçları kontrol edilemedi." }, 400);
-        const activeConflict=(activeGames??[]).find((g: {white_player_id:string;black_player_id:string})=>
-          participantIds.includes(g.white_player_id)||participantIds.includes(g.black_player_id));
-        if (activeConflict) return json({ error: "Turnuva turunu başlatmadan önce katılımcıların devam eden maçlarını bitirmesi gerekiyor." }, 409);
-        const { data: pastMatches } = await admin.from("tournament_matches").select("white_player_id,black_player_id")
-          .eq("tournament_id", tournamentId);
-        const played = new Set((pastMatches ?? []).filter((m: {white_player_id:string|null;black_player_id:string|null})=>m.white_player_id&&m.black_player_id)
-          .map((m: {white_player_id:string;black_player_id:string})=>[m.white_player_id,m.black_player_id].sort().join(":")));
-        const pool = players.slice();
-        const pairings: Array<{white:string;black:string}> = [];
-        let bye: string | null = null;
-        if (pool.length % 2) {
-          const eligible = pool.slice().reverse().find((p: {byes:number})=>p.byes===0) ?? pool[pool.length-1];
-          bye = eligible.user_id;
-          pool.splice(pool.findIndex((p: {user_id:string})=>p.user_id===bye),1);
-        }
-        while (pool.length >= 2) {
-          const first = pool.shift()!;
-          let partnerIndex = pool.findIndex((candidate: {user_id:string})=>!played.has([first.user_id,candidate.user_id].sort().join(":")));
-          if (partnerIndex < 0) partnerIndex = 0;
-          const second = pool.splice(partnerIndex,1)[0];
-          pairings.push({white:first.user_id,black:second.user_id});
-        }
-        for (const pair of pairings) {
-          const { data: game, error: gameError } = await admin.from("games").insert({
-            white_player_id:pair.white,black_player_id:pair.black,status:"in_progress",
-            time_control_seconds:tournament.time_control_seconds,increment_seconds:tournament.increment_seconds,
-            rated:false,white_clock_ms:tournament.time_control_seconds*1000,black_clock_ms:tournament.time_control_seconds*1000
-          }).select("id").single();
-          if (gameError || !game) return json({ error: "Tur maçlarından biri oluşturulamadı.", detail: gameError?.message }, 500);
-          const { error: matchError } = await admin.from("tournament_matches").insert({
-            tournament_id:tournamentId,round_number:nextRound,white_player_id:pair.white,black_player_id:pair.black,game_id:game.id
-          });
-          if (matchError) return json({ error: "Tur eşleşmesi kaydedilemedi.", detail: matchError.message }, 500);
-        }
-        if (bye) {
-          await admin.from("tournament_matches").insert({tournament_id:tournamentId,round_number:nextRound,white_player_id:bye,result:"bye"});
-          const { data: player } = await admin.from("tournament_players").select("byes").eq("tournament_id",tournamentId).eq("user_id",bye).single();
-          await admin.from("tournament_players").update({byes:(player?.byes??0)+1}).eq("tournament_id",tournamentId).eq("user_id",bye);
-        }
-        const finalStatus = nextRound===tournament.rounds_total ? "active" : "active";
-        await admin.from("tournaments").update({status:finalStatus,current_round:nextRound,started_at:tournament.started_at??new Date().toISOString()}).eq("id",tournamentId);
-        return json({ started:true,round:nextRound,pairings:pairings.length,bye });
+        const { data, error } = await admin.rpc("veyra_adjudicate_tournament_match", {
+          p_match_id: matchId,
+          p_host_id: userId,
+          p_result: result
+        });
+        if (error) return json({ error: error.message || "Organizatör kararı kaydedilemedi." }, 409);
+        return json(data ?? { adjudicated: true });
       }
 
       if (action === "tournament_my_match") {
