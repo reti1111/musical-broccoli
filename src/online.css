@@ -6,3 +6,12 @@
 .premove-status button{border:1px solid #9b5c5c;border-radius:7px;background:#512b2b;color:#f1d0d0;padding:6px 9px;font:700 9px inherit;cursor:pointer}
 .settings-preview-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
 @media(max-width:760px){.premove-status{align-items:flex-start;flex-direction:column}}
+
+.online-verified-gate{border-color:#567d61;background:linear-gradient(145deg,#20382a,#142018)}
+.online-verified-badge{display:inline-flex;align-items:center;gap:6px;width:max-content;padding:7px 10px;border:1px solid #527c5d;border-radius:99px;background:#1e3a28;color:#c2e7ca;font-size:10px;font-weight:850}
+.online-link-button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:max-content}
+.online-custom-settings{display:grid;gap:11px;padding:14px;border:1px solid #3a5943;border-radius:10px;background:#142119}
+.online-custom-settings p{margin:0;color:#9fb1a3;font-size:11px}
+.online-custom-settings label{display:grid;gap:6px;color:#c3d2c6;font-size:10px;font-weight:800}
+.online-custom-settings input[type=number]{width:100%;min-height:39px;padding:0 10px;border:1px solid #3d5545;border-radius:8px;background:#101a14;color:#edf4ee;font:500 12px inherit}
+.online-custom-settings input[type=range]{width:100%;accent-color:#8fc4a0}
