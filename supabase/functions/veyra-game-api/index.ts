@@ -773,7 +773,8 @@ const authenticatedHandler = withSupabase(
           return json({ error: "Only the player whose clock is running can claim timeout." }, 403);
         }
 
-        const initialClock = Number(side === "w" ? game.white_clock_ms : game.black_clock_ms) || Number(game.time_control_seconds) * 1000;
+        const rawClock = side === "w" ? game.white_clock_ms : game.black_clock_ms;
+        const initialClock = rawClock == null ? Number(game.time_control_seconds ?? 300) * 1000 : Number(rawClock);
         const elapsedMs = Math.max(0, Date.now() - new Date(game.last_move_at ?? game.started_at).getTime());
         const remainingMs = initialClock - elapsedMs;
         if (remainingMs > 0) return json({ status: "active", remaining_ms: Math.ceil(remainingMs) });
@@ -816,7 +817,8 @@ const authenticatedHandler = withSupabase(
         }
 
         const [from, to, promotion] = [uci.slice(0, 2), uci.slice(2, 4), uci[4]];
-        const initialClock = Number(side === "w" ? game.white_clock_ms : game.black_clock_ms);
+        const rawClock = side === "w" ? game.white_clock_ms : game.black_clock_ms;
+        const initialClock = rawClock == null ? Number(game.time_control_seconds ?? 300) * 1000 : Number(rawClock);
         const moveStartedAt = game.last_move_at ?? game.started_at;
         const elapsedMs = Math.max(0, Date.now() - new Date(moveStartedAt).getTime());
         const remainingMs = initialClock - elapsedMs;
