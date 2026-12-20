@@ -828,3 +828,22 @@ test('online timeout logic preserves a real zero clock instead of resetting to t
   assert.equal((edge.match(/rawClock == null \? Number\(game\.time_control_seconds \?\? 300\) \* 1000 : Number\(rawClock\)/g) ?? []).length, 2);
   assert.ok(!edge.includes('Number(game.white_clock_ms) || Number(game.time_control_seconds)'));
 });
+
+
+test('Swiss Engine 2.0 uses a database-locked atomic round transaction, balances colors and exposes explicit host adjudication', () => {
+  const edge = read('supabase/functions/veyra-game-api/index.ts');
+  const migration = read('supabase/migrations/20261220190000_veyra_swiss_engine_2.sql');
+  const center = read('src/TournamentCenter.tsx');
+  assert.ok(edge.includes('admin.rpc("veyra_start_tournament_round"'));
+  assert.ok(edge.includes('admin.rpc("veyra_adjudicate_tournament_match"'));
+  assert.ok(migration.includes('for update'));
+  assert.ok(migration.includes('abs(v_first_white'));
+  assert.ok(migration.includes('1000000'));
+  assert.ok(migration.includes('least(v_forward,v_reverse)'));
+  assert.ok(migration.includes('grant execute on function public.veyra_start_tournament_round'));
+  assert.ok(migration.includes('revoke all on function public.veyra_adjudicate_tournament_match'));
+  assert.ok(migration.includes("termination = 'tournament_adjudication'"));
+  assert.ok(center.includes('tournament_adjudicate_match'));
+  assert.ok(center.includes('Sonuç kararı…'));
+  assert.ok(center.includes('FIDE Dutch eşleştirme sertifikası iddiasında bulunmaz'));
+});
