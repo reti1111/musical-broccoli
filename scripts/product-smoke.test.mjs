@@ -1076,7 +1076,8 @@ test('archive analytics stay bounded, personal opening exploration is local, and
   assert.ok(insights.includes('entry.pgn.length > 80000'));
   assert.ok(storage.includes('MAX_DEFAULT_CHARACTERS') || storage.includes('DEFAULT_MAX_CHARACTERS'));
   assert.ok(storage.includes('650000'));
-  assert.ok(archive.includes('openingSample=archive.slice(0,120)'));
+  assert.ok(archive.includes('archive.slice(0,120)'));
+  assert.ok(archive.includes('const topOpenings=useMemo'));
   assert.ok(archive.includes('records-pagination'));
   assert.ok(archive.includes('{archive.length} kayıt'));
 });
