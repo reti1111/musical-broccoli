@@ -343,3 +343,12 @@ test('online arena restores the authenticated player active game after a page re
   assert.ok(online.includes('setQueueState(\'matched\')'));
   assert.ok(online.includes('Aktif maçın geri yüklendi'));
 });
+
+
+test('online arena automatically claims an expired clock through the server', () => {
+  const online = read('src/OnlinePlay.tsx');
+  assert.ok(online.includes("action:'claim_timeout'"));
+  assert.ok(online.includes('const myClock=myColor==='));
+  assert.ok(online.includes('timeoutClaimed.current===gameId'));
+  assert.ok(online.includes("if(data?.status==='active')"));
+});
