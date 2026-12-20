@@ -122,7 +122,7 @@ export default function OnlinePlay(){
    }catch(e){setError(messageOf(e));}finally{setBusy(false);}
  }
  useEffect(()=>{
-   if(!quickLaunchRequested||quickLaunchStarted.current||!session||!profile||!verified||queueState!=='idle')return;
+   if(!quickLaunchRequested||quickLaunchStarted.current||!session||!profile||queueState!=='idle')return;
    quickLaunchStarted.current=true;
    window.history.replaceState(window.history.state,'',window.location.pathname+'#/online');
    void joinQueue(false);
@@ -177,13 +177,9 @@ export default function OnlinePlay(){
    <p className="online-footnote">Veyra hesabında e-posta adresin giriş kimliğindir; giriş parolanla yapılır. E-posta kodu istememesi için Supabase Confirm Email ayarı kapalı olmalıdır. Bu hesap Chess.com veya Lichess hesabından ayrıdır.</p>
   </section>:<section className="online-content">
    <div className="online-profile-bar"><div><small>VEYRA OYUNCUSU</small><b>{profile?.display_name??session.user.email}</b><span>@{profile?.username??'yükleniyor'} · Bullet {profile?.rating_bullet??1200} · Blitz {profile?.rating_blitz??1200} · Rapid {profile?.rating_rapid??1200}</span></div><button className="online-text-button" onClick={()=>void signOut()}>Çıkış yap</button></div>
-   {!verified?<div className="online-match-card online-verified-gate">
-    <p className="online-kicker">GÜVENLİ EŞLEŞTİRME</p><h2>Doğrulanmış hesap gerekli</h2>
-    <p>Hızlı eşleştirme, arkadaşlar ve özel dereceli maçlar yalnızca Veyra hesabına sunucuda kaydedilmiş Lichess OAuth veya Chess.com sahiplik doğrulamasıyla açılır.</p>
-    <a className="online-primary online-link-button" href="#/accounts">Hesaplarını bağla ve doğrula →</a>
-   </div>:!gameRow||gameRow.status!=='in_progress'?<div className="online-match-card">
-    <div><p className="online-kicker">HIZLI EŞLEŞTİRME · PUANLI</p><h2>Rakibini bul</h2><p>Doğrulanmış hesabınla aynı süre kontrolünü seçen ve yakın puandaki rakiple eşleş.</p></div>
-    <div className="online-verified-badge">✓ {linkedAccounts.map(a=>a.provider==='lichess'?'Lichess':'Chess.com').join(' + ')} doğrulandı</div>
+   {!gameRow||gameRow.status!=='in_progress'?<div className="online-match-card">
+    <div><p className="online-kicker">HIZLI EŞLEŞTİRME · PUANLI</p><h2>Rakibini bul</h2><p>Veyra hesabınla aynı süre kontrolünü seçen ve yakın puandaki rakiple eşleş.</p></div>
+    <div className="online-verified-badge">✓ Veyra hesabı hazır</div>
     <label>Süre kontrolü<select value={timeIndex} onChange={e=>setTimeIndex(Number(e.target.value))} disabled={queueState==='waiting'}>{TIMES.map((t,i)=><option key={t.label} value={i}>{t.label}</option>)}</select></label>
     {queueState==='waiting'?<button className="online-secondary" onClick={()=>void leaveQueue()} disabled={busy}>Kuyruktan ayrıl</button>:<button className="online-primary" onClick={()=>void joinQueue(false)} disabled={busy||!profile}>{busy?'Bağlanıyor…':'⚡ Hızlı eşleştir · Dereceli'}</button>}
     <button className="online-text-button" onClick={()=>setCustomSettings(v=>!v)}>{customSettings?'Özel ayarları kapat':'⚙ Özel eşleştirme ayarları'}</button>
