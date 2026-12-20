@@ -659,7 +659,7 @@ test('friend centre exposes private friend profiles, head-to-head history and gu
   const css = read('src/social.css');
   assert.ok(friends.includes("action:'social_profile_snapshot'"));
   assert.ok(friends.includes('Profili gör'));
-  assert.ok(friends.includes('İkili maç geçmişi'));
+  assert.ok(friends.includes('İKİLİ MAÇ GEÇMİŞİ'));
   assert.ok(friends.includes("request_rematch"));
   assert.ok(friends.includes("source_duel_id"));
   assert.ok(api.includes('if (action === "social_profile_snapshot")'));
