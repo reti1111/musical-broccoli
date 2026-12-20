@@ -751,3 +751,33 @@ test('live game social keeps chat and reactions scoped to players and accepted f
   assert.ok(online.includes("setNotice('Rakibin '+(lastSan??'hamle')"));
   assert.ok(spectator.includes('<LiveGameSocial gameId={gameId} isSpectator/>'));
 });
+
+
+test('Swiss tournament center uses server-validated registration, pairings, match games and standings', () => {
+  const app = read('src/App.tsx');
+  const tabs = read('src/PageTabs.tsx');
+  const center = read('src/TournamentCenter.tsx');
+  const edge = read('supabase/functions/veyra-game-api/index.ts');
+  const migration = read('supabase/migrations/20261220160000_create_swiss_tournament_system.sql');
+  const online = read('src/OnlinePlay.tsx');
+  assert.ok(app.includes("import TournamentCenter from './TournamentCenter'"));
+  assert.ok(app.includes("activePage==='tournaments'"));
+  assert.ok(tabs.includes("id: 'tournaments'"));
+  assert.ok(center.includes("tournament_create"));
+  assert.ok(center.includes("tournament_join"));
+  assert.ok(center.includes("tournament_start_round"));
+  assert.ok(center.includes("Buchholz"));
+  assert.ok(center.includes("İsviçre"));
+  assert.ok(edge.includes('action === "tournament_create"'));
+  assert.ok(edge.includes('action === "tournament_join"'));
+  assert.ok(edge.includes('action === "tournament_snapshot"'));
+  assert.ok(edge.includes('action === "tournament_start_round"'));
+  assert.ok(edge.includes('action === "tournament_my_match"'));
+  assert.ok(edge.includes('played.has'));
+  assert.ok(edge.includes('buchholz'));
+  assert.ok(migration.includes('create table if not exists public.tournaments'));
+  assert.ok(migration.includes('create table if not exists public.tournament_players'));
+  assert.ok(migration.includes('create table if not exists public.tournament_matches'));
+  assert.ok(migration.includes('enable row level security'));
+  assert.ok(online.includes("get('game')"));
+});
