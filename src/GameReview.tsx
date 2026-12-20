@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import studyData from './studyData.json';
+import { saveAnalyzedMistakes } from './mistakeInsights';
 
 type ArchiveGame={id:number;pgn:string;result:string;date:string;moves:number;outcome?:string;mode?:string;provider?:string};
 type Props={archive:ArchiveGame[];onBack:()=>void;initialPgn?:string;autoStartDepth?:number};
@@ -103,7 +104,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth}:Pr
     if(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(bestMove)){try{const result=bestPosition.move({from:bestMove.slice(0,2) as Square,to:bestMove.slice(2,4) as Square,...(bestMove[4]?{promotion:bestMove[4]}:{})});if(result)bestSan=result.san;}catch{/* invalid engine token */}}
     const pieces=bestPosition.board().flat().filter(piece=>piece&&piece.type!=='p'&&piece.type!=='k').length;const phase=index<20?'Açılış':pieces<=6?'Oyun sonu':'Oyun ortası';const after=new Chess(positions[index]);after.move(moveList[index]);
     entries.push({ply:index+1,san:moves[index].san,color:mover,bestSan,bestUci:bestMove,bestLine:pvToSan(positions[index],bestPv),replyLine:pvToSan(after.fen(),replyPv),loss,evalCp:actualForMover,evalWhite:mover==='w'?actualForMover:-actualForMover,label:labelFor(loss),phase,fen:positions[index],afterFen:after.fen()});
-    index++;setProgress(Math.round(index/moves.length*100));setReport([...entries]);if(index>=moves.length){finish('İnceleme tamamlandı. Hamleler Stockfish 19 Lite ile değerlendirildi.');return;}search(positions[index],'before');
+    index++;setProgress(Math.round(index/moves.length*100));setReport([...entries]);if(index>=moves.length){saveAnalyzedMistakes(sourcePgn,entries);finish('İnceleme tamamlandı. Hata örüntülerin kişisel gelişim raporuna kaydedildi.');return;}search(positions[index],'before');
    }
   };try{worker.postMessage('uci');}catch(error){fail('Stockfish başlatılamadı: '+String(error));}
  };
