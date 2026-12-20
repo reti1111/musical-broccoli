@@ -1,0 +1,90 @@
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { supabase } from './supabase';
+import './tournament.css';
+
+type Tournament = {id:string;name:string;description:string;host_id:string;status:'registration'|'active'|'completed'|'cancelled';time_control_seconds:number;increment_seconds:number;max_players:number;rounds_total:number;current_round:number;created_at:string};
+type Player = {tournament_id:string;user_id:string;score:number;buchholz:number;rating_snapshot:number;wins:number;draws:number;losses:number;byes:number};
+type Profile = {id:string;username:string;display_name:string;avatar_url:string|null};
+type Match = {id:string;round_number:number;white_player_id:string|null;black_player_id:string|null;game_id:string|null;result:string|null};
+const errorText=(e:unknown)=>e instanceof Error?e.message:'İşlem tamamlanamadı.';
+const clockLabel=(seconds:number)=>seconds>=3600?Math.floor(seconds/3600)+' saat':Math.floor(seconds/60)+'+'+(seconds%60);
+export default function TournamentCenter(){
+ const [session,setSession]=useState<Session|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
+ const [tournaments,setTournaments]=useState<Tournament[]>([]),[selected,setSelected]=useState<Tournament|null>(null);
+ const [players,setPlayers]=useState<Player[]>([]),[profiles,setProfiles]=useState<Profile[]>([]),[matches,setMatches]=useState<Match[]>([]);
+ const [myMatch,setMyMatch]=useState<{round_number:number;game_id:string;game?:{status:string;result:string|null}}|null>(null);
+ const [error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [name,setName]=useState('Veyra Swiss Cup'),[description,setDescription]=useState(''),[seconds,setSeconds]=useState(300),[increment,setIncrement]=useState(2),[maxPlayers,setMaxPlayers]=useState(32),[rounds,setRounds]=useState(5);
+ const call=useCallback(async(action:string,extra:Record<string,unknown>={})=>{
+   const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action,...extra}});
+   if(invokeError)throw invokeError;
+   if(data?.error)throw new Error(data.error);
+   return data;
+ },[]);
+ const load=useCallback(async(id?:string)=>{
+   setLoading(true);setError('');
+   try{
+     const data=await call('tournament_snapshot',id?{tournament_id:id}:{});
+     setTournaments(data.tournaments??[]);
+     if(id&&data.tournament){
+       setSelected(data.tournament);setPlayers(data.players??[]);setProfiles(data.profiles??[]);setMatches(data.matches??[]);
+       const mine=await call('tournament_my_match',{tournament_id:id});
+       setMyMatch(mine.match??null);
+     }else{setSelected(null);setPlayers([]);setProfiles([]);setMatches([]);setMyMatch(null);}
+   }catch(e){setError(errorText(e));}
+   finally{setLoading(false);}
+ },[call]);
+ useEffect(()=>{let alive=true;void supabase.auth.getSession().then(({data})=>{if(alive){setSession(data.session);setLoading(false);}});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>setSession(next));return()=>{alive=false;subscription.unsubscribe();};},[]);
+ useEffect(()=>{if(session)void load();else{setTournaments([]);setLoading(false);}},[session,load]);
+ const profileMap=useMemo(()=>new Map(profiles.map(p=>[p.id,p])),[profiles]);
+ const registered=!!session&&players.some(p=>p.user_id===session.user.id);
+ const host=!!session&&selected?.host_id===session.user.id;
+ async function act(action:string,extra:Record<string,unknown>,success:string,refreshId?:string){
+   setBusy(true);setError('');setNotice('');
+   try{await call(action,extra);setNotice(success);await load(refreshId);}
+   catch(e){setError(errorText(e));}
+   finally{setBusy(false);}
+ }
+ async function create(event:FormEvent){
+   event.preventDefault();setBusy(true);setError('');setNotice('');
+   try{const result=await call('tournament_create',{name,description,time_control_seconds:seconds,increment_seconds:increment,max_players:maxPlayers,rounds_total:rounds});setNotice('Turnuva oluşturuldu. Oyuncular kaydolabilir.');await load(result.tournament.id);}
+   catch(e){setError(errorText(e));}finally{setBusy(false);}
+ }
+ function openGame(gameId:string){window.location.hash='/online?game='+encodeURIComponent(gameId);}
+ return <main className="tournament-shell">
+  <header className="tournament-header"><div><p className="tournament-kicker">VEYRA CHESS · COMPETITIVE CIRCUIT</p><h1>Turnuvalar</h1><p>İsviçre sistemiyle eşleş, gerçek rakiplerle oyna ve puan tablosunda yüksel.</p></div><div className="tournament-emblem">♜</div></header>
+  {error&&<div className="tournament-alert error" role="alert">{error}</div>}{notice&&<div className="tournament-alert" role="status">{notice}</div>}
+  {!session?<section className="tournament-panel tournament-gate"><h2>Turnuva için Veyra hesabı gerekli</h2><p>Turnuvalara katılmak, eşleşmek ve sonuçlarını kaydetmek için çevrim içi hesabınla giriş yap.</p><a href="#/online">Çevrim içi sayfasında giriş yap →</a></section>:<>
+   <section className="tournament-create">
+    <div><p className="tournament-kicker">KENDİ ORGANİZASYONUN</p><h2>Turnuva oluştur</h2><p>Bir turnuva sahibi ol; arkadaşlarını ve Veyra oyuncularını aynı tabloda buluştur.</p></div>
+    <form onSubmit={create}>
+     <label>Turnuva adı<input value={name} onChange={e=>setName(e.target.value)} minLength={4} maxLength={48} required/></label>
+     <label>Açıklama<input value={description} onChange={e=>setDescription(e.target.value)} maxLength={240} placeholder="İsteğe bağlı turnuva açıklaması"/></label>
+     <div className="tournament-fields">
+      <label>Süre kontrolü<select value={seconds} onChange={e=>{setSeconds(Number(e.target.value));setRounds(Number(e.target.value)>=600?5:5);}}><option value={60}>1+0 · Bullet</option><option value={180}>3+2 · Blitz</option><option value={300}>5+2 · Blitz</option><option value={600}>10+0 · Rapid</option><option value={900}>15+10 · Rapid</option></select></label>
+      <label>Hamle artışı<select value={increment} onChange={e=>setIncrement(Number(e.target.value))}><option value={0}>0 saniye</option><option value={2}>2 saniye</option><option value={3}>3 saniye</option><option value={5}>5 saniye</option><option value={10}>10 saniye</option></select></label>
+      <label>Oyuncu sınırı<select value={maxPlayers} onChange={e=>setMaxPlayers(Number(e.target.value))}><option value={8}>8 oyuncu</option><option value={16}>16 oyuncu</option><option value={32}>32 oyuncu</option><option value={64}>64 oyuncu</option><option value={128}>128 oyuncu</option></select></label>
+      <label>Tur sayısı<select value={rounds} onChange={e=>setRounds(Number(e.target.value))}><option value={3}>3 tur</option><option value={4}>4 tur</option><option value={5}>5 tur</option><option value={6}>6 tur</option><option value={7}>7 tur</option><option value={8}>8 tur</option><option value={9}>9 tur</option></select></label>
+     </div>
+     <button className="tournament-primary" disabled={busy}>{busy?'Oluşturuluyor…':'♜ Turnuvayı oluştur'}</button>
+    </form>
+   </section>
+   {selected?<section className="tournament-detail">
+    <div className="tournament-detail-top"><button className="tournament-back" onClick={()=>{setSelected(null);void load();}}>← Turnuva listesi</button><span className={'tournament-status '+selected.status}>{selected.status==='registration'?'KAYIT AÇIK':selected.status==='active'?'DEVAM EDİYOR':selected.status==='completed'?'TAMAMLANDI':'İPTAL'}</span></div>
+    <div className="tournament-detail-heading"><div><p className="tournament-kicker">VEYRA SWISS · {clockLabel(selected.time_control_seconds)}</p><h2>{selected.name}</h2><p>{selected.description||'Açıklama eklenmemiş.'}</p></div><div className="tournament-round-card"><small>MEVCUT TUR</small><b>{selected.current_round}/{selected.rounds_total}</b></div></div>
+    <div className="tournament-actions">
+     {selected.status==='registration'&&!registered&&<button className="tournament-primary" disabled={busy||players.length>=selected.max_players} onClick={()=>void act('tournament_join',{tournament_id:selected.id},'Turnuvaya kaydoldun.',selected.id)}>Turnuvaya katıl</button>}
+     {selected.status==='registration'&&registered&&!host&&<button className="tournament-secondary" disabled={busy} onClick={()=>void act('tournament_leave',{tournament_id:selected.id},'Turnuvadan ayrıldın.',selected.id)}>Kaydı iptal et</button>}
+     {host&&selected.status!=='completed'&&<button className="tournament-primary" disabled={busy||players.length<4||matches.some(m=>m.game_id&&!['1-0','0-1','1/2-1/2'].includes(m.result??''))} onClick={()=>void act('tournament_start_round',{tournament_id:selected.id},'Yeni tur eşleşmeleri oluşturuldu.',selected.id)}>{selected.current_round===0?'Turnuvayı başlat':'Sonraki turu başlat'}</button>}
+     {registered&&myMatch?.game_id&&myMatch.game?.status==='in_progress'&&<button className="tournament-play" onClick={()=>openGame(myMatch.game_id)}>♟ Tur {myMatch.round_number} maçına git</button>}
+    </div>
+    <div className="tournament-columns"><section className="tournament-panel"><div className="tournament-section-title"><h3>PUAN TABLOSU</h3><span>{players.length}/{selected.max_players} oyuncu</span></div><div className="tournament-table-wrap"><table className="tournament-table"><thead><tr><th>#</th><th>Oyuncu</th><th>Puan</th><th>Buchholz</th><th>W-D-L</th></tr></thead><tbody>{players.map((p,index)=>{const player=profileMap.get(p.user_id);return <tr key={p.user_id} className={p.user_id===session.user.id?'mine':''}><td>{index+1}</td><td><b>{player?.display_name??'Veyra oyuncusu'}</b><small>@{player?.username??'oyuncu'}{p.user_id===selected.host_id?' · ORGANİZATÖR':''}</small></td><td className="tournament-score">{Number(p.score).toFixed(1)}</td><td>{Number(p.buchholz).toFixed(1)}</td><td>{p.wins}-{p.draws}-{p.losses}</td></tr>;})}</tbody></table>{!players.length&&<p className="tournament-empty">Henüz kayıtlı oyuncu yok.</p>}</div></section>
+     <section className="tournament-panel"><div className="tournament-section-title"><h3>TUR EŞLEŞMELERİ</h3><span>{matches.length} maç / bye kaydı</span></div>{Array.from({length:selected.current_round},(_,i)=>i+1).map(round=><div className="tournament-round" key={round}><b>Tur {round}</b>{matches.filter(m=>m.round_number===round).map(m=>{const white=profileMap.get(m.white_player_id??'')?.display_name??'—';const black=profileMap.get(m.black_player_id??'')?.display_name??'BYE';return <div className="tournament-match" key={m.id}><span>{white} <i>vs</i> {black}</span><strong>{m.result==='bye'?'+1 BYE':m.game_id?'Canlı maç':'Bekliyor'}</strong>{m.game_id&&m.white_player_id===session.user.id||m.black_player_id===session.user.id?<button onClick={()=>openGame(m.game_id!)}>Aç</button>:null}</div>;})}</div>)}{!matches.length&&<p className="tournament-empty">Turnuva başlayınca eşleşmeler burada görünecek.</p>}</section></div>
+    <p className="tournament-footnote">Puanlama: galibiyet 1, beraberlik ½, mağlubiyet 0. Buchholz, rakiplerinin toplam puanıdır. İlk sürümde eşleştirme puan grupları ve daha önce karşılaşmama kuralını gözeten temel İsviçre algoritması kullanır. Turnuva maçları derecesizdir; genel Blitz/Rapid puanını değiştirmez.</p>
+   </section>:<section className="tournament-list-section"><div className="tournament-section-title"><div><p className="tournament-kicker">AÇIK ORGANİZASYONLAR</p><h2>Turnuva keşfet</h2></div><button className="tournament-refresh" onClick={()=>void load()} disabled={loading}>↻ Yenile</button></div>
+    {loading?<p className="tournament-empty">Turnuvalar yükleniyor…</p>:tournaments.length?<div className="tournament-list">{tournaments.map(t=><article className="tournament-card" key={t.id}><div className="tournament-card-icon">♜</div><div className="tournament-card-main"><span className={'tournament-status '+t.status}>{t.status==='registration'?'KAYIT AÇIK':t.status==='active'?'DEVAM EDİYOR':t.status==='completed'?'TAMAMLANDI':'İPTAL'}</span><h3>{t.name}</h3><p>{t.description||'Veyra Swiss turnuvası'} · {clockLabel(t.time_control_seconds)} · {t.rounds_total} tur</p><small>Tur {t.current_round}/{t.rounds_total} · {t.max_players} kişilik kontenjan</small></div><button onClick={()=>void load(t.id)}>Detayları gör →</button></article>)}</div>:<div className="tournament-empty large"><span>♜</span><b>Henüz açık turnuva yok</b><p>İlk turnuvayı sen oluştur ve Veyra rekabet sezonunu başlat.</p></div>}
+   </section>}
+  </>}
+ </main>;
+}
