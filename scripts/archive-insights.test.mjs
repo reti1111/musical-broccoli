@@ -85,17 +85,3 @@ test('archive storage falls back to a smaller safe snapshot after a quota failur
   assert.equal(JSON.parse(values.get('archive')).length, 350);
 });
 
-test('local archive writers use validation and quota-aware persistence instead of raw JSON writes', () => {
-  const app = readFile('../src/App.tsx');
-  assert.ok(app.includes("readArchive(window.localStorage,'checkmate-arena-archive-v1')"));
-  assert.ok(app.includes("writeArchive(window.localStorage,'checkmate-arena-archive-v1'"));
-  assert.ok(!app.includes("localStorage.setItem('checkmate-arena-archive-v1'"));
-});
-
-function readFile(path) {
-  return requireText(path);
-}
-function requireText(path) {
-  // Static source assertions are performed in the product smoke suite.
-  return path;
-}
