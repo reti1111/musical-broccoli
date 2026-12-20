@@ -569,3 +569,31 @@ test('interactive gambit academy offers legal chess.js replay, free board moves 
   assert.ok(css.includes('.gambit-board'));
   assert.ok(css.includes('@media(max-width:720px)'));
 });
+
+
+test('Veyra Tactics Arena validates its Legal, Scholar and Fool mate training lines', async () => {
+  const { Chess } = await import('chess.js');
+  const arena = read('src/GambitTacticsArena.tsx');
+  const puzzles = [
+    { setup: ['e4','e5','Nf3','d6','Bc4','Bg4','Nc3','g6'], line: ['Nxe5','Bxd1','Bxf7+','Ke7','Nd5#'] },
+    { setup: ['e4','e5','Bc4','Nc6','Qh5','Nf6'], line: ['Qxf7#'] },
+    { setup: ['f3','e5','g4'], line: ['Qh4#'] }
+  ];
+  for (const puzzle of puzzles) {
+    const game = new Chess();
+    for (const san of puzzle.setup) assert.ok(game.move(san), 'Illegal tactic setup move: '+san);
+    for (const san of puzzle.line) assert.ok(game.move(san), 'Illegal tactic solution move: '+san);
+    assert.equal(game.isCheckmate(), true, 'Every curated tactical line should end in checkmate');
+  }
+  assert.ok(arena.includes("veyra:tactics-arena:v1"));
+  assert.ok(arena.includes('Rakibin cevabı otomatik oynandı'));
+  assert.ok(arena.includes('İpucu 1') || arena.includes('İpucu 2/2'));
+  assert.ok(arena.includes('correct:progress.correct+1'));
+  assert.ok(arena.includes('aria-live="polite"'));
+  const academy = read('src/AcademyLibrary.tsx');
+  const css = read('src/training.css');
+  assert.ok(academy.includes("id==='tactics'?'◆ Taktik Arenası'"));
+  assert.ok(academy.includes('<GambitTacticsArena/>'));
+  assert.ok(css.includes('.tactics-arena'));
+  assert.ok(css.includes('@media(max-width:760px){.tactics-layout'));
+});
