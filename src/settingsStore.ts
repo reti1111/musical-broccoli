@@ -5,7 +5,7 @@ export type AppSettings={
  reducedMotion:boolean;
  highContrast:boolean;
  focusIndicators:boolean;
- boardTheme:'forest'|'classic'|'blue';
+ boardTheme:'forest'|'classic'|'blue'|'walnut'|'marble'|'royal'|'dusk';
  pieceStyle:'classic'|'minimal';
  showCoordinates:boolean;
  showLegalMoves:boolean;
@@ -13,7 +13,7 @@ export type AppSettings={
  movement:'click'|'drag'|'both';
  premoves:boolean;
  autoQueen:'never'|'when-premove'|'always';
- soundTheme:'wood'|'classic'|'soft';
+ soundTheme:'default'|'wood'|'classic'|'soft';
  moveSounds:boolean;
  captureSounds:boolean;
  soundVolume:number;
@@ -36,7 +36,7 @@ export const SETTINGS_KEY='checkmate-arena-user-settings-v1';
 export const DEFAULT_SETTINGS:AppSettings={
  fontScale:1,fontFamily:'inter',compactMode:false,reducedMotion:false,highContrast:false,focusIndicators:true,
  boardTheme:'forest',pieceStyle:'classic',showCoordinates:true,showLegalMoves:true,showLastMove:true,
- movement:'both',premoves:true,autoQueen:'when-premove',soundTheme:'wood',moveSounds:true,captureSounds:true,soundVolume:70,animations:true,confirmNewGame:true,confirmModeChanges:true,
+ movement:'both',premoves:true,autoQueen:'when-premove',soundTheme:'default',moveSounds:true,captureSounds:true,soundVolume:70,animations:true,confirmNewGame:true,confirmModeChanges:true,
  defaultClock:0,defaultColor:'w',analysisDepth:16,analysisSeconds:8,multiPv:3,
  showEvaluationBar:true,showEngineArrows:true,coachEnabled:true,coachHints:true,coachFeedback:true,autoSaveStudy:true
 };
@@ -45,13 +45,13 @@ export function normalizeSettings(value:unknown):AppSettings{
  return {...DEFAULT_SETTINGS,...saved,
   fontScale:Math.min(1.3,Math.max(.85,Number(saved.fontScale)||1)),
   soundVolume:Math.min(100,Math.max(0,Number.isFinite(Number(saved.soundVolume))?Number(saved.soundVolume):70)),
-  boardTheme:['forest','classic','blue'].includes(String(saved.boardTheme))?saved.boardTheme as AppSettings['boardTheme']:'forest',
+  boardTheme:['forest','classic','blue','walnut','marble','royal','dusk'].includes(String(saved.boardTheme))?saved.boardTheme as AppSettings['boardTheme']:'forest',
   fontFamily:saved.fontFamily==='system'?'system':'inter',
   pieceStyle:saved.pieceStyle==='minimal'?'minimal':'classic',
   movement:['click','drag','both'].includes(String(saved.movement))?saved.movement as AppSettings['movement']:'both',
   premoves:saved.premoves!==false,
   autoQueen:['never','when-premove','always'].includes(String(saved.autoQueen))?saved.autoQueen as AppSettings['autoQueen']:'when-premove',
-  soundTheme:['wood','classic','soft'].includes(String(saved.soundTheme))?saved.soundTheme as AppSettings['soundTheme']:'wood',
+  soundTheme:['default','wood','classic','soft'].includes(String(saved.soundTheme))?saved.soundTheme as AppSettings['soundTheme']:'default',
   defaultClock:[0,1,2,3,4,5].includes(Number(saved.defaultClock))?Number(saved.defaultClock):0,
   defaultColor:saved.defaultColor==='b'?'b':'w',
   analysisDepth:[8,10,12,14,16,18,20].includes(Number(saved.analysisDepth))?Number(saved.analysisDepth):16,
@@ -81,6 +81,7 @@ export function applySettings(settings:AppSettings){
  root.dataset.legalMoves=settings.showLegalMoves?'true':'false';
  root.dataset.lastMove=settings.showLastMove?'true':'false';
  root.dataset.pieceStyle=settings.pieceStyle;
+ root.dataset.boardTheme=settings.boardTheme;
  root.dataset.moveInput=settings.movement;
  root.dataset.premoves=settings.premoves?'true':'false';
  root.dataset.autoQueen=settings.autoQueen;
