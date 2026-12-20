@@ -857,7 +857,8 @@ test('Daily puzzle calendar covers all 730 days and every bank position is a leg
   const match = source.match(/DAILY_PUZZLES:DailyPuzzle\[\]=(\[[\s\S]*?\]);\nexport const DAILY_START/);
   assert.ok(match, 'Daily puzzle bank must be a literal, testable puzzle list');
   const puzzles = JSON.parse(match[1]);
-  assert.equal(puzzles.length, 16);
+  assert.equal(puzzles.length, 730);
+  assert.equal(new Set(puzzles.map(p=>p.fen)).size, 730, 'Each calendar day must have a distinct position');
   for (const puzzle of puzzles) {
     const game = new Chess(puzzle.fen);
     const move = game.move({ from: puzzle.solution.slice(0,2), to: puzzle.solution.slice(2,4), ...(puzzle.solution.length===5?{promotion:puzzle.solution[4]}:{}) });
