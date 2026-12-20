@@ -633,6 +633,69 @@
           "summary": "Tekrar, 50 hamle ve yetersiz materyal.",
           "content": "Pat, yetersiz materyal, üç kez tekrar ve 50 hamle kuralı beraberlik doğurabilir. Üç tekrar ve 50 hamle kuralında beraberlik iddia edilebilir; otomatik beş tekrar ve 75 hamle kuralı ayrı durumlardır.",
           "task": "Otomatik beraberlik ile talep edilebilir beraberliği ayır."
+        },
+        {
+          "id": "pieces-value",
+          "title": "Taşların göreli değeri",
+          "category": "Kurallar",
+          "minutes": 8,
+          "summary": "Taşların değerlerini karşılaştır.",
+          "content": "Taş değerleri karar vermeye yardımcı olan yaklaşık ölçülerdir: piyon 1, at ve fil yaklaşık 3, kale 5, vezir 9 puandır. Şahın maddi değeri yoktur; kaybedilmesi oyunu bitirir.",
+          "task": "Bir taş değişiminde aldığın ve verdiğin taşların toplam değerini karşılaştır."
+        },
+        {
+          "id": "en-passant",
+          "title": "Geçerken alma",
+          "category": "Kurallar",
+          "minutes": 7,
+          "summary": "Özel piyon alma kuralını öğren.",
+          "content": "Geçerken alma yalnızca rakip piyon başlangıç karesinden iki kare ilerleyip senin piyonunun yanına geldiğinde, hemen sonraki hamlede mümkündür.",
+          "task": "Tahtada e5 piyonunu ve d7-d5 hamlesini canlandır; e5xd6 geçerken almayı dene."
+        },
+        {
+          "id": "castling",
+          "title": "Rok nasıl yapılır?",
+          "category": "Kurallar",
+          "minutes": 8,
+          "summary": "Şah güvenliğini ve rok şartlarını öğren.",
+          "content": "Rok şah ile kalenin birlikte yaptığı özel hamledir. Şah ve ilgili kale daha önce oynamamış olmalı; aradaki kareler boş olmalı ve şah tehdit altındaki karelerden geçmemelidir.",
+          "task": "Kısa ve uzun rok için gereken boş kareleri işaretle."
+        },
+        {
+          "id": "notation",
+          "title": "Hamleleri okuma",
+          "category": "Kurallar",
+          "minutes": 9,
+          "summary": "Cebirsel notasyonu çöz.",
+          "content": "Kareler a-h harfleri ve 1-8 sayılarıyla adlandırılır. Nf3 atın f3'e, Bc4 filin c4'e gittiğini belirtir. x alma, + şah, # mattır.",
+          "task": "1.e4 e5 2.Nf3 Nc6 hamlelerini tahtada kur."
+        },
+        {
+          "id": "stalemate",
+          "title": "Pat ve beraberlik",
+          "category": "Kurallar",
+          "minutes": 7,
+          "summary": "Pat ile mat arasındaki farkı ayırt et.",
+          "content": "Sırası gelen oyuncunun yasal hamlesi yoksa ve şahı tehdit altında değilse pat olur; oyun berabere biter. Şah tehdit altındaysa ve kurtuluş yoksa mattır.",
+          "task": "Şahın tehdit altında olmadığı ama hamle yapamadığı bir konum kur."
+        },
+        {
+          "id": "king-safety",
+          "title": "Şahı korumak",
+          "category": "Kurallar",
+          "minutes": 8,
+          "summary": "Şah güvenliğinin temelini öğren.",
+          "content": "Şahı genellikle rok ile güvene almak, merkez açılmadan önce önemlidir. Şahın önündeki piyonları gereksiz sürmek zayıflık yaratabilir.",
+          "task": "İlk 10 hamlede şahını güvene almayı hedefle."
+        },
+        {
+          "id": "legal-moves",
+          "title": "Yasal hamle kontrolü",
+          "category": "Kurallar",
+          "minutes": 7,
+          "summary": "Kendi şahını tehditte bırakmama kuralını kavra.",
+          "content": "Şahını saldırı altında bırakan veya saldırı altına sokan hamle yasal değildir. Şah çekildiğinde önce tehdidi ortadan kaldırmalısın.",
+          "task": "Şah çekildiğinde kaçma, alma ve araya girme seçeneklerini bul."
         }
       ]
     },
@@ -704,6 +767,69 @@
           "summary": "Beyaz ve siyah için bir başlangıç sistemi seç.",
           "content": "Bir repertuvar ezber listesi değildir. Tipik merkez yapısını, taş karelerini ve piyon kırışlarını öğren. Aynı yapıyı tekrar tekrar incelemek planları tanımayı kolaylaştırır.",
           "task": "Açılış kütüphanesinden bir beyaz ve bir siyah sistemi seç."
+        },
+        {
+          "id": "candidate-moves",
+          "title": "Aday hamle yöntemi",
+          "category": "Strateji",
+          "minutes": 12,
+          "summary": "Karar vermeden önce seçenek üret.",
+          "content": "Her konumda tek hamleye atlama. Önce şah çekişleri, taş almaları ve tehditleri sırala; ardından rakibin en güçlü cevabını hesapla.",
+          "task": "Bir konumda üç aday hamle yaz ve her birinin rakip cevabını incele."
+        },
+        {
+          "id": "hanging-pieces",
+          "title": "Boştaki taşları fark et",
+          "category": "Taktik",
+          "minutes": 10,
+          "summary": "Savunulmayan taşları bul.",
+          "content": "Bir taşın saldırı altında olup olmadığını ve yeterince savunulup savunulmadığını kontrol et. Hamleden önce kendi taşlarının korunmasını da say.",
+          "task": "Her hamlede rakibin saldırdığı taşları ve savunucu sayısını kontrol et."
+        },
+        {
+          "id": "double-attack",
+          "title": "Çifte saldırı",
+          "category": "Taktik",
+          "minutes": 12,
+          "summary": "Tek hamleyle iki hedef oluştur.",
+          "content": "Çifte saldırıda bir taş aynı anda iki hedefe saldırır. Rakip çoğu zaman iki tehdidi birden karşılayamaz.",
+          "task": "Atın şah ve vezire aynı anda saldırabileceği kareleri ara."
+        },
+        {
+          "id": "discovered-attack",
+          "title": "Açmazdan farklı: açığa çıkan saldırı",
+          "category": "Taktik",
+          "minutes": 12,
+          "summary": "Bir taşı oynatıp arkadaki saldırıyı aç.",
+          "content": "Öndeki taş hareket edince arkasındaki fil, kale veya vezirin saldırı hattı açılır. Şah varsa açığa çıkan şah da oluşabilir.",
+          "task": "Bir taşın önünden çekilerek uzun çapraz veya dikey hattı aç."
+        },
+        {
+          "id": "deflection",
+          "title": "Savunucuyu uzaklaştırma",
+          "category": "Taktik",
+          "minutes": 12,
+          "summary": "Savunma görevindeki taşı saptır.",
+          "content": "Rakibin önemli bir karesini veya taşını savunan parçayı başka göreve zorlamak, hedefi savunmasız bırakabilir.",
+          "task": "Bir hedefi koruyan tek savunucuyu bul ve onu uzaklaştıran hamle ara."
+        },
+        {
+          "id": "king-castling",
+          "title": "Doğru zamanda rok",
+          "category": "Açılış",
+          "minutes": 10,
+          "summary": "Şah güvenliğini gelişimle birleştir.",
+          "content": "Rok yalnızca mümkün olduğu için yapılmaz; merkezdeki gerilim, rakibin saldırı hızı ve taş gelişimi de değerlendirilmelidir.",
+          "task": "Rok yapmadan önce rakibin merkez kırışlarını kontrol et."
+        },
+        {
+          "id": "opening-traps",
+          "title": "Tuzaklara karşı savunma",
+          "category": "Açılış",
+          "minutes": 12,
+          "summary": "Hızlı tuzakları ezberlemeden önle.",
+          "content": "Açılış tuzaklarının çoğu gelişim, f7/f2 zayıflığı veya savunmasız vezir gibi temellere dayanır. Tehdidi anlayınca doğru savunmayı bulmak kolaylaşır.",
+          "task": "Rakibin erken vezir çıkışında şahına ve f2/f7 karesine bak."
         }
       ]
     },
@@ -784,6 +910,69 @@
           "summary": "Aktif kale, kesme ve geçer piyon desteği.",
           "content": "Kale oyun sonlarında aktiflik çoğu zaman piyondan önemlidir. Kaleyi geçer piyonun arkasına koymak, şahı kesmek ve savunma kaynaklarını tanımak önemlidir.",
           "task": "Aktif kale ile pasif kale arasındaki farkı göster."
+        },
+        {
+          "id": "weak-squares",
+          "title": "Zayıf kareler",
+          "category": "Strateji",
+          "minutes": 14,
+          "summary": "Piyonların koruyamadığı kareleri kullan.",
+          "content": "Bir piyon ilerlediğinde geride kontrol edemediği kareler bırakabilir. Bu karelere taş yerleştirmek uzun vadeli avantaj sağlar.",
+          "task": "Rakibin piyonlarıyla artık kontrol edemediği bir merkez karesi bul."
+        },
+        {
+          "id": "outposts",
+          "title": "At karakolu",
+          "category": "Strateji",
+          "minutes": 14,
+          "summary": "Güvenli ileri kare oluştur.",
+          "content": "Rakip piyonların uzaklaştıramadığı, kendi piyonlarınca desteklenen ileri bir at karesi güçlü karakoldur.",
+          "task": "Rakip yarı sahada piyonla kovulamayacak bir at karesi ara."
+        },
+        {
+          "id": "open-file",
+          "title": "Açık hatları ele geçirmek",
+          "category": "Strateji",
+          "minutes": 12,
+          "summary": "Kaleleri açık dikey hatta yerleştir.",
+          "content": "Açık hatta kendi piyonun bulunmaz. Kaleyi bu hatta yerleştirmek rakip taşlara ve zayıf piyonlara baskı kurar.",
+          "task": "Açık veya yarı açık hattı belirle ve kaleni oraya getir."
+        },
+        {
+          "id": "minor-piece-trade",
+          "title": "Hafif taş değişimi",
+          "category": "Strateji",
+          "minutes": 13,
+          "summary": "Hangi taşı değiştireceğine karar ver.",
+          "content": "İyi filini kötü atla veya güçlü karakol atını rakibin pasif taşıyla değiştirmek konumsal değer taşıyabilir. Değişimden sonra kalan yapı önemlidir.",
+          "task": "Değişim öncesi ve sonrası zayıf kareleri karşılaştır."
+        },
+        {
+          "id": "pawn-breaks",
+          "title": "Piyon kırışları",
+          "category": "Strateji",
+          "minutes": 15,
+          "summary": "Piyon yapısını doğru anda aç.",
+          "content": "Piyon kırışı rakip zincirin temelini hedefler. Hazırlıksız kırış kendi merkezini de zayıflatabilir.",
+          "task": "d4-d5 veya ...c5 gibi bir kırışın hangi taşları etkinleştireceğini hesapla."
+        },
+        {
+          "id": "defensive-resource",
+          "title": "Savunma kaynakları",
+          "category": "Strateji",
+          "minutes": 14,
+          "summary": "Saldırı altında aktif savunma bul.",
+          "content": "Savunma yalnızca beklemek değildir. Karşı tehdit, taş değişimi, şah kaçışı veya araya girme saldırıyı etkisizleştirebilir.",
+          "task": "Rakibin tehdidine karşı en az iki savunma adayı bul."
+        },
+        {
+          "id": "rook-activity",
+          "title": "Kale aktivitesi",
+          "category": "Oyun sonu",
+          "minutes": 14,
+          "summary": "Kaleyi pasif savunmadan çıkar.",
+          "content": "Kale oyun sonlarında aktif kale çoğu zaman piyon korumaktan daha değerlidir. Rakip şahı kesmek ve geçer piyonu arkadan desteklemek önemlidir.",
+          "task": "Kaleni geçer piyonun arkasına yerleştirmenin neden güçlü olduğunu açıkla."
         }
       ]
     },
@@ -855,6 +1044,69 @@
           "summary": "Otomatik alışverişten önce daha güçlü bir hamle ara.",
           "content": "Ara hamle, beklenen alışverişten önce gelen zorlayıcı şah, tehdit veya saldırıdır. Sıra değiştirerek hesaplamayı tamamen değiştirebilir.",
           "task": "Bir taş alışverişinde önce şah çekmenin etkisini kontrol et."
+        },
+        {
+          "id": "calculation-tree",
+          "title": "Hesaplama ağacı",
+          "category": "Taktik",
+          "minutes": 18,
+          "summary": "Zorunlu varyantları sistemli hesapla.",
+          "content": "Aday hamleleri seç, rakibin en kuvvetli cevabını bul ve yalnızca zorunlu devamları derinleştir. Her dalın sonunda konumu yeniden değerlendir.",
+          "task": "Üç aday hamle için iki yarım hamlelik varyant ağacı oluştur."
+        },
+        {
+          "id": "quiet-moves",
+          "title": "Sessiz hamleler",
+          "category": "Taktik",
+          "minutes": 16,
+          "summary": "Tehdit yaratmadan konumu iyileştir.",
+          "content": "Sessiz hamleler doğrudan şah çekmez veya taş almaz; ancak bir sonraki taktiği hazırlar, savunucuyu sınırlar ya da rakibin planını durdurur.",
+          "task": "Zorlayıcı hamle yokken en kötü taşını iyileştiren hamle ara."
+        },
+        {
+          "id": "exchange-sacrifice",
+          "title": "Kalite fedası",
+          "category": "Taktik",
+          "minutes": 18,
+          "summary": "Kale karşılığında hafif taş vermenin gerekçesi.",
+          "content": "Kalite fedası yalnızca materyal hesabı değildir. Aktivite, zayıf şah, geçer piyon ve kalıcı kareler karşılık sağlayabilir.",
+          "task": "Bir kalite fedasının somut konumsal karşılığını listele."
+        },
+        {
+          "id": "prophylactic-calculation",
+          "title": "Önleyici hesaplama",
+          "category": "Strateji",
+          "minutes": 16,
+          "summary": "Rakibin planını hamleden önce durdur.",
+          "content": "Önleyici düşünme, rakibin en doğal planını belirleyip onu sınırlayan hamleyi bulmaktır. Kendi planını rakibin tehdidinden bağımsız kurma.",
+          "task": "Rakibin iki aday planını yaz ve ikisini de zorlaştıran hamle ara."
+        },
+        {
+          "id": "opposite-bishops",
+          "title": "Zıt renkli filler",
+          "category": "Oyun sonu",
+          "minutes": 16,
+          "summary": "Fillerin farklı renklerde olmasını değerlendir.",
+          "content": "Zıt renkli filler oyun sonlarında beraberlik eğilimini artırabilir; fakat vezirler varken saldıran taraf için mat ağı oluşturabilir.",
+          "task": "Bir zıt renkli fil konumunda saldıran ve savunan tarafın planlarını ayır."
+        },
+        {
+          "id": "lucena-philidor",
+          "title": "Lucena ve Philidor",
+          "category": "Oyun sonu",
+          "minutes": 20,
+          "summary": "Temel kale oyun sonlarını öğren.",
+          "content": "Lucena tekniği kazanç için köprü kurmayı, Philidor savunması ise doğru yatay savunma düzeniyle beraberliği hedefler.",
+          "task": "Kale oyun sonlarında şahın, kalenin ve geçer piyonun görevlerini açıkla."
+        },
+        {
+          "id": "technical-conversion",
+          "title": "Üstünlüğü kazanca dönüştür",
+          "category": "Strateji",
+          "minutes": 18,
+          "summary": "Küçük avantajı teknik olarak büyüt.",
+          "content": "Kazanç konumunda gereksiz risk alma. Taşları etkinleştir, karşı oyunu sınırla, ikinci zayıflık yarat ve uygun anda piyon sonuna geç.",
+          "task": "Üstün olduğun konumda rakibin karşı oyununu azaltan üç hamle fikri yaz."
         }
       ]
     }
