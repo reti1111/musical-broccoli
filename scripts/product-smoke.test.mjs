@@ -463,7 +463,7 @@ test('personal mistake trainer stores replayable engine positions and offers val
   const insights = read('src/mistakeInsights.ts');
   const trainer = read('src/PersonalMistakeTrainer.tsx');
   const training = read('src/TrainingHub.tsx');
-  assert.ok(insights.includes('fen?:string;bestUci?:string;bestLine?:string[];replyLine?:string[]'));
+  assert.ok(insights.includes("color?:'w'|'b';fen?:string;bestUci?:string;bestLine?:string[];replyLine?:string[]"));
   assert.ok(insights.includes('fen:move.fen,bestUci:move.bestUci,bestLine:move.bestLine,replyLine:move.replyLine'));
   assert.ok(insights.includes('readPersonalMistakePuzzles'));
   assert.ok(trainer.includes('return !!move;'));
