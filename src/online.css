@@ -15,3 +15,11 @@
 .online-custom-settings label{display:grid;gap:6px;color:#c3d2c6;font-size:10px;font-weight:800}
 .online-custom-settings input[type=number]{width:100%;min-height:39px;padding:0 10px;border:1px solid #3d5545;border-radius:8px;background:#101a14;color:#edf4ee;font:500 12px inherit}
 .online-custom-settings input[type=range]{width:100%;accent-color:#8fc4a0}
+
+.online-draw-pending,.online-draw-response{display:grid;gap:8px;padding:11px;border:1px solid #557b5e;border-radius:9px;background:#1b3223;color:#d8ebdc;font-size:11px}
+.online-draw-response b{font-size:11px}
+.online-result-card{max-width:680px}
+.online-result-card>div:first-child p:not(.online-kicker){color:#a9b9ac;font-size:12px;line-height:1.6}
+.online-result-actions{display:flex;gap:9px;flex-wrap:wrap}
+.online-result-actions .online-text-button{padding:8px}
+@media(max-width:520px){.online-result-actions{display:grid}.online-result-actions button{width:100%}}
