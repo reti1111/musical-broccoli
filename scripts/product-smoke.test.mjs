@@ -466,7 +466,7 @@ test('personal mistake trainer stores replayable engine positions and offers val
   assert.ok(insights.includes('fen?:string;bestUci?:string;bestLine?:string[];replyLine?:string[]'));
   assert.ok(insights.includes('fen:move.fen,bestUci:move.bestUci,bestLine:move.bestLine,replyLine:move.replyLine'));
   assert.ok(insights.includes('readPersonalMistakePuzzles'));
-  assert.ok(insights.includes("test(item.bestUci)"));
+  assert.ok(trainer.includes('return !!move;'));
   assert.ok(trainer.includes('readPersonalMistakePuzzles'));
   assert.ok(trainer.includes('uciKey(move)===active.bestUci'));
   assert.ok(trainer.includes('Hata arşivinden kişisel bulmacalar'));
