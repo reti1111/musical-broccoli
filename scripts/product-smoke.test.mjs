@@ -651,3 +651,21 @@ test('Veyra tactical duels award atomic weekly points, streaks and persistent ac
   assert.ok(css.includes('.tactics-duel-scoreboard'));
   assert.ok(css.includes('.tactics-duel-award'));
 });
+
+
+test('friend centre exposes private friend profiles, head-to-head history and guarded rematches', () => {
+  const friends = read('src/FriendsCenter.tsx');
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const css = read('src/social.css');
+  assert.ok(friends.includes("action:'social_profile_snapshot'"));
+  assert.ok(friends.includes('Profili gör'));
+  assert.ok(friends.includes('İkili maç geçmişi'));
+  assert.ok(friends.includes("request_rematch"));
+  assert.ok(friends.includes("source_duel_id"));
+  assert.ok(api.includes('if (action === "social_profile_snapshot")'));
+  assert.ok(api.includes('Bu oyuncunun ayrıntılı profili yalnızca arkadaşlarına açıktır.'));
+  assert.ok(api.includes('Yalnızca tamamlanmış kendi düellolarına rövanş gönderebilirsin.'));
+  assert.ok(api.includes('my_result'));
+  assert.ok(css.includes('.social-profile-card'));
+  assert.ok(css.includes('.social-profile-history'));
+});
