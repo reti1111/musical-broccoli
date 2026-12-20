@@ -764,7 +764,7 @@ test('Swiss tournament center uses server-validated registration, pairings, matc
   const migration = read('supabase/migrations/20261220160000_create_swiss_tournament_system.sql');
   const swissEngine = read('supabase/migrations/20261220190000_veyra_swiss_engine_2.sql');
   const online = read('src/OnlinePlay.tsx');
-  assert.ok(app.includes("import TournamentCenter from './TournamentCenter'"));
+  assert.ok(app.includes("lazy(()=>import('./TournamentCenter'))"));
   assert.ok(app.includes("activePage==='tournaments'"));
   assert.ok(tabs.includes("id: 'tournaments'"));
   assert.ok(center.includes("tournament_create"));
