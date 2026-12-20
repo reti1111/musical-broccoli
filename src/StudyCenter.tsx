@@ -117,8 +117,8 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
  return <main className="app-shell study-shell">
   <header className="study-topbar">
    <button className="study-back" onClick={onBack}>← Ana sayfa</button>
-   <a className="brand" href="#study-home" onClick={event=>{event.preventDefault();switchTab('paths');}}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> ACADEMY</span></span></a>
-   <span className="study-version">ÖĞRENME MERKEZİ · 0.22</span>
+   <a className="brand" href="#study-home" onClick={event=>{event.preventDefault();switchTab('paths');}}><span className="brand-mark">♞</span><span>VEYRA<span className="brand-accent"> ACADEMY</span></span></a>
+   <span className="study-version">57+ DERS · GELİŞİM PROGRAMI</span>
   </header>
   <section className="study-hero">
    <div><p className="eyebrow">KENDİ GELİŞİM YOLCULUĞUN</p><h1>Satranç <em>Akademisi</em></h1><p>Kurallardan ileri taktiklere, açılış repertuvarından oyun sonlarına kadar adım adım öğren.</p></div>
@@ -182,6 +182,6 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
     </div>
    </div>
   </section>}
-  <footer className="study-footer"><span>CHECKMATE ACADEMY · 0.22</span><span>Özgün Türkçe eğitim içeriği · Yerel ilerleme kaydı</span></footer>
+  <footer className="study-footer"><span>VEYRA ACADEMY · 1.0</span><span>Özgün Türkçe eğitim içeriği · Yerel ilerleme kaydı</span></footer>
  </main>;
 }
