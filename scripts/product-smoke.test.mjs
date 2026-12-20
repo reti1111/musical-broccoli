@@ -8,7 +8,7 @@ const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf
 test('all twenty-one product pages are represented in navigation and route parsing', () => {
   const tabs = read('src/PageTabs.tsx');
   const app = read('src/App.tsx');
-  const expected = ['home', 'play', 'online', 'variants', 'academy', 'openings', 'coach', 'analysis', 'records', 'awards', 'friends', 'accounts', 'settings', 'profile', 'statistics', 'messages', 'support', 'explorer', 'leaderboard', 'tv', 'vision', 'training', 'game-review'];
+  const expected = ['home', 'auth', 'play', 'online', 'variants', 'academy', 'openings', 'coach', 'analysis', 'records', 'awards', 'friends', 'accounts', 'settings', 'profile', 'statistics', 'messages', 'support', 'explorer', 'leaderboard', 'tv', 'vision', 'training', 'game-review'];
   for (const page of expected) {
     assert.ok(tabs.includes("'" + page + "'"), 'Missing navigation page: ' + page);
     assert.ok(app.includes("'" + page + "'"), 'Missing route handling: ' + page);
@@ -1143,4 +1143,18 @@ test('tournament snapshots calculate live standings without writing every player
   assert.ok(snapshot.includes('upsert(finalStatsRows'));
   assert.ok(snapshot.includes('players: enrichedPlayers'));
   assert.ok(!snapshot.includes('await admin.from("tournament_players").update({'));
+});
+
+test('Veyra account creation supports email/password and Google/GitHub OAuth with callback session detection', () => {
+  const auth = read('src/AuthCenter.tsx');
+  const app = read('src/App.tsx');
+  const supabase = read('src/supabase.ts');
+  assert.ok(auth.includes('supabase.auth.signUp'));
+  assert.ok(auth.includes('supabase.auth.signInWithPassword'));
+  assert.ok(auth.includes("socialSignIn('google')"));
+  assert.ok(auth.includes("socialSignIn('github')"));
+  assert.ok(auth.includes('signInWithOAuth'));
+  assert.ok(app.includes("if(query.has('code')||query.has('error'))return 'auth'"));
+  assert.ok(app.includes('<AuthCenter onBack'));
+  assert.ok(!supabase.includes('detectSessionInUrl: false'));
 });
