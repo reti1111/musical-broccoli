@@ -899,3 +899,15 @@ test('Tournament Live 2.0 allows registered tournament players to spectate and s
   assert.ok(center.includes('CANLI TUR VE EŞLEŞMELER'));
   assert.ok(spectator.includes('salt okunur') || spectator.includes('Salt okunur'));
 });
+\ntest('Tournament check-in is time-boxed, server-validated and preserves no-show player history', () => {
+  const migration = read('supabase/migrations/20261220210000_tournament_checkin_and_withdrawals.sql');
+  const center = read('src/TournamentCenter.tsx');
+  assert.ok(migration.includes('veyra_open_tournament_checkin'));
+  assert.ok(migration.includes('veyra_checkin_tournament'));
+  assert.ok(migration.includes('veyra_finalize_tournament_checkin'));
+  assert.ok(migration.includes('withdrawn_at'));
+  assert.ok(migration.includes('and withdrawn_at is null'));
+  assert.ok(center.includes('tournament_open_checkin'));
+  assert.ok(center.includes('tournament_checkin'));
+  assert.ok(center.includes('90 saniyelik check-in'));
+});\n
