@@ -60,12 +60,12 @@ export default function TournamentCenter(){
  const checkedInCount=players.filter(p=>!p.withdrawn_at&&p.checked_in_round===nextRound&&!!p.checked_in_at).length;
  const myCheckedIn=!!myPlayer&&!myPlayer.withdrawn_at&&myPlayer.checked_in_round===nextRound&&!!myPlayer.checked_in_at;
  const host=!!session&&selected?.host_id===session.user.id;
- async function act(action:string,extra:Record<string,unknown>,success:string,refreshId?:string){
-   setBusy(true);setError('');setNotice('');
-   try{await call(action,extra);setNotice(success);await load(refreshId);}
-   catch(e){setError(errorText(e));}
-   finally{setBusy(false);}
- }
+ async function act(action:string,extra:Record<string,unknown>,success:string,refreshId?:string):Promise<boolean>{
+    setBusy(true);setError('');setNotice('');
+    try{await call(action,extra);setNotice(success);await load(refreshId);return true;}
+    catch(e){setError(errorText(e));return false;}
+    finally{setBusy(false);}
+  }
  async function create(event:FormEvent){
    event.preventDefault();setBusy(true);setError('');setNotice('');
    try{const result=await call('tournament_create',{name,description,time_control_seconds:seconds,increment_seconds:increment,max_players:maxPlayers,rounds_total:rounds});setNotice('Turnuva oluşturuldu. Oyuncular kaydolabilir.');await load(result.tournament.id);}
