@@ -260,7 +260,7 @@ export default function OnlinePlay(){
       <label>Puan aralığı · ±{ratingRange}<input type="range" min="100" max="2000" step="50" value={ratingRange} onChange={e=>setRatingRange(Number(e.target.value))} disabled={queueState==='waiting'}/></label>
       {queueState!=='waiting'&&<button className="online-secondary" onClick={()=>void joinQueue(true)} disabled={busy||!profile}>{busy?'Bağlanıyor…':'Özel ayarlarla dereceli eşleştir'}</button>}
     </div>}
-   </div>:<div className="online-game-card">
+   </div>:gameRow.status==='in_progress'?<div className="online-game-card">
     <div className="online-game-top"><div><p className="online-kicker">CANLI MAÇ</p><h2>{statusLabel}</h2><small>{TIMES.find(t=>t.seconds===gameRow.time_control_seconds)?.label??gameRow.time_control_seconds+' sn'} · {gameRow.rated?'Dereceli':'Derecesiz'}</small></div><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');}}>Maçı gizle</button></div>
     <div className="online-board-layout"><div className="online-board-column">
       <div className="online-player"><span>Rakip · {opponentColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===opponentColor?'clock-active':''}>{formatClock(topClock)}</b></div>
