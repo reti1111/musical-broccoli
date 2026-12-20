@@ -176,6 +176,25 @@ test('online arena uses Supabase Auth, matchmaking Edge Function and realtime ga
   assert.ok(!client.includes('SUPABASE_SECRET'));
 });
 
+test('board preferences include premoves, three auto-queen modes and original move/capture sound themes', () => {
+  const store = read('src/settingsStore.ts');
+  const settings = read('src/SettingsCenter.tsx');
+  const app = read('src/App.tsx');
+  const audio = read('src/chessAudio.ts');
+  assert.ok(store.includes("autoQueen:'never'|'when-premove'|'always'"));
+  assert.ok(store.includes("soundTheme:'wood'|'classic'|'soft'"));
+  assert.ok(store.includes('premoves:boolean'));
+  assert.ok(settings.includes("toggle('premoves')"));
+  assert.ok(settings.includes("update('autoQueen'"));
+  assert.ok(settings.includes('playChessSound(true'));
+  assert.ok(app.includes('function queuePremove'));
+  assert.ok(app.includes('Ön hamle otomatik oynandı.'));
+  assert.ok(app.includes("userSettings.autoQueen==='always'"));
+  assert.ok(app.includes('playChessSound(capture,userSettings.soundTheme,userSettings.soundVolume)'));
+  assert.ok(audio.includes('createOscillator'));
+  assert.ok(audio.includes('capture'));
+});
+
 test('online play remains optional and local play is not gated by account login', () => {
   const app = read('src/App.tsx');
   const online = read('src/OnlinePlay.tsx');
