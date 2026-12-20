@@ -51,7 +51,7 @@ async function recordAntiCheatEvent(userId: string, gameId: string | null, event
 
 async function auditCompletedGameRecord(gameId: string, userId: string) {
   const { data: game, error } = await admin.from("games")
-    .select("id,white_player_id,black_player_id,status,current_fen,pgn,result")
+    .select("id,white_player_id,black_player_id,status,current_fen,pgn,result,time_control_seconds,increment_seconds,started_at")
     .eq("id", gameId).maybeSingle();
   if (error) throw error;
   if (!game) throw new Error("Maç bulunamadı.");
@@ -63,20 +63,61 @@ async function auditCompletedGameRecord(gameId: string, userId: string) {
   let moveCount = 0;
   let pgnResult: string | null = null;
   let finalFenMatches: boolean | null = null;
+  let moveLogMatches: boolean | null = null;
+  let moveLogCount = 0;
+  let fastMoveCount = 0;
+  let medianThinkTimeMs: number | null = null;
   if (!pgn.trim()) {
     issues.push("Sunucuda PGN kaydı bulunamadı.");
   } else {
     try {
       const replay = new Chess();
       replay.loadPgn(pgn);
-      moveCount = replay.history().length;
+      const history = replay.history({ verbose: true });
+      moveCount = history.length;
       const headers = replay.getHeaders();
       pgnResult = headers.Result && headers.Result !== "*" ? headers.Result : null;
       finalFenMatches = replay.fen() === String(game.current_fen ?? "");
       if (!finalFenMatches) issues.push("PGN son konumu ile sunucunun kayıtlı son konumu eşleşmiyor.");
       if (pgnResult && game.result && pgnResult !== game.result) issues.push("PGN sonuç etiketi ile sunucu maç sonucu eşleşmiyor.");
-    } catch {
-      issues.push("Sunucuda saklanan PGN yeniden oynatılamadı.");
+
+      const { data: moveRows, error: moveError } = await admin.from("game_moves")
+        .select("ply,player_id,san,uci,fen_after,clock_ms,created_at")
+        .eq("game_id", gameId).order("ply", { ascending: true });
+      if (moveError) throw moveError;
+      const rows = moveRows ?? [];
+      moveLogCount = rows.length;
+      moveLogMatches = rows.length === history.length;
+      if (rows.length !== history.length) issues.push("Sunucu hamle günlüğü ile PGN hamle sayısı eşleşmiyor.");
+      const expectedClock = { w: Number(game.time_control_seconds ?? 300) * 1000, b: Number(game.time_control_seconds ?? 300) * 1000 };
+      const spent: number[] = [];
+      for (let index = 0; index < Math.min(rows.length, history.length); index++) {
+        const row = rows[index] as {ply:number;player_id:string;san:string;uci:string;fen_after:string;clock_ms:number|null;created_at:string};
+        const move = history[index];
+        const expectedUci = move.from + move.to + (move.promotion ?? "");
+        const expectedPlayer = move.color === "w" ? game.white_player_id : game.black_player_id;
+        const rowMatches = row.ply === index + 1 && row.player_id === expectedPlayer &&
+          row.san === move.san && row.uci === expectedUci && row.fen_after === move.after;
+        if (!rowMatches) {
+          moveLogMatches = false;
+          issues.push("Sunucu hamle günlüğünde PGN ile uyuşmayan kayıt bulundu.");
+          break;
+        }
+        if (row.clock_ms != null && Number.isFinite(Number(row.clock_ms))) {
+          const remaining = Number(row.clock_ms);
+          const elapsed = Math.max(0, expectedClock[move.color] + Number(game.increment_seconds ?? 0) * 1000 - remaining);
+          spent.push(elapsed);
+          if (elapsed <= 150) fastMoveCount++;
+          expectedClock[move.color] = remaining;
+        }
+      }
+      if (spent.length) {
+        const sorted = [...spent].sort((a,b)=>a-b);
+        medianThinkTimeMs = Math.round(sorted[Math.floor(sorted.length/2)]);
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("game_moves")) throw error;
+      issues.push("Sunucuda saklanan PGN veya hamle günlüğü yeniden oynatılamadı.");
     }
   }
   const digest = pgn.trim()
@@ -88,11 +129,12 @@ async function auditCompletedGameRecord(gameId: string, userId: string) {
     game_id: gameId, audited_by: userId, audit_status: auditStatus,
     engine_analysis_status: "not_run", pgn_sha256: pgnSha256, move_count: moveCount,
     pgn_result: pgnResult, stored_result: game.result, final_fen_matches: finalFenMatches,
-    issues, audited_at: new Date().toISOString()
+    move_log_matches: moveLogMatches, move_log_count: moveLogCount, fast_move_count: fastMoveCount,
+    median_think_time_ms: medianThinkTimeMs, issues, audited_at: new Date().toISOString()
   };
   const { data: audit, error: saveError } = await admin.from("anti_cheat_game_audits")
     .upsert(payload, { onConflict: "game_id" })
-    .select("game_id,audit_status,engine_analysis_status,pgn_sha256,move_count,pgn_result,stored_result,final_fen_matches,issues,audited_at")
+    .select("game_id,audit_status,engine_analysis_status,pgn_sha256,move_count,pgn_result,stored_result,final_fen_matches,move_log_matches,move_log_count,fast_move_count,median_think_time_ms,issues,audited_at")
     .single();
   if (saveError) throw saveError;
   return audit;
