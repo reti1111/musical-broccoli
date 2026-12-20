@@ -3,7 +3,7 @@ import { Chess, type Square } from 'chess.js';
 import studyData from './studyData.json';
 
 type ArchiveGame={id:number;pgn:string;result:string;date:string;moves:number;outcome?:string;mode?:string;provider?:string};
-type Props={archive:ArchiveGame[];onBack:()=>void};
+type Props={archive:ArchiveGame[];onBack:()=>void;initialPgn?:string;autoStartDepth?:number};
 type MoveRecord={ply:number;san:string;color:'w'|'b';bestSan:string;bestUci:string;loss:number;evalCp:number;evalWhite:number;label:string;phase:string;fen:string;afterFen:string};
 type Opening={id:string;eco:string;name:string;moves:string[];idea?:string;plan?:string;blackPlan?:string;mistake?:string};
 const openings=(studyData as {openings:Opening[]}).openings;
@@ -35,10 +35,18 @@ function explainMove(entry:MoveRecord):CoachInsight{
 }
 
 
-export default function GameReview({archive,onBack}:Props){
+export default function GameReview({archive,onBack,initialPgn,autoStartDepth}:Props){
  const [pgn,setPgn]=useState('');
  const [selectedId,setSelectedId]=useState('');
- const [depth,setDepth]=useState(12);
+ const [depth,setDepth]=useState(autoStartDepth??12);
+ const [strengthPreset,setStrengthPreset]=useState<'quick'|'standard'|'deep'>(autoStartDepth===8?'quick':autoStartDepth===15?'deep':'standard');
+ const [settingsOpen,setSettingsOpen]=useState(false);
+ const [evalBarPosition,setEvalBarPosition]=useState<'left'|'right'|'hidden'>('left');
+ const [showBestMove,setShowBestMove]=useState(true);
+ const [showMoveFeedback,setShowMoveFeedback]=useState(true);
+ const [showMoveLabels,setShowMoveLabels]=useState(true);
+ const [showEvalGraph,setShowEvalGraph]=useState(true);
+ const autoStarted=useRef(false);
  const [running,setRunning]=useState(false);
  const [progress,setProgress]=useState(0);
  const [report,setReport]=useState<MoveRecord[]>([]);
@@ -67,8 +75,9 @@ export default function GameReview({archive,onBack}:Props){
  const chartPath=chartPoints.map((point,index)=>(index?'L':'M')+' '+point.x+' '+point.y).join(' ');
  useEffect(()=>()=>{cancelRef.current=true;if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);workerRef.current?.terminate();},[]);
  const loadArchive=(id:string)=>{setSelectedId(id);const item=archive.find(game=>String(game.id)===id);if(item){setPgn(item.pgn);setReport([]);setActivePly(null);setRetryGame(null);setNotice('Oyun yüklendi. Gerçek Stockfish incelemesini başlatabilirsin.');}};
- const start=()=>{
-  let game:Chess;try{game=new Chess();game.loadPgn(pgn.trim());}catch(error){setNotice('PGN okunamadı: '+String(error));return;}
+ const start=(sourcePgn=pgn,depthOverride?:number)=>{
+  const runDepth=depthOverride??depth;
+  let game:Chess;try{game=new Chess();game.loadPgn(sourcePgn.trim());}catch(error){setNotice('PGN okunamadı: '+String(error));return;}
   const moves=game.history({verbose:true});if(!moves.length){setNotice('Bu PGN içinde analiz edilecek hamle bulunamadı.');return;}
   const headers=game.getHeaders();const startFen=headers.FEN||new Chess().fen();const moveList=moves.map(m=>({from:m.from as Square,to:m.to as Square,...(m.promotion?{promotion:m.promotion}:{})}));
   const positions:string[]=[];const replay=new Chess(startFen);try{for(const move of moveList){positions.push(replay.fen());replay.move(move);}}catch(error){setNotice('PGN hamleleri doğrulanamadı: '+String(error));return;}
@@ -77,8 +86,8 @@ export default function GameReview({archive,onBack}:Props){
   let stage:'before'|'after'='before',index=0,bestMove='',beforeCp=0,lastCp=0;const entries:MoveRecord[]=[];
   const finish=(message:string)=>{if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}if(workerRef.current===worker)workerRef.current=null;worker.terminate();setRunning(false);setNotice(message);};
   const fail=(message:string)=>{if(workerRef.current===worker)finish(message);};
-  timeoutRef.current=window.setTimeout(()=>fail('Analiz zaman aşımına uğradı. Daha düşük derinlikte tekrar deneyebilirsin.'),Math.max(180000,moves.length*depth*2200));
-  const search=(fen:string,which:'before'|'after')=>{stage=which;lastCp=0;worker.postMessage('position fen '+fen);worker.postMessage('go depth '+depth);};
+  timeoutRef.current=window.setTimeout(()=>fail('Analiz zaman aşımına uğradı. Daha düşük derinlikte tekrar deneyebilirsin.'),Math.max(180000,moves.length*runDepth*2200));
+  const search=(fen:string,which:'before'|'after')=>{stage=which;lastCp=0;worker.postMessage('position fen '+fen);worker.postMessage('go depth '+runDepth);};
   worker.onerror=()=>fail('Stockfish motoru yüklenemedi.');worker.onmessage=(event:MessageEvent<string>)=>{
    if(workerRef.current!==worker||cancelRef.current)return;const line=String(event.data??'').trim();
    if(line==='uciok'){worker.postMessage('setoption name Threads value 1');worker.postMessage('setoption name Hash value 64');worker.postMessage('isready');return;}
@@ -94,6 +103,9 @@ export default function GameReview({archive,onBack}:Props){
    }
   };try{worker.postMessage('uci');}catch(error){fail('Stockfish başlatılamadı: '+String(error));}
  };
+ useEffect(()=>{if(initialPgn){setPgn(initialPgn);if(autoStartDepth){setDepth(autoStartDepth);setStrengthPreset(autoStartDepth<=8?'quick':autoStartDepth<=12?'standard':'deep');}}},[initialPgn,autoStartDepth]);
+ useEffect(()=>{if(initialPgn&&autoStartDepth&&pgn===initialPgn&&!autoStarted.current){autoStarted.current=true;start(initialPgn,autoStartDepth);}},[initialPgn,autoStartDepth,pgn]);
+ const chooseStrength=(preset:'quick'|'standard'|'deep')=>{setStrengthPreset(preset);setDepth(preset==='quick'?8:preset==='standard'?12:15);};
  const cancel=()=>{cancelRef.current=true;workerRef.current?.terminate();workerRef.current=null;if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);setRunning(false);setNotice('Analiz durduruldu.');};
  const moveRetry=(square:Square)=>{if(!retryGame||!selectedEntry)return;if(!retryFrom){const piece=retryGame.get(square);if(piece&&piece.color===retryGame.turn()){setRetryFrom(square);setRetryMessage('Hedef kareyi seç.');}return;}if(retryTargets.includes(square)){const next=new Chess(retryGame.fen());try{const move=next.move({from:retryFrom,to:square,promotion:'q'});setRetryGame(next);setRetryFrom(null);setRetryMessage(move.san===selectedEntry.bestSan?'Doğru! Stockfish’in önerdiği hamleyi buldun.':`Yasal hamle: ${move.san}. Motor önerisi: ${selectedEntry.bestSan}.`);}catch{setRetryFrom(null);}}else{const piece=retryGame.get(square);setRetryFrom(piece?.color===retryGame.turn()?square:null);}};
  const beginRetry=()=>{if(!selectedEntry)return;setRetryGame(new Chess(selectedEntry.fen));setRetryFrom(null);setRetryMessage('Tahtada bir taş seç, sonra hedef kareyi seçerek hamleni dene.');};
