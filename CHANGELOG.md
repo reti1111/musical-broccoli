@@ -1,3 +1,11 @@
+## 0.25.1 — Platform integrity and query efficiency
+
+- Add indexes for the 11 remaining unindexed foreign-key columns across Fair Play, daily puzzles, games, private rooms and tactical duels.
+- Consolidate the two equivalent permissive game-read policies into one policy while preserving player access and accepted-friend live spectating.
+- Add regression coverage for the migration's index inventory and access conditions.
+- Verify the 2026–2027 daily puzzle schedule contains all 730 dates with no gaps; tournament check-in and withdrawal schema is already present.
+- Keep leaked-password protection as an outstanding Auth dashboard setting; no account-wide Auth configuration was changed by this release.
+
 ## 0.23.7 — External archive import\n\n- Chess.com and Lichess archive sync now imports up to 50 valid PGN games directly into the local Veyra archive.\n- Imported games retain their source, source game identifier, player color, and result where available.\n- Re-sync deduplicates games by provider + external game identifier.\n- Archive filters can isolate external-platform games; local archive capacity is raised to 1,000 entries.\n- Cloud identity and real-time matchmaking remain backend-dependent and are not represented as enabled.\n\n## 0.23.4 — Archive search and personal opening insights
 
 - Add search across archived game result, date and PGN move text.
