@@ -1,4 +1,4 @@
-export type AppPage = 'home' | 'play' | 'online' | 'variants' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'accounts' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision' | 'training';
+export type AppPage = 'home' | 'play' | 'online' | 'variants' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'accounts' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision' | 'training' | 'game-review';
 
 const PAGE_ITEMS: { id: AppPage; label: string; icon: string }[] = [
   { id: 'home', label: 'Ana sayfa', icon: '⌂' },
@@ -6,6 +6,7 @@ const PAGE_ITEMS: { id: AppPage; label: string; icon: string }[] = [
   { id: 'online', label: 'Çevrim içi', icon: '↔' },
   { id: 'variants', label: 'Varyantlar', icon: '♜' },
   { id: 'training', label: 'Eğitim al', icon: '✦' },
+  { id: 'game-review', label: 'Game Review', icon: '⌁' },
   { id: 'academy', label: 'Akademi', icon: '▤' },
   { id: 'openings', label: 'Açılışlar', icon: '♘' },
   { id: 'coach', label: 'Çalışma rehberi', icon: '✦' },
