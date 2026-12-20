@@ -37,7 +37,7 @@ export default function SettingsCenter({onBack}:Props){
   if(section!=='fairplay')return;
   let alive=true;setFairPlayLoading(true);
   void supabase.functions.invoke('veyra-game-api',{body:{action:'anti_cheat_snapshot'}})
-   .then(({data,error})=>{if(!alive)return;if(error)throw error;setFairPlay(data as {sanction:any;reports:any[]});})
+   .then(({data,error})=>{if(!alive)return;if(error)throw error;setFairPlay(data as {sanction:any;reports:any[];audits:any[]});})
    .catch(()=>{if(alive)setFairPlay(null);})
    .finally(()=>{if(alive)setFairPlayLoading(false);});
   return ()=>{alive=false;};
