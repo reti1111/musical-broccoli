@@ -469,7 +469,7 @@ test('personal mistake trainer stores replayable engine positions and offers val
   assert.ok(trainer.includes('return !!game.moves({verbose:true}).find(candidate=>uciKey(candidate)===item.bestUci);'));
   assert.ok(trainer.includes('readPersonalMistakePuzzles'));
   assert.ok(trainer.includes('uciKey(move)===active.bestUci'));
-  assert.ok(trainer.includes('Hata arşivinden kişisel bulmacalar'));
+  assert.ok(trainer.includes('Hata arşivinden taktik akademisi'));
   assert.ok(training.includes('<PersonalMistakeTrainer/>'));
 });
 
