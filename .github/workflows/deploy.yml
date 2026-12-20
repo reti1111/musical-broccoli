@@ -33,6 +33,8 @@ jobs:
         run: npm test
       - name: Build GitHub Pages site
         run: npm run build -- --base=/musical-broccoli/
+      - name: Verify production output
+        run: test -s ./dist/index.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload production site
