@@ -1,0 +1,577 @@
+import { withSupabase } from "npm:@supabase/server";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { Chess } from "npm:chess.js@1.4.0";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+};
+
+function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: corsHeaders });
+}
+
+const projectUrl = Deno.env.get("SUPABASE_URL") ?? "";
+const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+const serviceKey = secretKeys.default ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+
+if (!projectUrl || !serviceKey) {
+  throw new Error("Supabase server environment is missing URL or secret key.");
+}
+
+const admin = createClient(projectUrl, serviceKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+
+async function profileByUsername(username: string) {
+  if (!/^[a-zA-Z0-9_-]{3,24}$/.test(username)) throw new Error("Kullanıcı adı 3–24 karakter olmalı.");
+  const { data, error } = await admin.from("profiles").select("id,username,display_name").eq("username", username.toLowerCase()).maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error("Bu Veyra oyuncusu bulunamadı.");
+  return data;
+}
+
+const authenticatedHandler = withSupabase(
+  { auth: "user" },
+  async (req, ctx) => {
+    try {
+      if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+      const userId = ctx.userClaims?.sub;
+      if (!userId) return json({ error: "Authentication required" }, 401);
+
+      const body = await req.json();
+      const action = body?.action;
+
+      const tacticsPuzzles = {
+        "rook-mate": {
+          title: "Vezir ve kale koordinasyonu",
+          fen: "7k/6pp/5Q2/8/8/8/8/6RK w - - 0 1",
+          solution: "f6g7",
+          goal: "Tek hamlede mat"
+        },
+        "queen-support-mate": {
+          title: "Şah desteğiyle mat",
+          fen: "k7/8/1QK5/8/8/8/8/8 w - - 0 1",
+          solution: "b6b7",
+          goal: "Tek hamlede mat"
+        }
+      } as const;
+
+      if (action === "tactics_duel_snapshot") {
+        const now = new Date().toISOString();
+        await admin.from("tactics_duels").update({ status: "expired" })
+          .in("status", ["pending", "active"]).lt("expires_at", now);
+        const { data: relations, error: relationError } = await admin.from("friendships")
+          .select("requester_id,addressee_id").or("requester_id.eq." + userId + ",addressee_id.eq." + userId)
+          .eq("status", "accepted").limit(100);
+        if (relationError) return json({ error: "Could not load friends for tactical duels." }, 400);
+        const friendIds = [...new Set((relations ?? []).map((r: {requester_id:string;addressee_id:string}) => r.requester_id === userId ? r.addressee_id : r.requester_id))];
+        const { data: friends, error: friendsError } = friendIds.length
+          ? await admin.from("profiles").select("id,username,display_name").in("id", friendIds)
+          : { data: [], error: null };
+        if (friendsError) return json({ error: "Could not load friend profiles." }, 400);
+        const { data: duels, error: duelsError } = await admin.from("tactics_duels")
+          .select("id,challenger_id,opponent_id,puzzle_id,status,winner_id,created_at,expires_at")
+          .or("challenger_id.eq." + userId + ",opponent_id.eq." + userId)
+          .order("created_at", { ascending: false }).limit(30);
+        if (duelsError) return json({ error: "Could not load tactical duels." }, 400);
+        const visibleDuels = (duels ?? []).map((duel: {puzzle_id:string;status:string}) => ({
+          ...duel,
+          puzzle: duel.status === "active" ? {
+            title: tacticsPuzzles[duel.puzzle_id as keyof typeof tacticsPuzzles]?.title ?? "Taktik sorusu",
+            fen: tacticsPuzzles[duel.puzzle_id as keyof typeof tacticsPuzzles]?.fen ?? "",
+            goal: tacticsPuzzles[duel.puzzle_id as keyof typeof tacticsPuzzles]?.goal ?? "Matı bul"
+          } : undefined
+        }));
+        return json({ friends: friends ?? [], duels: visibleDuels });
+      }
+
+      if (action === "create_tactics_duel") {
+        const target = await profileByUsername(String(body.username ?? "").trim());
+        if (target.id === userId) return json({ error: "Kendine düello gönderemezsin." }, 400);
+        const { data: friendship, error: friendshipError } = await admin.from("friendships")
+          .select("id").or("and(requester_id.eq." + userId + ",addressee_id.eq." + target.id + "),and(requester_id.eq." + target.id + ",addressee_id.eq." + userId + ")")
+          .eq("status", "accepted").maybeSingle();
+        if (friendshipError || !friendship) return json({ error: "Düello göndermek için önce Veyra'da arkadaş olmalısınız." }, 403);
+        const puzzleIds = Object.keys(tacticsPuzzles) as Array<keyof typeof tacticsPuzzles>;
+        const puzzleId = puzzleIds[Math.floor(Math.random() * puzzleIds.length)];
+        const { data, error } = await admin.from("tactics_duels").insert({
+          challenger_id: userId, opponent_id: target.id, puzzle_id: puzzleId
+        }).select("id").single();
+        if (error) return json({ error: "Taktik düellosu oluşturulamadı.", detail: error.message }, 400);
+        return json({ sent: true, duel_id: data.id, username: target.username });
+      }
+
+      if (action === "respond_tactics_duel") {
+        const duelId = String(body.duel_id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(duelId) || typeof body.accept !== "boolean") return json({ error: "Geçersiz düello yanıtı." }, 400);
+        const status = body.accept ? "active" : "declined";
+        const { data, error } = await admin.from("tactics_duels").update({
+          status, accepted_at: body.accept ? new Date().toISOString() : null,
+          finished_at: body.accept ? null : new Date().toISOString()
+        }).eq("id", duelId).eq("opponent_id", userId).eq("status", "pending")
+          .gt("expires_at", new Date().toISOString()).select("id,status").maybeSingle();
+        if (error) return json({ error: "Düello yanıtı kaydedilemedi.", detail: error.message }, 400);
+        if (!data) return json({ error: "Düello bulunamadı, süresi dolmuş veya zaten yanıtlanmış." }, 404);
+        return json({ updated: true, status: data.status });
+      }
+
+      if (action === "solve_tactics_duel") {
+        const duelId = String(body.duel_id ?? "");
+        const uci = String(body.uci ?? "").toLowerCase();
+        if (!/^[0-9a-f-]{36}$/i.test(duelId) || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return json({ error: "Geçersiz düello hamlesi." }, 400);
+        const { data: duel, error: duelError } = await admin.from("tactics_duels")
+          .select("id,challenger_id,opponent_id,puzzle_id,status,winner_id,expires_at")
+          .eq("id", duelId).maybeSingle();
+        if (duelError || !duel) return json({ error: "Düello bulunamadı." }, 404);
+        if (![duel.challenger_id, duel.opponent_id].includes(userId)) return json({ error: "Bu düellonun katılımcısı değilsin." }, 403);
+        if (duel.status !== "active" || new Date(duel.expires_at).getTime() <= Date.now()) return json({ error: "Düello artık aktif değil." }, 409);
+        if (duel.winner_id) return json({ correct: false, won: false, winner_id: duel.winner_id });
+        const puzzle = tacticsPuzzles[duel.puzzle_id as keyof typeof tacticsPuzzles];
+        if (!puzzle) return json({ error: "Taktik sorusu bulunamadı." }, 400);
+        const chess = new Chess(puzzle.fen);
+        let move;
+        try { move = chess.move({ from: uci.slice(0,2), to: uci.slice(2,4), ...(uci[4] ? { promotion: uci[4] } : {}) }); }
+        catch { return json({ error: "Bu hamle yasal değil." }, 400); }
+        if (!move) return json({ error: "Bu hamle yasal değil." }, 400);
+        const submitted = move.from + move.to + (move.promotion ?? "");
+        if (submitted !== puzzle.solution || !chess.isCheckmate()) return json({ correct: false, won: false });
+        const { data: claimed, error: claimError } = await admin.from("tactics_duels").update({
+          status: "completed", winner_id: userId, finished_at: new Date().toISOString()
+        }).eq("id", duelId).eq("status", "active").is("winner_id", null)
+          .select("id,winner_id").maybeSingle();
+        if (claimError) return json({ error: "Düello sonucu kaydedilemedi.", detail: claimError.message }, 409);
+        if (claimed) return json({ correct: true, won: true, winner_id: userId });
+        const { data: finalState } = await admin.from("tactics_duels").select("winner_id").eq("id", duelId).maybeSingle();
+        return json({ correct: true, won: false, winner_id: finalState?.winner_id ?? null });
+      }
+
+
+
+      if (action === "verify_platform") {
+        const provider = String(body.provider ?? "");
+        let username = "";
+        if (provider === "lichess") {
+          const accessToken = String(body.access_token ?? "");
+          if (accessToken.length < 20 || accessToken.length > 4096) return json({ error: "Invalid Lichess token." }, 400);
+          const response = await fetch("https://lichess.org/api/account", { headers: { Authorization: "Bearer " + accessToken, Accept: "application/json" } });
+          if (!response.ok) return json({ error: "Lichess OAuth token could not be verified." }, 401);
+          const account = await response.json();
+          username = String(account.username ?? "");
+        } else if (provider === "chesscom") {
+          username = String(body.username ?? "").trim();
+          const challenge = String(body.challenge ?? "").trim();
+          if (!/^[a-zA-Z0-9_-]{1,25}$/.test(username) || !/^CA-[A-Z0-9]{8}$/.test(challenge)) return json({ error: "Invalid Chess.com verification details." }, 400);
+          const response = await fetch("https://api.chess.com/pub/player/" + encodeURIComponent(username.toLowerCase()), { headers: { Accept: "application/json" } });
+          if (!response.ok) return json({ error: "Chess.com public profile could not be loaded." }, 404);
+          const profile = await response.json();
+          if (String(profile.name ?? "").trim() !== challenge) return json({ error: "The verification code is not visible in the Chess.com public Name field yet." }, 403);
+          username = String(profile.username ?? username);
+        } else return json({ error: "Unsupported platform." }, 400);
+        if (!username) return json({ error: "Platform did not return a username." }, 400);
+        const { error } = await admin.from("linked_platform_accounts").upsert({ user_id: userId, provider, username, verified_at: new Date().toISOString() }, { onConflict: "user_id,provider" });
+        if (error) return json({ error: "Could not save verified platform account.", detail: error.message }, 400);
+        return json({ verified: true, provider, username });
+      }
+      if (action === "unlink_platform") {
+        const provider = String(body.provider ?? "");
+        if (!["lichess","chesscom"].includes(provider)) return json({ error: "Unsupported platform." }, 400);
+        const { error } = await admin.from("linked_platform_accounts").delete().eq("user_id", userId).eq("provider", provider);
+        if (error) return json({ error: "Could not unlink platform account." }, 400);
+        return json({ unlinked: true, provider });
+      }
+      if (action === "get_linked_status") {
+        const { data, error } = await admin.from("linked_platform_accounts").select("provider,username,verified_at").eq("user_id", userId);
+        if (error) return json({ error: "Could not load linked account status." }, 400);
+        return json({ verified: (data ?? []).length > 0, accounts: data ?? [] });
+      }
+      if (action === "social_snapshot") {
+        const { data: relations, error: relationError } = await admin.from("friendships").select("id,requester_id,addressee_id,status,created_at").or("requester_id.eq." + userId + ",addressee_id.eq." + userId).order("created_at", { ascending: false }).limit(100);
+        if (relationError) return json({ error: "Could not load friend list." }, 400);
+        const { data: challenges, error: challengeError } = await admin.from("game_challenges").select("id,challenger_id,opponent_id,status,time_control_seconds,increment_seconds,rated,created_at").or("challenger_id.eq." + userId + ",opponent_id.eq." + userId).eq("status", "pending").order("created_at", { ascending: false }).limit(50);
+        if (challengeError) return json({ error: "Could not load challenges." }, 400);
+        const ids = new Set<string>();
+        for (const item of relations ?? []) { ids.add(item.requester_id); ids.add(item.addressee_id); }
+        for (const item of challenges ?? []) { ids.add(item.challenger_id); ids.add(item.opponent_id); }
+        ids.delete(userId);
+        const { data: profiles, error: profilesError } = ids.size ? await admin.from("profiles").select("id,username,display_name,rating_bullet,rating_blitz,rating_rapid,rating_classical").in("id", [...ids]) : { data: [], error: null };
+        if (profilesError) return json({ error: "Could not load player profiles." }, 400);
+        return json({ relations: relations ?? [], challenges: challenges ?? [], profiles: profiles ?? [] });
+      }
+      if (action === "weekly_league_snapshot") {
+        const start = new Date(String(body.week_start ?? ""));
+        const end = new Date(String(body.week_end ?? ""));
+        const span = end.getTime() - start.getTime();
+        if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || span < 6 * 86400000 || span > 8 * 86400000) {
+          return json({ error: "Invalid weekly league date range." }, 400);
+        }
+        const { data: games, error: gamesError } = await admin
+          .from("games")
+          .select("id,white_player_id,black_player_id,result,finished_at")
+          .eq("status", "completed")
+          .eq("rated", true)
+          .gte("finished_at", start.toISOString())
+          .lt("finished_at", end.toISOString())
+          .not("result", "is", null)
+          .order("finished_at", { ascending: false })
+          .limit(5000);
+        if (gamesError) return json({ error: "Could not load weekly league games." }, 400);
+        const totals = new Map<string, { games: number; wins: number; draws: number; losses: number; points: number }>();
+        const addResult = (id: string, outcome: "win" | "draw" | "loss") => {
+          const row = totals.get(id) ?? { games: 0, wins: 0, draws: 0, losses: 0, points: 0 };
+          row.games++;
+          if (outcome === "win") { row.wins++; row.points += 3; }
+          else if (outcome === "draw") { row.draws++; row.points += 1; }
+          else row.losses++;
+          totals.set(id, row);
+        };
+        for (const game of games ?? []) {
+          if (game.result === "1-0") { addResult(game.white_player_id, "win"); addResult(game.black_player_id, "loss"); }
+          else if (game.result === "0-1") { addResult(game.white_player_id, "loss"); addResult(game.black_player_id, "win"); }
+          else if (game.result === "1/2-1/2") { addResult(game.white_player_id, "draw"); addResult(game.black_player_id, "draw"); }
+        }
+        const ids = [...totals.keys()];
+        const { data: profiles, error: profilesError } = ids.length
+          ? await admin.from("profiles").select("id,username,display_name").in("id", ids)
+          : { data: [], error: null };
+        if (profilesError) return json({ error: "Could not load weekly league players." }, 400);
+        const names = new Map((profiles ?? []).map((profile: { id: string; username: string; display_name: string }) => [profile.id, profile]));
+        const standings = ids.map(id => ({
+          user_id: id,
+          username: names.get(id)?.username ?? "player",
+          display_name: names.get(id)?.display_name ?? "Veyra Player",
+          ...totals.get(id)!,
+        })).sort((a, b) => b.points - a.points || b.wins - a.wins || b.draws - a.draws || a.username.localeCompare(b.username));
+        const ranked = standings.map((row, index) => ({ ...row, rank: index + 1 }));
+        return json({ standings: ranked.slice(0, 25), my_standing: ranked.find(row => row.user_id === userId) ?? null, total_players: ranked.length, games_counted: (games ?? []).length });
+      }
+      if (action === "send_friend_request") {
+        const target = await profileByUsername(String(body.username ?? "").trim());
+        if (target.id === userId) return json({ error: "You cannot add yourself." }, 400);
+        const { data: existing, error: lookupError } = await admin.from("friendships").select("*").or("and(requester_id.eq." + userId + ",addressee_id.eq." + target.id + "),and(requester_id.eq." + target.id + ",addressee_id.eq." + userId + ")").maybeSingle();
+        if (lookupError) return json({ error: "Could not check existing friendship." }, 400);
+        if (existing?.status === "accepted") return json({ error: "You are already friends." }, 409);
+        if (existing?.status === "pending") return json({ error: "A friend request is already pending." }, 409);
+        const write = existing
+          ? await admin.from("friendships").update({ requester_id: userId, addressee_id: target.id, status: "pending", created_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", existing.id)
+          : await admin.from("friendships").insert({ requester_id: userId, addressee_id: target.id, status: "pending" });
+        if (write.error) return json({ error: "Could not send friend request.", detail: write.error.message }, 400);
+        return json({ sent: true, username: target.username });
+      }
+      if (action === "respond_friend_request") {
+        const { data, error } = await admin.from("friendships").update({ status: body.accept === true ? "accepted" : "declined", updated_at: new Date().toISOString() })
+          .eq("id", String(body.request_id ?? "")).eq("addressee_id", userId).eq("status", "pending").select("id,status").maybeSingle();
+        if (error) return json({ error: "Could not respond to friend request." }, 400);
+        if (!data) return json({ error: "Friend request not found or already handled." }, 404);
+        return json({ updated: true, status: data.status });
+      }
+      if (action === "send_challenge") {
+        const target = await profileByUsername(String(body.username ?? "").trim());
+        if (target.id === userId) return json({ error: "You cannot challenge yourself." }, 400);
+        const { data: friendship, error: friendshipError } = await admin.from("friendships").select("id").or("and(requester_id.eq." + userId + ",addressee_id.eq." + target.id + "),and(requester_id.eq." + target.id + ",addressee_id.eq." + userId + ")").eq("status", "accepted").maybeSingle();
+        if (friendshipError || !friendship) return json({ error: "Özel maç için önce arkadaş olmalısınız." }, 403);
+        const seconds = Number(body.time_control_seconds), increment = Number(body.increment_seconds ?? 0);
+        if (!Number.isInteger(seconds) || seconds < 10 || seconds > 86400 || !Number.isInteger(increment) || increment < 0 || increment > 120) return json({ error: "Invalid custom time control." }, 400);
+        const { data, error } = await admin.from("game_challenges").insert({ challenger_id: userId, opponent_id: target.id, time_control_seconds: seconds, increment_seconds: increment, rated: true }).select("id").single();
+        if (error) return json({ error: "Could not send challenge.", detail: error.message }, 400);
+        return json({ sent: true, challenge_id: data.id });
+      }
+      if (action === "respond_challenge") {
+        const challengeId = String(body.challenge_id ?? "");
+        if (body.accept === true) {
+          const { data: challenge, error: challengeError } = await admin.from("game_challenges").select("challenger_id").eq("id", challengeId).eq("opponent_id", userId).eq("status", "pending").maybeSingle();
+          if (challengeError || !challenge) return json({ error: "Challenge not found or no longer pending." }, 404);
+          const { data, error } = await admin.rpc("veyra_accept_challenge", { p_challenge_id: challengeId, p_user_id: userId });
+          if (error) return json({ error: "Could not accept challenge.", detail: error.message }, 409);
+          return json(data);
+        }
+        const { data, error } = await admin.from("game_challenges").update({ status: "declined", responded_at: new Date().toISOString() })
+          .eq("id", challengeId).eq("opponent_id", userId).eq("status", "pending").select("id").maybeSingle();
+        if (error) return json({ error: "Could not decline challenge." }, 400);
+        if (!data) return json({ error: "Challenge not found or no longer pending." }, 404);
+        return json({ declined: true });
+      }
+
+      if (action === "join_queue") {
+        const timeControl = Number(body.time_control_seconds);
+        const increment = Number(body.increment_seconds ?? 0);
+        const rated = body.rated !== false;
+        const ratingRange = Number(body.rating_range ?? 500);
+        if (!Number.isInteger(ratingRange) || ratingRange < 100 || ratingRange > 2000) return json({ error: "Invalid rating range." }, 400);
+
+        if (!Number.isInteger(timeControl) || timeControl < 10 || timeControl > 86400 ||
+            !Number.isInteger(increment) || increment < 0 || increment > 120) {
+          return json({ error: "Invalid time control." }, 400);
+        }
+
+        const effectiveSeconds = timeControl + increment * 40;
+        const ratingColumn = effectiveSeconds <= 180
+          ? "rating_bullet"
+          : effectiveSeconds < 600
+            ? "rating_blitz"
+            : effectiveSeconds <= 1800
+              ? "rating_rapid"
+              : "rating_classical";
+
+        const { data: profile, error: profileError } = await admin
+          .from("profiles")
+          .select("rating_bullet,rating_blitz,rating_rapid,rating_classical")
+          .eq("id", userId)
+          .single();
+
+        if (profileError || !profile) return json({ error: "Player profile not found." }, 404);
+
+        const rating = Number(profile[ratingColumn] ?? 1200);
+        const { data, error } = await admin.rpc("veyra_join_matchmaking", {
+          p_user_id: userId,
+          p_time_control_seconds: timeControl,
+          p_increment_seconds: increment,
+          p_rated: rated,
+          p_rating_snapshot: rating,
+          p_rating_range: ratingRange,
+        });
+
+        if (error) return json({ error: "Could not join matchmaking.", detail: error.message }, 400);
+        return json(data);
+      }
+
+      if (action === "leave_queue") {
+        const { data, error } = await admin.rpc("veyra_leave_matchmaking", {
+          p_user_id: userId,
+        });
+        if (error) return json({ error: "Could not leave matchmaking." }, 400);
+        return json(data);
+      }
+
+      if (action === "request_rematch") {
+        const gameId = String(body.game_id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(gameId)) return json({ error: "Invalid game id." }, 400);
+        const { data: previous, error: lookupError } = await admin
+          .from("games")
+          .select("id,white_player_id,black_player_id,status,time_control_seconds,increment_seconds,rated")
+          .eq("id", gameId)
+          .maybeSingle();
+        if (lookupError || !previous) return json({ error: "Previous game not found." }, 404);
+        if (previous.status !== "completed") return json({ error: "Rematch is available after the game ends." }, 409);
+        if (![previous.white_player_id, previous.black_player_id].includes(userId)) return json({ error: "Only a player from this game can request a rematch." }, 403);
+        const opponentId = previous.white_player_id === userId ? previous.black_player_id : previous.white_player_id;
+        const { data: pending, error: pendingError } = await admin
+          .from("game_challenges")
+          .select("id")
+          .eq("challenger_id", userId)
+          .eq("opponent_id", opponentId)
+          .eq("status", "pending")
+          .limit(1)
+          .maybeSingle();
+        if (pendingError) return json({ error: "Could not check pending rematches." }, 400);
+        if (pending) return json({ sent: true, challenge_id: pending.id, already_pending: true });
+        const { data: challenge, error: insertError } = await admin
+          .from("game_challenges")
+          .insert({
+            challenger_id: userId,
+            opponent_id: opponentId,
+            time_control_seconds: previous.time_control_seconds,
+            increment_seconds: previous.increment_seconds,
+            rated: previous.rated,
+          })
+          .select("id")
+          .single();
+        if (insertError) return json({ error: "Could not send rematch request.", detail: insertError.message }, 400);
+        return json({ sent: true, challenge_id: challenge.id });
+      }
+
+      if (["resign_game", "offer_draw", "respond_draw"].includes(action)) {
+        const gameId = String(body.game_id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(gameId)) return json({ error: "Invalid game id." }, 400);
+
+        const { data: activeGame, error: activeGameError } = await admin
+          .from("games")
+          .select("id,white_player_id,black_player_id,status,current_fen,white_clock_ms,black_clock_ms,time_control_seconds,started_at,last_move_at")
+          .eq("id", gameId)
+          .maybeSingle();
+        if (activeGameError || !activeGame) return json({ error: "Game not found." }, 404);
+        if (activeGame.status !== "in_progress") return json({ error: "Game is not active." }, 409);
+        if (![activeGame.white_player_id, activeGame.black_player_id].includes(userId)) return json({ error: "Only a player in this game can use these controls." }, 403);
+
+        const liveChess = new Chess(activeGame.current_fen);
+        const runningSide = liveChess.turn();
+        const runningPlayerId = runningSide === "w" ? activeGame.white_player_id : activeGame.black_player_id;
+        const initialClock = Number(runningSide === "w" ? activeGame.white_clock_ms : activeGame.black_clock_ms) || Number(activeGame.time_control_seconds) * 1000;
+        const elapsedMs = Math.max(0, Date.now() - new Date(activeGame.last_move_at ?? activeGame.started_at).getTime());
+        if (initialClock - elapsedMs <= 0) {
+          const timeoutResult = liveChess.isInsufficientMaterial()
+            ? "1/2-1/2"
+            : runningSide === "w" ? "0-1" : "1-0";
+          const { data, error } = await admin.rpc("veyra_flag_timeout_v2", {
+            p_game_id: gameId,
+            p_player_id: runningPlayerId,
+            p_expected_fen: activeGame.current_fen,
+            p_result: timeoutResult,
+          });
+          if (error) return json({ error: "The clock expired and timeout could not be finalized.", detail: error.message }, 409);
+          return json({ ...data, timed_out_before_action: true }, 409);
+        }
+
+        if (action === "resign_game") {
+          const { data, error } = await admin.rpc("veyra_resign_game", {
+            p_game_id: gameId,
+            p_player_id: userId,
+          });
+          if (error) return json({ error: "Could not resign this game.", detail: error.message }, 409);
+          return json(data);
+        }
+
+        if (action === "offer_draw") {
+          const { data, error } = await admin.rpc("veyra_offer_draw", {
+            p_game_id: gameId,
+            p_player_id: userId,
+          });
+          if (error) return json({ error: "Could not offer a draw.", detail: error.message }, 409);
+          return json(data);
+        }
+
+        if (typeof body.accept !== "boolean") return json({ error: "Draw response must be accept or decline." }, 400);
+        const { data, error } = await admin.rpc("veyra_respond_draw", {
+          p_game_id: gameId,
+          p_player_id: userId,
+          p_accept: body.accept,
+        });
+        if (error) return json({ error: "Could not respond to draw offer.", detail: error.message }, 409);
+        return json(data);
+      }
+
+      if (action === "claim_timeout") {
+        const gameId = String(body.game_id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(gameId)) return json({ error: "Invalid game id." }, 400);
+
+        const { data: game, error: gameError } = await admin
+          .from("games")
+          .select("id,white_player_id,black_player_id,status,current_fen,white_clock_ms,black_clock_ms,time_control_seconds,started_at,last_move_at")
+          .eq("id", gameId)
+          .maybeSingle();
+        if (gameError || !game) return json({ error: "Game not found." }, 404);
+        if (game.status !== "in_progress") return json({ status: game.status, result: game.result ?? null });
+
+        const chess = new Chess(game.current_fen);
+        const side = chess.turn();
+        const isWhite = game.white_player_id === userId;
+        const isBlack = game.black_player_id === userId;
+        if ((!isWhite && !isBlack) || (side === "w" && !isWhite) || (side === "b" && !isBlack)) {
+          return json({ error: "Only the player whose clock is running can claim timeout." }, 403);
+        }
+
+        const initialClock = Number(side === "w" ? game.white_clock_ms : game.black_clock_ms) || Number(game.time_control_seconds) * 1000;
+        const elapsedMs = Math.max(0, Date.now() - new Date(game.last_move_at ?? game.started_at).getTime());
+        const remainingMs = initialClock - elapsedMs;
+        if (remainingMs > 0) return json({ status: "active", remaining_ms: Math.ceil(remainingMs) });
+
+        const result = chess.isInsufficientMaterial()
+          ? "1/2-1/2"
+          : side === "w" ? "0-1" : "1-0";
+        const { data, error } = await admin.rpc("veyra_flag_timeout_v2", {
+          p_game_id: gameId,
+          p_player_id: userId,
+          p_expected_fen: game.current_fen,
+          p_result: result,
+        });
+        if (error) return json({ error: "Could not finalize timeout.", detail: error.message }, 409);
+        return json(data);
+      }
+
+      if (action === "submit_move") {
+        const gameId = String(body.game_id ?? "");
+        const uci = String(body.uci ?? "").toLowerCase();
+        if (!/^[0-9a-f-]{36}$/i.test(gameId) || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) {
+          return json({ error: "Invalid game or move format." }, 400);
+        }
+
+        const { data: game, error: gameError } = await admin
+          .from("games")
+          .select("id,white_player_id,black_player_id,status,current_fen,pgn,increment_seconds,white_clock_ms,black_clock_ms,started_at,last_move_at")
+          .eq("id", gameId)
+          .maybeSingle();
+
+        if (gameError || !game) return json({ error: "Game not found." }, 404);
+        if (game.status !== "in_progress") return json({ error: "Game is not active." }, 409);
+
+        const chess = new Chess(game.current_fen);
+        const side = chess.turn();
+        const isWhite = game.white_player_id === userId;
+        const isBlack = game.black_player_id === userId;
+        if ((!isWhite && !isBlack) || (side === "w" && !isWhite) || (side === "b" && !isBlack)) {
+          return json({ error: "It is not your turn." }, 403);
+        }
+
+        const [from, to, promotion] = [uci.slice(0, 2), uci.slice(2, 4), uci[4]];
+        const initialClock = Number(side === "w" ? game.white_clock_ms : game.black_clock_ms);
+        const moveStartedAt = game.last_move_at ?? game.started_at;
+        const elapsedMs = Math.max(0, Date.now() - new Date(moveStartedAt).getTime());
+        const remainingMs = initialClock - elapsedMs;
+
+        if (remainingMs <= 0) {
+          const timeoutResult = chess.isInsufficientMaterial()
+            ? "1/2-1/2"
+            : side === "w" ? "0-1" : "1-0";
+          const { data, error } = await admin.rpc("veyra_flag_timeout_v2", {
+            p_game_id: gameId,
+            p_player_id: userId,
+            p_expected_fen: game.current_fen,
+            p_result: timeoutResult,
+          });
+          if (error) return json({ error: "Could not finalize timeout." }, 409);
+          return json(data, 200);
+        }
+
+        let move;
+        try {
+          move = chess.move({ from, to, ...(promotion ? { promotion } : {}) });
+        } catch {
+          return json({ error: "Illegal chess move." }, 400);
+        }
+        if (!move) return json({ error: "Illegal chess move." }, 400);
+
+        let result: string | null = null;
+        let termination: string | null = null;
+        if (chess.isCheckmate()) {
+          result = chess.turn() === "b" ? "1-0" : "0-1";
+          termination = "checkmate";
+        } else if (chess.isDraw()) {
+          result = "1/2-1/2";
+          termination = chess.isStalemate() ? "stalemate" : "draw";
+        }
+
+        const clockAfterMove = remainingMs + Number(game.increment_seconds) * 1000;
+        const { data, error } = await admin.rpc("veyra_commit_move", {
+          p_game_id: gameId,
+          p_player_id: userId,
+          p_expected_fen: game.current_fen,
+          p_new_fen: chess.fen(),
+          p_san: move.san,
+          p_uci: move.from + move.to + (move.promotion ?? ""),
+          p_pgn: chess.pgn(),
+          p_clock_ms: clockAfterMove,
+          p_result: result,
+          p_termination: termination,
+        });
+
+        if (error) return json({ error: "Move rejected; refresh the game state.", detail: error.message }, 409);
+        return json(data);
+      }
+
+      return json({ error: "Unknown action." }, 400);
+    } catch (error) {
+      console.error("veyra-game-api", error);
+      if (error instanceof Error && error.message.startsWith("Bu özellik için")) return json({ error: error.message }, 403);
+      return json({ error: "Unexpected server error." }, 500);
+    }
+  },
+);
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  return await authenticatedHandler(req);
+});
