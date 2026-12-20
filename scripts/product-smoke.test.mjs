@@ -669,3 +669,34 @@ test('friend centre exposes private friend profiles, head-to-head history and gu
   assert.ok(css.includes('.social-profile-card'));
   assert.ok(css.includes('.social-profile-history'));
 });
+
+
+test('bot and coach profiles expose contextual chat, with voice controls reserved for coaches', () => {
+  const app = read('src/App.tsx');
+  const companion = read('src/OpponentCompanion.tsx');
+  assert.ok(app.includes('<OpponentCompanion mode="bot"'));
+  assert.ok(app.includes('<OpponentCompanion mode="coach"'));
+  assert.ok(companion.includes("mode==='coach'"));
+  assert.ok(companion.includes('Konuşarak sor'));
+  assert.ok(companion.includes('speak(message.text)'));
+  assert.ok(companion.includes('veyra:companion-chat:'));
+  assert.ok(companion.includes('motor değerlendirmesi değildir'));
+});
+
+test('friend presence is server-stamped and live spectator reads are friendship-gated and read-only', () => {
+  const friends = read('src/FriendsCenter.tsx');
+  const spectator = read('src/FriendSpectator.tsx');
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const migration = read('supabase/migrations/20261220120000_add_friend_presence_tracking.sql');
+  assert.ok(friends.includes("action:'presence_ping'"));
+  assert.ok(friends.includes('last_seen_at'));
+  assert.ok(friends.includes('Maçı izle'));
+  assert.ok(friends.includes('<FriendSpectator'));
+  assert.ok(spectator.includes("action:'spectator_snapshot'"));
+  assert.ok(spectator.includes('2,5 saniyede bir'));
+  assert.ok(api.includes('action === "presence_ping"'));
+  assert.ok(api.includes('action === "spectator_snapshot"'));
+  assert.ok(api.includes('Only accepted friends'));
+  assert.ok(api.includes('Your own game is available'));
+  assert.ok(migration.includes('last_seen_at timestamptz'));
+});
