@@ -5,7 +5,7 @@ import { supabase } from './supabase';
 import './online.css';
 
 type Profile = { id: string; username: string; display_name: string; rating_bullet: number; rating_blitz: number; rating_rapid: number; rating_classical: number };
-type GameRow = { id: string; white_player_id: string; black_player_id: string; status: string; current_fen: string; pgn: string | null; result: string | null; termination: string | null; rated: boolean; time_control_seconds: number; increment_seconds: number; white_clock_ms: number | null; black_clock_ms: number | null; started_at: string; last_move_at: string | null };
+type GameRow = { id: string; white_player_id: string; black_player_id: string; status: string; current_fen: string; pgn: string | null; result: string | null; termination: string | null; draw_offer_by?: string | null; rated: boolean; time_control_seconds: number; increment_seconds: number; white_clock_ms: number | null; black_clock_ms: number | null; started_at: string; last_move_at: string | null };
 type QueueResult = { status: 'waiting' | 'matched' | 'already_playing' | 'left'; game_id?: string; color?: string };
 const TIMES = [{label:'1 + 0',seconds:60,increment:0},{label:'3 + 2',seconds:180,increment:2},{label:'5 + 3',seconds:300,increment:3},{label:'10 + 0',seconds:600,increment:0},{label:'15 + 10',seconds:900,increment:10}];
 const PIECES: Record<string,string> = {wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
@@ -160,6 +160,49 @@ export default function OnlinePlay(){
    try{const {error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'leave_queue'}});if(invokeError)throw invokeError;setQueueState('idle');setNotice('Eşleştirme kuyruğundan ayrıldın.');}
    catch(e){setError(messageOf(e));}finally{setBusy(false);}
  }
+ async function resignGame(){
+   if(!gameRow||!window.confirm('Bu maçı terk etmek istediğine emin misin? Rakibin galip sayılacak ve dereceli puanlar güncellenecek.'))return;
+   setBusy(true);setError('');
+   try{
+     const {error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'resign_game',game_id:gameRow.id}});
+     if(invokeError)throw invokeError;
+     await refreshGame(gameRow.id);
+     setNotice('Maç terk edildi. Sonuç ve puanlar sunucuda kaydedildi.');
+   }catch(e){setError(messageOf(e));await refreshGame(gameRow.id).catch(()=>undefined);}
+   finally{setBusy(false);}
+ }
+ async function offerDraw(){
+   if(!gameRow)return;
+   setBusy(true);setError('');
+   try{
+     const {error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'offer_draw',game_id:gameRow.id}});
+     if(invokeError)throw invokeError;
+     await refreshGame(gameRow.id);
+     setNotice('Beraberlik teklifin rakibe gönderildi.');
+   }catch(e){setError(messageOf(e));}
+   finally{setBusy(false);}
+ }
+ async function respondDraw(accept:boolean){
+   if(!gameRow)return;
+   setBusy(true);setError('');
+   try{
+     const {error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'respond_draw',game_id:gameRow.id,accept}});
+     if(invokeError)throw invokeError;
+     await refreshGame(gameRow.id);
+     setNotice(accept?'Beraberlik kabul edildi.':'Beraberlik teklifi reddedildi.');
+   }catch(e){setError(messageOf(e));}
+   finally{setBusy(false);}
+ }
+ async function requestRematch(){
+   if(!gameRow)return;
+   setBusy(true);setError('');
+   try{
+     const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'request_rematch',game_id:gameRow.id}});
+     if(invokeError)throw invokeError;
+     setNotice(data?.already_pending?'Bu rakibe gönderilmiş bekleyen bir rövanş davetin zaten var.':'Rövanş daveti gönderildi. Rakibin Arkadaşlar sayfasındaki Bekleyen davetler bölümünden kabul edebilir.');
+   }catch(e){setError(messageOf(e));}
+   finally{setBusy(false);}
+ }
  async function playMove(from:Square,to:Square){
    if(!gameRow||!myTurn)return;
    const trial=new Chess(gameRow.current_fen);
@@ -204,7 +247,7 @@ export default function OnlinePlay(){
    <p className="online-footnote">Veyra hesabında e-posta adresin giriş kimliğindir; giriş parolanla yapılır. E-posta kodu istememesi için Supabase Confirm Email ayarı kapalı olmalıdır. Bu hesap Chess.com veya Lichess hesabından ayrıdır.</p>
   </section>:<section className="online-content">
    <div className="online-profile-bar"><div><small>VEYRA OYUNCUSU</small><b>{profile?.display_name??session.user.email}</b><span>@{profile?.username??'yükleniyor'} · Bullet {profile?.rating_bullet??1200} · Blitz {profile?.rating_blitz??1200} · Rapid {profile?.rating_rapid??1200}</span></div><button className="online-text-button" onClick={()=>void signOut()}>Çıkış yap</button></div>
-   {!gameRow||gameRow.status!=='in_progress'?<div className="online-match-card">
+   {!gameRow?<div className="online-match-card">
     <div><p className="online-kicker">HIZLI EŞLEŞTİRME · PUANLI</p><h2>Rakibini bul</h2><p>Veyra hesabınla aynı süre kontrolünü seçen ve yakın puandaki rakiple eşleş.</p></div>
     <div className="online-verified-badge">✓ Veyra hesabı hazır</div>
     <label>Süre kontrolü<select value={timeIndex} onChange={e=>setTimeIndex(Number(e.target.value))} disabled={queueState==='waiting'}>{TIMES.map((t,i)=><option key={t.label} value={i}>{t.label}</option>)}</select></label>
@@ -223,8 +266,12 @@ export default function OnlinePlay(){
       <div className="online-player"><span>Rakip · {opponentColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===opponentColor?'clock-active':''}>{formatClock(topClock)}</b></div>
       <div className="online-board">{orderedSquares.map(square=>{const piece=chess.get(square);const isLight=(files.indexOf(square[0])+Number(square[1]))%2===1;return <button key={square} className={'online-square '+(isLight?'light':'dark')+(selected===square?' selected':'')+(targets.includes(square)?' target':'')} onClick={()=>clickSquare(square)} aria-label={square}>{piece&&<span className={piece.color==='w'?'white-piece':'black-piece'}>{PIECES[piece.color+piece.type]}</span>}</button>;})}</div>
       <div className="online-player"><span>{profile?.display_name??'Sen'} · {myColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===myColor?'clock-active':''}>{formatClock(bottomClock)}</b></div>
-    </div><aside className="online-game-info"><div><small>OYUN DURUMU</small><b>{statusLabel}</b></div><div><small>HAMLE SAYISI</small><b>{chess.history().length}</b></div><div><small>SON HAMLE</small><b>{chess.history().slice(-1)[0]??'—'}</b></div><button className="online-secondary" onClick={()=>setFlipping(v=>!v)}>Tahtayı çevir</button></aside></div>
+    </div><aside className="online-game-info"><div><small>OYUN DURUMU</small><b>{statusLabel}</b></div><div><small>HAMLE SAYISI</small><b>{chess.history().length}</b></div><div><small>SON HAMLE</small><b>{chess.history().slice(-1)[0]??'—'}</b></div>{gameRow.draw_offer_by===session?.user.id?<div className="online-draw-pending">Beraberlik teklifin rakibin yanıtını bekliyor.</div>:gameRow.draw_offer_by?<div className="online-draw-response"><b>Rakibin beraberlik teklif etti.</b><button className="online-primary" onClick={()=>void respondDraw(true)} disabled={busy}>Kabul et</button><button className="online-secondary" onClick={()=>void respondDraw(false)} disabled={busy}>Reddet</button></div>:<button className="online-secondary" onClick={()=>void offerDraw()} disabled={busy||!myTurn}>Beraberlik teklif et</button>}<button className="online-secondary" onClick={()=>void resignGame()} disabled={busy}>Maçı terk et</button><button className="online-secondary" onClick={()=>setFlipping(v=>!v)}>Tahtayı çevir</button></aside></div>
     <p className="online-footnote">Hamleler sunucuda chess.js ile doğrulanır. Tarayıcı bağlantısı kesilirse aynı hesaptan tekrar açıp aktif maçı yeniden yükleyebilirsin.</p>
+   </div>:<div className="online-match-card online-result-card">
+    <div><p className="online-kicker">MAÇ TAMAMLANDI</p><h2>{statusLabel}</h2><p>{gameRow.termination==='resignation'?'Oyunculardan biri maçı terk etti.':gameRow.termination==='agreement'?'İki oyuncu beraberlikte anlaştı.':gameRow.termination==='timeout'?'Süre doldu.':gameRow.termination==='checkmate'?'Şah mat.':'Maç sonucu kaydedildi.'}</p></div>
+    <div className="online-result-actions"><button className="online-primary" onClick={()=>void requestRematch()} disabled={busy}>♜ Aynı rakiple rövanş iste</button><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');setNotice('Yeni maç için hazırsın.');}}>Yeni rakip bul</button><button className="online-text-button" onClick={()=>setGameRow(null)}>Maç sonucunu gizle</button></div>
+    <p className="online-footnote">Rövanş isteği aynı süre kontrolüyle rakibine özel maç daveti olarak gider. Rakibin daveti Arkadaşlar sayfasından kabul edebilir.</p>
    </div>}
   </section>}
  </main>;
