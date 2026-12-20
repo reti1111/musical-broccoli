@@ -700,3 +700,26 @@ test('friend presence is server-stamped and live spectator reads are friendship-
   assert.ok(api.includes('Your own game is available'));
   assert.ok(migration.includes('last_seen_at timestamptz'));
 });
+
+test('private rooms use one-time hashed invite codes, short-lived links and server-side atomic joining', () => {
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const friends = read('src/FriendsCenter.tsx');
+  const migration = read('supabase/migrations/20261220133000_create_private_game_rooms.sql');
+  assert.ok(api.includes('action === "create_private_room"'));
+  assert.ok(api.includes('action === "join_private_room"'));
+  assert.ok(api.includes('action === "private_room_snapshot"'));
+  assert.ok(api.includes('action === "cancel_private_room"'));
+  assert.ok(api.includes('crypto.subtle.digest("SHA-256"'));
+  assert.ok(api.includes('invite_token_hash'));
+  assert.ok(api.includes('invite_code_hash'));
+  assert.ok(api.includes('30 * 60 * 1000'));
+  assert.ok(api.includes('veyra_join_private_room'));
+  assert.ok(friends.includes('create_private_room'));
+  assert.ok(friends.includes('join_private_room'));
+  assert.ok(friends.includes('Davet bağlantısını kopyala'));
+  assert.ok(friends.includes('Oda koduyla katıl'));
+  assert.ok(friends.includes('veyra:private-room'));
+  assert.ok(migration.includes('enable row level security'));
+  assert.ok(migration.includes('revoke all on public.private_game_rooms from anon, authenticated'));
+  assert.ok(migration.includes('revoke all on function public.veyra_join_private_room'));
+});
