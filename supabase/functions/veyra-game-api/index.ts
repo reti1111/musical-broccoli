@@ -87,7 +87,52 @@ const authenticatedHandler = withSupabase(
             goal: tacticsPuzzles[duel.puzzle_id as keyof typeof tacticsPuzzles]?.goal ?? "Matı bul"
           } : undefined
         }));
-        return json({ friends: friends ?? [], duels: visibleDuels });
+        const utcNow = new Date();
+        const weekStartDate = new Date(Date.UTC(utcNow.getUTCFullYear(), utcNow.getUTCMonth(), utcNow.getUTCDate()));
+        weekStartDate.setUTCDate(weekStartDate.getUTCDate() - ((weekStartDate.getUTCDay() + 6) % 7));
+        const weekStart = weekStartDate.toISOString().slice(0, 10);
+        const [weeklyResult, myWeeklyResult, myStatsResult, awardsResult] = await Promise.all([
+          admin.from("tactics_duel_weekly_scores").select("user_id,points,wins,current_streak,best_streak")
+            .eq("week_start", weekStart).order("points", { ascending: false }).order("wins", { ascending: false }).limit(10),
+          admin.from("tactics_duel_weekly_scores").select("points,wins,current_streak,best_streak")
+            .eq("user_id", userId).eq("week_start", weekStart).maybeSingle(),
+          admin.from("tactics_duel_stats").select("total_wins,current_streak,best_streak,total_points")
+            .eq("user_id", userId).maybeSingle(),
+          admin.from("tactics_duel_awards").select("award_key,period_key,earned_at,metadata")
+            .eq("user_id", userId).order("earned_at", { ascending: false }).limit(100)
+        ]);
+        if (weeklyResult.error || myWeeklyResult.error || myStatsResult.error || awardsResult.error) {
+          return json({ error: "Düello puanları yüklenemedi." }, 400);
+        }
+        const rankedIds = (weeklyResult.data ?? []).map((row: {user_id:string}) => row.user_id);
+        const { data: rankedProfiles, error: rankedProfilesError } = rankedIds.length
+          ? await admin.from("profiles").select("id,username,display_name").in("id", rankedIds)
+          : { data: [], error: null };
+        if (rankedProfilesError) return json({ error: "Haftalık sıralama profilleri yüklenemedi." }, 400);
+        const rankedProfileMap = new Map((rankedProfiles ?? []).map((profile: {id:string;username:string;display_name:string}) => [profile.id, profile]));
+        const leaderboard = (weeklyResult.data ?? []).map((row: {user_id:string;points:number;wins:number;current_streak:number;best_streak:number}, index:number) => ({
+          rank: index + 1,
+          user_id: row.user_id,
+          username: rankedProfileMap.get(row.user_id)?.username ?? "Veyra oyuncusu",
+          display_name: rankedProfileMap.get(row.user_id)?.display_name ?? "Veyra oyuncusu",
+          points: row.points,
+          wins: row.wins,
+          current_streak: row.current_streak,
+          best_streak: row.best_streak
+        }));
+        return json({
+          friends: friends ?? [],
+          duels: visibleDuels,
+          weekly: {
+            weekStart,
+            leaderboard,
+            me: {
+              weekly: myWeeklyResult.data ?? { points: 0, wins: 0, current_streak: 0, best_streak: 0 },
+              allTime: myStatsResult.data ?? { total_wins: 0, current_streak: 0, best_streak: 0, total_points: 0 },
+              awards: awardsResult.data ?? []
+            }
+          }
+        });
       }
 
       if (action === "create_tactics_duel") {
@@ -140,14 +185,19 @@ const authenticatedHandler = withSupabase(
         if (!move) return json({ error: "Bu hamle yasal değil." }, 400);
         const submitted = move.from + move.to + (move.promotion ?? "");
         if (submitted !== puzzle.solution || !chess.isCheckmate()) return json({ correct: false, won: false });
-        const { data: claimed, error: claimError } = await admin.from("tactics_duels").update({
-          status: "completed", winner_id: userId, finished_at: new Date().toISOString()
-        }).eq("id", duelId).eq("status", "active").is("winner_id", null)
-          .select("id,winner_id").maybeSingle();
-        if (claimError) return json({ error: "Düello sonucu kaydedilemedi.", detail: claimError.message }, 409);
-        if (claimed) return json({ correct: true, won: true, winner_id: userId });
-        const { data: finalState } = await admin.from("tactics_duels").select("winner_id").eq("id", duelId).maybeSingle();
-        return json({ correct: true, won: false, winner_id: finalState?.winner_id ?? null });
+        const utcNow = new Date();
+        const weekStartDate = new Date(Date.UTC(utcNow.getUTCFullYear(), utcNow.getUTCMonth(), utcNow.getUTCDate()));
+        weekStartDate.setUTCDate(weekStartDate.getUTCDate() - ((weekStartDate.getUTCDay() + 6) % 7));
+        const weekStart = weekStartDate.toISOString().slice(0, 10);
+        const { data: claim, error: claimError } = await admin.rpc("claim_tactics_duel_win", {
+          p_duel_id: duelId,
+          p_user_id: userId,
+          p_week_start: weekStart
+        });
+        if (claimError) return json({ error: "Düello sonucu ve puanlar kaydedilemedi.", detail: claimError.message }, 409);
+        if (claim?.claimed) return json({ correct: true, won: true, winner_id: userId, points_awarded: 3, stats: claim });
+        if (claim?.reason === "already_claimed") return json({ correct: true, won: false, winner_id: claim.winner_id });
+        return json({ error: "Düello artık sonuçlandırılamıyor.", detail: claim?.reason ?? "unknown" }, 409);
       }
 
 
