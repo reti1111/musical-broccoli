@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('all eleven product pages are represented in navigation and route parsing', () => {
+test('all thirteen product pages are represented in navigation and route parsing', () => {
   const tabs = read('src/PageTabs.tsx');
   const app = read('src/App.tsx');
-  const expected = ['home', 'play', 'online', 'variants', 'academy', 'openings', 'coach', 'analysis', 'records', 'accounts', 'settings'];
+  const expected = ['home', 'play', 'online', 'variants', 'academy', 'openings', 'coach', 'analysis', 'records', 'awards', 'friends', 'accounts', 'settings'];
   for (const page of expected) {
     assert.ok(tabs.includes("'" + page + "'"), 'Missing navigation page: ' + page);
     assert.ok(app.includes("'" + page + "'"), 'Missing route handling: ' + page);
@@ -193,6 +193,50 @@ test('board preferences include premoves, three auto-queen modes and original mo
   assert.ok(app.includes('playChessSound(capture,userSettings.soundTheme,userSettings.soundVolume)'));
   assert.ok(audio.includes('createOscillator'));
   assert.ok(audio.includes('capture'));
+});
+
+test('Veyra awards unlock original board cosmetics from archived game milestones', () => {
+  const awards = read('src/AwardsCenter.tsx');
+  const store = read('src/settingsStore.ts');
+  assert.ok(awards.includes('İlk Hamle'));
+  assert.ok(awards.includes('Yüz Oyun Kulübü'));
+  assert.ok(awards.includes('Tahtaya uygula'));
+  assert.ok(awards.includes("board:'royal'"));
+  assert.ok(awards.includes("mode==='external'"));
+  assert.ok(store.includes("'walnut'|'marble'|'royal'|'dusk'"));
+});
+
+test('board and sound settings include Veyra collections and a default move sound', () => {
+  const store = read('src/settingsStore.ts');
+  const settings = read('src/SettingsCenter.tsx');
+  const audio = read('src/chessAudio.ts');
+  assert.ok(store.includes("soundTheme:'default'|'wood'|'classic'|'soft'"));
+  assert.ok(store.includes("soundTheme:'default'"));
+  assert.ok(settings.includes("label:'Veyra Default · kısa ve net'"));
+  assert.ok(settings.includes("label:'Kraliyet · zümrüt ve altın'"));
+  assert.ok(audio.includes("default: { base: capture ? 390 : 515"));
+});
+
+test('friends and custom rated challenges are gated by server-verified external accounts', () => {
+  const friends = read('src/FriendsCenter.tsx');
+  const online = read('src/OnlinePlay.tsx');
+  const accounts = read('src/AccountsCenter.tsx');
+  assert.ok(friends.includes("action:'social_snapshot'"));
+  assert.ok(friends.includes("action:'send_friend_request'"));
+  assert.ok(friends.includes("action:'send_challenge'"));
+  assert.ok(friends.includes('Doğrulanmış hesap gerekli'));
+  assert.ok(online.includes("action:'get_linked_status'"));
+  assert.ok(online.includes("rated:true,rating_range:ratingRange"));
+  assert.ok(online.includes('Hızlı eşleştir · Dereceli'));
+  assert.ok(accounts.includes("action: 'verify_platform'"));
+});
+
+test('main play page links to verified online matchmaking', () => {
+  const app = read('src/App.tsx');
+  assert.ok(app.includes('Hızlı eşleştirme'));
+  assert.ok(app.includes("navigateToPage('online')"));
+  assert.ok(app.includes("activePage==='friends'"));
+  assert.ok(app.includes("activePage==='awards'"));
 });
 
 test('online play remains optional and local play is not gated by account login', () => {
