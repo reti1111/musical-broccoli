@@ -45,3 +45,16 @@
 .records-filters select{min-width:0}
 @media(max-width:680px){.records-color-grid{grid-template-columns:1fr}.records-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.records-filters input{grid-column:1/-1;width:100%;min-width:0}.records-filters select{width:100%;min-width:0}.records-clear-filters{grid-column:1/-1}.records-item{gap:9px;flex-wrap:wrap}.records-item-main{min-width:calc(100% - 95px);flex:1}.records-item>button{flex:1;min-width:0}.records-heading-actions{gap:8px;flex-wrap:wrap}.records-shell{padding-inline:12px}}
 @media(max-width:420px){.records-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.records-filters{grid-template-columns:1fr}.records-filters input,.records-clear-filters{grid-column:auto}.records-item>button{font-size:11px;padding:9px 10px}}
+
+
+/* Compact archive insight cards and personal game explorer */
+.vf-form-card{margin-top:16px}
+.vf-form-strip{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.vf-form-chip{width:32px;height:32px;display:grid;place-items:center;border:1px solid #405346;border-radius:8px;background:#1b2820;color:#dce7dc;font-size:12px;font-weight:900}
+.vf-form-chip.win{background:#1d4931;border-color:#43865d;color:#b9edc8}
+.vf-form-chip.loss{background:#482724;border-color:#875047;color:#f2c5be}
+.vf-form-chip.draw{background:#303a35;border-color:#59675d;color:#e2e8e1}
+.vf-form-chip.unknown{background:#202823;border-style:dashed;color:#9ca99e}
+.vf-explorer-source{margin:0 0 16px}
+.vf-explorer-source button{flex:1;min-width:0}
+@media(max-width:620px){.vf-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vf-explorer-layout{grid-template-columns:minmax(0,1fr)}.vf-explorer-source button{font-size:11px;padding-inline:9px}.vf-form-chip{width:30px;height:30px}}
