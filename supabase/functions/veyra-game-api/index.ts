@@ -70,7 +70,7 @@ async function dailyPuzzleStats(userId: string, dayKey: string) {
     longest = Math.max(longest, run);
     previous = date;
   }
-  return { streak, longest_streak: longest, total_solved: dates.length, completed: completed.has(dayKey) };
+  return { streak, longest_streak: longest, total_solved: dates.length, completed: completed.has(dayKey), solved_dates: dates };
 }
 function validatePuzzleDate(dayKey: string) {
   if (!/^202[67]-\d{2}-\d{2}$/.test(dayKey) || dayKey < "2026-01-01" || dayKey > "2027-12-31") return false;
