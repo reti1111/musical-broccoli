@@ -182,7 +182,7 @@ test('board preferences include premoves, three auto-queen modes and original mo
   const app = read('src/App.tsx');
   const audio = read('src/chessAudio.ts');
   assert.ok(store.includes("autoQueen:'never'|'when-premove'|'always'"));
-  assert.ok(store.includes("soundTheme:'wood'|'classic'|'soft'"));
+  assert.ok(store.includes("soundTheme:'default'|'wood'|'classic'|'soft'"));
   assert.ok(store.includes('premoves:boolean'));
   assert.ok(settings.includes("toggle('premoves')"));
   assert.ok(settings.includes("update('autoQueen'"));
