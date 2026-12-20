@@ -1045,3 +1045,15 @@ test('active tournament withdrawal is atomic, preserves existing pairings, and e
   assert.ok(ui.includes("act('tournament_withdraw'"));
   assert.ok(ui.includes('Önceki sonuçların ve devam eden turun eşleşmen korunur'));
 });
+
+
+test('game archive exposes color-based performance summaries and responsive filters', () => {
+  const records = read('src/RecordsCenter.tsx');
+  const styles = read('src/features.css');
+  assert.ok(records.includes('whiteSummary'));
+  assert.ok(records.includes('blackSummary'));
+  assert.ok(records.includes('Taş rengine göre filtrele'));
+  assert.ok(records.includes("colorFilter==='all'||item.color===colorFilter"));
+  assert.ok(styles.includes('.records-color-grid'));
+  assert.ok(styles.includes('@media(max-width:680px)'));
+});
