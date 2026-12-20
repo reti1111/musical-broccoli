@@ -4,14 +4,18 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 
 type Player={id:string;username:string;display_name:string};
-type Duel={id:string;challenger_id:string;opponent_id:string;puzzle_id:string;status:'pending'|'active'|'completed'|'declined'|'expired';winner_id:string|null;created_at:string;expires_at:string;puzzle?:{title:string;fen:string;goal:string}};\ntype DuelAward={award_key:string;period_key:string;earned_at:string};\ntype WeeklySnapshot={weekStart:string;leaderboard:{rank:number;user_id:string;username:string;display_name:string;points:number;wins:number;current_streak:number;best_streak:number}[];me:{weekly:{points:number;wins:number;current_streak:number;best_streak:number};allTime:{total_wins:number;current_streak:number;best_streak:number;total_points:number};awards:DuelAward[]}};\nconst AWARD_META:Record<string,{title:string;description:string;icon:string}>={first_win:{title:'İlk Zafer',description:'İlk düello galibiyetin.',icon:'♜'},wins_10:{title:'10 Zafer Kulübü',description:'Toplam 10 düello kazandın.',icon:'🏅'},wins_25:{title:'Usta Düellocu',description:'Toplam 25 düello kazandın.',icon:'♛'},wins_50:{title:'Düello Şampiyonu',description:'Toplam 50 düello kazandın.',icon:'👑'},streak_3:{title:'Alev Aldı',description:'Üst üste 3 galibiyet.',icon:'🔥'},streak_5:{title:'Durdurulamaz',description:'Üst üste 5 galibiyet.',icon:'⚡'},streak_10:{title:'Taktik Efsanesi',description:'Üst üste 10 galibiyet.',icon:'💎'},weekly_30:{title:'Haftanın Avcısı',description:'Bir haftada 30 puan.',icon:'🌟'},weekly_60:{title:'Hafta Ustası',description:'Bir haftada 60 puan.',icon:'🏆'}};
+type Duel={id:string;challenger_id:string;opponent_id:string;puzzle_id:string;status:'pending'|'active'|'completed'|'declined'|'expired';winner_id:string|null;created_at:string;expires_at:string;puzzle?:{title:string;fen:string;goal:string}};
+type DuelAward={award_key:string;period_key:string;earned_at:string};
+type WeeklySnapshot={weekStart:string;leaderboard:{rank:number;user_id:string;username:string;display_name:string;points:number;wins:number;current_streak:number;best_streak:number}[];me:{weekly:{points:number;wins:number;current_streak:number;best_streak:number};allTime:{total_wins:number;current_streak:number;best_streak:number;total_points:number};awards:DuelAward[]}};
+const AWARD_META:Record<string,{title:string;description:string;icon:string}>={first_win:{title:'İlk Zafer',description:'İlk düello galibiyetin.',icon:'♜'},wins_10:{title:'10 Zafer Kulübü',description:'Toplam 10 düello kazandın.',icon:'🏅'},wins_25:{title:'Usta Düellocu',description:'Toplam 25 düello kazandın.',icon:'♛'},wins_50:{title:'Düello Şampiyonu',description:'Toplam 50 düello kazandın.',icon:'👑'},streak_3:{title:'Alev Aldı',description:'Üst üste 3 galibiyet.',icon:'🔥'},streak_5:{title:'Durdurulamaz',description:'Üst üste 5 galibiyet.',icon:'⚡'},streak_10:{title:'Taktik Efsanesi',description:'Üst üste 10 galibiyet.',icon:'💎'},weekly_30:{title:'Haftanın Avcısı',description:'Bir haftada 30 puan.',icon:'🌟'},weekly_60:{title:'Hafta Ustası',description:'Bir haftada 60 puan.',icon:'🏆'}};
 const FILES='abcdefgh';
 const PIECES:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
 const errorText=(error:unknown)=>error instanceof Error?error.message:'İşlem tamamlanamadı.';
 
 export default function TacticalDuelCenter(){
  const [session,setSession]=useState<Session|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
- const [friends,setFriends]=useState<Player[]>([]),[duels,setDuels]=useState<Duel[]>([]);\n const [weekly,setWeekly]=useState<WeeklySnapshot|null>(null);
+ const [friends,setFriends]=useState<Player[]>([]),[duels,setDuels]=useState<Duel[]>([]);
+ const [weekly,setWeekly]=useState<WeeklySnapshot|null>(null);
  const [username,setUsername]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [selected,setSelected]=useState<Square|null>(null),[targets,setTargets]=useState<Square[]>([]),[attemptMessage,setAttemptMessage]=useState('');
  const refresh=useCallback(async()=>{
