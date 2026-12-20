@@ -64,3 +64,5 @@
 .records-pagination button:disabled{opacity:.4;cursor:not-allowed}
 .records-pagination span{font-variant-numeric:tabular-nums}
 @media(max-width:460px){.records-pagination{gap:8px;justify-content:space-between}.records-pagination button{padding:8px 10px;font-size:11px}.records-pagination span{font-size:10px}}
+
+.page-loading{min-height:40vh;display:grid;place-items:center;padding:30px;color:#a8d5bd;font-size:13px;font-weight:800;letter-spacing:.3px}
