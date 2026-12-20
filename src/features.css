@@ -33,3 +33,15 @@
 
 .vf-tv-player{display:grid;gap:12px;margin:14px 0}.vf-tv-player>div{display:flex;gap:8px}.vf-tv-player input{flex:1;min-width:0;padding:11px 12px;border:1px solid #3b5141;border-radius:8px;background:#101a14;color:#edf4ee;font:inherit;font-size:12px}.vf-tv-player button{padding:0 16px;border:1px solid #83b47b;border-radius:8px;background:#285a39;color:#f2fff2;font-size:11px;font-weight:850;cursor:pointer}.vf-tv-player iframe{width:100%;aspect-ratio:16/9;border:1px solid #3b5141;border-radius:10px;background:#080d09}.vf-vision-board button{position:relative}.vf-rank-label,.vf-file-label{position:absolute;font-size:9px;font-weight:900;opacity:.75}.vf-rank-label{top:3px;left:4px}.vf-file-label{right:4px;bottom:2px}
 @media(max-width:650px){.vf-tv-player>div{flex-direction:column}.vf-tv-player button{min-height:40px}}
+
+
+/* Records: color performance and responsive filter controls */
+.records-color-section{margin:0 0 26px;padding:22px;border:1px solid #293a30;border-radius:15px;background:linear-gradient(145deg,#17231b,#111a15)}
+.records-color-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
+.records-color-grid article{padding:16px;border:1px solid #304237;border-radius:11px;background:#101914}
+.records-color-grid article>div{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.records-color-grid article b{font-size:14px;color:#e8efe7}.records-color-grid article strong{font-size:12px;color:#b7ef74}
+.records-color-grid article p{margin:9px 0 0;color:#91a097;font-size:12px}
+.records-filters select{min-width:0}
+@media(max-width:680px){.records-color-grid{grid-template-columns:1fr}.records-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.records-filters input{grid-column:1/-1;width:100%;min-width:0}.records-filters select{width:100%;min-width:0}.records-clear-filters{grid-column:1/-1}.records-item{gap:9px;flex-wrap:wrap}.records-item-main{min-width:calc(100% - 95px);flex:1}.records-item>button{flex:1;min-width:0}.records-heading-actions{gap:8px;flex-wrap:wrap}.records-shell{padding-inline:12px}}
+@media(max-width:420px){.records-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.records-filters{grid-template-columns:1fr}.records-filters input,.records-clear-filters{grid-column:auto}.records-item>button{font-size:11px;padding:9px 10px}}
