@@ -14,14 +14,11 @@ export default function TacticalDuelCenter(){
  const [friends,setFriends]=useState<Player[]>([]),[duels,setDuels]=useState<Duel[]>([]);
  const [username,setUsername]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [selected,setSelected]=useState<Square|null>(null),[targets,setTargets]=useState<Square[]>([]),[attemptMessage,setAttemptMessage]=useState('');
- const [boardFen,setBoardFen]=useState('');
  const refresh=useCallback(async()=>{
   const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'tactics_duel_snapshot'}});
   if(invokeError)throw invokeError;
   setFriends(data.friends??[]);setDuels(data.duels??[]);
   const active=(data.duels??[]).find((duel:Duel)=>duel.status==='active');
-  if(active?.puzzle?.fen)setBoardFen(active.puzzle.fen);
-  else setBoardFen('');
  },[]);
  useEffect(()=>{let live=true;void supabase.auth.getSession().then(async({data})=>{if(!live)return;setSession(data.session);if(data.session){try{await refresh();}catch(e){setError(errorText(e));}}setLoading(false);});return()=>{live=false;};},[refresh]);
  useEffect(()=>{if(!session)return;const timer=window.setInterval(()=>{void refresh().catch(e=>setError(errorText(e)));},5000);return()=>window.clearInterval(timer);},[session,refresh]);
