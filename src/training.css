@@ -134,3 +134,13 @@
 .tactics-concept p.tactics-explanation{padding-top:8px;border-top:1px solid #354b3a;color:#e2efdc}
 @media(max-width:760px){.tactics-layout{grid-template-columns:1fr}.tactics-puzzle-list{grid-template-columns:repeat(2,minmax(0,1fr))}.tactics-arena-head{align-items:flex-start}.tactics-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tactics-square>span{font-size:clamp(21px,8vw,38px)}}
 @media(max-width:420px){.tactics-puzzle-list{grid-template-columns:1fr}.tactics-board-panel{padding:8px}.tactics-square>small{top:1px;left:2px;font-size:7px}.tactics-controls button{flex:1;padding:0 7px}}
+
+
+/* Daily puzzle filters and real Stockfish position report */
+.tactics-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tactics-filters{display:flex;gap:6px;flex-wrap:wrap}
+.tactics-filters button,.tactics-daily{min-height:34px;padding:0 12px;border:1px solid #405744;border-radius:8px;background:#19291f;color:#dce9dc;font-size:10px;font-weight:850;cursor:pointer}
+.tactics-filters button.active{border-color:#8dbb78;background:#2b4931;color:#f1ffe9}
+.tactics-daily{border-color:#9b8956;background:#3a3320;color:#f1d995}
+.tactics-engine-result{width:min(100%,560px);margin:0;padding:11px 12px;border:1px solid #8b9b60;border-radius:8px;background:#26331f;color:#e8efcf;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+@media(max-width:480px){.tactics-toolbar{align-items:stretch}.tactics-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.tactics-filters button{padding:0 5px}.tactics-daily{width:100%}}
