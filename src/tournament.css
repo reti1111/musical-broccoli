@@ -5,3 +5,5 @@
 @media(max-width:720px){.tournament-season-grid{grid-template-columns:1fr}}
 
 .tournament-match select{max-width:145px;padding:6px 7px;border:1px solid #647b5c;border-radius:7px;background:#1d3023;color:#e3eee5;font-size:9px;font-weight:750}.tournament-match select:focus{outline:2px solid #a8d5bd;outline-offset:2px}
+
+.tournament-checkin-note{align-self:center;color:#b9e4c7;font-size:11px;font-weight:850;padding:8px 10px;border:1px solid #426b50;border-radius:8px;background:#1a3324}.tournament-checkin-note.withdrawn{color:#d9aaa2;border-color:#70443d;background:#33211e}.tournament-player-status{display:inline-block;padding:4px 7px;border-radius:6px;background:#26352b;color:#b9c6bb;font-size:9px;font-weight:950;letter-spacing:.05em}.tournament-player-status.ready{background:#1d4930;color:#b8edc9}.tournament-player-status.withdrawn{background:#492b27;color:#f0b9ad}
