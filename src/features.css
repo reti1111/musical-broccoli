@@ -58,3 +58,9 @@
 .vf-explorer-source{margin:0 0 16px}
 .vf-explorer-source button{flex:1;min-width:0}
 @media(max-width:620px){.vf-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vf-explorer-layout{grid-template-columns:minmax(0,1fr)}.vf-explorer-source button{font-size:11px;padding-inline:9px}.vf-form-chip{width:30px;height:30px}}
+
+.records-pagination{display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 0 4px;color:#a6b2a8;font-size:12px}
+.records-pagination button{border:1px solid #435847;border-radius:8px;background:#17231b;color:#e9f0e8;padding:9px 13px;font-weight:700;cursor:pointer}
+.records-pagination button:disabled{opacity:.4;cursor:not-allowed}
+.records-pagination span{font-variant-numeric:tabular-nums}
+@media(max-width:460px){.records-pagination{gap:8px;justify-content:space-between}.records-pagination button{padding:8px 10px;font-size:11px}.records-pagination span{font-size:10px}}
