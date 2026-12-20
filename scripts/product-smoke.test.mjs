@@ -333,3 +333,13 @@ test('FIDE profile lookup uses the documented public Lichess FIDE API without cl
   assert.ok(panel.includes('blitz'));
   assert.ok(panel.includes('Sahiplik doğrulaması yapılmadı'));
 });
+
+
+test('online arena restores the authenticated player active game after a page reload', () => {
+  const online = read('src/OnlinePlay.tsx');
+  assert.ok(online.includes('const restoreActiveGame=async()=>'));
+  assert.ok(online.includes(".or('white_player_id.eq.'+session.user.id+',black_player_id.eq.'+session.user.id)"));
+  assert.ok(online.includes(".eq('status','in_progress').order('started_at'"));
+  assert.ok(online.includes('setQueueState(\'matched\')'));
+  assert.ok(online.includes('Aktif maçın geri yüklendi'));
+});
