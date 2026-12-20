@@ -1,6 +1,6 @@
 export type AnalyzedMove={ply:number;san:string;bestSan:string;loss:number;phase:string;bestLine?:string[];replyLine?:string[]};
 export type MistakeCategory='missed-check'|'missed-capture'|'missed-castle'|'missed-promotion'|'positional';
-export type StoredMistake={ply:number;san:string;bestSan:string;loss:number;phase:string;category:MistakeCategory;date:string};
+export type StoredMistake={ply:number;san:string;bestSan:string;loss:number;phase:string;category:MistakeCategory;date:string;fen?:string;bestUci?:string;bestLine?:string[];replyLine?:string[]};
 type StoredGame={key:string;date:string;mistakes:StoredMistake[]};
 const STORAGE_KEY='veyra:review-mistake-insights:v1';
 const categoryMeta=[
@@ -24,7 +24,7 @@ function hashText(value:string){let hash=2166136261;for(let i=0;i<value.length;i
 export function saveAnalyzedMistakes(pgn:string,moves:AnalyzedMove[]){
  if(typeof window==='undefined')return;
  const date=new Date().toISOString();
- const mistakes=moves.filter(move=>move.loss>60).map(move=>({ply:move.ply,san:move.san,bestSan:move.bestSan,loss:Math.round(move.loss),phase:move.phase,category:classify(move.bestSan),date}));
+ const mistakes=moves.filter(move=>move.loss>60).map(move=>({ply:move.ply,san:move.san,bestSan:move.bestSan,loss:Math.round(move.loss),phase:move.phase,category:classify(move.bestSan),date,fen:move.fen,bestUci:move.bestUci,bestLine:move.bestLine,replyLine:move.replyLine}));
  const games=readGames().filter(game=>game.key!==hashText(pgn.trim()));
  games.push({key:hashText(pgn.trim()),date,mistakes});
  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(games.slice(-50)));}catch{/* Private browsing or storage quota: keep the review usable. */}
@@ -34,4 +34,13 @@ export function readMistakeInsights():MistakeInsightSnapshot{
  const games=readGames();const mistakes=games.flatMap(game=>game.mistakes);const categories=categoryMeta.map(meta=>({...meta,count:mistakes.filter(item=>item.category===meta.id).length})).sort((a,b)=>b.count-a.count);
  const top=categories[0];const recommendation=mistakes.length?{title:top.label,description:top.count?top.description+' Bu tema, kaydedilmiş hata örneklerinde en sık görünen kategori. Önce bu tip konumlarda aday hamlelerini ve rakibin zorlayıcı cevaplarını hesapla.':'Daha fazla analiz tamamla.'}:{title:'Önce bir oyun analiz et',description:'Bir veya daha fazla oyunu Game Review ile analiz et. Veyra, 60 centipawn üzerindeki hamle kayıplarını burada biriktirecek.'};
  return {games:games.length,mistakes:mistakes.length,averageLoss:mistakes.length?Math.round(mistakes.reduce((sum,item)=>sum+item.loss,0)/mistakes.length):0,lastReviewed:games.length?new Date(games[games.length-1].date).toLocaleDateString('tr-TR'):'',categories,recommendation};
+}
+
+/** Returns only saved mistakes that contain a legal, replayable engine best move. */
+export function readPersonalMistakePuzzles():StoredMistake[]{
+ return readGames().flatMap(game=>game.mistakes.map(mistake=>({...mistake,gameKey:game.key} as StoredMistake&{gameKey:string})))
+  .filter((item):item is StoredMistake&{gameKey:string}=>typeof item.fen==='string'&&typeof item.bestUci==='string'&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(item.bestUci))
+  .sort((a,b)=>b.loss-a.loss||b.date.localeCompare(a.date))
+  .filter((item,index,all)=>all.findIndex(other=>other.fen===item.fen&&other.bestUci===item.bestUci)===index)
+  .slice(0,30);
 }
