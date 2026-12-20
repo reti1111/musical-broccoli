@@ -109,7 +109,7 @@ const authenticatedHandler = withSupabase(
           ? await admin.from("profiles").select("id,username,display_name").in("id", rankedIds)
           : { data: [], error: null };
         if (rankedProfilesError) return json({ error: "Haftalık sıralama profilleri yüklenemedi." }, 400);
-        const rankedProfileMap = new Map((rankedProfiles ?? []).map((profile: {id:string;username:string;display_name:string}) => [profile.id, profile]));
+        const rankedProfileMap = new Map<string, {id:string;username:string;display_name:string}>((rankedProfiles ?? []).map((profile: {id:string;username:string;display_name:string}) => [profile.id, profile] as const));
         const leaderboard = (weeklyResult.data ?? []).map((row: {user_id:string;points:number;wins:number;current_streak:number;best_streak:number}, index:number) => ({
           rank: index + 1,
           user_id: row.user_id,
