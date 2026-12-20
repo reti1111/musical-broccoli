@@ -370,3 +370,18 @@ test('online arena supports secure resignation, draw negotiation, and rematch in
   assert.ok(friends.includes('incomingChallenges'));
   assert.ok(friends.includes('Bekleyen davetler'));
 });
+
+
+test('Veyra Game Review uses the bundled Stockfish WASM engine for PGN move review', () => {
+  const review = read('src/GameReview.tsx');
+  const app = read('src/App.tsx');
+  const tabs = read('src/PageTabs.tsx');
+  assert.ok(review.includes('stockfish-19-lite-single.js'));
+  assert.ok(review.includes("worker.postMessage('uci')"));
+  assert.ok(review.includes("worker.postMessage('go depth '+depth)"));
+  assert.ok(review.includes('loadPgn'));
+  assert.ok(review.includes('bestSan'));
+  assert.ok(review.includes('Blunder'));
+  assert.ok(app.includes("activePage==='game-review'"));
+  assert.ok(tabs.includes("id: 'game-review'"));
+});
