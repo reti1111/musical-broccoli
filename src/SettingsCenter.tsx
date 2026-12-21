@@ -69,11 +69,11 @@ export default function SettingsCenter({onBack}:Props){
    }else if(parsed?.format==='checkmate-arena-full-backup-v1'&&parsed.data&&typeof parsed.data==='object'&&!Array.isArray(parsed.data)){
     const entries=Object.entries(parsed.data as Record<string,unknown>);
     if(!entries.length||entries.some(([key,value])=>!key.startsWith(APP_PREFIX)||typeof value!=='string'))throw new Error('Yedek dosyasında geçersiz veya uygulama dışı kayıt var.');
-    if(!window.confirm(entries.length+' CHECKMATE ARENA yerel verisi geri yüklenecek. Mevcut uygulama verileri bu yedekle değiştirilecek. Devam edilsin mi?'))return;
+    if(!window.confirm(entries.length+' VEYRA CHESS yerel verisi geri yüklenecek. Mevcut uygulama verileri bu yedekle değiştirilecek. Devam edilsin mi?'))return;
     for(const key of Object.keys(appData()))localStorage.removeItem(key);
     for(const [key,value] of entries)localStorage.setItem(key,value as string);
     window.location.reload();
-   }else throw new Error('Bu dosya desteklenen bir CHECKMATE ARENA yedeği değil.');
+   }else throw new Error('Bu dosya desteklenen bir VEYRA CHESS yedeği değil.');
   }catch(error){setNotice('Yedek içe aktarılamadı: '+(error instanceof Error?error.message:'Dosya okunamadı.'));}
   finally{event.target.value='';}
  };
@@ -83,16 +83,16 @@ export default function SettingsCenter({onBack}:Props){
   setNotice('Ders ve analiz çalışma verileri silindi.');refreshStorage();
  };
  const clearAll=()=>{
-  if(!window.confirm('DİKKAT: Bu cihazdaki CHECKMATE ARENA ayarları, oyun arşivi, kayıtlı oyun, ders ilerlemesi, analiz notları ve bağlı profil bilgileri silinecek. Önce tam yedek alman önerilir. Devam edilsin mi?'))return;
+  if(!window.confirm('DİKKAT: Bu cihazdaki VEYRA CHESS ayarları, oyun arşivi, kayıtlı oyun, ders ilerlemesi, analiz notları ve bağlı profil bilgileri silinecek. Önce tam yedek alman önerilir. Devam edilsin mi?'))return;
   for(const key of Object.keys(appData()))localStorage.removeItem(key);
   window.location.reload();
  };
  const refreshStorage=()=>{let size=0;for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i)||'';if(key.startsWith(APP_PREFIX))size+=key.length+(localStorage.getItem(key)||'').length;}setStorageBytes(size*2);};
- const diagnostics=()=>{const report={app:'CHECKMATE ARENA',settingsVersion:'0.23.3',createdAt:new Date().toISOString(),browser:navigator.userAgent,language:navigator.language,online:navigator.onLine,screen:{width:window.screen.width,height:window.screen.height},storage:{estimatedBytes:storageBytes,appKeys:Object.keys(appData()).length},engine:'Stockfish 19 Lite · single-thread WASM',accountTokens:'Excluded from this report'};downloadJson('checkmate-arena-diagnostics.json',report);setNotice('Tanılama raporu indirildi. Kişisel oturum anahtarları rapora eklenmedi.');};
+ const diagnostics=()=>{const report={app:'VEYRA CHESS',settingsVersion:'0.25.5',createdAt:new Date().toISOString(),browser:navigator.userAgent,language:navigator.language,online:navigator.onLine,screen:{width:window.screen.width,height:window.screen.height},storage:{estimatedBytes:storageBytes,appKeys:Object.keys(appData()).length},engine:'Stockfish 19 Lite · single-thread WASM',accountTokens:'Excluded from this report'};downloadJson('checkmate-arena-diagnostics.json',report);setNotice('Tanılama raporu indirildi. Kişisel oturum anahtarları rapora eklenmedi.');};
  const filtered=SECTIONS.filter(item=>(item.title+' '+item.description+' '+item.keywords).toLocaleLowerCase('tr').includes(search.toLocaleLowerCase('tr').trim()));
  const panelHeading=(eyebrow:string,title:string,description:string)=><div className="settings-panel-heading"><small>{eyebrow}</small><h2>{title}</h2><p>{description}</p></div>;
  return <main className="app-shell settings-shell">
-  <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#settings" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> SETTINGS</span></span></a><span className="study-version">KONTROL MERKEZİ · 0.23.3</span></header>
+  <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#settings" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> SETTINGS</span></span></a><span className="study-version">KONTROL MERKEZİ · 0.25.5</span></header>
   <section className="study-hero settings-hero"><div><p className="eyebrow">OYUN DENEYİMİNİ TAMAMEN KİŞİSELLEŞTİR</p><h1>Ayarlar <em>merkezi.</em></h1><p>Görünüşten oyun kurallarına, analiz motorundan gizlilik ve yedeklemeye kadar bütün tercihlerin tek yerde.</p></div><button className="settings-reset" onClick={reset}>↺ Tüm ayarları sıfırla</button></section>
   <div className="settings-quick-stats"><div><small>AKTİF TAHTA</small><b>{({forest:'Orman',classic:'Klasik',blue:'Okyanus',walnut:'Ceviz',marble:'Mermer',royal:'Kraliyet',dusk:'Alacakaranlık'} as const)[settings.boardTheme]}</b></div><div><small>YAZI BOYUTU</small><b>{Math.round(settings.fontScale*100)}%</b></div><div><small>ANALİZ DERİNLİĞİ</small><b>{settings.analysisDepth}</b></div><div><small>YEREL VERİ</small><b>{(storageBytes/1024).toFixed(1)} KB</b></div></div>
   <div className="settings-search"><span>⌕</span><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Ayar ara: tahta, ses, Stockfish, gizlilik, yazı tipi…" aria-label="Ayar bölümlerinde ara"/>{search&&<button onClick={()=>setSearch('')}>Temizle</button>}</div>
@@ -133,6 +133,7 @@ export default function SettingsCenter({onBack}:Props){
      {row('Ses düzeyi','Uygulamanın ürettiği hamle seslerinin seviyesini ayarla.',<div className="setting-range"><input type="range" min="0" max="100" step="5" value={settings.soundVolume} onChange={event=>update('soundVolume',Number(event.target.value))}/><b>{settings.soundVolume}%</b></div>)}
      <div className="settings-preview-row"><button type="button" className="setting-action" onClick={()=>playChessSound(false,settings.soundTheme,settings.soundVolume)}>▶ Hamle sesini dene</button><button type="button" className="setting-action" onClick={()=>playChessSound(true,settings.soundTheme,settings.soundVolume)}>♟ Taş alma sesini dene</button></div>
      {row('Tahta animasyonları','Taş hareketlerinde ve arayüz geçişlerinde animasyonları kullan.',toggle('animations'))}
+      {row('Maç sonu kutlaması','Şah mat, pat ve beraberlik sonuçlarında özel maç sonu ekranı ve kutlama animasyonlarını göster.',toggle('resultAnimations'))}
      <div className="settings-info-note"><b>Ses tasarımı</b><span>Veyra Default, Chess.com'daki varsayılan kısa hamle hissini örnek alan özgün bir tarayıcı sesidir; Chess.com ses dosyalarını veya kayıtlarını kopyalamaz. İlk deneme için düğmeye dokunman gerekebilir.</span></div>
     </>}
     {section==='analysis'&&<>
@@ -168,10 +169,10 @@ export default function SettingsCenter({onBack}:Props){
     </>}
     {section==='privacy'&&<>
      {panelHeading('VERİLERİNİN KONTROLÜ','Gizlilik ve yedekleme','Uygulama verilerini indir, geri yükle veya istediğin çalışma verilerini temizle.')}
-     <div className="settings-info-note"><b>Yerel depolama</b><span>Oyun arşivi, ayarlar, ders ilerlemesi ve analiz notları bu tarayıcıda saklanır. Bu sürümde CHECKMATE ARENA bulut hesabı veya otomatik cihazlar arası eşitleme yoktur. Lichess oturum belirteci ayrı sekme oturumunda tutulur ve dışa aktarılan dosyalara eklenmez.</span></div>
+     <div className="settings-info-note"><b>Yerel depolama</b><span>Çevrim içi profiller ve tamamlanan çevrim içi maç kayıtları Supabase üzerinde tutulur. Çevrim dışı maç arşivi, çalışma ilerlemesi ve bazı analiz notları bu tarayıcıda yerel olarak saklanır. Yedeklere oturum anahtarları eklenmez; yerel cihaz yedeği bulut verilerini kapsamaz.</span></div>
      {row('Yalnızca ayarları yedekle','Tercihlerini JSON dosyası olarak indir.',<button className="setting-action" onClick={exportSettings}>Ayar yedeği indir</button>)}
-     {row('Tüm uygulama verilerini yedekle','Bu tarayıcıdaki CHECKMATE ARENA yerel kayıtlarını indir; oturum anahtarları hariç.',<button className="setting-action" onClick={exportAll}>Tam yedek indir</button>)}
-     {row('Yedekten geri yükle','Ayar yedeğini veya CHECKMATE ARENA tam yedeğini seç.',<button className="setting-action" onClick={()=>importRef.current?.click()}>Dosya seç</button>)}
+     {row('Tüm uygulama verilerini yedekle','Bu tarayıcıdaki VEYRA CHESS yerel kayıtlarını indir; oturum anahtarları hariç.',<button className="setting-action" onClick={exportAll}>Tam yedek indir</button>)}
+     {row('Yedekten geri yükle','Ayar yedeğini veya VEYRA CHESS tam yedeğini seç.',<button className="setting-action" onClick={()=>importRef.current?.click()}>Dosya seç</button>)}
      <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importBackup}/>
      {row('Ders ve analiz verilerini temizle','Oyun arşivini ve ayarlarını koruyarak çalışma ilerlemesi, varyantlar ve notları sil.',<button className="setting-danger" onClick={clearStudy}>Çalışma verilerini sil</button>)}
      {row('Tüm uygulama verilerini sil','Ayarlar, oyun arşivi, yerel kayıtlar ve bağlı profil bilgilerini bu cihazdan kaldır.',<button className="setting-danger" onClick={clearAll}>Tüm verileri sil</button>)}
@@ -191,15 +192,15 @@ export default function SettingsCenter({onBack}:Props){
     </>}
     {section==='advanced'&&<>
      {panelHeading('SİSTEM VE DESTEK','Gelişmiş tanılama','Tarayıcı ve uygulama depolama durumunu incele.')}
-     <div className="settings-diagnostics-grid"><div><small>UYGULAMA</small><b>CHECKMATE ARENA 0.23.3</b></div><div><small>ANALİZ MOTORU</small><b>Stockfish 19 Lite · WASM</b></div><div><small>YEREL VERİ</small><b>{(storageBytes/1024).toFixed(1)} KB (yaklaşık)</b></div><div><small>BAĞLANTI</small><b>{navigator.onLine?'Çevrimiçi':'Çevrimdışı'}</b></div><div><small>TARAYICI DİLİ</small><b>{navigator.language}</b></div><div><small>EKRAN</small><b>{window.screen.width} × {window.screen.height}</b></div></div>
+     <div className="settings-diagnostics-grid"><div><small>UYGULAMA</small><b>VEYRA CHESS 0.25.5</b></div><div><small>ANALİZ MOTORU</small><b>Stockfish 19 Lite · WASM</b></div><div><small>YEREL VERİ</small><b>{(storageBytes/1024).toFixed(1)} KB (yaklaşık)</b></div><div><small>BAĞLANTI</small><b>{navigator.onLine?'Çevrimiçi':'Çevrimdışı'}</b></div><div><small>TARAYICI DİLİ</small><b>{navigator.language}</b></div><div><small>EKRAN</small><b>{window.screen.width} × {window.screen.height}</b></div></div>
      {row('Depolama miktarını yenile','Uygulamanın kullandığı yerel depolama için yaklaşık değer hesapla.',<button className="setting-action" onClick={()=>{refreshStorage();setNotice('Yerel depolama bilgisi yenilendi.');}}>Yenile</button>)}
      {row('Tanılama raporu indir','Sorun bildirmek için tarayıcı ve sürüm bilgilerini dışa aktar. Hesap oturum anahtarları eklenmez.',<button className="setting-action" onClick={diagnostics}>Rapor indir</button>)}
-     <div className="settings-info-note"><b>Deneysel ve sunucu gerektiren özellikler</b><span>Çevrimiçi eşleştirme, bulut eşitleme, push bildirimleri ve sunucu hesabı bu tarayıcı sürümünde mevcut değil. Bu nedenle çalışmayan anahtarlar veya sahte seçenekler gösterilmez.</span></div>
+     <div className="settings-info-note"><b>Deneysel ve sunucu gerektiren özellikler</b><span>Çevrim içi eşleştirme Veyra hesabı veya geçici Guest oturumuyla kullanılabilir. Guest maçları derecesizdir; tarayıcı verileri silinirse Guest kimliği geri yüklenemez. Push bildirimleri ve arka planda maç bildirimi bu sürümde desteklenmez.</span></div>
      {row('Tüm ayarları varsayılana döndür','Yalnızca tercihleri sıfırlar; oyun kayıtlarını silmez.',<button className="setting-danger" onClick={reset}>Ayarları sıfırla</button>)}
     </>}
     <div className="settings-save-state" role="status"><span>●</span>{notice}</div>
    </section>
   </div>
-  <footer className="study-footer"><span>CHECKMATE ARENA · AYARLAR MERKEZİ</span><span>Tercihler otomatik kaydedilir · Yerel depolama</span></footer>
+  <footer className="study-footer"><span>VEYRA CHESS · AYARLAR MERKEZİ</span><span>Tercihler otomatik kaydedilir · Yerel depolama</span></footer>
  </main>;
 }
