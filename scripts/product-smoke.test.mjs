@@ -177,6 +177,31 @@ test('online arena uses Supabase Auth, matchmaking Edge Function and realtime ga
   assert.ok(!client.includes('SUPABASE_SECRET'));
 });
 
+test('online timeout claims respect the authoritative server clock and are throttled under clock drift', () => {
+  const online = read('src/OnlinePlay.tsx');
+  assert.ok(online.includes('timeoutRetryAfter=useRef(0)'));
+  assert.ok(online.includes('timeoutRetryGameId=useRef<string|null>(null)'));
+  assert.ok(online.includes('Date.now()<timeoutRetryAfter.current'));
+  assert.ok(online.includes('Number(data.remaining_ms??500)'));
+  assert.ok(online.includes('Math.min(3000,serverRemaining+150)'));
+  assert.ok(online.includes('timeoutRetryAfter.current=Date.now()+2000'));
+});
+
+test('private online rooms and completed-game history are integrated into the arena', () => {
+  const online = read('src/OnlinePlay.tsx');
+  const rooms = read('src/PrivateRoomPanel.tsx');
+  const history = read('src/OnlineHistoryPanel.tsx');
+  assert.ok(online.includes("import PrivateRoomPanel from './PrivateRoomPanel'"));
+  assert.ok(online.includes("import OnlineHistoryPanel from './OnlineHistoryPanel'"));
+  assert.ok(rooms.includes("action: 'create_private_room'"));
+  assert.ok(rooms.includes("action: 'join_private_room'"));
+  assert.ok(rooms.includes("action: 'private_room_snapshot'"));
+  assert.ok(rooms.includes("action: 'cancel_private_room'"));
+  assert.ok(rooms.includes('encodeURIComponent(created.invite_token ?? \'\')'));
+  assert.ok(history.includes(".eq('status', 'completed')"));
+  assert.ok(history.includes('.limit(12)'));
+});
+
 test('board preferences include premoves, three auto-queen modes and original move/capture sound themes', () => {
   const store = read('src/settingsStore.ts');
   const settings = read('src/SettingsCenter.tsx');
