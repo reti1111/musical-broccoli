@@ -4,7 +4,7 @@ import type { AppPage } from './PageTabs';
 import './player-center.css';
 type ArchiveGame = { id:number; pgn:string; result:string; date:string; moves:number; outcome?:'win'|'loss'|'draw'; mode?:'computer'|'local'|'external' };
 type LocalPlayer = { name:string; avatar:string };
-const PROFILE_KEY = 'veyra:local-player-profile:v1';
+const PROFILE_KEY = 'checkmate-arena-player-profile-v1';
 const AVATARS = ['♞','♟','♜','♝','♛','♚','⚔','✦','🏆','🦉','🐺','🦊'];
 const LEVELS = [{name:'Acemi',min:0,icon:'♟'},{name:'Taktikçi',min:100,icon:'⚔'},{name:'Stratejist',min:300,icon:'♞'},{name:'Usta adayı',min:700,icon:'♜'},{name:'Veyra ustası',min:1400,icon:'♛'}];
 function readPlayer():LocalPlayer {
@@ -33,7 +33,7 @@ export default function PlayerCenter({archive,onNavigate}:{archive:ArchiveGame[]
   <div className="player-center-grid"><section className="player-panel"><div className="player-panel-heading"><div><small>OYUNCU KARTI</small><h2>Kendini tanıt</h2></div><span>♞</span></div>
    <form className="player-profile-form" onSubmit={saveProfile}><label>Takma ad<input value={nameDraft} maxLength={24} onChange={event=>setNameDraft(event.target.value)} placeholder="Satranç oyuncusu"/></label><div className="player-avatar-picker"><span>Avatarını seç</span><div>{AVATARS.map(avatar=><button type="button" key={avatar} className={avatarDraft===avatar?'selected':''} aria-pressed={avatarDraft===avatar} onClick={()=>setAvatarDraft(avatar)}>{avatar}</button>)}</div></div><button className="player-save-button" type="submit">Oyuncu kartını kaydet</button>{notice&&<p className="player-notice" role="status">{notice}</p>}</form>
   </section>
-  <section className="player-panel player-progress-panel"><div className="player-panel-heading"><div><small>GELİŞİM YOLCULUĞU</small><h2>{level.name}</h2></div><span>{level.icon}</span></div>
+  <section className="player-panel player-progress-panel"><div className="player-panel-heading"><div><small>LİG VE GELİŞİM</small><h2>{level.name}</h2></div><span>{level.icon}</span></div>
    <div className="player-xp-line"><b>{weekly.lifetimeXp} XP</b><span>{next?'Sonraki seviye: '+next.name:'En üst seviyedesin'}</span></div><div className="player-progress-track"><i style={{width:levelProgress+'%'}}/></div>
    <div className="player-training-metrics"><div><b>{training.streak}</b><small>Günlük seri</small></div><div><b>{training.totalSolved}</b><small>Çözülen taktik</small></div><div><b>{weekly.xp}</b><small>Bu hafta XP</small></div></div>
    <div className="player-daily-row"><span><b>Bugünün görevi</b><small>{training.today.solved.length}/{training.today.goal||3} taktik tamamlandı</small></span><button type="button" onClick={()=>onNavigate('training')}>Göreve git →</button></div>
