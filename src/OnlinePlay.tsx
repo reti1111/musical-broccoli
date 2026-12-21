@@ -5,6 +5,7 @@ import { supabase } from './supabase';
 import GameReview from './GameReview';
 import LiveGameSocial from './LiveGameSocial';
 import PrivateRoomPanel from './PrivateRoomPanel';
+import OnlineHistoryPanel from './OnlineHistoryPanel';
 import './online.css';
 
 type Profile = { id: string; username: string; display_name: string; rating_bullet: number; rating_blitz: number; rating_rapid: number; rating_classical: number };
@@ -366,7 +367,7 @@ export default function OnlinePlay(){
    <p className="online-footnote">E-posta hesabı kalıcıdır. Guest oturumu geçicidir; tarayıcı verileri silinirse aynı Guest kimliğine geri dönemezsin. Guest maçları derecesizdir. Guest girişi için Supabase'de Allow anonymous sign-ins etkin olmalıdır.</p>
   </section>:<section className="online-content">
    <div className="online-profile-bar"><div><small>{isGuest?'GEÇİCİ MİSAFİR OTURUMU':'VEYRA OYUNCUSU'}</small><b>{profile?.display_name??session.user.email}</b><span>{isGuest?'Guest maçları derecesiz · geçici oturum':'@'+(profile?.username??'yükleniyor')+' · Bullet '+(profile?.rating_bullet??1200)+' · Blitz '+(profile?.rating_blitz??1200)+' · Rapid '+(profile?.rating_rapid??1200)}</span></div><button className="online-text-button" onClick={()=>void signOut()}>Çıkış yap</button></div>
-   {!gameRow?<>{!isGuest&&<PrivateRoomPanel session={session} onGameStarted={async(gameId,message)=>{await refreshGame(gameId);setQueueState('matched');setNotice(message);}}/>}<div className="online-match-card">
+   {!gameRow?<>{!isGuest&&<><PrivateRoomPanel session={session} onGameStarted={async(gameId,message)=>{await refreshGame(gameId);setQueueState('matched');setNotice(message);}}/><OnlineHistoryPanel session={session} onOpenGame={async(gameId)=>{await refreshGame(gameId);setQueueState('matched');setNotice('Geçmiş maçın açıldı.');}}/></>}<div className="online-match-card">
     <div><p className="online-kicker">HIZLI EŞLEŞTİRME · {isGuest?'DERECESİZ':'PUANLI'}</p><h2>Rakibini bul</h2><p>{isGuest?'Guest oturumunla aynı süre kontrolünü seçen başka bir misafirle derecesiz eşleş.':'Veyra hesabınla aynı süre kontrolünü seçen ve yakın puandaki rakiple eşleş.'}</p></div>
     <div className="online-verified-badge">{isGuest?'♟ Guest · Geçici oturum':'✓ Veyra hesabı hazır'}</div>
     <label>Süre kontrolü<select value={timeIndex} onChange={e=>setTimeIndex(Number(e.target.value))} disabled={queueState==='waiting'}>{TIMES.map((t,i)=><option key={t.label} value={i}>{t.label}</option>)}</select></label>
