@@ -697,7 +697,13 @@ const authenticatedHandler = withSupabase(
           .or("and(requester_id.eq." + userId + ",addressee_id.eq." + game.white_player_id + "),and(requester_id.eq." + game.white_player_id + ",addressee_id.eq." + userId + "),and(requester_id.eq." + userId + ",addressee_id.eq." + game.black_player_id + "),and(requester_id.eq." + game.black_player_id + ",addressee_id.eq." + userId + ")")
           .eq("status", "accepted").limit(1).maybeSingle();
         const tournamentViewer = await isTournamentParticipant(gameId, userId);
-        if ((friendshipError || !friendship) && !tournamentViewer) return json({ error: "Bu maç yalnızca kabul edilmiş arkadaşlar ve turnuva katılımcıları tarafından izlenebilir." }, 403);
+        const { data: tournamentMatch } = await admin.from("tournament_matches")
+          .select("tournament_id").eq("game_id", gameId).maybeSingle();
+        const { data: publicTournament } = tournamentMatch?.tournament_id
+          ? await admin.from("tournaments").select("id").eq("id", tournamentMatch.tournament_id).in("status", ["active","completed"]).maybeSingle()
+          : { data: null };
+        const publicTournamentGame = !!publicTournament;
+        if ((friendshipError || !friendship) && !tournamentViewer && !publicTournamentGame) return json({ error: "Bu maç yalnızca kabul edilmiş arkadaşlar ve herkese açık turnuva izleyicileri tarafından izlenebilir." }, 403);
         const { data: playerProfiles, error: playerProfilesError } = await admin.from("profiles").select("id,username,display_name,rating_blitz")
           .in("id", [game.white_player_id, game.black_player_id]);
         if (playerProfilesError) return json({ error: "Could not load game players." }, 400);
