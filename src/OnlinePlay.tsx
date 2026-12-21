@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import GameReview from './GameReview';
 import LiveGameSocial from './LiveGameSocial';
+import PrivateRoomPanel from './PrivateRoomPanel';
 import './online.css';
 
 type Profile = { id: string; username: string; display_name: string; rating_bullet: number; rating_blitz: number; rating_rapid: number; rating_classical: number };
@@ -365,7 +366,7 @@ export default function OnlinePlay(){
    <p className="online-footnote">E-posta hesabı kalıcıdır. Guest oturumu geçicidir; tarayıcı verileri silinirse aynı Guest kimliğine geri dönemezsin. Guest maçları derecesizdir. Guest girişi için Supabase'de Allow anonymous sign-ins etkin olmalıdır.</p>
   </section>:<section className="online-content">
    <div className="online-profile-bar"><div><small>{isGuest?'GEÇİCİ MİSAFİR OTURUMU':'VEYRA OYUNCUSU'}</small><b>{profile?.display_name??session.user.email}</b><span>{isGuest?'Guest maçları derecesiz · geçici oturum':'@'+(profile?.username??'yükleniyor')+' · Bullet '+(profile?.rating_bullet??1200)+' · Blitz '+(profile?.rating_blitz??1200)+' · Rapid '+(profile?.rating_rapid??1200)}</span></div><button className="online-text-button" onClick={()=>void signOut()}>Çıkış yap</button></div>
-   {!gameRow?<div className="online-match-card">
+   {!gameRow?<><PrivateRoomPanel session={session} onGameStarted={async(gameId,message)=>{await refreshGame(gameId);setQueueState('matched');setNotice(message);}}/><div className="online-match-card">
     <div><p className="online-kicker">HIZLI EŞLEŞTİRME · {isGuest?'DERECESİZ':'PUANLI'}</p><h2>Rakibini bul</h2><p>{isGuest?'Guest oturumunla aynı süre kontrolünü seçen başka bir misafirle derecesiz eşleş.':'Veyra hesabınla aynı süre kontrolünü seçen ve yakın puandaki rakiple eşleş.'}</p></div>
     <div className="online-verified-badge">{isGuest?'♟ Guest · Geçici oturum':'✓ Veyra hesabı hazır'}</div>
     <label>Süre kontrolü<select value={timeIndex} onChange={e=>setTimeIndex(Number(e.target.value))} disabled={queueState==='waiting'}>{TIMES.map((t,i)=><option key={t.label} value={i}>{t.label}</option>)}</select></label>
@@ -378,7 +379,7 @@ export default function OnlinePlay(){
       <label>Puan aralığı · ±{ratingRange}<input type="range" min="100" max="2000" step="50" value={ratingRange} onChange={e=>setRatingRange(Number(e.target.value))} disabled={queueState==='waiting'}/></label>
       {queueState!=='waiting'&&<button className="online-secondary" onClick={()=>void joinQueue(true)} disabled={busy||!profile}>{busy?'Bağlanıyor…':isGuest?'Özel ayarlarla derecesiz eşleştir':'Özel ayarlarla dereceli eşleştir'}</button>}
     </div>}
-   </div>:gameRow.status==='in_progress'?<div className="online-game-card">
+   </div></>:gameRow.status==='in_progress'?<div className="online-game-card">
     <div className="online-game-top"><div><p className="online-kicker">CANLI MAÇ</p><h2>{statusLabel}</h2><small>{TIMES.find(t=>t.seconds===gameRow.time_control_seconds)?.label??gameRow.time_control_seconds+' sn'} · {gameRow.rated?'Dereceli':'Derecesiz'}</small></div><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');}}>Maçı gizle</button></div>
     <div className="online-board-layout"><div className="online-board-column">
       <div className="online-player"><span>{opponentProfile?.display_name??'Rakip'} · {opponentColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===opponentColor?'clock-active':''}>{formatClock(topClock)}</b></div>
