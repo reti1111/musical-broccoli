@@ -3,7 +3,7 @@ import { Chess, type Square } from 'chess.js';
 import { loadSettings } from './settingsStore';
 
 type Candidate={rank:number;depth:number;score:number;mate?:number;pv:string[];uci:string[]};
-type Variation={id:string;name:string;fen:string;san:string[];createdAt:string};
+type Variation={id:string;name:string;fen:string;san:string[];createdAt:string;parentId?:string;branchPly?:number};
 type Props={onBack:()=>void};
 const FILES='abcdefgh';
 const GLYPHS:Record<string,string>={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
@@ -51,6 +51,7 @@ export default function AnalysisStudio({onBack}:Props){
  const [variations,setVariations]=useState<Variation[]>(()=>{try{return JSON.parse(localStorage.getItem(VARIATION_KEY)||'[]');}catch{return [];}});
  const [activeVariation,setActiveVariation]=useState<Variation|null>(null);
  const [previewPly,setPreviewPly]=useState(0);
+ const [branchOrigin,setBranchOrigin]=useState<{parentId:string;ply:number;parentName:string}|null>(null);
  const [variationName,setVariationName]=useState('');
  const [note,setNote]=useState('');
  const [savedNotes,setSavedNotes]=useState<Record<string,string>>(()=>{try{return JSON.parse(localStorage.getItem('checkmate-arena-analysis-notes-v1')||'{}');}catch{return {};}});
@@ -105,21 +106,21 @@ export default function AnalysisStudio({onBack}:Props){
   setPromotion(null);
  };
  const undo=()=>{if(!past.length||activeVariation)return;stopAnalysis();const fen=past[past.length-1];try{setGame(new Chess(fen));setFenInput(fen);setPast(list=>list.slice(0,-1));setCandidates([]);setSelected(null);setTargets([]);setNotice('Önceki konuma dönüldü.');}catch{setNotice('Önceki konum geri yüklenemedi.');}};
- const reset=()=>{stopAnalysis();setGame(new Chess());setFenInput(INITIAL_FEN);setPast([]);setCandidates([]);setSelected(null);setTargets([]);setActiveVariation(null);setEditMode(false);setNotice('Standart başlangıç konumu yüklendi.');};
+ const reset=()=>{stopAnalysis();setGame(new Chess());setFenInput(INITIAL_FEN);setPast([]);setCandidates([]);setSelected(null);setTargets([]);setActiveVariation(null);setBranchOrigin(null);setEditMode(false);setNotice('Standart başlangıç konumu yüklendi.');};
  const loadFen=()=>{
-  try{const next=new Chess(fenInput.trim());stopAnalysis();setGame(next);setPast([]);setCandidates([]);setActiveVariation(null);setSelected(null);setTargets([]);setNotice('FEN konumu yasal olarak yüklendi.');}
+  try{const next=new Chess(fenInput.trim());stopAnalysis();setGame(next);setPast([]);setCandidates([]);setActiveVariation(null);setBranchOrigin(null);setSelected(null);setTargets([]);setNotice('FEN konumu yasal olarak yüklendi.');}
   catch(error){setNotice('FEN yüklenemedi: '+String(error));}
  };
  const beginEdit=()=>{
   stopAnalysis();const parts=game.fen().split(/\s+/);
   setEditorPieces(readBoard(game.fen()));setEditorTurn(parts[1]==='b'?'b':'w');
   setEditorCastling(parts[2]==='-'?[]:parts[2].split(''));setEditorEp(parts[3]||'-');
-  setEditorTool('Q');setEditMode(true);setActiveVariation(null);setSelected(null);setTargets([]);
+  setEditorTool('Q');setEditMode(true);setActiveVariation(null);setBranchOrigin(null);setSelected(null);setTargets([]);
  };
  const commitEditor=()=>{
   const castling=['K','Q','k','q'].filter(right=>editorCastling.includes(right)).join('')||'-';
   const fenValue=boardFen(editorPieces)+' '+editorTurn+' '+castling+' '+(editorEp.trim()||'-')+' 0 1';
-  try{const next=new Chess(fenValue);setGame(next);setFenInput(next.fen());setPast([]);setCandidates([]);setEditMode(false);setActiveVariation(null);setNotice('Düzenlenmiş pozisyon yasal FEN olarak yüklendi.');}
+  try{const next=new Chess(fenValue);setGame(next);setFenInput(next.fen());setPast([]);setCandidates([]);setEditMode(false);setActiveVariation(null);setBranchOrigin(null);setNotice('Düzenlenmiş pozisyon yasal FEN olarak yüklendi.');}
   catch(error){setNotice('Pozisyon geçersiz: '+String(error));}
  };
  const clearEditor=()=>setEditorPieces(Array(64).fill('.'));
@@ -164,10 +165,12 @@ export default function AnalysisStudio({onBack}:Props){
  };
  const saveVariation=(candidate:Candidate)=>{
   const baseName=variationName.trim()||('Varyant '+(variations.length+1));
-  const item:Variation={id:Date.now().toString()+'-'+candidate.rank,name:baseName,fen,san:candidate.pv,createdAt:new Date().toLocaleDateString('tr-TR')};
+  const item:Variation={id:Date.now().toString()+'-'+candidate.rank,name:baseName,fen,san:candidate.pv,createdAt:new Date().toLocaleDateString('tr-TR'),...(branchOrigin?{parentId:branchOrigin.parentId,branchPly:branchOrigin.ply}:{})};
   setVariations(list=>[item,...list].slice(0,40));setVariationName('');setNotice('Varyant yerel çalışma listene kaydedildi.');
  };
  const previewVariation=(variation:Variation)=>{stopAnalysis();setActiveVariation(variation);setPreviewPly(0);setSelected(null);setTargets([]);setNotice(variation.name+' varyantı gösteriliyor.');};
+ const branchFromPreview=()=>{if(!activeVariation)return;const parent=activeVariation,next=new Chess(board.fen());stopAnalysis();setGame(next);setFenInput(next.fen());setPast([]);setCandidates([]);setBranchOrigin({parentId:parent.id,ply:previewPly,parentName:parent.name});setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setNotice(parent.name+' varyasyonunun '+previewPly+'. hamlesinden yeni dal açıldı. Hamle yapıp analiz ederek bu dalı kaydedebilirsin.');};
+ const removeVariation=(id:string)=>{const removed=new Set([id]);let changed=true;while(changed){changed=false;for(const item of variations){if(item.parentId&&removed.has(item.parentId)&&!removed.has(item.id)){removed.add(item.id);changed=true;}}}setVariations(current=>current.filter(item=>!removed.has(item.id)));if(activeVariation&&removed.has(activeVariation.id)){setActiveVariation(null);setPreviewPly(0);}if(branchOrigin&&removed.has(branchOrigin.parentId))setBranchOrigin(null);};
  const exportPgn=()=>{
   const content=game.pgn()||'[Event "CHECKMATE ARENA ANALYSIS"]\n\n*';
   const url=URL.createObjectURL(new Blob([content],{type:'application/x-chess-pgn'}));
@@ -209,7 +212,7 @@ export default function AnalysisStudio({onBack}:Props){
      {promotion&&<div className="analysis-promotion"><b>Piyon hangi taşa dönüşsün?</b>{(['q','r','b','n'] as const).map(piece=><button key={piece} onClick={()=>choosePromotion(piece)}>{GLYPHS[promotion.color==='w'?piece.toUpperCase():piece]}</button>)}</div>}
     </div>
     <div className="analysis-move-strip"><span>{moves.length} yarım hamle</span><div><button onClick={undo} disabled={!past.length||!!activeVariation||editMode}>Geri al</button><button onClick={()=>{setActiveVariation(null);setPreviewPly(0);}}>Ana konum</button></div></div>
-    {activeVariation&&<div className="analysis-preview-controls"><b>{activeVariation.name}</b><span>{previewPly}/{activeVariation.san.length} hamle</span><button onClick={()=>setPreviewPly(value=>Math.max(0,value-1))} disabled={!previewPly}>←</button><button onClick={()=>setPreviewPly(value=>Math.min(activeVariation.san.length,value+1))} disabled={previewPly>=activeVariation.san.length}>→</button><button onClick={()=>setActiveVariation(null)}>Varyantı kapat</button></div>}
+    {activeVariation&&<div className="analysis-preview-controls"><b>{activeVariation.name}</b><span>{previewPly}/{activeVariation.san.length} hamle</span><button onClick={()=>setPreviewPly(value=>Math.max(0,value-1))} disabled={!previewPly}>←</button><button onClick={()=>setPreviewPly(value=>Math.min(activeVariation.san.length,value+1))} disabled={previewPly>=activeVariation.san.length}>→</button><button onClick={branchFromPreview}>Bu konumdan dal aç</button><button onClick={()=>setActiveVariation(null)}>Varyantı kapat</button></div>}
     {editMode&&<div className="position-editor">
      <div className="editor-heading"><div><b>Taş yerleştir</b><small>Bir taş seç, ardından tahtada kareye dokun.</small></div><button onClick={clearEditor}>Tahtayı temizle</button></div>
      <div className="editor-palette">{PIECES.map(piece=><button key={piece} className={editorTool===piece?'active':''} onClick={()=>setEditorTool(piece)}>{GLYPHS[piece]}</button>)}<button className={editorTool==='erase'?'active':''} onClick={()=>setEditorTool('erase')}>⌫</button></div>
@@ -233,7 +236,7 @@ export default function AnalysisStudio({onBack}:Props){
     </section>
     <section className="analysis-card">
      <div className="analysis-card-title"><div><small>ÇALIŞMA AĞACI</small><h2>Kaydedilen varyantlar</h2></div><span>{variations.length}</span></div>
-     {variations.length?<div className="analysis-variation-list">{variations.map(item=><div key={item.id}><button onClick={()=>previewVariation(item)}><b>{item.name}</b><small>{item.san.slice(0,8).join(' ')}{item.san.length>8?' …':''}</small></button><button className="remove-variation" onClick={()=>setVariations(current=>current.filter(v=>v.id!==item.id))}>×</button></div>)}</div>:<p className="analysis-empty">Analizden bir çizgiyi kaydederek kendi çalışma ağacını oluştur.</p>}
+     {variations.length?<div className="analysis-variation-list">{variations.map(item=>{const parent=variations.find(value=>value.id===item.parentId);return <div key={item.id} className={item.parentId?'analysis-variation-child':''}><button onClick={()=>previewVariation(item)}><b>{item.parentId?'↳ ':''}{item.name}</b><small>{item.parentId?(parent?.name??'Önceki dal')+' · '+(item.branchPly??0)+'. hamlede ayrıldı · ': 'Ana dal · '}{item.san.slice(0,8).join(' ')}{item.san.length>8?' …':''}</small></button><button className="remove-variation" onClick={()=>removeVariation(item.id)}>×</button></div>;})}</div>:<p className="analysis-empty">Analizden bir çizgiyi kaydederek kendi çalışma ağacını oluştur.</p>}
      <input value={variationName} onChange={event=>setVariationName(event.target.value)} placeholder="Varyant adı (isteğe bağlı)"/>
     </section>
     <section className="analysis-card">
