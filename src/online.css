@@ -34,3 +34,17 @@
 @keyframes veyra-online-result-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes veyra-online-result-shimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){.online-result-card,.online-result-card:before{animation:none!important}}
+
+
+/* Private friend rooms */
+.private-room-card{border-color:#536d4f;background:linear-gradient(145deg,#1d3024,#142019)}
+.private-room-card>div:first-child>p:not(.online-kicker){color:#a9b9ac;font-size:12px;line-height:1.6}
+.private-room-divider{display:flex;align-items:center;gap:12px;color:#829589;font-size:10px;text-transform:uppercase;letter-spacing:.12em}
+.private-room-divider:before,.private-room-divider:after{content:"";height:1px;flex:1;background:#354b3e}
+.private-room-join{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
+.private-room-join label,.private-room-created label{display:grid;gap:6px;color:#b8c8bb;font-size:11px;font-weight:800}
+.private-room-join input,.private-room-created input{width:100%;min-height:44px;padding:0 12px;border:1px solid #3d5545;border-radius:8px;background:#101a14;color:#edf4ee;font:700 13px inherit;letter-spacing:.08em}
+.private-room-created{display:grid;gap:10px}
+.private-room-created small{color:#91a596;font-size:10px;line-height:1.6}
+.private-room-created .online-text-button{justify-self:start;padding:6px 0}
+@media(max-width:520px){.private-room-join{grid-template-columns:1fr}.private-room-join button{width:100%}}
