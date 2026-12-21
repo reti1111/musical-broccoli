@@ -18,6 +18,7 @@ export type AppSettings={
  captureSounds:boolean;
  soundVolume:number;
  animations:boolean;
+ resultAnimations:boolean;
  confirmNewGame:boolean;
  confirmModeChanges:boolean;
  defaultClock:number;
@@ -36,7 +37,7 @@ export const SETTINGS_KEY='checkmate-arena-user-settings-v1';
 export const DEFAULT_SETTINGS:AppSettings={
  fontScale:1,fontFamily:'inter',compactMode:false,reducedMotion:false,highContrast:false,focusIndicators:true,
  boardTheme:'forest',pieceStyle:'classic',showCoordinates:true,showLegalMoves:true,showLastMove:true,
- movement:'both',premoves:true,autoQueen:'when-premove',soundTheme:'default',moveSounds:true,captureSounds:true,soundVolume:70,animations:true,confirmNewGame:true,confirmModeChanges:true,
+ movement:'both',premoves:true,autoQueen:'when-premove',soundTheme:'default',moveSounds:true,captureSounds:true,soundVolume:70,animations:true,resultAnimations:true,confirmNewGame:true,confirmModeChanges:true,
  defaultClock:0,defaultColor:'w',analysisDepth:16,analysisSeconds:8,multiPv:3,
  showEvaluationBar:true,showEngineArrows:true,coachEnabled:true,coachHints:true,coachFeedback:true,autoSaveStudy:true
 };
@@ -60,7 +61,7 @@ export function normalizeSettings(value:unknown):AppSettings{
   highContrast:Boolean(saved.highContrast),focusIndicators:saved.focusIndicators!==false,
   compactMode:Boolean(saved.compactMode),reducedMotion:Boolean(saved.reducedMotion),
   showCoordinates:saved.showCoordinates!==false,showLegalMoves:saved.showLegalMoves!==false,showLastMove:saved.showLastMove!==false,
-  moveSounds:saved.moveSounds!==false,captureSounds:saved.captureSounds!==false,animations:saved.animations!==false,
+  moveSounds:saved.moveSounds!==false,captureSounds:saved.captureSounds!==false,animations:saved.animations!==false,resultAnimations:saved.resultAnimations!==false,
   confirmNewGame:saved.confirmNewGame!==false,confirmModeChanges:saved.confirmModeChanges!==false,
   showEvaluationBar:saved.showEvaluationBar!==false,showEngineArrows:saved.showEngineArrows!==false,
   coachEnabled:saved.coachEnabled!==false,coachHints:saved.coachHints!==false,coachFeedback:saved.coachFeedback!==false,autoSaveStudy:saved.autoSaveStudy!==false
@@ -87,6 +88,7 @@ export function applySettings(settings:AppSettings){
  root.dataset.autoQueen=settings.autoQueen;
  root.dataset.soundTheme=settings.soundTheme;
  root.dataset.highContrast=settings.highContrast?'true':'false';
+ root.dataset.resultAnimations=settings.resultAnimations?'true':'false';
  root.dataset.focusIndicators=settings.focusIndicators?'true':'false';
 }
 export function saveSettings(settings:AppSettings){
