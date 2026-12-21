@@ -1,0 +1,2 @@
+[functions.veyra-game-api]
+verify_jwt = false
