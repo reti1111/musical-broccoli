@@ -20,6 +20,7 @@ export default function PersonalMistakeTrainer(){
  const [items,setItems]=useState<Puzzle[]>(()=>readPersonalMistakePuzzles().filter(isPlayable));
  const [mode,setMode]=useState<Mode>('daily');
  const [difficulty,setDifficulty]=useState<Difficulty>('all');
+ const [category,setCategory]=useState('Tümü');
  const [activeKey,setActiveKey]=useState('');
  const [position,setPosition]=useState('');
  const [selected,setSelected]=useState<Square|null>(null);
@@ -32,7 +33,8 @@ export default function PersonalMistakeTrainer(){
  const dailyKeys=useMemo(()=>new Set(dailyItems.map(puzzleKey)),[dailyItems]);
  const dailyGoal=dailyItems.length;
  const stats=getTrainingStats(progress,today);
- const visibleItems=mode==='daily'?dailyItems:items.filter(item=>difficulty==='all'||difficultyOf(item)===difficulty);
+ const categories=useMemo(()=>['Tümü',...Array.from(new Set(items.map(item=>item.category).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'tr'))],[items]);
+ const visibleItems=mode==='daily'?dailyItems:items.filter(item=>(difficulty==='all'||difficultyOf(item)===difficulty)&&(category==='Tümü'||item.category===category));
  const active=useMemo(()=>items.find(item=>puzzleKey(item)===activeKey)??null,[items,activeKey]);
  const game=useMemo(()=>{try{return new Chess(position||active?.fen||new Chess().fen())}catch{return new Chess()}},[position,active]);
  const squares=Array.from({length:64},(_,index)=>(FILES[index%8]+String(8-Math.floor(index/8))) as Square);
@@ -78,9 +80,9 @@ export default function PersonalMistakeTrainer(){
    {!!dailyGoal&&<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:8,marginTop:12}}>{dailyItems.map((item,index)=>{const done=stats.today.solved.includes(puzzleKey(item));return <button key={puzzleKey(item)} onClick={()=>choose(item)} style={{textAlign:'left',padding:10,borderRadius:10,border:activeKey===puzzleKey(item)?'2px solid #70c9a0':'1px solid var(--border,#3b5145)',background:done?'#176b5030':'transparent',color:'inherit'}}><b>{done?'✓ ':''}Görev {index+1}</b><span style={{display:'block',fontSize:12,opacity:.78,marginTop:3}}>{difficultyLabel[difficultyOf(item)]} · {item.loss} cp</span></button>})}</div>}
   </div>
   <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:12}}>
-   <button onClick={()=>{setMode('daily');setDifficulty('all');setActiveKey('');setPosition('');setSolved(false);}}>Günlük görev</button>
+   <button onClick={()=>{setMode('daily');setDifficulty('all');setCategory('Tümü');setActiveKey('');setPosition('');setSolved(false);}}>Günlük görev</button>
    <button onClick={()=>{setMode('archive');setActiveKey('');setPosition('');setSolved(false);}}>Tüm bulmacalar</button>
-   {mode==='archive'&&<><span style={{fontSize:12,opacity:.75}}>Zorluk:</span>{(['all','easy','medium','hard'] as Difficulty[]).map(level=><button key={level} onClick={()=>setDifficulty(level)} aria-pressed={difficulty===level} style={{borderColor:difficulty===level?'#70c9a0':undefined,background:difficulty===level?'#176b5030':undefined}}>{level==='all'?'Tümü':difficultyLabel[level]}</button>)}</>}
+   {mode==='archive'&&<><span style={{fontSize:12,opacity:.75}}>Zorluk:</span>{(['all','easy','medium','hard'] as Difficulty[]).map(level=><button key={level} onClick={()=>setDifficulty(level)} aria-pressed={difficulty===level} style={{borderColor:difficulty===level?'#70c9a0':undefined,background:difficulty===level?'#176b5030':undefined}}>{level==='all'?'Tümü':difficultyLabel[level]}</button>)}<label style={{display:'inline-flex',gap:6,alignItems:'center',fontSize:12}}>Taktik teması <select value={category} onChange={event=>setCategory(event.target.value)} style={{maxWidth:190,padding:8,borderRadius:8}}>{categories.map(value=><option key={value} value={value}>{value}</option>)}</select></label><small style={{opacity:.75}}>{visibleItems.length} konum</small></>}
   </div>
   {!items.length?<p>Henüz kişisel bulmaca yok. Bir oyunu Game Review’de tamamıyla analiz et; yeni analizlerde konum, doğru hamle ve devam varyantı kaydedilecek.</p>:<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
    <div style={{display:'grid',gap:8,alignContent:'start',maxHeight:380,overflowY:'auto'}}>{visibleItems.map(item=>{const key=puzzleKey(item);return <button key={key} onClick={()=>choose(item)} style={{textAlign:'left',padding:12,borderRadius:10,border:activeKey===key?'2px solid #70c9a0':'1px solid var(--border,#3b5145)',background:activeKey===key?'var(--surface-2,#263a30)':'transparent',color:'inherit'}}><b>{item.san} → ?</b><span style={{display:'block',fontSize:12,opacity:.78,marginTop:4}}>{difficultyLabel[difficultyOf(item)]} · {item.phase} · {item.loss} cp kayıp</span><span style={{display:'block',fontSize:11,opacity:.65,marginTop:3}}>{item.category}</span></button>})}{!visibleItems.length&&<p>Bu zorlukta henüz bulmaca yok.</p>}</div>
