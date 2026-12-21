@@ -169,8 +169,7 @@ export default function App(){
    return entries.slice(0,1000);
   }
  }
-  function importExternalGames(games:Array<{id:string;pgn:string;result:string;date:string;provider:'lichess'|'chesscom';outcome?:'win'|'loss'|'draw';userColor?:'w'|'b'}>){const known=new Set(archive.map(item=>item.externalKey).filter(Boolean));const entries:Array<{id:number;pgn:string;result:string;date:string;moves:number;outcome?:'win'|'loss'|'draw';mode:'external';color?:Color;provider:'lichess'|'chesscom';externalKey:string}>=[];let duplicates=0;games.forEach((item,index)=>{const key=item.provider+':'+item.id;if(known.has(key)){duplicates++;return;}known.add(key);if(typeof item.pgn!=='string'||item.pgn.length>80000){duplicates++;return;}try{const parsed=new Chess();parsed.loadPgn(item.pgn);const moves=parsed.history();if(!moves.length){duplicates++;return;}entries.push({id:Date.now()+index,pgn:item.pgn,result:item.result,date:item.date,moves:moves.length,outcome:item.outcome,mode:'external',color:item.userColor,provider:item.provider,externalKey:key});}catch{duplicates++;}});if(entries.length){setArchive(current=>persistArchiveEntries([...entries,...current]));}return {added:entries.length,duplicates};}
- const selectedBot=ALL_BOTS.find(bot=>bot.id===selectedBotId)??BOT_PROFILES[0];
+   const selectedBot=ALL_BOTS.find(bot=>bot.id===selectedBotId)??BOT_PROFILES[0];
  const selectedCoach=COACH_PROFILES.find(coach=>coach.id===selectedCoachId)??COACH_PROFILES[0];
  const activeOpponent=coachMode?selectedCoach:selectedBot;
  const selectedBotWins=archive.filter(item=>item.botId===selectedBotId&&item.outcome==='win').length;
