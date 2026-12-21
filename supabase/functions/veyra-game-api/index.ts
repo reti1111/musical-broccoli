@@ -1,4 +1,4 @@
-import { withSupabase } from "npm:@supabase/server";
+import { withSupabase } from "npm:@supabase/server@1";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { Chess } from "npm:chess.js@1.4.0";
 
@@ -197,18 +197,30 @@ async function profileByUsername(username: string) {
 }
 
 const authenticatedHandler = withSupabase(
-  { auth: "user" },
-  async (req, ctx) => {
+  { auth: "none" },
+  async (req) => {
     try {
       if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
-      const userId = ctx.userClaims?.sub;
-      if (!userId) return json({ error: "Authentication required" }, 401);
+      // Verify the caller's Supabase Auth JWT explicitly. The Edge gateway's
+      // ES256 verification and the @supabase/server user wrapper were returning
+      // 401 before this handler ran for valid anonymous sessions.
+      const authorization = req.headers.get("Authorization") ?? "";
+      const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+      const accessToken = tokenMatch?.[1]?.trim();
+      if (!accessToken) return json({ error: "Authentication required." }, 401);
 
+      const { data: authData, error: authError } = await admin.auth.getUser(accessToken);
+      const authenticatedUser = authData?.user;
+      if (authError || !authenticatedUser) {
+        console.warn("veyra-game-api auth rejected request", authError?.message ?? "No user returned");
+        return json({ error: "Oturum doğrulanamadı. Lütfen Guest hesabınla yeniden giriş yap." }, 401);
+      }
+
+      const userId = authenticatedUser.id;
+      const isAnonymousUser = authenticatedUser.is_anonymous === true;
       const body = await req.json();
       const action = body?.action;
-      const claims = ctx.userClaims as Record<string, unknown> | undefined;
-      const isAnonymousUser = claims?.is_anonymous === true || claims?.is_anonymous === 'true';
       const guestAllowedActions = new Set([
         'join_queue','leave_queue','submit_move','claim_timeout','resign_game','offer_draw','respond_draw',
         'audit_completed_game','engine_guard_submit','report_player','game_social_snapshot','send_game_chat','send_game_reaction',
