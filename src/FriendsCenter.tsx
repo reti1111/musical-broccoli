@@ -99,7 +99,7 @@ export default function FriendsCenter({onBack}:{onBack:()=>void}){
  function challenge(player:Player){const selected=customMode?{seconds:customSeconds,increment}:{seconds:TIMES[timeIndex].seconds,increment:TIMES[timeIndex].increment};void act('send_challenge',{username:player.username,time_control_seconds:selected.seconds,increment_seconds:selected.increment});}
  return <main className="social-shell">
   <header className="social-header"><div><p className="social-kicker">VEYRA CHESS · TOPLULUK</p><h1>Arkadaşlar</h1><p>Oyuncu bul, arkadaşlık isteği gönder ve özel dereceli maç daveti oluştur.</p></div><button onClick={onBack}>← Geri</button></header>
-  {loading?<div className="social-panel">Bağlantı kontrol ediliyor…</div>:!session?<div className="social-gate"><h2>Veyra hesabına giriş yap</h2><p>Özel oda davetine katılmak için hesabınla giriş yapmalısın. Davet bağlantın girişten sonra korunur.</p><button onClick={()=>{const token=new URLSearchParams(window.location.hash.split('?')[1]??'').get('room');if(token)sessionStorage.setItem('veyra:pending-room-invite',token);window.location.hash='#/online';}}>Giriş yapıp daveti aç →</button></div>:<>
+  {loading?<div className="social-panel">Bağlantı kontrol ediliyor…</div>:!session?<div className="social-gate"><h2>Arkadaşlık özellikleri şu anda kapalı</h2><p>Kalıcı oyuncu hesapları kaldırıldığı için arkadaş listesi ve özel davetler bu sürümde kullanılamıyor. Çevrim içi misafir eşleştirmesiyle rakip bulabilirsin.</p><button onClick={()=>{window.location.hash='#/online';}}>Misafir eşleştirmeye git →</button></div>:<>
    {error&&<div className="social-alert error">{error}</div>}{notice&&<div className="social-alert">{notice}</div>}
    {spectatorGameId&&<FriendSpectator gameId={spectatorGameId} onBack={()=>setSpectatorGameId(null)}/>}
    {profileLoading&&<section className="social-panel">Arkadaş profili yükleniyor…</section>}
@@ -152,6 +152,6 @@ export default function FriendsCenter({onBack}:{onBack:()=>void}){
     {!challenges.length&&<p className="social-empty">Bekleyen davet yok.</p>}
    </section>
   </>}
-  <p className="social-footnote">Arkadaşlık ve özel maç davetleri Veyra hesabıyla çalışır. Lichess ve Chess.com bağlantıları isteğe bağlıdır; harici hesap parolası istenmez.</p>
+  <p className="social-footnote">Arkadaş listesi ve özel davetler hesap sistemi kaldırıldığı için devre dışıdır. Misafir eşleştirmesi kullanılabilir.</p>
  </main>;
 }
