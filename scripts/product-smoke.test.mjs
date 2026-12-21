@@ -1196,3 +1196,16 @@ test('settings copy accurately separates cloud accounts and online matches from 
   assert.ok(settings.includes('Geçici Guest oturumuyla kullanılabilir'));
   assert.ok(!settings.includes('Bu sürümde VEYRA CHESS bulut hesabı'));
 });
+
+test('Guest access is server-limited to live unrated game actions', () => {
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const online = read('src/OnlinePlay.tsx');
+  assert.ok(api.includes('ctx.userClaims as Record<string, unknown>'));
+  assert.ok(api.includes('claims?.is_anonymous === true'));
+  assert.ok(api.includes('guestAllowedActions'));
+  for (const action of ['join_queue','leave_queue','submit_move','claim_timeout','resign_game','offer_draw','respond_draw','game_social_snapshot','send_game_chat','send_game_reaction']) {
+    assert.ok(api.includes("'" + action + "'"), 'Guest whitelist should include ' + action);
+  }
+  assert.ok(api.includes('Guest oturumu yalnızca çevrim içi maç özelliklerini kullanabilir'));
+  assert.ok(online.includes('!isGuest&&<button className="online-secondary"'));
+});
