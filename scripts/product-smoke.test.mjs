@@ -263,7 +263,7 @@ test('online matchmaking uses automatic Guest sessions without account registrat
   assert.ok(friends.includes("'send_challenge'"));
   assert.ok(!friends.includes('Doğrulanmış hesap gerekli'));
   assert.ok(!online.includes('online-verified-gate'));
-  assert.ok(online.includes("rated:!isGuest,rating_range:ratingRange"));
+  assert.ok(online.includes("rated:false,rating_range:ratingRange"));
   assert.ok(online.includes('GEÇİCİ MİSAFİR OTURUMU'));
   assert.ok(!online.includes('Veyra hesabı hazır'));
   assert.ok(!online.includes('Hızlı eşleştir · Dereceli'));
