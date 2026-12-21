@@ -103,7 +103,7 @@ test('game archive supports search, outcome/mode filters and portable PGN export
 
 test('navigation uses original descriptive product labels rather than copied platform names', () => {
   const tabs = read('src/PageTabs.tsx');
-  assert.ok(tabs.includes("label: 'Çalışma rehberi'"));
+  assert.ok(tabs.includes("label: 'Veyra AI Coach'"));
   assert.ok(tabs.includes("label: 'Analiz masası'"));
   assert.ok(tabs.includes("label: 'Oyun arşivi'"));
   assert.ok(!tabs.includes('Lichess TV'));
