@@ -23,3 +23,14 @@
 .online-result-actions{display:flex;gap:9px;flex-wrap:wrap}
 .online-result-actions .online-text-button{padding:8px}
 @media(max-width:520px){.online-result-actions{display:grid}.online-result-actions button{width:100%}}
+
+.online-guest-entry{display:grid;gap:10px;margin:18px 0 10px;padding:16px;border:1px solid rgba(214,184,121,.28);border-radius:16px;background:rgba(23,107,80,.1)}
+.online-guest-entry>div{display:grid;gap:5px}
+.online-guest-entry b{color:var(--text,#f3f5f0);font-size:14px;font-weight:850}
+.online-guest-entry small{color:var(--muted,#a8b8ae);font-size:12px;line-height:1.5}
+.online-guest-entry button{width:100%}
+:root[data-result-animations="true"]:not([data-reduced-motion="true"]) .online-result-card{animation:veyra-online-result-in .48s cubic-bezier(.2,.8,.2,1) both}
+:root[data-result-animations="true"]:not([data-reduced-motion="true"]) .online-result-card:before{content:"";display:block;height:4px;margin:-1px 0 16px;border-radius:9px;background:linear-gradient(90deg,transparent,#d6b879,#a8d5bd,#d6b879,transparent);background-size:200% 100%;animation:veyra-online-result-shimmer 2s ease-in-out infinite}
+@keyframes veyra-online-result-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes veyra-online-result-shimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.online-result-card,.online-result-card:before{animation:none!important}}
