@@ -374,6 +374,21 @@ test('online arena supports secure resignation, draw negotiation, and rematch in
 });
 
 
+test('Analysis Studio reuses bounded, expiring Stockfish analysis cache entries', () => {
+  const analysis = read('src/AnalysisStudio.tsx');
+  const cache = read('src/engineAnalysisCache.ts');
+  assert.ok(analysis.includes("import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache'"));
+  assert.ok(analysis.includes('const cacheKey=[fen,depth,seconds,multiPv].join'));
+  assert.ok(analysis.includes('readEngineAnalysisCache<Candidate[]>(cacheKey)'));
+  assert.ok(analysis.includes('writeEngineAnalysisCache(cacheKey,completed)'));
+  assert.ok(cache.includes('CACHE_TTL=7*24*60*60*1000'));
+  assert.ok(cache.includes('CACHE_LIMIT=80'));
+  assert.ok(cache.includes('now-entry.savedAt>CACHE_TTL'));
+  assert.ok(cache.includes('slice(0,CACHE_LIMIT)'));
+  assert.ok(cache.includes('catch{return {};}'));
+});
+
+
 test('Analysis Studio stores linked variation branches and can continue from any preview ply', () => {
   const analysis = read('src/AnalysisStudio.tsx');
   assert.ok(analysis.includes('parentId?:string;branchPly?:number'));
