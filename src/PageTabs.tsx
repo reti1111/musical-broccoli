@@ -1,7 +1,6 @@
-export type AppPage = 'home' | 'auth' | 'play' | 'online' | 'variants' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'accounts' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision' | 'training' | 'game-review' | 'tournaments';
+export type AppPage = 'home' | 'play' | 'online' | 'variants' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision' | 'training' | 'game-review' | 'tournaments';
 
 const PAGE_ITEMS: { id: AppPage; label: string; icon: string }[] = [
-  { id: 'auth', label: 'Giriş / Kayıt', icon: '↗' },
   { id: 'home', label: 'Ana sayfa', icon: '⌂' },
   { id: 'play', label: 'Oyna', icon: '♟' },
   { id: 'online', label: 'Çevrim içi', icon: '↔' },
@@ -16,7 +15,7 @@ const PAGE_ITEMS: { id: AppPage; label: string; icon: string }[] = [
   { id: 'records', label: 'Oyun arşivi', icon: '◷' },
   { id: 'awards', label: 'Ödüller', icon: '🏆' },
   { id: 'friends', label: 'Arkadaşlar', icon: '♧' },
-  { id: 'profile', label: 'Profil', icon: '◉' },
+  { id: 'profile', label: 'Oyuncu Merkezi', icon: '◉' },
   { id: 'statistics', label: 'İstatistikler', icon: '▥' },
   { id: 'messages', label: 'Mesajlar', icon: '✉' },
   { id: 'support', label: 'Destek', icon: '?' },
@@ -24,7 +23,6 @@ const PAGE_ITEMS: { id: AppPage; label: string; icon: string }[] = [
   { id: 'leaderboard', label: 'Liderlik', icon: '♜' },
   { id: 'tv', label: 'Veyra TV', icon: '▶' },
   { id: 'vision', label: 'Görüş', icon: '◎' },
-  { id: 'accounts', label: 'Hesaplar', icon: '◎' },
   { id: 'settings', label: 'Ayarlar', icon: '⚙' },
 ];
 
