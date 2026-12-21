@@ -1266,7 +1266,7 @@ test('completed Stockfish game reviews are cached by PGN fingerprint and depth w
   assert.ok(review.includes('readEngineAnalysisCache<MoveRecord[]>'));
   assert.ok(review.includes('writeEngineAnalysisCache(cacheKey,entries)'));
   assert.ok(review.includes('hashPgn(sourcePgn.trim())'));
-  assert.ok(review.includes('cached.length===moves.length'));
+  assert.ok(review.includes('cached?.length===moves.length'));
   assert.ok(review.includes('!onEngineGuardReport'));
 });
 
