@@ -389,6 +389,18 @@ test('Veyra Game Review uses the bundled Stockfish WASM engine for PGN move revi
 });
 
 
+test('Game Review can resume a cancelled Stockfish run from the last completed ply without discarding its partial report', () => {
+  const review = read('src/GameReview.tsx');
+  assert.ok(review.includes('reportSourceRef'));
+  assert.ok(review.includes('reportDepthRef'));
+  assert.ok(review.includes('const canResume=resume&&reportSourceRef.current===sourcePgn'));
+  assert.ok(review.includes('index=seedEntries.length'));
+  assert.ok(review.includes("search(positions[index],'before')"));
+  assert.ok(review.includes('Kaldığın yerden sürdür'));
+  assert.ok(review.includes('setReport(seedEntries)'));
+});
+
+
 test('Game Review 2.0 provides interactive board, evaluation graph, move retry, opening match and side reports', () => {
   const review = read('src/GameReview.tsx');
   assert.ok(review.includes('İnteraktif analiz tahtası'));
