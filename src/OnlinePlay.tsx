@@ -353,11 +353,11 @@ export default function OnlinePlay(){
     {queueState==='waiting'?<button className="online-secondary" onClick={()=>void leaveQueue()} disabled={busy}>Kuyruktan ayrıl</button>:<button className="online-primary" onClick={()=>void joinQueue(false)} disabled={busy||!profile}>{busy?'Bağlanıyor…':isGuest?'⚡ Hızlı eşleştir · Derecesiz':'⚡ Hızlı eşleştir · Dereceli'}</button>}
     <button className="online-text-button" onClick={()=>setCustomSettings(v=>!v)}>{customSettings?'Özel ayarları kapat':'⚙ Özel eşleştirme ayarları'}</button>
     {customSettings&&<div className="online-custom-settings">
-      <p>Özel maç aralığını belirle. Bu seçenek de derecelidir.</p>
+      <p>{isGuest?'Özel maç aralığını belirle. Bu maç derecesizdir.':'Özel maç aralığını belirle. Bu seçenek de derecelidir.'}</p>
       <label>Başlangıç süresi (saniye)<input type="number" min="10" max="86400" value={customSeconds} onChange={e=>setCustomSeconds(Math.max(10,Math.min(86400,Number(e.target.value))))} disabled={queueState==='waiting'}/></label>
       <label>Hamle artışı (saniye)<input type="number" min="0" max="120" value={customIncrement} onChange={e=>setCustomIncrement(Math.max(0,Math.min(120,Number(e.target.value))))} disabled={queueState==='waiting'}/></label>
       <label>Puan aralığı · ±{ratingRange}<input type="range" min="100" max="2000" step="50" value={ratingRange} onChange={e=>setRatingRange(Number(e.target.value))} disabled={queueState==='waiting'}/></label>
-      {queueState!=='waiting'&&<button className="online-secondary" onClick={()=>void joinQueue(true)} disabled={busy||!profile}>{busy?'Bağlanıyor…':'{isGuest?'Özel ayarlarla derecesiz eşleştir':'Özel ayarlarla dereceli eşleştir'}'}</button>}
+      {queueState!=='waiting'&&<button className="online-secondary" onClick={()=>void joinQueue(true)} disabled={busy||!profile}>{busy?'Bağlanıyor…':isGuest?'Özel ayarlarla derecesiz eşleştir':'Özel ayarlarla dereceli eşleştir'}</button>}
     </div>}
    </div>:gameRow.status==='in_progress'?<div className="online-game-card">
     <div className="online-game-top"><div><p className="online-kicker">CANLI MAÇ</p><h2>{statusLabel}</h2><small>{TIMES.find(t=>t.seconds===gameRow.time_control_seconds)?.label??gameRow.time_control_seconds+' sn'} · {gameRow.rated?'Dereceli':'Derecesiz'}</small></div><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');}}>Maçı gizle</button></div>
