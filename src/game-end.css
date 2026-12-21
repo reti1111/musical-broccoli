@@ -8,7 +8,7 @@
 .veyra-result-card h2{margin:0;color:#fff;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-.04em}
 .veyra-result-card>p:last-of-type{max-width:350px;margin:12px auto 24px;color:#d0ddd5;font-size:15px;line-height:1.65}
 .veyra-result-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.veyra-result-actions button{min-height:46px;padding:11px 14px;border:1px solid rgba(214,184,121,.35);border-radius:12px;font:800 13px/1.3 inherit;cursor:pointer;transition:transform .16s ease,filter .16s ease}
+.veyra-result-actions button{min-height:46px;padding:11px 14px;border:1px solid rgba(214,184,121,.35);border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;line-height:1.3;cursor:pointer;transition:transform .16s ease,filter .16s ease}
 .veyra-result-actions button:hover{transform:translateY(-2px);filter:brightness(1.08)}
 .veyra-result-primary{grid-column:1/-1;background:#d6b879;color:#12251c;border-color:#d6b879!important}
 .veyra-result-secondary{background:rgba(168,213,189,.13);color:#eff8f2}
