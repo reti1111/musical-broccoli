@@ -55,7 +55,7 @@ export default function PrivateRoomPanel({ session, onGameStarted }: Props) {
       if (!data?.room?.id || !data.room.invite_code || !data.room.invite_token) throw new Error('Sunucu geçerli bir oda daveti döndürmedi.');
       const created = data.room as PrivateRoom;
       setRoom(created);
-      const link = window.location.origin + window.location.pathname + '#/online?invite=' + encodeURIComponent(created.invite_token);
+      const link = window.location.origin + window.location.pathname + '#/online?invite=' + encodeURIComponent(created.invite_token ?? '');
       setInviteLink(link);
       setNotice('Özel oda hazır. Kodunu veya davet bağlantısını arkadaşına gönder.');
     } catch (caught) { setError(errorMessage(caught)); }
