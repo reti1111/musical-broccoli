@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import studyData from './studyData.json';
 import { saveAnalyzedMistakes } from './mistakeInsights';
+import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache';
 
 type ArchiveGame={id:number;pgn:string;result:string;date:string;moves:number;outcome?:string;mode?:string;provider?:string};
 type Props={archive:ArchiveGame[];onBack:()=>void;initialPgn?:string;autoStartDepth?:number;onEngineGuardReport?:(entries:Array<{ply:number;color:'w'|'b';bestUci:string;topCandidates:string[];lossCp:number;legalMoveCount:number}>)=>void};
@@ -14,6 +15,7 @@ const labelFor=(loss:number)=>loss<=10?'En iyi':loss<=25?'Çok iyi':loss<=60?'İ
 const labelColor=(label:string)=>label==='En iyi'||label==='Çok iyi'?'#70c9a0':label==='İyi'?'#a8d5bd':label==='Hafif hata'?'#d6b879':'#e58b78';
 const scoreText=(cp:number)=>(cp>0?'+':'')+(cp/100).toFixed(2);
 const files='abcdefgh';
+function hashPgn(value:string){let a=2166136261,b=5381;for(let i=0;i<value.length;i++){const code=value.charCodeAt(i);a=Math.imul(a^code,16777619);b=Math.imul(b^code,33);}return (a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0');}
 function boardAt(fen:string){return new Chess(fen).board();}
 function pvToSan(fen:string,pv:string){const game=new Chess(fen);const san:string[]=[];for(const token of pv.trim().split(/\s+/)){if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token))break;try{const move=game.move({from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})});san.push(move.san);}catch{break;}}return san;}
 function uciKey(move:{from:string;to:string;promotion?:string}){return move.from+move.to+(move.promotion??'');}
@@ -89,6 +91,13 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
   const headers=game.getHeaders();const startFen=headers.FEN||new Chess().fen();const moveList=moves.map(m=>({from:m.from as Square,to:m.to as Square,...(m.promotion?{promotion:m.promotion}:{})}));
   const positions:string[]=[];const replay=new Chess(startFen);try{for(const move of moveList){positions.push(replay.fen());replay.move(move);}}catch(error){setNotice('PGN hamleleri doğrulanamadı: '+String(error));return;}
   const canResume=resume&&reportSourceRef.current===sourcePgn&&reportDepthRef.current===runDepth&&report.length>0&&report.length<moves.length;
+  const cacheKey='game-review|'+sourcePgn.trim().length+'|'+hashPgn(sourcePgn.trim())+'|'+runDepth;
+  if(!canResume&&!onEngineGuardReport){
+   const cached=readEngineAnalysisCache<MoveRecord[]>(cacheKey);
+   if(cached?.length===moves.length&&cached.every((entry,index)=>entry.ply===index+1&&entry.fen===positions[index])){
+    reportSourceRef.current=sourcePgn;reportDepthRef.current=runDepth;setReport(cached);setProgress(100);setActivePly(1);setRetryGame(null);setRunning(false);setNotice('Tamamlanmış Stockfish incelemesi bu cihazın önbelleğinden yüklendi. Motoru yeniden çalıştırmaya gerek yok.');return;
+   }
+  }
   const seedEntries:MoveRecord[]=canResume?[...report]:[];
   workerRef.current?.terminate();if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);cancelRef.current=false;setReport(seedEntries);setProgress(Math.round(seedEntries.length/moves.length*100));setActivePly(Math.min(moves.length,seedEntries.length+1));setRetryGame(null);setRunning(true);setNotice(canResume?'Stockfish incelemesi kaldığı hamleden sürdürülüyor…':'Stockfish 19 Lite başlatılıyor…');
   if(!canResume){reportSourceRef.current=sourcePgn;reportDepthRef.current=runDepth;}
@@ -110,7 +119,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
     if(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(bestMove)){try{const result=bestPosition.move({from:bestMove.slice(0,2) as Square,to:bestMove.slice(2,4) as Square,...(bestMove[4]?{promotion:bestMove[4]}:{})});if(result)bestSan=result.san;}catch{/* invalid engine token */}}
     const pieces=bestPosition.board().flat().filter(piece=>piece&&piece.type!=='p'&&piece.type!=='k').length;const phase=index<20?'Açılış':pieces<=6?'Oyun sonu':'Oyun ortası';const after=new Chess(positions[index]);after.move(moveList[index]);
     entries.push({ply:index+1,san:moves[index].san,color:mover,bestSan,bestUci:bestMove,topCandidates:(onEngineGuardReport?candidateMoves.slice(0,3):[bestMove]),legalMoveCount:new Chess(positions[index]).moves().length,bestLine:pvToSan(positions[index],bestPv),replyLine:pvToSan(after.fen(),replyPv),loss,evalCp:actualForMover,evalWhite:mover==='w'?actualForMover:-actualForMover,label:labelFor(loss),phase,fen:positions[index],afterFen:after.fen()});
-    index++;setProgress(Math.round(index/moves.length*100));setReport([...entries]);if(index>=moves.length){saveAnalyzedMistakes(sourcePgn,entries);if(onEngineGuardReport)onEngineGuardReport(entries.map(entry=>({ply:entry.ply,color:entry.color,bestUci:entry.bestUci,topCandidates:entry.topCandidates,lossCp:entry.loss,legalMoveCount:entry.legalMoveCount})));finish(onEngineGuardReport?'Stockfish Fair Play taraması tamamlandı. Sunucuya ön inceleme raporu gönderiliyor.':'İnceleme tamamlandı. Hata örüntülerin kişisel gelişim raporuna kaydedildi.');return;}search(positions[index],'before');
+    index++;setProgress(Math.round(index/moves.length*100));setReport([...entries]);if(index>=moves.length){if(!onEngineGuardReport)writeEngineAnalysisCache(cacheKey,entries);saveAnalyzedMistakes(sourcePgn,entries);if(onEngineGuardReport)onEngineGuardReport(entries.map(entry=>({ply:entry.ply,color:entry.color,bestUci:entry.bestUci,topCandidates:entry.topCandidates,lossCp:entry.loss,legalMoveCount:entry.legalMoveCount})));finish(onEngineGuardReport?'Stockfish Fair Play taraması tamamlandı. Sunucuya ön inceleme raporu gönderiliyor.':'İnceleme tamamlandı. Hata örüntülerin kişisel gelişim raporuna kaydedildi.');return;}search(positions[index],'before');
    }
   };try{worker.postMessage('uci');}catch(error){fail('Stockfish başlatılamadı: '+String(error));}
  };
