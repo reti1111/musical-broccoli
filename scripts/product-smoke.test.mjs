@@ -202,6 +202,22 @@ test('private online rooms and completed-game history are integrated into the ar
   assert.ok(history.includes('.limit(12)'));
 });
 
+test('tournament discovery and live tournament viewing are available in a read-only Guest session', () => {
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const center = read('src/TournamentCenter.tsx');
+  const spectator = read('src/FriendSpectator.tsx');
+  assert.ok(api.includes("'tournament_public_snapshot'"));
+  assert.ok(api.includes("'spectator_snapshot'"));
+  assert.ok(api.includes('publicTournamentGame'));
+  assert.ok(api.includes('.in("status", ["active","completed"])'));
+  assert.ok(center.includes('supabase.auth.signInAnonymously()'));
+  assert.ok(center.includes("session?.user.is_anonymous?'tournament_public_snapshot':'tournament_snapshot'"));
+  assert.ok(center.includes('readOnly={isGuest}'));
+  assert.ok(center.includes('(registered||host||isGuest)'));
+  assert.ok(spectator.includes('readOnly?:boolean'));
+  assert.ok(spectator.includes('{!readOnly&&<LiveGameSocial'));
+});
+
 test('board preferences include premoves, three auto-queen modes and original move/capture sound themes', () => {
   const store = read('src/settingsStore.ts');
   const settings = read('src/SettingsCenter.tsx');
