@@ -14,9 +14,10 @@ const PIECES: Record<string,string> = {wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'�
 const files = ['a','b','c','d','e','f','g','h'];
 function formatClock(ms:number){const safe=Math.max(0,ms);return Math.floor(safe/60000)+':'+String(Math.floor(safe/1000)%60).padStart(2,'0');}
 function messageOf(error:unknown){return error instanceof Error?error.message:'İşlem tamamlanamadı. Tekrar dene.';}
+function isGuestUser(user:Session['user']|null|undefined){return Boolean(user&&((user as unknown as {is_anonymous?:boolean}).is_anonymous===true||user.app_metadata?.provider==='anonymous'));}
 
 export default function OnlinePlay(){
- const [session,setSession]=useState<Session|null>(null),[profile,setProfile]=useState<Profile|null>(null);
+ const [session,setSession]=useState<Session|null>(null),[profile,setProfile]=useState<Profile|null>(null),[isGuest,setIsGuest]=useState(false);
  const quickLaunchRequested=new URLSearchParams(window.location.hash.split('?')[1]??'').get('quick')==='1';
  const quickLaunchStarted=useRef(false);
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[username,setUsername]=useState('');
@@ -24,6 +25,7 @@ export default function OnlinePlay(){
  const [timeIndex,setTimeIndex]=useState(1),[queueState,setQueueState]=useState<'idle'|'waiting'|'matched'>('idle');
  const [customSettings,setCustomSettings]=useState(false),[ratingRange,setRatingRange]=useState(500),[customSeconds,setCustomSeconds]=useState(300),[customIncrement,setCustomIncrement]=useState(2);
  const [gameRow,setGameRow]=useState<GameRow|null>(null),[selected,setSelected]=useState<Square|null>(null),[targets,setTargets]=useState<Square[]>([]);
+ const [opponentProfile,setOpponentProfile]=useState<Pick<Profile,'username'|'display_name'>|null>(null);
  const [now,setNow]=useState(Date.now()),[flipping,setFlipping]=useState(false);
  const [reporting,setReporting]=useState(false),[auditing,setAuditing]=useState(false);
  const [reviewMode,setReviewMode]=useState<'quick'|'full'|'guard'|null>(null);
@@ -44,18 +46,26 @@ export default function OnlinePlay(){
  useEffect(()=>{
    let alive=true;
    void supabase.auth.getSession().then(async({data})=>{
-     if(!alive)return;setSession(data.session);
+     if(!alive)return;setSession(data.session);setIsGuest(isGuestUser(data.session?.user));
      if(data.session){try{await refreshProfile(data.session.user.id);}catch(e){setError(messageOf(e));}}
    });
    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{
-     setSession(next);
-     if(!next){setProfile(null);setGameRow(null);setQueueState('idle');}
+     setSession(next);setIsGuest(isGuestUser(next?.user));
+     if(!next){setProfile(null);setGameRow(null);setQueueState('idle');setOpponentProfile(null);setIsGuest(false);}
      else window.setTimeout(()=>{void refreshProfile(next.user.id).catch(e=>setError(messageOf(e)));},0);
    });
    return()=>{alive=false;subscription.unsubscribe();};
  },[refreshProfile]);
  useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),250);return()=>window.clearInterval(timer);},[]);
  useEffect(()=>{
+   if(!gameRow||!session){setOpponentProfile(null);return;}
+   const opponentId=gameRow.white_player_id===session.user.id?gameRow.black_player_id:gameRow.white_player_id;
+   let active=true;
+   void supabase.from('profiles').select('username,display_name').eq('id',opponentId).maybeSingle()
+     .then(({data,error:lookupError})=>{if(!active)return;setOpponentProfile(!lookupError&&data?data as Pick<Profile,'username'|'display_name'>:null);});
+   return()=>{active=false;};
+  },[gameRow?.id,gameRow?.white_player_id,gameRow?.black_player_id,session?.user.id]);
+  useEffect(()=>{
    if(!session)return;
    let active=true;
    const restoreActiveGame=async()=>{
@@ -141,7 +151,26 @@ export default function OnlinePlay(){
    return()=>{active=false;window.clearInterval(timer);};
  },[queueState,session]);
 
- async function submitAuth(event:FormEvent){
+ async function enterAsGuest(){
+    setBusy(true);setError('');setNotice('');
+    const random=new Uint32Array(1);
+    if(typeof crypto!=='undefined'&&typeof crypto.getRandomValues==='function')crypto.getRandomValues(random);
+    else random[0]=Math.floor(Math.random()*0xffffffff);
+    const guestName='Guest'+String((random[0]??0)%900000+100000);
+    try{
+      const {data,error:guestError}=await supabase.auth.signInAnonymously({options:{data:{username:guestName,display_name:guestName,is_guest:true}}});
+      if(guestError)throw guestError;
+      if(!data.session||!data.user)throw new Error('Guest oturumu oluşturuldu ancak oturum bilgisi alınamadı.');
+      setSession(data.session);setIsGuest(true);
+      await refreshProfile(data.user.id);
+      setNotice(guestName+' olarak giriş yaptın. Guest maçları derecesizdir.');
+    }catch(caught){
+      const message=messageOf(caught);
+      setError(message.toLowerCase().includes('anonymous')?message+' Guest girişi için Supabase Dashboard > Authentication > Sign In / Providers > Allow anonymous sign-ins ayarı açık olmalı.':message);
+    }finally{setBusy(false);}
+  }
+
+  async function submitAuth(event:FormEvent){
    event.preventDefault();setBusy(true);setError('');setNotice('');
    try{
      if(authMode==='signup'){
@@ -149,11 +178,11 @@ export default function OnlinePlay(){
        const {data,error:signUpError}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{username:username.trim(),display_name:username.trim()}}});
        if(signUpError)throw signUpError;
        if(!data.session)setNotice('Hesap isteği alındı. Supabase e-posta onayı açıksa gelen kutunu kontrol et; yalnızca parola ile anında giriş için proje yöneticisinin Confirm Email ayarını kapatması gerekir.');
-       else setNotice('Veyra hesabın oluşturuldu. Çevrim içi oyuna hazırsın!');
+       else setIsGuest(false);setNotice('Veyra hesabın oluşturuldu. Çevrim içi oyuna hazırsın!');
      }else{
        const {error:signInError}=await supabase.auth.signInWithPassword({email:email.trim(),password});
        if(signInError)throw signInError;
-       setNotice('Giriş başarılı. İyi oyunlar!');
+       setIsGuest(false);setNotice('Giriş başarılı. İyi oyunlar!');
      }
    }catch(e){setError(messageOf(e));}finally{setBusy(false);}
  }
@@ -162,7 +191,7 @@ export default function OnlinePlay(){
    setBusy(true);setError('');setNotice('');
    try{
      const selectedTime=custom?{seconds:customSeconds,increment:customIncrement}:TIMES[timeIndex];
-     const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'join_queue',time_control_seconds:selectedTime.seconds,increment_seconds:selectedTime.increment,rated:true,rating_range:ratingRange}});
+     const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'join_queue',time_control_seconds:selectedTime.seconds,increment_seconds:selectedTime.increment,rated:!isGuest,rating_range:ratingRange}});
      if(invokeError)throw invokeError;
      const result=data as QueueResult;
      if(result.status==='matched'||result.status==='already_playing'){
@@ -301,7 +330,7 @@ export default function OnlinePlay(){
  const finishedMoveCount=useMemo(()=>{if(!reviewPgn)return 0;try{const completed=new Chess();completed.loadPgn(reviewPgn);return completed.history().length;}catch{return 0;}},[reviewPgn]);
 
  return <main className="online-shell">
-  <header className="online-header"><div><p className="online-kicker">VEYRA CHESS · REALTIME ARENA</p><h1>Çevrim içi satranç</h1><p>Yerel oyunların ve bot maçların hesap gerektirmez. Hesap yalnızca çevrim içi maçlar için kullanılır.</p></div><span className="online-mark">♞</span></header>
+  <header className="online-header"><div><p className="online-kicker">VEYRA CHESS · REALTIME ARENA</p><h1>Çevrim içi satranç</h1><p>Yerel oyun, botlar veya hesap açmadan Guest olarak çevrim içi maç. Seçim senin.</p></div><span className="online-mark">♞</span></header>
   {error&&<div className="online-alert error" role="alert">{error}</div>}
   {notice&&<div className="online-alert" role="status">{notice}</div>}
   {!session?<section className="online-auth-card">
@@ -312,27 +341,28 @@ export default function OnlinePlay(){
     <label>Parola<input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} autoComplete={authMode==='signup'?'new-password':'current-password'} required placeholder="En az 8 karakter"/></label>
     <button className="online-primary" disabled={busy}>{busy?'İşleniyor…':authMode==='signup'?'Hesap oluştur':'Giriş yap'}</button>
    </form>
-   <button className="online-text-button" onClick={()=>{setAuthMode(v=>v==='signup'?'signin':'signup');setError('');setNotice('');}}>{authMode==='signup'?'Zaten hesabın var mı? Giriş yap':'Hesabın yok mu? Kayıt ol'}</button>
-   <p className="online-footnote">Veyra hesabında e-posta adresin giriş kimliğindir; giriş parolanla yapılır. E-posta kodu istememesi için Supabase Confirm Email ayarı kapalı olmalıdır. Bu hesap Chess.com veya Lichess hesabından ayrıdır.</p>
+   <div className="online-guest-entry"><div><b>Hesapsız oyna</b><small>Sana Guest + 6 rastgele rakamlı bir ad verilir. Guest maçları derecesizdir.</small></div><button className="online-secondary" type="button" onClick={()=>void enterAsGuest()} disabled={busy}>♟ Guest olarak devam et</button></div>
+    <button className="online-text-button" onClick={()=>{setAuthMode(v=>v==='signup'?'signin':'signup');setError('');setNotice('');}}>{authMode==='signup'?'Zaten hesabın var mı? Giriş yap':'Hesabın yok mu? Kayıt ol'}</button>
+   <p className="online-footnote">E-posta hesabı kalıcıdır. Guest oturumu geçicidir; tarayıcı verileri silinirse aynı Guest kimliğine geri dönemezsin. Guest maçları derecesizdir. Guest girişi için Supabase'de Allow anonymous sign-ins etkin olmalıdır.</p>
   </section>:<section className="online-content">
-   <div className="online-profile-bar"><div><small>VEYRA OYUNCUSU</small><b>{profile?.display_name??session.user.email}</b><span>@{profile?.username??'yükleniyor'} · Bullet {profile?.rating_bullet??1200} · Blitz {profile?.rating_blitz??1200} · Rapid {profile?.rating_rapid??1200}</span></div><button className="online-text-button" onClick={()=>void signOut()}>Çıkış yap</button></div>
+   <div className="online-profile-bar"><div><small>{isGuest?'GEÇİCİ MİSAFİR OTURUMU':'VEYRA OYUNCUSU'}</small><b>{profile?.display_name??session.user.email}</b><span>{isGuest?'Guest maçları derecesiz · geçici oturum':'@'+(profile?.username??'yükleniyor')+' · Bullet '+(profile?.rating_bullet??1200)+' · Blitz '+(profile?.rating_blitz??1200)+' · Rapid '+(profile?.rating_rapid??1200)}</span></div><button className="online-text-button" onClick={()=>void signOut()}>Çıkış yap</button></div>
    {!gameRow?<div className="online-match-card">
-    <div><p className="online-kicker">HIZLI EŞLEŞTİRME · PUANLI</p><h2>Rakibini bul</h2><p>Veyra hesabınla aynı süre kontrolünü seçen ve yakın puandaki rakiple eşleş.</p></div>
-    <div className="online-verified-badge">✓ Veyra hesabı hazır</div>
+    <div><p className="online-kicker">HIZLI EŞLEŞTİRME · {isGuest?'DERECESİZ':'PUANLI'}</p><h2>Rakibini bul</h2><p>{isGuest?'Guest oturumunla aynı süre kontrolünü seçen başka bir misafirle derecesiz eşleş.':'Veyra hesabınla aynı süre kontrolünü seçen ve yakın puandaki rakiple eşleş.'}</p></div>
+    <div className="online-verified-badge">{isGuest?'♟ Guest · Geçici oturum':'✓ Veyra hesabı hazır'}</div>
     <label>Süre kontrolü<select value={timeIndex} onChange={e=>setTimeIndex(Number(e.target.value))} disabled={queueState==='waiting'}>{TIMES.map((t,i)=><option key={t.label} value={i}>{t.label}</option>)}</select></label>
-    {queueState==='waiting'?<button className="online-secondary" onClick={()=>void leaveQueue()} disabled={busy}>Kuyruktan ayrıl</button>:<button className="online-primary" onClick={()=>void joinQueue(false)} disabled={busy||!profile}>{busy?'Bağlanıyor…':'⚡ Hızlı eşleştir · Dereceli'}</button>}
+    {queueState==='waiting'?<button className="online-secondary" onClick={()=>void leaveQueue()} disabled={busy}>Kuyruktan ayrıl</button>:<button className="online-primary" onClick={()=>void joinQueue(false)} disabled={busy||!profile}>{busy?'Bağlanıyor…':isGuest?'⚡ Hızlı eşleştir · Derecesiz':'⚡ Hızlı eşleştir · Dereceli'}</button>}
     <button className="online-text-button" onClick={()=>setCustomSettings(v=>!v)}>{customSettings?'Özel ayarları kapat':'⚙ Özel eşleştirme ayarları'}</button>
     {customSettings&&<div className="online-custom-settings">
       <p>Özel maç aralığını belirle. Bu seçenek de derecelidir.</p>
       <label>Başlangıç süresi (saniye)<input type="number" min="10" max="86400" value={customSeconds} onChange={e=>setCustomSeconds(Math.max(10,Math.min(86400,Number(e.target.value))))} disabled={queueState==='waiting'}/></label>
       <label>Hamle artışı (saniye)<input type="number" min="0" max="120" value={customIncrement} onChange={e=>setCustomIncrement(Math.max(0,Math.min(120,Number(e.target.value))))} disabled={queueState==='waiting'}/></label>
       <label>Puan aralığı · ±{ratingRange}<input type="range" min="100" max="2000" step="50" value={ratingRange} onChange={e=>setRatingRange(Number(e.target.value))} disabled={queueState==='waiting'}/></label>
-      {queueState!=='waiting'&&<button className="online-secondary" onClick={()=>void joinQueue(true)} disabled={busy||!profile}>{busy?'Bağlanıyor…':'Özel ayarlarla dereceli eşleştir'}</button>}
+      {queueState!=='waiting'&&<button className="online-secondary" onClick={()=>void joinQueue(true)} disabled={busy||!profile}>{busy?'Bağlanıyor…':'{isGuest?'Özel ayarlarla derecesiz eşleştir':'Özel ayarlarla dereceli eşleştir'}'}</button>}
     </div>}
    </div>:gameRow.status==='in_progress'?<div className="online-game-card">
     <div className="online-game-top"><div><p className="online-kicker">CANLI MAÇ</p><h2>{statusLabel}</h2><small>{TIMES.find(t=>t.seconds===gameRow.time_control_seconds)?.label??gameRow.time_control_seconds+' sn'} · {gameRow.rated?'Dereceli':'Derecesiz'}</small></div><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');}}>Maçı gizle</button></div>
     <div className="online-board-layout"><div className="online-board-column">
-      <div className="online-player"><span>Rakip · {opponentColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===opponentColor?'clock-active':''}>{formatClock(topClock)}</b></div>
+      <div className="online-player"><span>{opponentProfile?.display_name??'Rakip'} · {opponentColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===opponentColor?'clock-active':''}>{formatClock(topClock)}</b></div>
       <div className="online-board">{orderedSquares.map(square=>{const piece=chess.get(square);const isLight=(files.indexOf(square[0])+Number(square[1]))%2===1;return <button key={square} className={'online-square '+(isLight?'light':'dark')+(selected===square?' selected':'')+(targets.includes(square)?' target':'')} onClick={()=>clickSquare(square)} aria-label={square}>{piece&&<span className={piece.color==='w'?'white-piece':'black-piece'}>{PIECES[piece.color+piece.type]}</span>}</button>;})}</div>
       <div className="online-player"><span>{profile?.display_name??'Sen'} · {myColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===myColor?'clock-active':''}>{formatClock(bottomClock)}</b></div>
     </div><aside className="online-game-info"><div><small>OYUN DURUMU</small><b>{statusLabel}</b></div><div><small>HAMLE SAYISI</small><b>{chess.history().length}</b></div><div><small>SON HAMLE</small><b>{chess.history().slice(-1)[0]??'—'}</b></div>{gameRow.draw_offer_by===session?.user.id?<div className="online-draw-pending">Beraberlik teklifin rakibin yanıtını bekliyor.</div>:gameRow.draw_offer_by?<div className="online-draw-response"><b>Rakibin beraberlik teklif etti.</b><button className="online-primary" onClick={()=>void respondDraw(true)} disabled={busy}>Kabul et</button><button className="online-secondary" onClick={()=>void respondDraw(false)} disabled={busy}>Reddet</button></div>:<button className="online-secondary" onClick={()=>void offerDraw()} disabled={busy}>Beraberlik teklif et</button>}<button className="online-secondary" onClick={()=>void resignGame()} disabled={busy}>Maçı terk et</button><button className="online-secondary" onClick={()=>void reportOpponent()} disabled={busy||reporting}>{reporting?'Gönderiliyor…':'⚑ Rakibi Fair Play’e bildir'}</button><button className="online-secondary" onClick={()=>setFlipping(v=>!v)}>Tahtayı çevir</button></aside></div>
