@@ -11,7 +11,7 @@ const PAGE_ITEMS: { id: AppPage; label: string; icon: string }[] = [
   { id: 'game-review', label: 'Game Review', icon: '⌁' },
   { id: 'academy', label: 'Akademi', icon: '▤' },
   { id: 'openings', label: 'Açılışlar', icon: '♘' },
-  { id: 'coach', label: 'Çalışma rehberi', icon: '✦' },
+  { id: 'coach', label: 'Veyra AI Coach', icon: '✦' },
   { id: 'analysis', label: 'Analiz masası', icon: '⌕' },
   { id: 'records', label: 'Oyun arşivi', icon: '◷' },
   { id: 'awards', label: 'Ödüller', icon: '🏆' },
