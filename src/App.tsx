@@ -444,8 +444,8 @@ export default function App(){
  if(activePage==='training')return <Suspense fallback={pageFallback}><>{pageTabs}<TrainingHub archive={archive} onNavigate={navigateToPage}/></></Suspense>;
  if(activePage==='game-review')return <Suspense fallback={pageFallback}><>{pageTabs}<GameReview archive={archive} onBack={()=>navigateToPage('training')}/></></Suspense>;
  if(activePage==='records')return <Suspense fallback={pageFallback}><>{pageTabs}<RecordsCenter archive={archive} onOpenGame={(pgn,archivedFlag)=>{openArchivedGame(pgn,archivedFlag,true);navigateToPage('play');}}/></></Suspense>;
- if(activePage==='profile')return <Suspense fallback={pageFallback}><>{pageTabs}<PlayerCenter archive={archive} onNavigate={navigateToPage}/></></Suspense>;
- if(['statistics','messages','support','explorer','leaderboard','tv','vision'].includes(activePage))return <Suspense fallback={pageFallback}><>{pageTabs}<VeyraFeatures page={activePage as VeyraFeaturePage} archive={archive}/></></Suspense>;
+ if(activePage==='profile'||activePage==='statistics')return <Suspense fallback={pageFallback}><>{pageTabs}<PlayerCenter archive={archive} onNavigate={navigateToPage}/></></Suspense>;
+ if(['messages','support','explorer','leaderboard','tv','vision'].includes(activePage))return <Suspense fallback={pageFallback}><>{pageTabs}<VeyraFeatures page={activePage as VeyraFeaturePage} archive={archive}/></></Suspense>;
  if(activePage==='academy')return <Suspense fallback={pageFallback}><>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="paths"/></></Suspense>;
  if(activePage==='openings')return <Suspense fallback={pageFallback}><>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="openings"/></></Suspense>;
  if(activePage==='coach')return <Suspense fallback={pageFallback}><>{pageTabs}<VeyraCoach archive={archive} onBack={()=>navigateToPage('home')} onOpenReview={()=>navigateToPage('game-review')}/></></Suspense>;
