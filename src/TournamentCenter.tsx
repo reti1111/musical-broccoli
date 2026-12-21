@@ -76,8 +76,8 @@ export default function TournamentCenter(){
  return <main className="tournament-shell">
   <header className="tournament-header"><div><p className="tournament-kicker">VEYRA CHESS · COMPETITIVE CIRCUIT</p><h1>Turnuvalar</h1><p>İsviçre sistemiyle eşleş, gerçek rakiplerle oyna ve puan tablosunda yüksel.</p></div><div className="tournament-emblem">♜</div></header>
   {error&&<div className="tournament-alert error" role="alert">{error}</div>}{notice&&<div className="tournament-alert" role="status">{notice}</div>}
-  {!session?<section className="tournament-panel tournament-gate"><h2>Turnuva için Veyra hesabı gerekli</h2><p>Turnuvalara katılmak, eşleşmek ve sonuçlarını kaydetmek için çevrim içi hesabınla giriş yap.</p><a href="#/online">Çevrim içi sayfasında giriş yap →</a></section>:<>
-   {isGuest&&<section className="tournament-panel tournament-public-note"><p className="tournament-kicker">AÇIK İZLEYİCİ ERİŞİMİ</p><h2>Turnuvaları misafir olarak keşfet</h2><p>Turnuva listelerini, puan tablolarını ve devam eden maçları hesap oluşturmadan görüntüleyebilirsin. Katılmak veya turnuva düzenlemek için Veyra hesabına giriş yap.</p><a href="#/online">Hesapla giriş yap →</a></section>}
+  {!session?<section className="tournament-panel tournament-gate"><h2>Turnuva verisi yüklenemedi</h2><p>Turnuva listesini görüntülemek için çevrim içi misafir oturumu gerekir. Hesap oluşturman gerekmez.</p><a href="#/online">Misafir oturumunu başlat →</a></section>:<>
+   {isGuest&&<section className="tournament-panel tournament-public-note"><p className="tournament-kicker">AÇIK İZLEYİCİ ERİŞİMİ</p><h2>Turnuvaları misafir olarak keşfet</h2><p>Turnuva listelerini, puan tablolarını ve devam eden maçları misafir olarak görüntüleyebilirsin. Kalıcı hesap sistemi kaldırıldığı için turnuvaya katılım ve turnuva oluşturma şu anda kapalıdır.</p></section>}
    {!isGuest&&<section className="tournament-create">
     <div><p className="tournament-kicker">KENDİ ORGANİZASYONUN</p><h2>Turnuva oluştur</h2><p>Bir turnuva sahibi ol; arkadaşlarını ve Veyra oyuncularını aynı tabloda buluştur.</p></div>
     <form onSubmit={create}>
