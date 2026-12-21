@@ -1294,13 +1294,15 @@ test('Guest access verifies the Supabase Auth JWT explicitly and is server-limit
 });
 
 
-test('publishable-key Edge Function authentication is delegated to withSupabase instead of gateway legacy JWT verification', () => {
+test('Edge Function manually verifies Supabase Auth sessions when gateway JWT verification is disabled', () => {
   const config = read('supabase/config.toml');
   const api = read('supabase/functions/veyra-game-api/index.ts');
   assert.ok(config.includes('[functions.veyra-game-api]'));
   assert.ok(config.includes('verify_jwt = false'));
-  assert.ok(api.includes('withSupabase('));
-  assert.ok(api.includes('{ auth: "user" }'));
+  assert.ok(api.includes('{ auth: "none" }'));
+  assert.ok(api.includes('admin.auth.getUser(accessToken)'));
+  assert.ok(api.includes('authenticatedUser.is_anonymous === true'));
+  assert.ok(!api.includes('ctx.userClaims'));
 });
 
 test('online games recover after realtime interruptions using bounded state resynchronization', () => {
