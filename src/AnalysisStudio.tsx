@@ -43,6 +43,8 @@ export default function AnalysisStudio({onBack}:Props){
  const [seconds,setSeconds]=useState(()=>loadSettings().analysisSeconds);
  const [multiPv,setMultiPv]=useState(()=>loadSettings().multiPv);
  const [analyzing,setAnalyzing]=useState(false);
+ const [autoAnalysis,setAutoAnalysis]=useState(false);
+ const autoAnalysisKeyRef=useRef('');
  const [candidates,setCandidates]=useState<Candidate[]>([]);
  const [uiSettings,setUiSettings]=useState(()=>loadSettings());
  const [analysisStatus,setAnalysisStatus]=useState('Henüz analiz yapılmadı.');
@@ -68,6 +70,14 @@ export default function AnalysisStudio({onBack}:Props){
  useEffect(()=>{try{localStorage.setItem(VARIATION_KEY,JSON.stringify(variations));}catch{/* Storage quota or privacy mode. */}},[variations]);
  useEffect(()=>{try{localStorage.setItem('checkmate-arena-analysis-notes-v1',JSON.stringify(savedNotes));}catch{/* Storage can be unavailable. */}},[savedNotes]);
  useEffect(()=>{setNote(savedNotes[fen]??'');},[fen,savedNotes]);
+ useEffect(()=>{
+  if(!autoAnalysis){autoAnalysisKeyRef.current='';return;}
+  if(editMode||activeVariation||promotion)return;
+  const requestKey=[fen,depth,seconds,multiPv].join('|');
+  if(autoAnalysisKeyRef.current===requestKey)return;
+  const timer=window.setTimeout(()=>{autoAnalysisKeyRef.current=requestKey;startAnalysis();},220);
+  return()=>window.clearTimeout(timer);
+ },[autoAnalysis,fen,depth,seconds,multiPv,editMode,activeVariation,promotion]);
  const updateGame=(next:Chess)=>{
   stopAnalysis();setPast(history=>[...history,game.fen()]);setGame(next);setFenInput(next.fen());setCandidates([]);setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setPromotion(null);setAnalysisStatus('Konum değişti. Yeni analiz başlatabilirsin.');
  };
@@ -216,7 +226,7 @@ export default function AnalysisStudio({onBack}:Props){
       <label>Süre<select value={seconds} onChange={event=>setSeconds(Number(event.target.value))}>{[2,4,8,12,20].map(value=><option key={value} value={value}>{value} sn</option>)}</select></label>
       <label>Varyant sayısı<select value={multiPv} onChange={event=>setMultiPv(Number(event.target.value))}>{[1,2,3,4,5].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
      </div>
-     <div className="analysis-run-row"><button className="study-primary" onClick={startAnalysis} disabled={analyzing||editMode||!!activeVariation}> {analyzing?'Analiz ediliyor…':'Analizi başlat'}</button><button className="study-secondary" onClick={()=>{stopAnalysis();setAnalysisStatus('Analiz durduruldu.');}} disabled={!analyzing}>Durdur</button></div>
+     <div className="analysis-run-row"><button className="study-primary" onClick={startAnalysis} disabled={analyzing||editMode||!!activeVariation}> {analyzing?'Analiz ediliyor…':'Analizi başlat'}</button><button className={autoAnalysis?'study-primary':'study-secondary'} onClick={()=>{if(autoAnalysis){setAutoAnalysis(false);autoAnalysisKeyRef.current='';stopAnalysis();setAnalysisStatus('Otomatik analiz kapatıldı.');}else{setAutoAnalysis(true);autoAnalysisKeyRef.current='';setAnalysisStatus('Otomatik analiz açık. Her hamlede ve analiz ayarı değiştiğinde yeni konum incelenecek.');}}} aria-pressed={autoAnalysis} disabled={editMode||!!activeVariation}>⟳ Otomatik analiz: {autoAnalysis?'Açık':'Kapalı'}</button><button className="study-secondary" onClick={()=>{stopAnalysis();setAnalysisStatus('Analiz durduruldu.');}} disabled={!analyzing}>Durdur</button></div>
      <p className="analysis-status">{analysisStatus}</p>
      {uiSettings.showEvaluationBar&&candidates[0]&&<><div className="analysis-eval-bar" role="img" aria-label={'Beyaz değerlendirmesi '+scoreText(candidates[0])}><span className="white-fill" style={{width:(50+Math.max(-1000,Math.min(1000,candidates[0].score))/20)+'%'}}/><span className="black-fill" style={{width:(50-Math.max(-1000,Math.min(1000,candidates[0].score))/20)+'%'}}/></div><div className="analysis-eval-caption"><span>Beyaz</span><b>{scoreText(candidates[0])}</b><span>Siyah</span></div></>}
      <div className="analysis-candidates">{candidates.map(candidate=><article key={candidate.rank} className="analysis-candidate"><div className="candidate-heading"><b>#{candidate.rank} · {scoreText(candidate)}</b><small>Derinlik {candidate.depth}</small></div><p>{candidate.pv.join(' ')}</p><button onClick={()=>saveVariation(candidate)}>Varyantı kaydet</button></article>)}</div>
