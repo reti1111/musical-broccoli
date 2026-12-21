@@ -13,6 +13,10 @@ const DATA=studyJson as unknown as StudyData;
 const GLYPHS:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
 const FILES='abcdefgh';
 const STORE_KEY='checkmate-arena-study-progress-v1';
+const OPENING_FAVORITES_KEY='veyra:academy:opening-favorites:v1';
+const OPENING_NOTES_KEY='veyra:academy:opening-notes:v1';
+function readStringList(key:string):string[]{try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value.filter((item):item is string=>typeof item==='string'):[];}catch{return [];}}
+function readStringMap(key:string):Record<string,string>{try{const value=JSON.parse(localStorage.getItem(key)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).filter((entry):entry is [string,string]=>typeof entry[1]==='string')):{};}catch{return {};}}
 type Tab='paths'|'library'|'openings'|'coach'|'gambits';
 type Props={onBack:()=>void;initialTab?:Tab};
 
@@ -41,6 +45,10 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
  const [completed,setCompleted]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]');}catch{return [];}});
  const [studySettings,setStudySettings]=useState(()=>loadSettings());
  const [openingSearch,setOpeningSearch]=useState(''),[openingFilter,setOpeningFilter]=useState('Tümü'),[openingId,setOpeningId]=useState('italian');
+ const [favoriteOpenings,setFavoriteOpenings]=useState<string[]>(()=>readStringList(OPENING_FAVORITES_KEY));
+ const [openingNotes,setOpeningNotes]=useState<Record<string,string>>(()=>readStringMap(OPENING_NOTES_KEY));
+ const [openingNote,setOpeningNote]=useState('');
+ const [favoritesOnly,setFavoritesOnly]=useState(false);
  const [linePly,setLinePly]=useState(0),[customFen,setCustomFen]=useState<string|null>(null);
  const [selectedSquare,setSelectedSquare]=useState<Square|null>(null),[targets,setTargets]=useState<Square[]>([]);
  const [pendingPromotion,setPendingPromotion]=useState<{from:Square;to:Square;color:'w'|'b'}|null>(null);
@@ -55,8 +63,10 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
  const opening=DATA.openings.find(item=>item.id===openingId)??DATA.openings[0];
  useEffect(()=>{const refresh=()=>setStudySettings(loadSettings());window.addEventListener('checkmate-settings-change',refresh);return()=>window.removeEventListener('checkmate-settings-change',refresh);},[]);
  useEffect(()=>{if(!studySettings.autoSaveStudy)return;try{localStorage.setItem(STORE_KEY,JSON.stringify(completed));}catch{/* Storage may be unavailable. */}},[completed,studySettings.autoSaveStudy]);
+ useEffect(()=>{try{localStorage.setItem(OPENING_FAVORITES_KEY,JSON.stringify(favoriteOpenings));}catch{/* Local storage may be unavailable. */}},[favoriteOpenings]);
+ useEffect(()=>{try{localStorage.setItem(OPENING_NOTES_KEY,JSON.stringify(openingNotes));}catch{/* Local storage may be unavailable. */}},[openingNotes]);
  useEffect(()=>{if(!studySettings.coachEnabled&&tab==='coach')setTab('paths');},[studySettings.coachEnabled,tab]);
- useEffect(()=>{setLinePly(0);setCustomFen(null);setSelectedSquare(null);setTargets([]);setPendingPromotion(null);setOpeningNotice('Devam hamlelerini incele veya tahtada yasal hamleler dene.');},[openingId]);
+ useEffect(()=>{setLinePly(0);setCustomFen(null);setSelectedSquare(null);setTargets([]);setPendingPromotion(null);setOpeningNotice('Devam hamlelerini incele veya tahtada yasal hamleler dene.');setOpeningNote(openingNotes[openingId]??'');},[openingId]);
  const currentOpeningGame=useMemo(()=>{
   if(customFen){try{return new Chess(customFen);}catch{/* Fall back to the guided line. */}}
   const game=new Chess();
@@ -67,7 +77,9 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
  const categories=['Tümü',...DATA.themeGroups.map(group=>group.category)];
  const allTopics=useMemo(()=>DATA.themeGroups.flatMap(group=>group.topics.map(([title,detail])=>({category:group.category,title,detail}))),[]);
  const filteredTopics=allTopics.filter(topic=>(libraryCategory==='Tümü'||topic.category===libraryCategory)&&(!librarySearch||[topic.title,topic.detail,topic.category].join(' ').toLocaleLowerCase('tr-TR').includes(librarySearch.toLocaleLowerCase('tr-TR'))));
- const filteredOpenings=DATA.openings.filter(item=>(openingFilter==='Tümü'||item.side===openingFilter)&&(!openingSearch||[item.name,item.eco,item.idea].join(' ').toLocaleLowerCase('tr-TR').includes(openingSearch.toLocaleLowerCase('tr-TR'))));
+ const filteredOpenings=DATA.openings.filter(item=>(openingFilter==='Tümü'||item.side===openingFilter)&&(!favoritesOnly||favoriteOpenings.includes(item.id))&&(!openingSearch||[item.name,item.eco,item.idea].join(' ').toLocaleLowerCase('tr-TR').includes(openingSearch.toLocaleLowerCase('tr-TR'))));
+ const toggleOpeningFavorite=(id:string)=>setFavoriteOpenings(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id]);
+ const saveOpeningNote=()=>setOpeningNotes(current=>({...current,[openingId]:openingNote.trim()}));
  const totalLessons=allLessons.length,doneCount=allLessons.filter(lesson=>completed.includes(lesson.id)).length;
  const completeLesson=()=>setCompleted(current=>current.includes(selectedLesson.id)?current.filter(id=>id!==selectedLesson.id):[...current,selectedLesson.id]);
  const goToLesson=(lesson:Lesson,track:string)=>{setTrackId(track);setLessonId(lesson.id);setTab('paths');};
@@ -151,11 +163,11 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
    <div className="study-opening-layout">
     <aside className="study-opening-list">
      <input value={openingSearch} onChange={event=>setOpeningSearch(event.target.value)} placeholder="Açılış veya ECO ara…"/>
-     <div className="study-opening-filters">{['Tümü','Beyaz','Siyah'].map(filter=><button key={filter} className={openingFilter===filter?'active':''} onClick={()=>setOpeningFilter(filter)}>{filter}</button>)}</div>
+     <div className="study-opening-filters">{['Tümü','Beyaz','Siyah'].map(filter=><button key={filter} className={openingFilter===filter?'active':''} onClick={()=>setOpeningFilter(filter)}>{filter}</button>)}<button className={favoritesOnly?'active':''} onClick={()=>setFavoritesOnly(value=>!value)}>☆ Favoriler ({favoriteOpenings.length})</button></div>
      <div className="study-opening-options">{filteredOpenings.map(item=><button key={item.id} className={item.id===opening.id?'active':''} onClick={()=>setOpeningId(item.id)}><span><b>{item.name}</b><small>{item.eco} · {item.side} · {item.level}</small></span><i>→</i></button>)}</div>
     </aside>
     <div className="study-opening-main">
-     <div className="study-opening-heading"><div><span>{opening.eco}</span><h3>{opening.name}</h3><p>{opening.side} repertuvarı · {opening.level}</p></div><button className="study-secondary" onClick={()=>{setCustomFen(null);setLinePly(0);setSelectedSquare(null);setTargets([]);}}>Çizgiye dön</button></div>
+     <div className="study-opening-heading"><div><span>{opening.eco}</span><h3>{opening.name}</h3><p>{opening.side} repertuvarı · {opening.level}</p></div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="study-secondary" onClick={()=>toggleOpeningFavorite(opening.id)}>{favoriteOpenings.includes(opening.id)?'★ Repertuvarımda':'☆ Repertuvara ekle'}</button><button className="study-secondary" onClick={()=>{setCustomFen(null);setLinePly(0);setSelectedSquare(null);setTargets([]);}}>Çizgiye dön</button></div></div>
      <div className="study-opening-board-wrap">
       <Board game={currentOpeningGame} onSquare={clickOpeningSquare} selected={selectedSquare} targets={targets}/>
       <div className="study-opening-board-controls"><div className="study-opening-eval"><small>HAMLE</small><b>{currentOpeningGame.history().length?currentOpeningGame.history().length+' yarım hamle':'Başlangıç'}</b></div><div className="study-opening-steps"><button onClick={previousOpeningMove} disabled={linePly===0&&!customFen}>← Önceki</button><button onClick={nextOpeningMove}>{customFen?'Çizgiye dön':'Sonraki →'}</button><button onClick={()=>{setLinePly(0);setCustomFen(null);}}>Baştan</button></div></div>
@@ -164,6 +176,7 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
       <p className="study-board-note">{openingNotice}</p>
      </div>
      <div className="study-opening-ideas"><article><small>ANA FİKİR</small><p>{opening.idea}</p></article><article><small>BEYAZIN PLANI</small><p>{opening.plan}</p></article><article><small>SİYAHIN PLANI</small><p>{opening.blackPlan}</p></article><article><small>SIK YAPILAN HATA</small><p>{opening.mistake}</p></article></div>
+     <article className="study-task-box" style={{marginTop:14}}><b>KİŞİSEL AÇILIŞ NOTUM</b><textarea rows={3} value={openingNote} onChange={event=>setOpeningNote(event.target.value)} maxLength={1200} placeholder="Bu açılışta hatırlamak istediğin planları, varyantları ve rakip hatalarını yaz…"/><button className="study-secondary" onClick={saveOpeningNote}>Notu kaydet</button><small>{openingNotes[opening.id]?'Bu açılış için kayıtlı notun var.':'Notların bu cihazda saklanır.'}</small></article>
      {studySettings.coachEnabled&&<div className="study-coach-inline"><span>✦</span><div><b>Eğitmen notu</b><p>{opening.level==='Başlangıç'?'Bu açılışta hamle ezberi yerine merkez, gelişim ve şah güvenliği üçlüsünü kontrol et.':'Her hamle öncesi rakibin merkez kırışını, taş aktivitesini ve zayıf karelerini değerlendir.'}</p></div><button onClick={()=>{setCoachQuestion(opening.name+' için planım ne olmalı?');setCoachAnswer(opening.name+': '+opening.idea+' Beyaz planı: '+opening.plan+' Siyah planı: '+opening.blackPlan);setTab('coach');}}>Sor</button></div>}
     </div>
    </div>
