@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { loadSettings } from './settingsStore';
+import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache';
 
 type Candidate={rank:number;depth:number;score:number;mate?:number;pv:string[];uci:string[]};
 type Variation={id:string;name:string;fen:string;san:string[];createdAt:string;parentId?:string;branchPly?:number};
@@ -127,7 +128,13 @@ export default function AnalysisStudio({onBack}:Props){
  const copyFen=async()=>{try{await navigator.clipboard.writeText(activeVariation?activeVariation.fen:fen);setNotice('FEN panoya kopyalandı.');}catch{setNotice('Panoya erişim izni verilmedi. FEN alanından elle kopyalayabilirsin.');}};
  const startAnalysis=()=>{
   if(editMode||activeVariation)return;
-  stopAnalysis();setCandidates([]);setAnalyzing(true);setAnalysisStatus('Stockfish hazırlanıyor…');
+  stopAnalysis();
+  const cacheKey=[fen,depth,seconds,multiPv].join('|');
+  const cached=readEngineAnalysisCache<Candidate[]>(cacheKey);
+  if(cached?.length){
+   setCandidates(cached);setAnalyzing(false);setAnalysisStatus('Önbellekten yüklendi · '+cached.length+' varyant · tekrar hesaplama gerekmedi.');return;
+  }
+  setCandidates([]);setAnalyzing(true);setAnalysisStatus('Stockfish hazırlanıyor…');
   let worker:Worker;
   try{worker=makeWorker();}catch(error){setAnalyzing(false);setAnalysisStatus('Motor başlatılamadı: '+String(error));return;}
   workerRef.current=worker;let finished=false;
@@ -159,7 +166,7 @@ export default function AnalysisStudio({onBack}:Props){
     setCandidates([...latest.values()].sort((a,b)=>a.rank-b.rank));setAnalysisStatus('Derinlik '+d+' · '+latest.size+' varyant güncelleniyor');
     return;
    }
-   if(line.startsWith('bestmove ')){finished=true;finish();setAnalysisStatus('Analiz tamamlandı. Sonuçlar yerel Stockfish motoruyla üretildi.');}
+   if(line.startsWith('bestmove ')){finished=true;const completed=[...latest.values()].sort((a,b)=>a.rank-b.rank);if(completed.length)writeEngineAnalysisCache(cacheKey,completed);finish();setAnalysisStatus('Analiz tamamlandı. Sonuçlar yerel Stockfish motoruyla üretildi.');}
   };
   try{worker.postMessage('uci');}catch(error){fail('Motor başlatılamadı: '+String(error));}
  };
