@@ -247,7 +247,7 @@ test('online play remains optional and local play is not gated by account login'
   const app = read('src/App.tsx');
   const online = read('src/OnlinePlay.tsx');
   assert.ok(app.includes("if(activePage==='online')"));
-  assert.ok(online.includes('Yerel oyunların ve bot maçların hesap gerektirmez'));
+  assert.ok(online.includes('Yerel oyun, botlar veya hesap açmadan Guest olarak çevrim içi maç'));
   assert.ok(app.includes("activePage==='play' &&"));
 });
 
@@ -1192,7 +1192,7 @@ test('anonymous Guest players receive a random six-digit display name and are al
 test('settings copy accurately separates cloud accounts and online matches from local browser data', () => {
   const settings = read('src/SettingsCenter.tsx');
   assert.ok(settings.includes('Çevrim içi profiller ve tamamlanan çevrim içi maç kayıtları Supabase üzerinde tutulur'));
-  assert.ok(settings.includes('Guest oturumu veya'));
+  assert.ok(settings.includes('Veyra hesabı veya geçici Guest oturumuyla kullanılabilir'));
   assert.ok(settings.includes('Geçici Guest oturumuyla kullanılabilir'));
   assert.ok(!settings.includes('Bu sürümde VEYRA CHESS bulut hesabı'));
 });
