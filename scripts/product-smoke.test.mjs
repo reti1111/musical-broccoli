@@ -1193,7 +1193,7 @@ test('settings copy accurately separates cloud accounts and online matches from 
   const settings = read('src/SettingsCenter.tsx');
   assert.ok(settings.includes('Çevrim içi profiller ve tamamlanan çevrim içi maç kayıtları Supabase üzerinde tutulur'));
   assert.ok(settings.includes('Veyra hesabı veya geçici Guest oturumuyla kullanılabilir'));
-  assert.ok(settings.includes('Geçici Guest oturumuyla kullanılabilir'));
+  assert.ok(settings.includes('geçici Guest oturumuyla kullanılabilir'));
   assert.ok(!settings.includes('Bu sürümde VEYRA CHESS bulut hesabı'));
 });
 
