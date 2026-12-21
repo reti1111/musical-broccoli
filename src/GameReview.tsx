@@ -50,6 +50,8 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
  const [showMoveLabels,setShowMoveLabels]=useState(true);
  const [showEvalGraph,setShowEvalGraph]=useState(true);
  const autoStarted=useRef(false);
+ const reportSourceRef=useRef('');
+ const reportDepthRef=useRef(0);
  const [running,setRunning]=useState(false);
  const [progress,setProgress]=useState(0);
  const [report,setReport]=useState<MoveRecord[]>([]);
@@ -70,6 +72,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
  const retryPosition=useMemo(()=>{if(!selectedEntry)return null;return new Chess(selectedEntry.fen);},[selectedEntry]);
  const opening=useMemo(()=>getOpening(verbose.map(move=>move.san)),[verbose]);
  const board=retryGame??currentPosition;
+ const canResume=report.length>0&&report.length<verbose.length&&reportSourceRef.current===pgn&&reportDepthRef.current===depth;
  const retryTargets=useMemo(()=>retryFrom&&retryGame?retryGame.moves({square:retryFrom,verbose:true}).map(move=>move.to as Square):[],[retryFrom,retryGame]);
  const counts=report.reduce<Record<string,number>>((acc,item)=>{acc[item.label]=(acc[item.label]||0)+1;return acc;},{});
  const sideStats=(color:'w'|'b')=>{const list=report.filter(item=>item.color===color);return {count:list.length,avg:list.length?Math.round(list.reduce((sum,item)=>sum+Math.max(0,100-item.loss/12),0)/list.length):0,mistakes:list.filter(item=>item.loss>110).length,blunders:list.filter(item=>item.loss>300).length};};
@@ -79,15 +82,18 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
  const chartPath=chartPoints.map((point,index)=>(index?'L':'M')+' '+point.x+' '+point.y).join(' ');
  useEffect(()=>()=>{cancelRef.current=true;if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);workerRef.current?.terminate();},[]);
  const loadArchive=(id:string)=>{setSelectedId(id);const item=archive.find(game=>String(game.id)===id);if(item){setPgn(item.pgn);setReport([]);setActivePly(null);setRetryGame(null);setNotice('Oyun yüklendi. Gerçek Stockfish incelemesini başlatabilirsin.');}};
- const start=(sourcePgn=pgn,depthOverride?:number)=>{
+ const start=(sourcePgn=pgn,depthOverride?:number,resume=false)=>{
   const runDepth=depthOverride??depth;
   let game:Chess;try{game=new Chess();game.loadPgn(sourcePgn.trim());}catch(error){setNotice('PGN okunamadı: '+String(error));return;}
   const moves=game.history({verbose:true});if(!moves.length){setNotice('Bu PGN içinde analiz edilecek hamle bulunamadı.');return;}
   const headers=game.getHeaders();const startFen=headers.FEN||new Chess().fen();const moveList=moves.map(m=>({from:m.from as Square,to:m.to as Square,...(m.promotion?{promotion:m.promotion}:{})}));
   const positions:string[]=[];const replay=new Chess(startFen);try{for(const move of moveList){positions.push(replay.fen());replay.move(move);}}catch(error){setNotice('PGN hamleleri doğrulanamadı: '+String(error));return;}
-  workerRef.current?.terminate();if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);cancelRef.current=false;setReport([]);setProgress(0);setActivePly(1);setRetryGame(null);setRunning(true);setNotice('Stockfish 19 Lite başlatılıyor…');
+  const canResume=resume&&reportSourceRef.current===sourcePgn&&reportDepthRef.current===runDepth&&report.length>0&&report.length<moves.length;
+  const seedEntries:MoveRecord[]=canResume?[...report]:[];
+  workerRef.current?.terminate();if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);cancelRef.current=false;setReport(seedEntries);setProgress(Math.round(seedEntries.length/moves.length*100));setActivePly(Math.min(moves.length,seedEntries.length+1));setRetryGame(null);setRunning(true);setNotice(canResume?'Stockfish incelemesi kaldığı hamleden sürdürülüyor…':'Stockfish 19 Lite başlatılıyor…');
+  if(!canResume){reportSourceRef.current=sourcePgn;reportDepthRef.current=runDepth;}
   let worker:Worker;try{worker=new Worker(ENGINE_URL);}catch(error){setRunning(false);setNotice('Stockfish worker açılamadı: '+String(error));return;}workerRef.current=worker;
-  let stage:'before'|'after'='before',index=0,bestMove='',beforeCp=0,lastCp=0,bestPv='',replyPv='',candidateMoves:string[]=[],candidateDepth=0;const entries:MoveRecord[]=[];
+  let stage:'before'|'after'='before',index=seedEntries.length,bestMove='',beforeCp=0,lastCp=0,bestPv='',replyPv='',candidateMoves:string[]=[],candidateDepth=0;const entries:MoveRecord[]=[...seedEntries];
   const finish=(message:string)=>{if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}if(workerRef.current===worker)workerRef.current=null;worker.terminate();setRunning(false);setNotice(message);};
   const fail=(message:string)=>{if(workerRef.current===worker)finish(message);};
   timeoutRef.current=window.setTimeout(()=>fail('Analiz zaman aşımına uğradı. Daha düşük derinlikte tekrar deneyebilirsin.'),Math.max(180000,moves.length*runDepth*2200));
@@ -95,7 +101,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
   worker.onerror=()=>fail('Stockfish motoru yüklenemedi.');worker.onmessage=(event:MessageEvent<string>)=>{
    if(workerRef.current!==worker||cancelRef.current)return;const line=String(event.data??'').trim();
    if(line==='uciok'){worker.postMessage('setoption name Threads value 1');worker.postMessage('setoption name Hash value 64');worker.postMessage('setoption name MultiPV value '+(onEngineGuardReport?3:1));worker.postMessage('isready');return;}
-   if(line==='readyok'){setNotice('Stockfish gerçek motor analizi yapıyor…');search(positions[0],'before');return;}
+   if(line==='readyok'){setNotice('Stockfish gerçek motor analizi yapıyor…');search(positions[index],'before');return;}
    if(line.startsWith('info ')&&line.includes(' score ')){const match=line.match(/\bscore (cp|mate) (-?\d+)/);if(match){const raw=Number(match[2]);lastCp=match[1]==='mate'?(raw>0?30000:-30000):raw;}const pv=line.match(/\bpv (.+)$/);if(pv){if(stage==='before'){const multiMatch=line.match(/\bmultipv (\d+)/);if(!multiMatch||Number(multiMatch[1])===1)bestPv=pv[1];if(onEngineGuardReport){const depthMatch=line.match(/\bdepth (\d+)/);const infoDepth=depthMatch?Number(depthMatch[1]):0;if(infoDepth>candidateDepth){candidateDepth=infoDepth;candidateMoves=[];}const first=pv[1].trim().split(/\s+/)[0];if(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(first)&&!candidateMoves.includes(first))candidateMoves.push(first);}}else replyPv=pv[1];}return;}
    if(line.startsWith('bestmove ')){const best=line.split(/\s+/)[1]||'';
     if(stage==='before'){beforeCp=lastCp;bestMove=best;candidateDepth=0;if(!bestPv&&best!=='(none)')bestPv=best;if(best!=='(none)'&&!candidateMoves.includes(best))candidateMoves.unshift(best);const next=new Chess(positions[index]);next.move(moveList[index]);search(next.fen(),'after');return;}
@@ -130,7 +136,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
   </section>}
   <section className="study-hero" style={{marginTop:24}}><div><p className="eyebrow">GERÇEK MOTOR İNCELEMESİ</p><h1>Veyra <em>Game Review 4.0.</em></h1><p>Hamlelerini keşfet, tahtada yeniden dene ve oyun kaliteni iki taraf için ayrı incele.</p></div><div className="training-mark">♞</div></section>
   <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:16,marginTop:22}}>
-   <article className="training-course-card"><h3>Oyunu seç</h3><select value={selectedId} onChange={e=>loadArchive(e.target.value)} style={{width:'100%',padding:12,marginBottom:12}}><option value="">Arşivden oyun seç…</option>{archive.filter(item=>item.pgn).map(item=><option key={item.id} value={item.id}>{item.date} · {item.result} · {item.moves} yarım hamle</option>)}</select><label htmlFor="review-pgn">PGN içeriği</label><textarea id="review-pgn" value={pgn} onChange={e=>{setPgn(e.target.value);setSelectedId('');setReport([]);}} rows={7} placeholder={'[Event "Veyra game"]\n\n1. e4 e5 2. Nf3 Nc6…'} style={{width:'100%',marginTop:8,padding:12,resize:'vertical'}}/><div style={{display:'flex',alignItems:'center',gap:12,marginTop:12,flexWrap:'wrap'}}><label>Derinlik <select value={depth} onChange={e=>{setDepth(Number(e.target.value));setStrengthPreset(Number(e.target.value)<=8?'quick':Number(e.target.value)<=12?'standard':'deep');}} disabled={running}><option value={8}>8 · Hızlı</option><option value={10}>10 · Dengeli</option><option value={12}>12 · Standart</option><option value={15}>15 · Derin</option></select></label><button onClick={()=>start()} disabled={running||!pgn.trim()}>♟ İncelemeyi başlat</button>{running&&<button onClick={cancel}>Durdur</button>}</div></article>
+   <article className="training-course-card"><h3>Oyunu seç</h3><select value={selectedId} onChange={e=>loadArchive(e.target.value)} style={{width:'100%',padding:12,marginBottom:12}}><option value="">Arşivden oyun seç…</option>{archive.filter(item=>item.pgn).map(item=><option key={item.id} value={item.id}>{item.date} · {item.result} · {item.moves} yarım hamle</option>)}</select><label htmlFor="review-pgn">PGN içeriği</label><textarea id="review-pgn" value={pgn} onChange={e=>{setPgn(e.target.value);setSelectedId('');setReport([]);}} rows={7} placeholder={'[Event "Veyra game"]\n\n1. e4 e5 2. Nf3 Nc6…'} style={{width:'100%',marginTop:8,padding:12,resize:'vertical'}}/><div style={{display:'flex',alignItems:'center',gap:12,marginTop:12,flexWrap:'wrap'}}><label>Derinlik <select value={depth} onChange={e=>{setDepth(Number(e.target.value));setStrengthPreset(Number(e.target.value)<=8?'quick':Number(e.target.value)<=12?'standard':'deep');}} disabled={running}><option value={8}>8 · Hızlı</option><option value={10}>10 · Dengeli</option><option value={12}>12 · Standart</option><option value={15}>15 · Derin</option></select></label><button onClick={()=>start(pgn,undefined,canResume)} disabled={running||!pgn.trim()}>{canResume?'↻ Kaldığın yerden sürdür':'♟ İncelemeyi başlat'}</button>{running&&<button onClick={cancel}>Durdur</button>}</div></article>
    <article className="training-course-card"><h3>İnceleme özeti</h3>{running?<><b>{progress}%</b><div style={{height:9,background:'var(--surface-2,#263a30)',borderRadius:9,overflow:'hidden',margin:'12px 0'}}><div style={{height:'100%',width:progress+'%',background:'#70c9a0',transition:'width .2s'}}/></div><p>Hamleler sırayla Stockfish'e soruluyor. Derinlik ve cihaz hızı süreyi etkiler.</p></>:report.length?<><div style={{fontSize:38,fontWeight:800}}>{average}%</div><p>Yaklaşık hamle kalitesi skoru · {report.length} hamle incelendi</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{Object.entries(counts).map(([label,count])=><span key={label} style={{padding:'5px 9px',borderRadius:20,background:'var(--surface-2,#263a30)'}}>{label}: {count}</span>)}</div></>:<p>PGN seçtikten sonra Stockfish analizi burada özetlenecek.</p>}</article>
   </section>
   <p role="status" style={{margin:'16px 0',color:'var(--muted,#a8b8ae)'}}>{notice}</p>
