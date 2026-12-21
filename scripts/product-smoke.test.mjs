@@ -227,7 +227,7 @@ test('online matchmaking and friends require only a Veyra account, not an extern
   assert.ok(friends.includes("'send_challenge'"));
   assert.ok(!friends.includes('Doğrulanmış hesap gerekli'));
   assert.ok(!online.includes('online-verified-gate'));
-  assert.ok(online.includes("rated:true,rating_range:ratingRange"));
+  assert.ok(online.includes("rated:!isGuest,rating_range:ratingRange"));
   assert.ok(online.includes('Veyra hesabı hazır'));
   assert.ok(online.includes('Hızlı eşleştir · Dereceli'));
   assert.ok(online.includes("get('quick')==='1'"));
@@ -1098,7 +1098,7 @@ test('main game screen renders only a small recent archive preview and links to 
   const app = read('src/App.tsx');
   assert.ok(app.includes('archive.slice(0,8)'));
   assert.ok(app.includes("navigateToPage('records')"));
-  assert.ok(app.includes('SÜRÜM · 0.25.3'));
+  assert.ok(app.includes('SÜRÜM · 0.25.5'));
 });
 
 
@@ -1157,4 +1157,42 @@ test('Veyra account creation supports email/password and Google/GitHub OAuth wit
   assert.ok(app.includes("if(query.has('code')||query.has('error'))return 'auth'"));
   assert.ok(app.includes('<AuthCenter onBack'));
   assert.ok(!supabase.includes('detectSessionInUrl: false'));
+});
+
+test('local checkmate, stalemate, timeout and draw results use an accessible Veyra result overlay', () => {
+  const app = read('src/App.tsx');
+  const overlay = read('src/GameEndOverlay.tsx');
+  const styles = read('src/game-end.css');
+  const store = read('src/settingsStore.ts');
+  const settings = read('src/SettingsCenter.tsx');
+  assert.ok(app.includes("game.isCheckmate()?'checkmate'"));
+  assert.ok(app.includes("game.isStalemate()?'stalemate'"));
+  assert.ok(app.includes('showGameResult'));
+  assert.ok(app.includes('<GameEndOverlay'));
+  assert.ok(overlay.includes('aria-modal="true"'));
+  assert.ok(overlay.includes('onNewGame'));
+  assert.ok(overlay.includes('onReview'));
+  assert.ok(styles.includes('@keyframes veyra-confetti'));
+  assert.ok(store.includes('resultAnimations:boolean'));
+  assert.ok(store.includes('resultAnimations:true'));
+  assert.ok(settings.includes("toggle('resultAnimations')"));
+});
+
+test('anonymous Guest players receive a random six-digit display name and are always matched unrated', () => {
+  const online = read('src/OnlinePlay.tsx');
+  assert.ok(online.includes('supabase.auth.signInAnonymously'));
+  assert.ok(online.includes("const guestName='Guest'+String((random[0]??0)%900000+100000)"));
+  assert.ok(online.includes("rated:!isGuest,rating_range:ratingRange"));
+  assert.ok(online.includes("Hesapsız oyna"));
+  assert.ok(online.includes("Guest maçları derecesizdir"));
+  assert.ok(online.includes("opponentProfile?.display_name"));
+  assert.ok(online.includes("Allow anonymous sign-ins"));
+});
+
+test('settings copy accurately separates cloud accounts and online matches from local browser data', () => {
+  const settings = read('src/SettingsCenter.tsx');
+  assert.ok(settings.includes('Çevrim içi profiller ve tamamlanan çevrim içi maç kayıtları Supabase üzerinde tutulur'));
+  assert.ok(settings.includes('Guest oturumu veya'));
+  assert.ok(settings.includes('Geçici Guest oturumuyla kullanılabilir'));
+  assert.ok(!settings.includes('Bu sürümde VEYRA CHESS bulut hesabı'));
 });
