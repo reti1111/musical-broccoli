@@ -207,6 +207,15 @@ const authenticatedHandler = withSupabase(
 
       const body = await req.json();
       const action = body?.action;
+      const claims = ctx.userClaims as Record<string, unknown> | undefined;
+      const isAnonymousUser = claims?.is_anonymous === true || claims?.is_anonymous === 'true';
+      const guestAllowedActions = new Set([
+        'join_queue','leave_queue','submit_move','claim_timeout','resign_game','offer_draw','respond_draw',
+        'audit_completed_game','engine_guard_submit','report_player','game_social_snapshot','send_game_chat','send_game_reaction'
+      ]);
+      if (isAnonymousUser && !guestAllowedActions.has(String(action))) {
+        return json({ error: 'Bu işlem için kalıcı bir Veyra hesabı gerekli. Guest oturumu yalnızca çevrim içi maç özelliklerini kullanabilir.' }, 403);
+      }
 
       if (action === "anti_cheat_snapshot") {
         const [sanction, reports, audits, engineReviews] = await Promise.all([
