@@ -1,6 +1,6 @@
 # VEYRA CHESS
 
-**Current version: 0.25.0**
+**Current version: 0.25.5**
 
 VEYRA CHESS is a responsive chess web app built with React, TypeScript, Vite, chess.js and chessops. Standard games, variant games, computer play and analysis run locally in the browser. No account is required for local use.
 
@@ -18,10 +18,11 @@ VEYRA CHESS is a responsive chess web app built with React, TypeScript, Vite, ch
 - PGN import/export and FEN import/copy.
 - Local save/restore and an archive of the latest 20 completed games.
 - Move-by-move archive review with first/previous/next/last navigation.
-- Full-game review using the app's lightweight local search engine, with approximate move-quality labels and an evaluation trend. This report is not Stockfish analysis and is not an official accuracy score.
-- Position analysis using Stockfish 19 Lite, with up to three candidate lines, evaluation, depth, node count and principal variations.
+- Quick in-game review using the lightweight local search engine, with approximate move-quality labels and an evaluation trend. This is a fast preview, not the dedicated Stockfish report.
+- Dedicated Game Review analyzes every played position with Stockfish 19 Lite, compares the played move with the engine's best move, shows principal variations and a move-by-move evaluation graph, and offers guided move retries. Long reviews can be cancelled and resumed from the last completed ply when the PGN and depth are unchanged.
+- Position analysis using Stockfish 19 Lite, with up to three candidate lines, evaluation, depth, node count and principal variations. Analysis Studio also supports optional automatic re-analysis after a position or engine-setting change.
 - Stockfish-powered move hints for local study and computer-play modes.
-- Two checkmate-in-one puzzles, short lessons on forks, pins and open files, and a curated opening guide.
+- A 730-day 2026–2027 daily mate-in-one calendar with validated unique positions, local progress and streak tracking; a multi-move tactical arena with guided opponent replies; personal mistake puzzles generated from completed Stockfish reviews; and tactical duel features for signed-in players.
 - Three board themes, optional move sounds, captured-piece trays and local performance summaries.
 
 ### Accessibility and mobile
@@ -41,7 +42,7 @@ VEYRA CHESS is a responsive chess web app built with React, TypeScript, Vite, ch
 ### Academy, Analysis Studio and settings
 - Four original Turkish learning paths with 29 lessons and locally stored completion progress.
 - Searchable lesson library with 63 topic themes inspired by the publicly listed learning categories of major chess-learning platforms; lesson explanations are original.
-- Curated 25-opening repertoire with ECO labels, legal main lines, strategic plans and an interactive chess board.
+- Curated 25-opening repertoire with ECO labels, legal main lines, strategic plans and an interactive chess board. The Opening Explorer can query Lichess Masters game statistics for a FEN and compare them with a clearly labelled personal-archive sample.
 - A transparent, offline rule-based Coach with study-plan generation.
 - Position editor, FEN validation, Stockfish analysis settings, saved variations and local position notes.
 - Expanded settings control centre with searchable categories for typography, board and pieces, gameplay and clocks, sound volume, Stockfish, Coach, accessibility, keyboard shortcuts, privacy, complete local backup/restore and diagnostics. Preferences are stored locally; supported settings apply immediately.
@@ -147,6 +148,13 @@ See [docs/PRODUCT_GAP_AUDIT_0.21.md](docs/PRODUCT_GAP_AUDIT_0.21.md) for the cur
 ### Online play — infrastructure prerequisite
 Real-time Veyra matches need a backend for identity, matchmaking, server-authoritative legal moves, clocks, reconnection and abuse controls. GitHub Pages is static hosting and cannot provide that server. Chess.com PubAPI does not permit submitting moves, so a Veyra match cannot directly use Chess.com players or games. The Lichess Board API is a separate integration with its own authorization and fair-play restrictions. Online matchmaking is not advertised as available until the backend is configured and tested with two independent browsers.
 
+
+### Additional competitive and training systems (0.25.5)
+- Daily puzzle progress can be stored locally and, where the account-backed daily-puzzle service is enabled, recorded against the signed-in profile.
+- The tactical arena includes multi-move combinations with automatic opponent replies; the current curated set is intentionally small and is not presented as a large master-puzzle database.
+- Personal mistake training converts validated best-move positions from the user's own completed Stockfish reviews into replayable exercises.
+- The player centre includes account profiles, rating categories, friend messaging, leaderboards, a personal archive explorer, and a board-vision exercise.
+- Competitive modules include friend challenges, tactical duels, weekly training/league features, live match viewing, and Swiss-style tournament workflows. Pairing and tournament claims remain bounded by the server implementation and documented acceptance tests.
 
 ### Veyra Online Arena (0.25.0)
 - Optional Veyra-only email/password account flow for online play; local chess, bots and study remain available without an account.
