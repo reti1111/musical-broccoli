@@ -48,3 +48,20 @@
 .private-room-created small{color:#91a596;font-size:10px;line-height:1.6}
 .private-room-created .online-text-button{justify-self:start;padding:6px 0}
 @media(max-width:520px){.private-room-join{grid-template-columns:1fr}.private-room-join button{width:100%}}
+
+
+/* Personal online match archive */
+.online-history-card{max-width:920px}
+.online-history-card>div:first-child>p:not(.online-kicker){color:#9eafa2;font-size:12px;line-height:1.6}
+.online-history-list{display:grid;gap:8px}
+.online-history-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px;border:1px solid #344a3b;border-radius:10px;background:#17251c}
+.online-history-opponent{display:grid;gap:4px;min-width:0}
+.online-history-opponent b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.online-history-opponent small{color:#91a596;font-size:10px}
+.online-history-result{min-width:84px;text-align:center;padding:6px 8px;border-radius:99px;font-size:10px;font-weight:900}
+.online-history-result.win{background:#1e3a28;color:#bce4c9}
+.online-history-result.loss{background:#3b2523;color:#f0bcb4}
+.online-history-result.draw{background:#353426;color:#e7d9a7}
+.online-history-empty,.online-history-error{margin:0;padding:12px;border:1px solid #344a3b;border-radius:9px;color:#a9b9ac;font-size:11px}
+.online-history-error{border-color:#89534d;color:#ffd8d1}
+@media(max-width:520px){.online-history-row{grid-template-columns:minmax(0,1fr) auto}.online-history-row button{grid-column:1/-1;width:100%}.online-history-result{min-width:74px}}
