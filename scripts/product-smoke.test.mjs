@@ -1181,7 +1181,7 @@ test('main game screen renders only a small recent archive preview and links to 
 
 test('optional product pages load on demand rather than in the initial app bundle', () => {
   const app = read('src/App.tsx');
-  for (const page of ['StudyCenter','AnalysisStudio','SettingsCenter','AccountsCenter','OnlinePlay','TournamentCenter','FriendsCenter','VeyraFeatures','GameReview','RecordsCenter']) {
+  for (const page of ['StudyCenter','AnalysisStudio','SettingsCenter','PlayerCenter','OnlinePlay','TournamentCenter','FriendsCenter','VeyraFeatures','GameReview','RecordsCenter']) {
     assert.ok(app.includes("lazy(()=>import('./" + page + "'))"), 'Expected on-demand page chunk: ' + page);
   }
   assert.ok(app.includes('<Suspense fallback={pageFallback}>'));
@@ -1262,9 +1262,9 @@ test('anonymous Guest players receive a random six-digit display name and are al
   const online = read('src/OnlinePlay.tsx');
   assert.ok(online.includes('supabase.auth.signInAnonymously'));
   assert.ok(online.includes("const guestName='Guest'+String((random[0]??0)%900000+100000)"));
-  assert.ok(online.includes("rated:!isGuest,rating_range:ratingRange"));
+  assert.ok(online.includes("rated:false,rating_range:ratingRange"));
   assert.ok(online.includes('Hesap veya parola gerekmiyor'));
-  assert.ok(online.includes("Guest maçları derecesizdir"));
+  assert.ok(online.includes('Çevrim içi maçların derecesizdir'));
   assert.ok(online.includes("opponentProfile?.display_name"));
   assert.ok(online.includes('Misafir oturumu için sunucuda anonim oturum izni açık olmalı'));
 });
