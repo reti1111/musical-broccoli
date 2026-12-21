@@ -18,6 +18,7 @@ import PageTabs, { type AppPage } from './PageTabs';
 const VariantCenter=lazy(()=>import('./VariantCenter'));
 const RecordsCenter=lazy(()=>import('./RecordsCenter'));
 const OpponentCompanion=lazy(()=>import('./OpponentCompanion'));
+const VeyraCoach=lazy(()=>import('./VeyraCoach'));
 import { applySettings, loadSettings, saveSettings, type AppSettings } from './settingsStore';
 import { playChessSound } from './chessAudio';
 import GameEndOverlay from './GameEndOverlay';
@@ -441,7 +442,7 @@ export default function App(){
  if(['profile','statistics','messages','support','explorer','leaderboard','tv','vision'].includes(activePage))return <Suspense fallback={pageFallback}><>{pageTabs}<VeyraFeatures page={activePage as VeyraFeaturePage} archive={archive}/></></Suspense>;
  if(activePage==='academy')return <Suspense fallback={pageFallback}><>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="paths"/></></Suspense>;
  if(activePage==='openings')return <Suspense fallback={pageFallback}><>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="openings"/></></Suspense>;
- if(activePage==='coach')return <Suspense fallback={pageFallback}><>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="coach"/></></Suspense>;
+ if(activePage==='coach')return <Suspense fallback={pageFallback}><>{pageTabs}<VeyraCoach archive={archive} onBack={()=>navigateToPage('home')} onOpenReview={()=>navigateToPage('game-review')}/></></Suspense>;
  if(activePage==='analysis')return <Suspense fallback={pageFallback}><>{pageTabs}<AnalysisStudio onBack={()=>navigateToPage('home')}/></></Suspense>;
  if(activePage==='online')return <Suspense fallback={pageFallback}><>{pageTabs}<OnlinePlay/></></Suspense>;
  if(activePage==='tournaments')return <Suspense fallback={pageFallback}><>{pageTabs}<TournamentCenter/></></Suspense>;
