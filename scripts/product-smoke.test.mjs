@@ -779,7 +779,7 @@ test('friend presence is server-stamped and live spectator reads are friendship-
   assert.ok(spectator.includes('2,5 saniyede bir'));
   assert.ok(api.includes('action === "presence_ping"'));
   assert.ok(api.includes('action === "spectator_snapshot"'));
-  assert.ok(api.includes('kabul edilmiş arkadaşlar ve turnuva katılımcıları'));
+  assert.ok(api.includes('kabul edilmiş arkadaşlar ve herkese açık turnuva izleyicileri'));
   assert.ok(api.includes('isTournamentParticipant'));
   assert.ok(api.includes('Your own game is available'));
   assert.ok(migration.includes('last_seen_at timestamptz'));
