@@ -115,7 +115,7 @@ export default function OnlinePlay(){
  },[gameRow?.id,gameRow?.status,session?.user.id,myTurn,myClock,now,refreshGame]);
 
  useEffect(()=>{
-   if(!gameRow?.id)return;
+   if(!gameRow?.id||gameRow.status!=='in_progress')return;
    let active=true,syncing=false;
    const syncLatest=async()=>{
      if(!active||syncing||!navigator.onLine)return;
@@ -154,7 +154,7 @@ export default function OnlinePlay(){
      active=false;window.clearInterval(poll);window.removeEventListener('online',onOnline);document.removeEventListener('visibilitychange',onVisible);
      void supabase.removeChannel(channel);
    };
- },[gameRow?.id,session?.user.id,refreshProfile,refreshGame]);
+ },[gameRow?.id,gameRow?.status,session?.user.id,refreshProfile,refreshGame]);
 
  useEffect(()=>{
    if(queueState!=='waiting'||!session)return;
