@@ -1249,3 +1249,46 @@ test('Guest access is server-limited to live unrated game actions', () => {
   assert.ok(api.includes('Guest oturumu yalnızca çevrim içi maç özelliklerini kullanabilir'));
   assert.ok(online.includes('!isGuest&&<button className="online-secondary"'));
 });
+
+
+test('online games recover after realtime interruptions using bounded state resynchronization', () => {
+  const online = read('src/OnlinePlay.tsx');
+  assert.ok(online.includes("status==='CHANNEL_ERROR'"));
+  assert.ok(online.includes("status==='TIMED_OUT'"));
+  assert.ok(online.includes('const syncLatest=async()=>'));
+  assert.ok(online.includes('},5000)'));
+  assert.ok(online.includes("window.addEventListener('online',onOnline)"));
+  assert.ok(online.includes("document.addEventListener('visibilitychange',onVisible)"));
+});
+
+test('completed Stockfish game reviews are cached by PGN fingerprint and depth without caching Fair Play submissions', () => {
+  const review = read('src/GameReview.tsx');
+  assert.ok(review.includes('readEngineAnalysisCache<MoveRecord[]>'));
+  assert.ok(review.includes('writeEngineAnalysisCache(cacheKey,entries)'));
+  assert.ok(review.includes('hashPgn(sourcePgn.trim())'));
+  assert.ok(review.includes('cached.length===moves.length'));
+  assert.ok(review.includes('!onEngineGuardReport'));
+});
+
+test('personal mistake puzzles can be filtered by tactical theme as well as difficulty', () => {
+  const trainer = read('src/PersonalMistakeTrainer.tsx');
+  assert.ok(trainer.includes('const categories=useMemo'));
+  assert.ok(trainer.includes("category==='Tümü'||item.category===category"));
+  assert.ok(trainer.includes('Taktik teması'));
+});
+
+test('opening explorer displays white, draw and black outcome percentages for each continuation', () => {
+  const explorer = read('src/VeyraFeatures.tsx');
+  const styles = read('src/features.css');
+  assert.ok(explorer.includes('const whiteRate=total?Math.round(m.white/total*100):0'));
+  assert.ok(explorer.includes('vf-explorer-rate-labels'));
+  assert.ok(styles.includes('.vf-explorer-rates'));
+});
+
+test('Academy opening repertoire supports saved favorites and per-opening personal notes', () => {
+  const study = read('src/StudyCenter.tsx');
+  assert.ok(study.includes('OPENING_FAVORITES_KEY'));
+  assert.ok(study.includes('toggleOpeningFavorite'));
+  assert.ok(study.includes('OPENING_NOTES_KEY'));
+  assert.ok(study.includes('KİŞİSEL AÇILIŞ NOTUM'));
+});
