@@ -116,6 +116,14 @@ export default function OnlinePlay(){
 
  useEffect(()=>{
    if(!gameRow?.id)return;
+   let active=true,syncing=false;
+   const syncLatest=async()=>{
+     if(!active||syncing||!navigator.onLine)return;
+     syncing=true;
+     try{await refreshGame(gameRow.id);}
+     catch(e){if(active)setNotice('Canlı bağlantı yenileniyor. Son maç durumu güvenli aralıklarla tekrar eşitlenecek.');}
+     finally{syncing=false;}
+   };
    previousFenRef.current={id:gameRow.id,fen:gameRow.current_fen};
    const channel=supabase.channel('veyra-game-'+gameRow.id).on('postgres_changes',{event:'*',schema:'public',table:'games',filter:'id=eq.'+gameRow.id},payload=>{
      if(payload.new && 'id' in payload.new){
@@ -133,9 +141,20 @@ export default function OnlinePlay(){
        setGameRow(next);
        if(next.status==='completed'){setNotice(next.result==='1/2-1/2'?'Maç berabere bitti.':next.result==='1-0'?'Maçı beyaz kazandı.':'Maçı siyah kazandı.');if(session)void refreshProfile(session.user.id).catch(e=>setError(messageOf(e)));}
      }
-   }).subscribe();
-   return()=>{void supabase.removeChannel(channel);};
- },[gameRow?.id,session?.user.id,refreshProfile]);
+   }).subscribe(status=>{
+     if(status==='SUBSCRIBED'){void syncLatest();}
+     else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){setNotice('Canlı maç bağlantısı yenileniyor. Otomatik durum kontrolü devrede.');}
+   });
+   const poll=window.setInterval(()=>{if(document.visibilityState==='visible')void syncLatest();},5000);
+   const onOnline=()=>{setNotice('İnternet bağlantısı geri geldi. Maç durumu eşitleniyor…');void syncLatest();};
+   const onVisible=()=>{if(document.visibilityState==='visible')void syncLatest();};
+   window.addEventListener('online',onOnline);
+   document.addEventListener('visibilitychange',onVisible);
+   return()=>{
+     active=false;window.clearInterval(poll);window.removeEventListener('online',onOnline);document.removeEventListener('visibilitychange',onVisible);
+     void supabase.removeChannel(channel);
+   };
+ },[gameRow?.id,session?.user.id,refreshProfile,refreshGame]);
 
  useEffect(()=>{
    if(queueState!=='waiting'||!session)return;
