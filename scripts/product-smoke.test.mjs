@@ -585,7 +585,7 @@ test('interactive gambit academy offers legal chess.js replay, free board moves 
 });
 
 
-test('Veyra Tactics Arena validates its Legal, Scholar and Fool mate training lines', async () => {
+test('Veyra Tactics Arena validates classic mates and the multi-move Opera Game combination', async () => {
   const { Chess } = await import('chess.js');
   const arena = read('src/GambitTacticsArena.tsx');
   const puzzles = [
@@ -593,7 +593,8 @@ test('Veyra Tactics Arena validates its Legal, Scholar and Fool mate training li
     { setup: ['e4','e5','Bc4','Nc6','Qh5','Nf6'], line: ['Qxf7#'] },
     { setup: ['f3','e5','g4'], line: ['Qh4#'] },
     { fen: '7k/6pp/5Q2/8/8/8/8/6RK w - - 0 1', line: ['Qxg7#'] },
-    { fen: 'k7/8/1QK5/8/8/8/8/8 w - - 0 1', line: ['Qb7#'] }
+    { fen: 'k7/8/1QK5/8/8/8/8/8 w - - 0 1', line: ['Qb7#'] },
+    { setup: ['e4','e5','Nf3','d6','d4','Bg4','dxe5','Bxf3','Qxf3','dxe5','Bc4','Nf6','Qb3','Qe7','Nc3','c6','Bg5','b5','Nxb5','cxb5','Bxb5+','Nbd7','O-O-O','Rd8'], line: ['Rxd7','Rxd7','Rd1','Qe6','Bxd7+','Nxd7','Qb8+','Nxb8','Rd8#'] }
   ];
   for (const puzzle of puzzles) {
     const game = puzzle.fen ? new Chess(puzzle.fen) : new Chess();
