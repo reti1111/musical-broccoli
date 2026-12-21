@@ -374,6 +374,18 @@ test('online arena supports secure resignation, draw negotiation, and rematch in
 });
 
 
+test('Analysis Studio stores linked variation branches and can continue from any preview ply', () => {
+  const analysis = read('src/AnalysisStudio.tsx');
+  assert.ok(analysis.includes('parentId?:string;branchPly?:number'));
+  assert.ok(analysis.includes('const branchFromPreview='));
+  assert.ok(analysis.includes('setBranchOrigin({parentId:parent.id,ply:previewPly'));
+  assert.ok(analysis.includes('parentId:branchOrigin.parentId,branchPly:branchOrigin.ply'));
+  assert.ok(analysis.includes('Bu konumdan dal aç'));
+  assert.ok(analysis.includes('const removeVariation='));
+  assert.ok(analysis.includes('analysis-variation-child'));
+});
+
+
 test('Veyra Game Review uses the bundled Stockfish WASM engine for PGN move review', () => {
   const review = read('src/GameReview.tsx');
   const app = read('src/App.tsx');
