@@ -5,10 +5,10 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('all twenty-one product pages are represented in navigation and route parsing', () => {
+test('all account-free product pages are represented in navigation and route parsing', () => {
   const tabs = read('src/PageTabs.tsx');
   const app = read('src/App.tsx');
-  const expected = ['home', 'auth', 'play', 'online', 'variants', 'academy', 'openings', 'coach', 'analysis', 'records', 'awards', 'friends', 'accounts', 'settings', 'profile', 'statistics', 'messages', 'support', 'explorer', 'leaderboard', 'tv', 'vision', 'training', 'game-review'];
+  const expected = ['home', 'play', 'online', 'variants', 'academy', 'openings', 'coach', 'analysis', 'records', 'awards', 'friends', 'settings', 'profile', 'statistics', 'messages', 'support', 'explorer', 'leaderboard', 'tv', 'vision', 'training', 'game-review'];
   for (const page of expected) {
     assert.ok(tabs.includes("'" + page + "'"), 'Missing navigation page: ' + page);
     assert.ok(app.includes("'" + page + "'"), 'Missing route handling: ' + page);
@@ -118,22 +118,16 @@ test('archive opening insights are derived only from locally saved PGN move pref
   assert.ok(records.includes('Büyük usta verisi veya genel açılış kazanma oranı değildir'));
 });
 
-test('external platform games are imported into the local archive and deduplicated by provider game id', () => {
+test('external account imports are no longer exposed in the account-free app', () => {
   const app = read('src/App.tsx');
-  const accounts = read('src/AccountsCenter.tsx');
-  const bridge = read('src/PlatformBridge.tsx');
-  const records = read('src/RecordsCenter.tsx');
-  assert.ok(app.includes('function importExternalGames'));
-  assert.ok(app.includes("const key=item.provider+':'+item.id"));
-  assert.ok(app.includes('externalKey:key'));
-  assert.ok(app.includes('onImportGames={importExternalGames}'));
-  assert.ok(accounts.includes('onImportGames={onImportGames}'));
-  assert.ok(bridge.includes('importGamesRef.current(result)'));
-  assert.ok(bridge.includes('?max=50&pgnInJson=true'));
-  assert.ok(records.includes("mode?:'computer'|'local'|'external'"));
-  assert.ok(records.includes('value="external"'));
+  const tabs = read('src/PageTabs.tsx');
+  assert.ok(!app.includes("import('./AccountsCenter')"));
+  assert.ok(!app.includes("import('./AuthCenter')"));
+  assert.ok(!app.includes("navigateToPage('accounts')"));
+  assert.ok(!tabs.includes("label: 'Hesaplar'"));
+  assert.ok(!tabs.includes("label: 'Giriş / Kayıt'"));
+  assert.ok(app.includes("PlayerCenter archive={archive}"));
 });
-
 
 test('external archives auto-sync linked public profiles on account entry and retry every twelve hours', () => {
   const accounts = read('src/AccountsCenter.tsx');
@@ -165,8 +159,9 @@ test('online arena uses Supabase Auth, matchmaking Edge Function and realtime ga
   const online = read('src/OnlinePlay.tsx');
   const client = read('src/supabase.ts');
   const pkg = JSON.parse(read('package.json'));
-  assert.ok(online.includes('supabase.auth.signUp'));
-  assert.ok(online.includes('supabase.auth.signInWithPassword'));
+  assert.ok(online.includes('supabase.auth.signInAnonymously'));
+  assert.ok(!online.includes('supabase.auth.signUp'));
+  assert.ok(!online.includes('supabase.auth.signInWithPassword'));
   assert.ok(online.includes("action:'join_queue'"));
   assert.ok(online.includes("action:'submit_move'"));
   assert.ok(online.includes('postgres_changes'));
@@ -259,7 +254,7 @@ test('board and sound settings include Veyra collections and a default move soun
   assert.ok(audio.includes("default: { base: capture ? 390 : 515"));
 });
 
-test('online matchmaking and friends require only a Veyra account, not an external link', () => {
+test('online matchmaking uses automatic Guest sessions without account registration', () => {
   const friends = read('src/FriendsCenter.tsx');
   const online = read('src/OnlinePlay.tsx');
   const accounts = read('src/AccountsCenter.tsx');
@@ -269,8 +264,9 @@ test('online matchmaking and friends require only a Veyra account, not an extern
   assert.ok(!friends.includes('Doğrulanmış hesap gerekli'));
   assert.ok(!online.includes('online-verified-gate'));
   assert.ok(online.includes("rated:!isGuest,rating_range:ratingRange"));
-  assert.ok(online.includes('Veyra hesabı hazır'));
-  assert.ok(online.includes('Hızlı eşleştir · Dereceli'));
+  assert.ok(online.includes('GEÇİCİ MİSAFİR OTURUMU'));
+  assert.ok(!online.includes('Veyra hesabı hazır'));
+  assert.ok(!online.includes('Hızlı eşleştir · Dereceli'));
   assert.ok(online.includes("get('quick')==='1'"));
   assert.ok(online.includes('void joinQueue(false)'));
   assert.ok(accounts.includes("action: 'verify_platform'"));
@@ -288,7 +284,7 @@ test('online play remains optional and local play is not gated by account login'
   const app = read('src/App.tsx');
   const online = read('src/OnlinePlay.tsx');
   assert.ok(app.includes("if(activePage==='online')"));
-  assert.ok(online.includes('Yerel oyun, botlar veya hesap açmadan Guest olarak çevrim içi maç'));
+  assert.ok(online.includes('Yerel oyun, botlar veya hesap oluşturmadan misafir olarak çevrim içi maç'));
   assert.ok(app.includes("activePage==='play' &&"));
 });
 
@@ -1226,18 +1222,21 @@ test('tournament snapshots calculate live standings without writing every player
   assert.ok(!snapshot.includes('await admin.from("tournament_players").update({'));
 });
 
-test('Veyra account creation supports email/password and Google/GitHub OAuth with callback session detection', () => {
-  const auth = read('src/AuthCenter.tsx');
+test('account creation, OAuth and account management routes are removed', () => {
   const app = read('src/App.tsx');
-  const supabase = read('src/supabase.ts');
-  assert.ok(auth.includes('supabase.auth.signUp'));
-  assert.ok(auth.includes('supabase.auth.signInWithPassword'));
-  assert.ok(auth.includes("socialSignIn('google')"));
-  assert.ok(auth.includes("socialSignIn('github')"));
-  assert.ok(auth.includes('signInWithOAuth'));
-  assert.ok(app.includes("if(query.has('code')||query.has('error'))return 'auth'"));
-  assert.ok(app.includes('<AuthCenter onBack'));
-  assert.ok(!supabase.includes('detectSessionInUrl: false'));
+  const tabs = read('src/PageTabs.tsx');
+  const online = read('src/OnlinePlay.tsx');
+  assert.ok(!app.includes("import('./AuthCenter')"));
+  assert.ok(!app.includes("import('./AccountsCenter')"));
+  assert.ok(!app.includes("return 'auth'"));
+  assert.ok(!app.includes("activePage==='auth'"));
+  assert.ok(!app.includes("activePage==='accounts'"));
+  assert.ok(!tabs.includes("label: 'Giriş / Kayıt'"));
+  assert.ok(!tabs.includes("label: 'Hesaplar'"));
+  assert.ok(app.includes("PlayerCenter archive={archive}"));
+  assert.ok(online.includes('supabase.auth.signInAnonymously'));
+  assert.ok(!online.includes('supabase.auth.signInWithPassword'));
+  assert.ok(!online.includes('supabase.auth.signUp'));
 });
 
 test('local checkmate, stalemate, timeout and draw results use an accessible Veyra result overlay', () => {
@@ -1264,17 +1263,17 @@ test('anonymous Guest players receive a random six-digit display name and are al
   assert.ok(online.includes('supabase.auth.signInAnonymously'));
   assert.ok(online.includes("const guestName='Guest'+String((random[0]??0)%900000+100000)"));
   assert.ok(online.includes("rated:!isGuest,rating_range:ratingRange"));
-  assert.ok(online.includes("Hesapsız oyna"));
+  assert.ok(online.includes('Hesap veya parola gerekmiyor'));
   assert.ok(online.includes("Guest maçları derecesizdir"));
   assert.ok(online.includes("opponentProfile?.display_name"));
-  assert.ok(online.includes("Allow anonymous sign-ins"));
+  assert.ok(online.includes('Misafir oturumu için sunucuda anonim oturum izni açık olmalı'));
 });
 
 test('settings copy accurately separates cloud accounts and online matches from local browser data', () => {
   const settings = read('src/SettingsCenter.tsx');
   assert.ok(settings.includes('Çevrim içi profiller ve tamamlanan çevrim içi maç kayıtları Supabase üzerinde tutulur'));
-  assert.ok(settings.includes('Veyra hesabı veya geçici Guest oturumuyla kullanılabilir'));
-  assert.ok(settings.includes('geçici Guest oturumuyla kullanılabilir'));
+  assert.ok(settings.includes('Çevrim içi eşleştirme otomatik misafir oturumuyla kullanılabilir'));
+  assert.ok(settings.includes('Tüm maçlar derecesizdir'));
   assert.ok(!settings.includes('Bu sürümde VEYRA CHESS bulut hesabı'));
 });
 
