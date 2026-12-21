@@ -1292,6 +1292,15 @@ test('Guest access is server-limited to live unrated game actions', () => {
 });
 
 
+test('publishable-key Edge Function authentication is delegated to withSupabase instead of gateway legacy JWT verification', () => {
+  const config = read('supabase/config.toml');
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  assert.ok(config.includes('[functions.veyra-game-api]'));
+  assert.ok(config.includes('verify_jwt = false'));
+  assert.ok(api.includes('withSupabase('));
+  assert.ok(api.includes('{ auth: "user" }'));
+});
+
 test('online games recover after realtime interruptions using bounded state resynchronization', () => {
   const online = read('src/OnlinePlay.tsx');
   assert.ok(online.includes("status==='CHANNEL_ERROR'"));
