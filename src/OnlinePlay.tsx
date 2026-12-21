@@ -32,6 +32,8 @@ export default function OnlinePlay(){
  const [reporting,setReporting]=useState(false),[auditing,setAuditing]=useState(false);
  const [reviewMode,setReviewMode]=useState<'quick'|'full'|'guard'|null>(null);
  const timeoutClaimed=useRef<string|null>(null);
+ const timeoutRetryAfter=useRef(0);
+ const timeoutRetryGameId=useRef<string|null>(null);
  const previousFenRef=useRef<{id:string;fen:string}|null>(null);
 
  const refreshProfile=useCallback(async(userId:string)=>{
@@ -99,13 +101,16 @@ export default function OnlinePlay(){
  useEffect(()=>{
    if(!gameRow||!session||!myTurn||myClock>0)return;
    const gameId=gameRow.id;
-   if(timeoutClaimed.current===gameId)return;
+   if(timeoutRetryGameId.current!==gameId){timeoutRetryGameId.current=gameId;timeoutRetryAfter.current=0;}
+   if(timeoutClaimed.current===gameId||Date.now()<timeoutRetryAfter.current)return;
    timeoutClaimed.current=gameId;
    void (async()=>{
      const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'claim_timeout',game_id:gameId}});
      if(invokeError)throw invokeError;
      if(data?.status==='active'){
        timeoutClaimed.current=null;
+       const serverRemaining=Number(data.remaining_ms??500);
+       timeoutRetryAfter.current=Date.now()+Math.max(500,Math.min(3000,serverRemaining+150));
        window.setTimeout(()=>setNow(Date.now()),500);
        return;
      }
@@ -113,6 +118,7 @@ export default function OnlinePlay(){
    })().catch(e=>{
      setError(messageOf(e));
      timeoutClaimed.current=null;
+     timeoutRetryAfter.current=Date.now()+2000;
    });
  },[gameRow?.id,gameRow?.status,session?.user.id,myTurn,myClock,now,refreshGame]);
 
