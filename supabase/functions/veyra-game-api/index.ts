@@ -211,7 +211,8 @@ const authenticatedHandler = withSupabase(
       const isAnonymousUser = claims?.is_anonymous === true || claims?.is_anonymous === 'true';
       const guestAllowedActions = new Set([
         'join_queue','leave_queue','submit_move','claim_timeout','resign_game','offer_draw','respond_draw',
-        'audit_completed_game','engine_guard_submit','report_player','game_social_snapshot','send_game_chat','send_game_reaction'
+        'audit_completed_game','engine_guard_submit','report_player','game_social_snapshot','send_game_chat','send_game_reaction',
+        'tournament_public_snapshot','spectator_snapshot'
       ]);
       if (isAnonymousUser && !guestAllowedActions.has(String(action))) {
         return json({ error: 'Bu işlem için kalıcı bir Veyra hesabı gerekli. Guest oturumu yalnızca çevrim içi maç özelliklerini kullanabilir.' }, 403);
@@ -1314,6 +1315,50 @@ const authenticatedHandler = withSupabase(
         });
         if (error) return json({ error: error.message || "Turnuvadan çekilme kaydedilemedi." }, 409);
         return json(data ?? { withdrawn: true });
+      }
+
+      if (action === "tournament_public_snapshot") {
+        const tournamentId = String(body.tournament_id ?? "");
+        const { data: tournaments, error: listError } = await admin.from("tournaments")
+          .select("id,name,description,host_id,status,time_control_seconds,increment_seconds,max_players,rounds_total,current_round,check_in_round,check_in_opened_at,check_in_closes_at,created_at")
+          .in("status", ["registration","active","completed"])
+          .order("created_at", { ascending: false }).limit(40);
+        if (listError) return json({ error: "Turnuva listesi yüklenemedi." }, 400);
+        const base = { tournaments: tournaments ?? [], season_key: "", season_standings: [], hall_of_fame: [] };
+        if (!tournamentId) return json(base);
+        if (!/^[0-9a-f-]{36}$/i.test(tournamentId)) return json({ error: "Geçersiz turnuva kimliği." }, 400);
+        const { data: tournament, error: tournamentError } = await admin.from("tournaments")
+          .select("id,name,description,host_id,status,time_control_seconds,increment_seconds,max_players,rounds_total,current_round,check_in_round,check_in_opened_at,check_in_closes_at,created_at")
+          .eq("id", tournamentId).maybeSingle();
+        if (tournamentError || !tournament) return json({ error: "Turnuva bulunamadı." }, 404);
+        const [{ data: players, error: playersError }, { data: matches, error: matchesError }] = await Promise.all([
+          admin.from("tournament_players")
+            .select("tournament_id,user_id,score,buchholz,rating_snapshot,wins,draws,losses,byes,sonneborn_berger,progressive_score,color_balance,checked_in_round,checked_in_at,withdrawn_at,withdrawal_reason")
+            .eq("tournament_id", tournamentId)
+            .order("score", { ascending: false }).order("buchholz", { ascending: false })
+            .order("sonneborn_berger", { ascending: false }).order("progressive_score", { ascending: false }),
+          admin.from("tournament_matches")
+            .select("id,round_number,white_player_id,black_player_id,game_id,result")
+            .eq("tournament_id", tournamentId).order("round_number", { ascending: true })
+        ]);
+        if (playersError || matchesError) return json({ error: "Turnuva ayrıntıları yüklenemedi." }, 400);
+        const gameIds = (matches ?? []).map((match: { game_id: string | null }) => match.game_id).filter(Boolean);
+        const { data: games } = gameIds.length
+          ? await admin.from("games").select("id,status,result").in("id", gameIds)
+          : { data: [] };
+        const gameMap = new Map((games ?? []).map((game: { id: string; status: string; result: string | null }) => [game.id, game]));
+        const playerIds = [...new Set([tournament.host_id, ...(players ?? []).map((player: { user_id: string }) => player.user_id)])];
+        const { data: profiles } = await admin.from("profiles")
+          .select("id,username,display_name,avatar_url").in("id", playerIds);
+        const publicMatches = (matches ?? []).map((match: { id: string; game_id: string | null }) => {
+          const game = match.game_id ? gameMap.get(match.game_id) : null;
+          return { ...match, game_status: game?.status ?? null, game_result: game?.result ?? null, adjudication: null };
+        });
+        return json({
+          ...base, tournament,
+          players: players ?? [], profiles: profiles ?? [],
+          matches: publicMatches, tournament_results: []
+        });
       }
 
       if (action === "tournament_snapshot") {
