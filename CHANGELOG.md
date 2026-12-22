@@ -1,3 +1,13 @@
+## 0.25.6 — Live move feedback and training integration
+
+- Add opt-in live move feedback powered by Stockfish 19 Lite, comparing evaluations before and after a human move at matching search depth.
+- In bot games, defer the move review until the bot has replied so feedback analysis does not compete with the bot's search.
+- Do not assign a move label when the engine search is incomplete or below the minimum depth.
+- Connect Puzzle Rush and Endgame Lab to the Training Hub, including direct shortcuts from its overview.
+- Fix Puzzle Rush queue wraparound and use a Fisher–Yates shuffle for its puzzle order.
+- Correct the promotion lesson's SAN check marker and add automated legality checks for endgame solutions.
+- Preserve the existing home page design.
+
 ## 0.25.1 — Platform integrity and query efficiency
 
 - Add indexes for the 11 remaining unindexed foreign-key columns across Fair Play, daily puzzles, games, private rooms and tactical duels.
