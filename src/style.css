@@ -427,3 +427,7 @@ body.game-fallback-fullscreen{overflow:hidden!important}
 .analysis-candidate{cursor:pointer;border:1px solid #34483a;border-radius:9px;padding:10px;margin:8px 0;background:#15221a}.analysis-candidate.selected{border-color:#d6b879;box-shadow:inset 3px 0 #d6b879}.candidate-actions{display:flex;gap:7px;flex-wrap:wrap}.candidate-actions button{border:1px solid #4a6954;border-radius:7px;background:#213629;color:#e7efe7;padding:7px 9px;font-size:10px;font-weight:750;cursor:pointer}
 .analysis-move-strip{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.analysis-preview-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0;padding:10px;border:1px solid #3b5142;border-radius:9px;background:#17241b}
 @media(max-width:720px){.analysis-toolbar button{flex:1 1 auto}.analysis-board{border-width:4px}.analysis-piece{font-size:clamp(23px,8vw,48px)}.analysis-move-strip{align-items:flex-start}}
+
+.analysis-move-timeline{display:flex;gap:6px;flex-wrap:wrap;max-height:150px;overflow:auto;margin:10px 0 14px;padding:9px;border:1px solid #34483a;border-radius:9px;background:#111b15}
+.analysis-move-timeline button{border:1px solid #33483a;border-radius:6px;background:#1a2921;color:#cbd8cd;padding:6px 8px;font-size:10px;cursor:pointer}
+.analysis-move-timeline button.active{border-color:#d6b879;background:#3b3525;color:#f4e8c8}
