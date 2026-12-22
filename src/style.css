@@ -391,3 +391,18 @@ body.game-fallback-fullscreen{overflow:hidden!important}
 .archive-open-all:hover{border-color:#8ebd62;background:#1b2b20}
 
 .top-auth-button{margin-left:12px;padding:9px 13px;border:1px solid #4d725e;border-radius:8px;background:#176b50;color:#f3f5f0;font-size:11px;font-weight:800;cursor:pointer}.top-auth-button:hover{background:#1d7b5c;border-color:#a8d5bd}
+
+
+/* Board annotations and paid evaluation bar */
+.board-frame{position:relative;}
+.board-arrow-layer{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible;}
+.board{touch-action:pan-y;}
+.eval-option{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:10px 0;border:1px solid rgba(214,184,121,.28);border-radius:12px;background:rgba(23,107,80,.12);font-size:13px;font-weight:700;cursor:pointer;}
+.eval-option input{accent-color:#d6b879;width:17px;height:17px;}
+.eval-option span{display:flex;flex-direction:column;gap:2px;}
+.eval-option small{font-size:11px;font-weight:500;opacity:.72;}
+.veyra-eval-wrap{position:absolute;left:-30px;top:0;bottom:0;width:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:6;}
+.veyra-eval-track{height:100%;width:12px;max-height:520px;border-radius:8px;overflow:hidden;background:#202a25;border:1px solid rgba(255,255,255,.18);display:flex;align-items:flex-end;}
+.veyra-eval-track span{display:block;width:100%;background:#f1eee5;transition:height .25s ease;}
+.veyra-eval-label{font-size:10px;font-weight:800;white-space:nowrap;color:var(--text-primary,#f3f5f0);}
+@media(max-width:760px){.veyra-eval-wrap{left:-19px;width:14px}.veyra-eval-track{width:8px}.veyra-eval-label{font-size:9px}.board-arrow-layer{z-index:5}}
