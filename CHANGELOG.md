@@ -1,3 +1,11 @@
+## 0.25.9 — Cloudflare isolation and deployment preparation
+
+- Add Cloudflare Pages COOP/COEP response headers for cross-origin-isolated WebAssembly.
+- Add a manual GitHub Actions deployment workflow using repository secrets; existing GitHub Pages deployment remains untouched.
+- Add Cloudflare setup documentation and automated readiness checks.
+- Display the browser's live cross-origin isolation status in Analysis Studio.
+- Keep Stockfish 19 Lite active until the Lichess sf_dev worker and matching NNUE are validated on the new host.
+
 ## 0.25.8 — Analysis board workspace and theme expansion
 
 - Add a vertical evaluation rail beside the analysis board.
