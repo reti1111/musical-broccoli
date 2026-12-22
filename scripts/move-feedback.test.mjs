@@ -18,6 +18,9 @@ test('a sacrifice is not Brilliant if the opponent does not actually capture the
   assert.equal(isBrilliantSacrifice({fen:'q3k3/8/8/8/8/8/8/R3K3 w - - 0 1',playedUci:'a1a7',bestUci:'a1a7',lossCp:0,replyUci:'e8d7'}),false);
   assert.equal(isBrilliantSacrifice({fen:'q3k3/8/8/8/8/8/8/R3K3 w - - 0 1',playedUci:'a1a7',bestUci:'a1a7',lossCp:40,replyUci:'a8a7'}),false);
 });
+test('a delayed capture in the engine reply line can validate a sacrifice', () => {
+  assert.equal(isBrilliantSacrifice({fen:'q3k3/8/8/8/8/8/8/R3K3 w - - 0 1',playedUci:'a1a7',bestUci:'a1a7',lossCp:0,replyUci:'a8b8 e1f1 b8a7'}),true);
+});
 test('move quality uses centipawn-loss thresholds consistently', () => {
   assert.equal(classifyMoveLoss(0), 'En iyi');
   assert.equal(classifyMoveLoss(18), 'Çok iyi');
