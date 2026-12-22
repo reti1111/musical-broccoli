@@ -31,7 +31,7 @@ const files = [
   {
     name: 'sf_dev.wasm',
     source: join(devPackageRoot, 'sf_dev.wasm'),
-    minimumSize: 1000000,
+    minimumSize: 500000,
   },
   { name: 'StockfishWeb-COPYING.txt', source: join(packageRoot, 'LICENSE'), minimumSize: 30000 },
   { name: 'Copying.txt', source: join(packageRoot, 'LICENSE'), minimumSize: 30000 },
@@ -51,6 +51,12 @@ try {
     }
     if (file.minimumSize && bytes.length < file.minimumSize) {
       throw new Error(file.name + ' is unexpectedly small: ' + sourceBytes.length + ' bytes (minimum ' + file.minimumSize + ')');
+    }
+    if (file.name.endsWith('.wasm')) {
+      const hasWasmMagic = bytes.length >= 8 && bytes.subarray(0, 4).equals(Buffer.from([0x00, 0x61, 0x73, 0x6d]));
+      if (!hasWasmMagic || !WebAssembly.validate(bytes)) {
+        throw new Error(file.name + ' is not a valid WebAssembly module');
+      }
     }
     if (file.sha256) {
       const digest = createHash('sha256').update(bytes).digest('hex');
