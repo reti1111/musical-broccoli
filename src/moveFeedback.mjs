@@ -15,3 +15,11 @@ export function moveFeedbackSummary(lossCp, bestSan, playedSan) {
   if (quality === 'En iyi' || quality === 'Çok iyi') return `${quality}: ${playedSan} hamlesi motorun en iyi seçeneğine çok yakın (yaklaşık ${Math.round(loss)} cp fark).`;
   return `${quality}: ${bestSan} daha güçlüydü. Bu hamle yaklaşık ${Math.round(loss)} cp değerlendirme kaybına yol açtı.`;
 }
+
+
+// Map White-perspective centipawn evaluations into the fixed 13..117 SVG plot area.
+// Positive values favour White (higher on screen); negative values favour Black.
+export function evaluationToChartY(evalCp) {
+  const safeCp = Number.isFinite(evalCp) ? Math.max(-800, Math.min(800, evalCp)) : 0;
+  return 65 - (safeCp / 800) * 52;
+}
