@@ -188,8 +188,8 @@ export default function AnalysisStudio({onBack}:Props){
  const saveNote=()=>{setSavedNotes(current=>({...current,[fen]:note}));setNotice('Bu pozisyonun notu yerel olarak kaydedildi.');};
  const activeCandidate=candidates.find(candidate=>candidate.rank===selectedCandidateRank)??candidates[0];
  const bestUci=activeCandidate?.uci?.[0]??'';
- const bestFrom=bestUci.length>=4?{x:(FILES.indexOf(bestUci[0])+.5)*12.5,y:(8-Number(bestUci[1])+.5)*12.5}:null;
- const bestTo=bestUci.length>=4?{x:(FILES.indexOf(bestUci[2])+.5)*12.5,y:(8-Number(bestUci[3])+.5)*12.5}:null;
+ const bestFrom=bestUci.length>=4?{x:((flipped?7-FILES.indexOf(bestUci[0]):FILES.indexOf(bestUci[0]))+.5)*12.5,y:((flipped?Number(bestUci[1])-1:8-Number(bestUci[1]))+.5)*12.5}:null;
+ const bestTo=bestUci.length>=4?{x:((flipped?7-FILES.indexOf(bestUci[2]):FILES.indexOf(bestUci[2]))+.5)*12.5,y:((flipped?Number(bestUci[3])-1:8-Number(bestUci[3]))+.5)*12.5}:null;
  return <main className="app-shell analysis-shell">
   <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#analysis" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> ANALYSIS</span></span></a><span className="study-version">STOCKFISH 19 LITE · WASM</span></header>
   <section className="study-hero"><div><p className="eyebrow">ANALİZ TAHTASI 2.0</p><h1>Konumunu <em>incele.</em></h1><p>Pozisyon kur, FEN yükle, motorla hesapla ve alternatif çizgilerini sakla.</p></div><div className="analysis-engine-status"><i className={analyzing?'busy':''}/><span>{analyzing?'Motor çalışıyor':'Yerel motor hazır'}</span></div></section>
