@@ -3,6 +3,7 @@ import { Chess, type Square } from 'chess.js';
 import studyData from './studyData.json';
 import { saveAnalyzedMistakes } from './mistakeInsights';
 import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache';
+import { classifyMoveLoss } from './moveFeedback.mjs';
 
 type ArchiveGame={id:number;pgn:string;result:string;date:string;moves:number;outcome?:string;mode?:string;provider?:string};
 type Props={archive:ArchiveGame[];onBack:()=>void;initialPgn?:string;autoStartDepth?:number;onEngineGuardReport?:(entries:Array<{ply:number;color:'w'|'b';bestUci:string;topCandidates:string[];lossCp:number;legalMoveCount:number}>)=>void};
@@ -11,7 +12,7 @@ type Opening={id:string;eco:string;name:string;moves:string[];idea?:string;plan?
 const openings=(studyData as {openings:Opening[]}).openings;
 const ENGINE_URL=import.meta.env.BASE_URL+'stockfish/stockfish-19-lite-single.js';
 const GLYPHS:Record<string,string>={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
-const labelFor=(loss:number)=>loss<=10?'En iyi':loss<=25?'Çok iyi':loss<=60?'İyi':loss<=110?'Hafif hata':loss<=180?'Hata':loss<=300?'Büyük hata':'Blunder';
+const labelFor=(loss:number)=>classifyMoveLoss(loss);
 const labelColor=(label:string)=>label==='En iyi'||label==='Çok iyi'?'#70c9a0':label==='İyi'?'#a8d5bd':label==='Hafif hata'?'#d6b879':'#e58b78';
 const scoreText=(cp:number)=>(cp>0?'+':'')+(cp/100).toFixed(2);
 const files='abcdefgh';
