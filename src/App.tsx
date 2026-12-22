@@ -435,7 +435,7 @@ export default function App(){
    let stage:'before'|'after'='before',beforeScore:number|null=null,afterScore:number|null=null,beforeDepth=0,afterDepth=0,bestUci='',bestSan='—',replyPv='',completed=false,searchDepth=12,verification=false;
    const finish=()=>{if(liveFeedbackTimeoutRef.current!==null){window.clearTimeout(liveFeedbackTimeoutRef.current);liveFeedbackTimeoutRef.current=null;}if(liveFeedbackWorkerRef.current===worker)liveFeedbackWorkerRef.current=null;worker.terminate();};
    const fail=(message:string)=>{if(completed)return;completed=true;finish();setLiveFeedback({status:'error',san,bestSan,label:'Geri bildirim alınamadı',summary:message,lossCp:null,depth:0});};
-   const search=(fen:string,which:'before'|'after')=>{stage=which;if(which==='before'){beforeScore=null;beforeDepth=0;}else{afterScore=null;afterDepth=0;}worker.postMessage('position fen '+fen);worker.postMessage('go depth '+searchDepth);};
+   const search=(fen:string,which:'before'|'after')=>{stage=which;if(which==='before'){beforeScore=null;beforeDepth=0;replyPv='';}else{afterScore=null;afterDepth=0;replyPv='';}worker.postMessage('position fen '+fen);worker.postMessage('go depth '+searchDepth);};
    liveFeedbackTimeoutRef.current=window.setTimeout(()=>{if(completed)return;completed=true;finish();setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Motor araması zaman sınırına ulaştı. Eksik analizden hatalı bir etiket üretmemek için bu hamle sınıflandırılmadı.',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});},22000);
    worker.onerror=()=>fail('Stockfish worker veya WASM dosyası yanıt vermedi.');
    worker.onmessage=(event:MessageEvent<string>)=>{
