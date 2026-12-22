@@ -431,7 +431,7 @@ export default function App(){
    stopLiveFeedback();setLiveFeedback({status:'analyzing',san,bestSan:'—',label:'Analiz ediliyor',summary:'Stockfish 19 Lite iki konumu aynı derinlikte karşılaştırıyor…',lossCp:null,depth:0});
    let worker:Worker;try{worker=createStockfishWorker();}catch(error){setLiveFeedback({status:'error',san,bestSan:'—',label:'Analiz başlatılamadı',summary:String(error),lossCp:null,depth:0});return;}
    liveFeedbackWorkerRef.current=worker;
-   let stage:'before'|'after'='before',beforeScore:number|null=null,afterScore:number|null=null,beforeDepth=0,afterDepth=0,bestUci='',bestSan='—',completed=false,searchDepth=12,verification=false;
+   let stage:'before'|'after'='before',beforeScore:number|null=null,afterScore:number|null=null,beforeDepth=0,afterDepth=0,bestUci='',bestSan='—',replyPv='',completed=false,searchDepth=12,verification=false;
    const finish=()=>{if(liveFeedbackTimeoutRef.current!==null){window.clearTimeout(liveFeedbackTimeoutRef.current);liveFeedbackTimeoutRef.current=null;}if(liveFeedbackWorkerRef.current===worker)liveFeedbackWorkerRef.current=null;worker.terminate();};
    const fail=(message:string)=>{if(completed)return;completed=true;finish();setLiveFeedback({status:'error',san,bestSan,label:'Geri bildirim alınamadı',summary:message,lossCp:null,depth:0});};
    const search=(fen:string,which:'before'|'after')=>{stage=which;if(which==='before'){beforeScore=null;beforeDepth=0;}else{afterScore=null;afterDepth=0;}worker.postMessage('position fen '+fen);worker.postMessage('go depth '+searchDepth);};
@@ -443,8 +443,8 @@ export default function App(){
     if(line==='uciok'){worker.postMessage('setoption name Threads value 1');worker.postMessage('setoption name Hash value 32');worker.postMessage('isready');return;}
     if(line==='readyok'){search(beforeFen,'before');return;}
     if(line.startsWith('info ')&&line.includes(' score ')){
-     const depthMatch=line.match(/\bdepth (\d+)/),scoreMatch=line.match(/\bscore (cp|mate) (-?\d+)/);
-     if(depthMatch&&scoreMatch){const depth=Number(depthMatch[1]),score=scoreToCentipawns(scoreMatch[1] as 'cp'|'mate',Number(scoreMatch[2]));if(stage==='before'&&depth>=beforeDepth){beforeDepth=depth;beforeScore=score;}if(stage==='after'&&depth>=afterDepth){afterDepth=depth;afterScore=score;}}
+     const depthMatch=line.match(/\bdepth (\d+)/),scoreMatch=line.match(/\bscore (cp|mate) (-?\d+)/),pvMatch=line.match(/\bpv (.+)$/);
+     if(depthMatch&&scoreMatch){const depth=Number(depthMatch[1]),score=scoreToCentipawns(scoreMatch[1] as 'cp'|'mate',Number(scoreMatch[2]));if(stage==='before'&&depth>=beforeDepth){beforeDepth=depth;beforeScore=score;}if(stage==='after'&&depth>=afterDepth){afterDepth=depth;afterScore=score;if(pvMatch)replyPv=pvMatch[1];}}
      return;
     }
     if(line.startsWith('bestmove ')){
@@ -457,7 +457,7 @@ export default function App(){
      completed=true;finish();
      const beforeValue=beforeScore,afterValue=afterScore;if(beforeValue===null||afterValue===null||beforeDepth<searchDepth||afterDepth<searchDepth){setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Her iki konumda da istenen derinlikte değerlendirme alınamadı. Güvenilir olmayan bir hamle etiketi gösterilmiyor.',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});return;}
      const loss=calculateMoveLoss(beforeValue,-afterValue);if(loss===null){setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Motor değerlendirmeleri geçerli bir kayıp hesabı üretmedi.',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});return;}if(!verification&&loss>=80){verification=true;searchDepth=15;setLiveFeedback({status:'analyzing',san,bestSan,label:'Derin doğrulama',summary:'Önemli değerlendirme farkı daha yüksek derinlikte tekrar kontrol ediliyor…',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});search(beforeFen,'before');return;}
-     const brilliant=isBrilliantSacrifice({fen:beforeFen,playedUci,bestUci,lossCp:loss,replyUci:token});
+     const brilliant=isBrilliantSacrifice({fen:beforeFen,playedUci,bestUci,lossCp:loss,replyUci:replyPv||token});
      const label=classifyMoveLoss(loss,{brilliant});
      setLiveFeedback({status:'ready',san,bestSan,label,summary:moveFeedbackSummary(loss,bestSan,san,{brilliant}),lossCp:loss,depth:Math.min(beforeDepth,afterDepth)});
     }
