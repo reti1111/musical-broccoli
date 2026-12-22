@@ -6,6 +6,7 @@ export type AppSettings={
  highContrast:boolean;
  focusIndicators:boolean;
  boardTheme:'forest'|'classic'|'blue'|'walnut'|'marble'|'royal'|'dusk';
+ backgroundTheme:'forest'|'midnight'|'graphite'|'ocean'|'warm';
  pieceStyle:'classic'|'minimal';
  showCoordinates:boolean;
  showLegalMoves:boolean;
@@ -36,7 +37,7 @@ export type AppSettings={
 export const SETTINGS_KEY='checkmate-arena-user-settings-v1';
 export const DEFAULT_SETTINGS:AppSettings={
  fontScale:1,fontFamily:'inter',compactMode:false,reducedMotion:false,highContrast:false,focusIndicators:true,
- boardTheme:'forest',pieceStyle:'classic',showCoordinates:true,showLegalMoves:true,showLastMove:true,
+ boardTheme:'forest',backgroundTheme:'forest',pieceStyle:'classic',showCoordinates:true,showLegalMoves:true,showLastMove:true,
  movement:'both',premoves:true,autoQueen:'when-premove',soundTheme:'default',moveSounds:true,captureSounds:true,soundVolume:70,animations:true,resultAnimations:true,confirmNewGame:true,confirmModeChanges:true,
  defaultClock:0,defaultColor:'w',analysisDepth:16,analysisSeconds:8,multiPv:3,
  showEvaluationBar:true,showEngineArrows:true,coachEnabled:true,coachHints:true,coachFeedback:true,autoSaveStudy:true
@@ -47,6 +48,7 @@ export function normalizeSettings(value:unknown):AppSettings{
   fontScale:Math.min(1.3,Math.max(.85,Number(saved.fontScale)||1)),
   soundVolume:Math.min(100,Math.max(0,Number.isFinite(Number(saved.soundVolume))?Number(saved.soundVolume):70)),
   boardTheme:['forest','classic','blue','walnut','marble','royal','dusk'].includes(String(saved.boardTheme))?saved.boardTheme as AppSettings['boardTheme']:'forest',
+  backgroundTheme:['forest','midnight','graphite','ocean','warm'].includes(String(saved.backgroundTheme))?saved.backgroundTheme as AppSettings['backgroundTheme']:'forest',
   fontFamily:saved.fontFamily==='system'?'system':'inter',
   pieceStyle:saved.pieceStyle==='minimal'?'minimal':'classic',
   movement:['click','drag','both'].includes(String(saved.movement))?saved.movement as AppSettings['movement']:'both',
@@ -83,6 +85,7 @@ export function applySettings(settings:AppSettings){
  root.dataset.lastMove=settings.showLastMove?'true':'false';
  root.dataset.pieceStyle=settings.pieceStyle;
  root.dataset.boardTheme=settings.boardTheme;
+ root.dataset.backgroundTheme=settings.backgroundTheme;
  root.dataset.moveInput=settings.movement;
  root.dataset.premoves=settings.premoves?'true':'false';
  root.dataset.autoQueen=settings.autoQueen;
