@@ -6,7 +6,7 @@ export type AppSettings={
  highContrast:boolean;
  focusIndicators:boolean;
  boardTheme:'forest'|'classic'|'blue'|'walnut'|'marble'|'royal'|'dusk';
- backgroundTheme:'forest'|'midnight'|'graphite'|'ocean'|'warm';
+ backgroundTheme:'forest'|'midnight'|'graphite'|'ocean'|'warm'|'aurora'|'violet'|'ember'|'paper';
  pieceStyle:'classic'|'minimal';
  showCoordinates:boolean;
  showLegalMoves:boolean;
@@ -48,7 +48,7 @@ export function normalizeSettings(value:unknown):AppSettings{
   fontScale:Math.min(1.3,Math.max(.85,Number(saved.fontScale)||1)),
   soundVolume:Math.min(100,Math.max(0,Number.isFinite(Number(saved.soundVolume))?Number(saved.soundVolume):70)),
   boardTheme:['forest','classic','blue','walnut','marble','royal','dusk'].includes(String(saved.boardTheme))?saved.boardTheme as AppSettings['boardTheme']:'forest',
-  backgroundTheme:['forest','midnight','graphite','ocean','warm'].includes(String(saved.backgroundTheme))?saved.backgroundTheme as AppSettings['backgroundTheme']:'forest',
+  backgroundTheme:['forest','midnight','graphite','ocean','warm','aurora','violet','ember','paper'].includes(String(saved.backgroundTheme))?saved.backgroundTheme as AppSettings['backgroundTheme']:'forest',
   fontFamily:saved.fontFamily==='system'?'system':'inter',
   pieceStyle:saved.pieceStyle==='minimal'?'minimal':'classic',
   movement:['click','drag','both'].includes(String(saved.movement))?saved.movement as AppSettings['movement']:'both',
