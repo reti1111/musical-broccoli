@@ -444,3 +444,11 @@ body.game-fallback-fullscreen{overflow:hidden!important}
 .live-feedback-result.analyzing,.live-feedback-result.waiting{border-color:#806f43;background:#302d1e}
 .live-feedback-result.provisional{border-color:#806f43;background:#2b281e}
 .live-feedback-result.error{border-color:#80564d;background:#30211f}
+
+
+/* Independent VEYRA app backgrounds — board square themes remain separate */
+html[data-background-theme="forest"] body{background:radial-gradient(ellipse at 15% -15%,#1b4938 0%,transparent 42%),radial-gradient(ellipse at 100% 0%,#18372b 0%,transparent 34%),linear-gradient(160deg,#0b1714 0%,#0d1b16 54%,#09120f 100%)}
+html[data-background-theme="midnight"] body{background:radial-gradient(ellipse at 12% -10%,#283d69 0%,transparent 43%),radial-gradient(ellipse at 100% 5%,#172d50 0%,transparent 35%),linear-gradient(160deg,#0a1020 0%,#101a2b 55%,#080d18 100%)}
+html[data-background-theme="graphite"] body{background:radial-gradient(ellipse at 20% -15%,#3b4147 0%,transparent 43%),radial-gradient(ellipse at 100% 0%,#272e34 0%,transparent 36%),linear-gradient(160deg,#111518 0%,#1a2024 55%,#0b0f12 100%)}
+html[data-background-theme="ocean"] body{background:radial-gradient(ellipse at 14% -15%,#14516a 0%,transparent 42%),radial-gradient(ellipse at 100% 0%,#123b58 0%,transparent 35%),linear-gradient(160deg,#081923 0%,#0c2635 55%,#07131d 100%)}
+html[data-background-theme="warm"] body{background:radial-gradient(ellipse at 14% -15%,#64432e 0%,transparent 42%),radial-gradient(ellipse at 100% 0%,#493021 0%,transparent 36%),linear-gradient(160deg,#1b1511 0%,#241a14 55%,#100d0a 100%)}
