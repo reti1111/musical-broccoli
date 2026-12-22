@@ -4,6 +4,7 @@ import studyData from './studyData.json';
 import { saveAnalyzedMistakes } from './mistakeInsights';
 import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache';
 import { classifyMoveLoss, moveFeedbackSummary, evaluationToChartY, verificationDepthForLoss } from './moveFeedback.mjs';
+import { detectTacticalMotif } from './tacticalInsights.mjs';
 
 type ArchiveGame={id:number;pgn:string;result:string;date:string;moves:number;outcome?:string;mode?:string;provider?:string};
 type Props={archive:ArchiveGame[];onBack:()=>void;initialPgn?:string;autoStartDepth?:number;onEngineGuardReport?:(entries:Array<{ply:number;color:'w'|'b';bestUci:string;topCandidates:string[];lossCp:number;legalMoveCount:number}>)=>void};
@@ -30,13 +31,12 @@ function explainMove(entry:MoveRecord):CoachInsight{
  const threat=checks.length?'Rakibin bu konumda yasal şah seçenekleri: '+checks.slice(0,2).map(m=>m.san).join(', ')+'. Bunların gerçekten tehdit oluşturup oluşturmadığını ve şahının güvenliğini kontrol et.':captures.length?'Rakibin bu konumda yasal taş alma seçenekleri: '+captures.slice(0,2).map(m=>m.san).join(', ')+'. Her almanın hedefini ve alışveriş sonrası materyal dengesini kontrol et.':'Bu konumda doğrudan şah veya taş alma hamlesi görünmüyor. Yine de rakibin konumsal tehditlerini ve zayıf kareleri kontrol et.';
  const root=new Chess(entry.fen);let best:ReturnType<Chess['move']>|null=null;
  if(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(entry.bestUci)){try{best=root.move({from:entry.bestUci.slice(0,2) as Square,to:entry.bestUci.slice(2,4) as Square,...(entry.bestUci[4]?{promotion:entry.bestUci[4]}:{})})}catch{}}
- let missed='Belirgin bir zorlayıcı taktik motifi doğrulanmadı; fark konumsal olabilir.';
- if(best?.san.includes('#'))missed='Kaçan fırsat mat ağıydı: '+best.san+'. Şahın kaçış karelerini ve savunucuları say.';
- else if(best?.san.includes('+'))missed='Daha güçlü seçenek şah çekişti: '+best.san+'. Zorlayıcı hamle rakibin cevaplarını sınırlar.';
- else if(best?.captured)missed='Stockfish daha iyi aday olarak taş alma hamlesi buldu: '+best.san+'. Bunun gerçekten materyal kazandırıp kazandırmadığını alışveriş sonrasında yeniden say.';
- else if(best)missed='Kaçan aday '+best.san+'. Bu hamlenin hedef karesini, oluşturduğu tehdidi ve rakibin en iyi savunmasını hesapla.';
+ const motif=detectTacticalMotif(entry.fen,entry.bestUci);
+ let missed='Bu hamle için doğrulanmış bir taktik motifi bulunmadı; fark konumsal olabilir. En iyi aday '+entry.bestSan+'.';
  if(entry.loss<=25)missed='Bu hamlede belirgin bir taktik kaçırıldığına dair motor göstergesi yok. En iyi aday '+entry.bestSan+'.';
- const idea=best?'Stockfish önerisi '+best.san+'. Fikir: '+(best.captured?'materyal kazanmak.':best.san.includes('+')?'tempo ve inisiyatif elde etmek.':best.flags.includes('k')?'rokla şahı güvene almak.':'taş koordinasyonunu ve konumsal baskıyı iyileştirmek.')+' Rakibin en kuvvetli cevabını da hesapla.':'Önerilen hamle '+entry.bestSan+'. Tahtada dene ve rakibin en dirençli cevabını hesapla.';
+ else if(motif.motif!=='Belirlenemedi'&&motif.motif!=='Konumsal hamle')missed='Kaçan fırsat: '+motif.motif+' — '+motif.description+' En iyi aday '+entry.bestSan+'.';
+ else if(best)missed='Stockfish’in daha iyi adayı '+best.san+'. '+motif.description+' Rakibin en güçlü savunmasını ve devamındaki materyal dengesini hesapla.';
+ const idea=best?'Stockfish önerisi '+best.san+'. Fikir: '+(best.captured?'taş alışı; karşı alışlardan sonra materyal dengesini hesaplamak.':best.san.includes('#')?'mat ağı kurmak.':best.san.includes('+')?'tempo ve inisiyatif elde etmek.':best.flags.includes('k')?'rokla şahı güvene almak.':'taş koordinasyonunu ve konumsal baskıyı iyileştirmek.')+' Rakibin en kuvvetli cevabını da hesapla.':'Önerilen hamle '+entry.bestSan+'. Tahtada dene ve rakibin en dirençli cevabını hesapla.';
  return {threat,missed,idea};
 }
 
@@ -103,19 +103,20 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
   workerRef.current?.terminate();if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);cancelRef.current=false;setReport(seedEntries);setProgress(Math.round(seedEntries.length/moves.length*100));setActivePly(Math.min(moves.length,seedEntries.length+1));setRetryGame(null);setRunning(true);setNotice(canResume?'Stockfish incelemesi kaldığı hamleden sürdürülüyor…':'Stockfish 19 Lite başlatılıyor…');
   if(!canResume){reportSourceRef.current=sourcePgn;reportDepthRef.current=runDepth;}
   let worker:Worker;try{worker=new Worker(ENGINE_URL);}catch(error){setRunning(false);setNotice('Stockfish worker açılamadı: '+String(error));return;}workerRef.current=worker;
-  let stage:'before'|'after'='before',index=seedEntries.length,bestMove='',beforeCp=0,lastCp=0,bestPv='',replyPv='',candidateMoves:string[]=[],candidateDepth=0,searchDepth=runDepth,verification=false;const entries:MoveRecord[]=[...seedEntries];
+  let stage:'before'|'after'='before',index=seedEntries.length,bestMove='',beforeCp:number|null=null,lastCp:number|null=null,lastScoreDepth=0,bestPv='',replyPv='',candidateMoves:string[]=[],candidateDepth=0,searchDepth=runDepth,verification=false;const entries:MoveRecord[]=[...seedEntries];
   const finish=(message:string)=>{if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}if(workerRef.current===worker)workerRef.current=null;worker.terminate();setRunning(false);setNotice(message);};
   const fail=(message:string)=>{if(workerRef.current===worker)finish(message);};
   timeoutRef.current=window.setTimeout(()=>fail('Analiz zaman aşımına uğradı. Daha düşük derinlikte tekrar deneyebilirsin.'),Math.max(180000,moves.length*runDepth*2200));
-  const search=(fen:string,which:'before'|'after')=>{stage=which;lastCp=0;if(which==='before'){bestPv='';candidateMoves=[];candidateDepth=0;}else replyPv='';worker.postMessage('position fen '+fen);worker.postMessage('go depth '+searchDepth);};
+  const search=(fen:string,which:'before'|'after')=>{stage=which;lastCp=null;lastScoreDepth=0;if(which==='before'){bestPv='';candidateMoves=[];candidateDepth=0;}else replyPv='';worker.postMessage('position fen '+fen);worker.postMessage('go depth '+searchDepth);};
   worker.onerror=()=>fail('Stockfish motoru yüklenemedi.');worker.onmessage=(event:MessageEvent<string>)=>{
    if(workerRef.current!==worker||cancelRef.current)return;const line=String(event.data??'').trim();
    if(line==='uciok'){worker.postMessage('setoption name Threads value 1');worker.postMessage('setoption name Hash value 64');worker.postMessage('setoption name MultiPV value '+(onEngineGuardReport?3:1));worker.postMessage('isready');return;}
    if(line==='readyok'){setNotice('Stockfish gerçek motor analizi yapıyor…');search(positions[index],'before');return;}
-   if(line.startsWith('info ')&&line.includes(' score ')){const match=line.match(/\bscore (cp|mate) (-?\d+)/);if(match){const raw=Number(match[2]);lastCp=match[1]==='mate'?(raw>0?30000:-30000):raw;}const pv=line.match(/\bpv (.+)$/);if(pv){if(stage==='before'){const multiMatch=line.match(/\bmultipv (\d+)/);if(!multiMatch||Number(multiMatch[1])===1)bestPv=pv[1];if(onEngineGuardReport){const depthMatch=line.match(/\bdepth (\d+)/);const infoDepth=depthMatch?Number(depthMatch[1]):0;if(infoDepth>candidateDepth){candidateDepth=infoDepth;candidateMoves=[];}const first=pv[1].trim().split(/\s+/)[0];if(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(first)&&!candidateMoves.includes(first))candidateMoves.push(first);}}else replyPv=pv[1];}return;}
+   if(line.startsWith('info ')&&line.includes(' score ')){const depthMatch=line.match(/\bdepth (\d+)/);const infoDepth=depthMatch?Number(depthMatch[1]):0;const match=line.match(/\bscore (cp|mate) (-?\d+)/);if(match&&infoDepth>=lastScoreDepth){const raw=Number(match[2]);lastCp=match[1]==='mate'?(raw>0?30000:-30000):raw;lastScoreDepth=infoDepth;}const pv=line.match(/\bpv (.+)$/);if(pv){if(stage==='before'){const multiMatch=line.match(/\bmultipv (\d+)/);if(!multiMatch||Number(multiMatch[1])===1)bestPv=pv[1];if(onEngineGuardReport){const depthMatch=line.match(/\bdepth (\d+)/);const infoDepth=depthMatch?Number(depthMatch[1]):0;if(infoDepth>candidateDepth){candidateDepth=infoDepth;candidateMoves=[];}const first=pv[1].trim().split(/\s+/)[0];if(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(first)&&!candidateMoves.includes(first))candidateMoves.push(first);}}else replyPv=pv[1];}return;}
    if(line.startsWith('bestmove ')){const best=line.split(/\s+/)[1]||'';
-    if(stage==='before'){beforeCp=lastCp;bestMove=best;candidateDepth=0;if(!bestPv&&best!=='(none)')bestPv=best;if(best!=='(none)'&&!candidateMoves.includes(best))candidateMoves.unshift(best);const next=new Chess(positions[index]);next.move(moveList[index]);search(next.fen(),'after');return;}
+    if(stage==='before'){if(lastCp===null||lastScoreDepth<Math.min(8,searchDepth)){fail('Stockfish bu konum için yeterli derinlikte geçerli bir değerlendirme vermedi. Eksik analizden hamle etiketi üretilmedi.');return;}beforeCp=lastCp;bestMove=best;candidateDepth=0;if(!bestPv&&best!=='(none)')bestPv=best;if(best!=='(none)'&&!candidateMoves.includes(best))candidateMoves.unshift(best);const next=new Chess(positions[index]);next.move(moveList[index]);search(next.fen(),'after');return;}
     if(!replyPv&&best!=='(none)')replyPv=best;
+    if(lastCp===null||lastScoreDepth<Math.min(8,searchDepth)||beforeCp===null){fail('Stockfish hamle sonrası yeterli derinlikte geçerli değerlendirme vermedi. Güvenilir olmayan hamle etiketi gösterilmedi.');return;}
     const mover=moves[index].color;const actualForMover=-lastCp;const loss=Math.max(0,Math.min(5000,beforeCp-actualForMover));
     const deeperDepth=!verification?verificationDepthForLoss(loss,runDepth):null;
     if(deeperDepth!==null){verification=true;searchDepth=deeperDepth;setNotice('Önemli bir değerlendirme farkı bulundu. Daha yüksek derinlikte doğrulanıyor…');search(positions[index],'before');return;}const bestPosition=new Chess(positions[index]);let bestSan='—';
