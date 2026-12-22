@@ -8,7 +8,7 @@ export function isBrilliantSacrifice({fen,playedUci,bestUci,lossCp,replyUci}) {
     const before=new Chess(fen);
     const from=playedUci.slice(0,2),to=playedUci.slice(2,4);
     const sacrificed=before.get(from);
-    if(!sacrificed||sacrificed.type==='p'||sacrificed.type==='k') return false;
+    if(!sacrificed||sacrificed.type==='k') return false;
     const after=new Chess(fen);
     const played=after.move({from,to,...(playedUci[4]?{promotion:playedUci[4]}:{})});
     if(!played||played.captured) return false;

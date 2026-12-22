@@ -14,6 +14,9 @@ test('ordinary pawn captures and non-best moves are never Brilliant', () => {
   assert.equal(classifyMoveLoss(0),'En iyi');
   assert.equal(isBrilliantSacrifice({...ordinary,fen:'q3k3/8/8/8/8/8/8/R3K3 w - - 0 1',playedUci:'a1a7',bestUci:'e1d1',replyUci:'a8a7',lossCp:0}),false);
 });
+test('a pawn sacrifice can be Brilliant when the engine best line accepts it without evaluation loss', () => {
+  assert.equal(isBrilliantSacrifice({fen:'4k3/8/3p4/8/4P3/8/8/4K3 w - - 0 1',playedUci:'e4e5',bestUci:'e4e5',lossCp:0,replyUci:'d6e5'}),true);
+});
 test('a sacrifice is not Brilliant if the opponent does not actually capture the sacrificed piece', () => {
   assert.equal(isBrilliantSacrifice({fen:'q3k3/8/8/8/8/8/8/R3K3 w - - 0 1',playedUci:'a1a7',bestUci:'a1a7',lossCp:0,replyUci:'e8d7'}),false);
   assert.equal(isBrilliantSacrifice({fen:'q3k3/8/8/8/8/8/8/R3K3 w - - 0 1',playedUci:'a1a7',bestUci:'a1a7',lossCp:40,replyUci:'a8a7'}),false);
