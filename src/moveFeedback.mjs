@@ -3,7 +3,7 @@ import { Chess } from 'chess.js';
 export function isBrilliantSacrifice({fen,playedUci,bestUci,lossCp,replyUci}) {
   if(typeof fen!=='string'||!Number.isFinite(lossCp)||lossCp>15) return false;
   if(!playedUci||playedUci!==bestUci||!replyUci) return false;
-  if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(playedUci)||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(String(replyUci).trim().split(/\\s+/)[0]??'')) return false;
+  if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(playedUci)||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(String(replyUci).trim().split(/\s+/)[0]??'')) return false;
   try {
     const before=new Chess(fen);
     const from=playedUci.slice(0,2),to=playedUci.slice(2,4);
@@ -13,7 +13,7 @@ export function isBrilliantSacrifice({fen,playedUci,bestUci,lossCp,replyUci}) {
     const played=after.move({from,to,...(playedUci[4]?{promotion:playedUci[4]}:{})});
     if(!played||played.captured) return false;
     const opponentColor=sacrificed.color==='w'?'b':'w';
-    const replies=String(replyUci).trim().split(/\\s+/);
+    const replies=String(replyUci).trim().split(/\s+/);
     for(const token of replies){
       if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token))break;
       const reply=after.move({from:token.slice(0,2),to:token.slice(2,4),...(token[4]?{promotion:token[4]}:{})});
