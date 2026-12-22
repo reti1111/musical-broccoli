@@ -1,3 +1,11 @@
+## 0.26.0 — Stockfish Dev worker and verified NNUE fallback
+
+- Add a dedicated module Worker for the pinned Stockfish Dev build `dev-20261121-1c6f497a`.
+- Load only the matching `nn-bddd9d57eb87.nnue` network through a same-origin Cloudflare Pages Function and verify its SHA-256 prefix before engine startup.
+- Automatically fall back to the existing Stockfish 19 Lite worker if cross-origin isolation, Dev startup, NNUE download, or NNUE verification fails.
+- Preserve the existing analysis depth and MultiPV UCI controls across the engine adapter.
+- Keep the existing home page and main menu unchanged.
+
 ## 0.25.9 — Cloudflare isolation and deployment preparation
 
 - Add Cloudflare Pages COOP/COEP response headers for cross-origin-isolated WebAssembly.
