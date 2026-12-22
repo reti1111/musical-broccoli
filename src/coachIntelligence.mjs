@@ -39,7 +39,9 @@ export function inspectCoachPosition(fen) {
 }
 
 export function formatPositionReport(fen, candidates = []) {
-  const position = inspectCoachPosition(fen);
+  let position;
+  try { position = inspectCoachPosition(fen); }
+  catch { return 'FEN geçersiz veya eksik. Önce tam bir FEN kodu girip FEN doğrula düğmesini kullan.'; }
   const side = position.turn === 'w' ? 'Beyaz' : 'Siyah';
   const lines = [
     'Konum raporu:',
