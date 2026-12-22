@@ -1,8 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyMoveLoss, moveFeedbackSummary } from '../src/moveFeedback.mjs';
+import { classifyMoveLoss, moveFeedbackSummary, isBrilliantSacrifice } from '../src/moveFeedback.mjs';
 
-test('move quality uses centipawn-loss thresholds consistently and has no Brilliant label', () => {
+test('a verified sound major-piece sacrifice can be Brilliant', () => {
+  const input={fen:'q3k3/8/8/8/8/8/8/R3K3 w - - 0 1',playedUci:'a1a7',bestUci:'a1a7',lossCp:4,replyUci:'a8a7'};
+  assert.equal(isBrilliantSacrifice(input),true);
+  assert.equal(classifyMoveLoss(4,{brilliant:true}),'Brilliant');
+  assert.match(moveFeedbackSummary(4,'Ra7','Ra7',{brilliant:true}),/Brilliant!/);
+});
+test('ordinary pawn captures and non-best moves are never Brilliant', () => {
+  const ordinary={fen:'4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1',playedUci:'e4d5',bestUci:'e4d5',lossCp:0,replyUci:'e8e7'};
+  assert.equal(isBrilliantSacrifice(ordinary),false);
+  assert.equal(classifyMoveLoss(0),'En iyi');
+  assert.equal(isBrilliantSacrifice({...ordinary,fen:'q3k3/8/8/8/8/8/8/R3K3 w - - 0 1',playedUci:'a1a7',bestUci:'e1d1',replyUci:'a8a7',lossCp:0}),false);
+});
+test('a sacrifice is not Brilliant if the opponent does not actually capture the sacrificed piece', () => {
+  assert.equal(isBrilliantSacrifice({fen:'q3k3/8/8/8/8/8/8/R3K3 w - - 0 1',playedUci:'a1a7',bestUci:'a1a7',lossCp:0,replyUci:'e8d7'}),false);
+  assert.equal(isBrilliantSacrifice({fen:'q3k3/8/8/8/8/8/8/R3K3 w - - 0 1',playedUci:'a1a7',bestUci:'a1a7',lossCp:40,replyUci:'a8a7'}),false);
+});
+test('move quality uses centipawn-loss thresholds consistently', () => {
   assert.equal(classifyMoveLoss(0), 'En iyi');
   assert.equal(classifyMoveLoss(18), 'Çok iyi');
   assert.equal(classifyMoveLoss(50), 'İyi');
@@ -10,7 +26,6 @@ test('move quality uses centipawn-loss thresholds consistently and has no Brilli
   assert.equal(classifyMoveLoss(150), 'Hata');
   assert.equal(classifyMoveLoss(240), 'Büyük hata');
   assert.equal(classifyMoveLoss(450), 'Blunder');
-  assert.equal(['Brilliant','Parlak'].includes(classifyMoveLoss(0)), false);
 });
 test('invalid engine data is unclassified rather than incorrectly praised or called a blunder', () => {
   assert.equal(classifyMoveLoss(Number.NaN), 'Analiz yok');
