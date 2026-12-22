@@ -930,6 +930,8 @@ test('Swiss Engine 2.0 uses a database-locked atomic round transaction, balances
 });
 
 
+test('Puzzle Rush combines the tactical arena with all 730 validated daily mate puzzles',()=>{const rush=read('src/PuzzleRushCenter.tsx');assert.ok(rush.includes("import {DAILY_PUZZLES} from './dailyPuzzleBank'"));assert.ok(rush.includes('const RUSH_PUZZLES:TacticsPuzzle[]=[...TACTICS_PUZZLES,...DAILY_RUSH_PUZZLES]'));assert.ok(rush.includes('RUSH_PUZZLES.length} doğrulanmış konum'));});
+
 test('Daily puzzle calendar covers all 730 days and every bank position is a legal mate-in-one', () => {
   const source = read('src/dailyPuzzleBank.ts');
   const match = source.match(/DAILY_PUZZLES:DailyPuzzle\[\]=(\[[\s\S]*?\]);\nexport const DAILY_START/);
