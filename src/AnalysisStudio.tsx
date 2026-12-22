@@ -27,7 +27,7 @@ function boardFen(board:string[]){
 }
 function parseSquare(index:number){return (FILES[index%8]+String(8-Math.floor(index/8))) as Square;}
 function scoreText(candidate:Candidate){if(candidate.mate!==undefined)return 'Mat '+(candidate.mate>0?'+':'−')+Math.abs(candidate.mate);return (candidate.score>=0?'+':'')+(candidate.score/100).toFixed(2);}
-function makeWorker(){return new Worker(import.meta.env.BASE_URL+'stockfish/stockfish-19-lite-single.js');}
+function makeWorker(){return new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'});}
 
 export default function AnalysisStudio({onBack}:Props){
  const [game,setGame]=useState(()=>new Chess());
@@ -303,8 +303,8 @@ export default function AnalysisStudio({onBack}:Props){
  },[activeVariation,previewPly,historyPreviewPly,moves.length,flipped,editMode,activeCandidate,game]);
 
  return <main className="app-shell analysis-shell">
-  <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#analysis" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> ANALYSIS</span></span></a><span className="study-version">STOCKFISH 19 LITE · WASM · LOCAL</span></header>
-  <section className="study-hero"><div><p className="eyebrow">ANALİZ TAHTASI 2.0</p><h1>Konumunu <em>incele.</em></h1><p>Pozisyon kur, FEN yükle, motorla hesapla ve alternatif çizgilerini sakla.</p></div><div className="analysis-engine-status"><i className={analyzing?'busy':''}/><span>{analyzing?'Motor çalışıyor':'Yerel motor hazır'}</span></div></section>
+  <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#analysis" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> ANALYSIS</span></span></a><span className="study-version">STOCKFISH DEV · 19 LITE FALLBACK · WASM</span></header>
+  <section className="study-hero"><div><p className="eyebrow">ANALİZ TAHTASI 2.0</p><h1>Konumunu <em>incele.</em></h1><p>Pozisyon kur, FEN yükle, motorla hesapla ve alternatif çizgilerini sakla.</p></div><div className="analysis-engine-status"><i className={analyzing?'busy':''}/><span>{analyzing?'Motor çalışıyor':'Yerel motor hazır · Dev / Lite yedekli'}</span></div></section>
   <div className="analysis-toolbar"><button className={!editMode?'active':''} onClick={()=>{setActiveVariation(null);setEditMode(false);}}>Tahta</button><button className={editMode?'active':''} onClick={beginEdit}>Pozisyon düzenle</button><button onClick={()=>setFlipped(value=>!value)} aria-pressed={flipped}>Tahtayı çevir</button><button onClick={reset}>Başlangıç konumu</button><button onClick={undo} disabled={!past.length||!!activeVariation||editMode}>↶ Geri al</button><button onClick={copyFen}>FEN kopyala</button><button onClick={()=>setShowThreats(value=>!value)} aria-pressed={showThreats}>Rakip saldırı alanı</button><button onClick={()=>setShowBestMoveArrow(value=>!value)} aria-pressed={showBestMoveArrow}>En iyi hamle oku</button><button onClick={()=>setShowAllCandidateArrows(value=>!value)} aria-pressed={showAllCandidateArrows}>Tüm aday okları</button><button onClick={startGameGraph} disabled={graphLoading||editMode||!!activeVariation||historyPreviewPly!==null}>{graphLoading?'Grafik hesaplanıyor…':'Parti grafiği'}</button><button onClick={()=>setAnnotations([])} disabled={!annotations.length}>İşaretleri temizle</button><button onClick={()=>setShowShortcutHelp(true)}>Kısayollar ?</button><button onClick={exportPgn} disabled={!moves.length}>PGN dışa aktar</button></div>
   <section className="analysis-studio-grid">
    <div className="analysis-board-column">
