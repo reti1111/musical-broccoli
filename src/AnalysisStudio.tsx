@@ -32,6 +32,7 @@ export default function AnalysisStudio({onBack}:Props){
  const [selected,setSelected]=useState<Square|null>(null);
  const [flipped,setFlipped]=useState(false);
  const [selectedCandidateRank,setSelectedCandidateRank]=useState(1);
+ const [historyPreviewPly,setHistoryPreviewPly]=useState<number|null>(null);
  const [targets,setTargets]=useState<Square[]>([]);
  const [promotion,setPromotion]=useState<{from:Square;to:Square;color:'w'|'b'}|null>(null);
  const [fenInput,setFenInput]=useState(INITIAL_FEN);
@@ -63,7 +64,7 @@ export default function AnalysisStudio({onBack}:Props){
  const fen=game.fen();
  const sideToMove=game.turn();
  const moves=game.history();
- const board=useMemo(()=>{if(!activeVariation)return game;const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;},[activeVariation,previewPly,game]);
+ const board=useMemo(()=>{if(activeVariation){const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;}if(historyPreviewPly!==null){const positionFen=historyPreviewPly===moves.length?game.fen():historyPreviewPly===0?(past[0]??game.fen()):(past[historyPreviewPly]??game.fen());return new Chess(positionFen);}return game;},[activeVariation,previewPly,historyPreviewPly,moves.length,past,game]);
  const legalTargets=useMemo(()=>selected&&!activeVariation?game.moves({square:selected,verbose:true}).map(move=>move.to as Square):[],[game,selected,activeVariation]);
  const stopAnalysis=()=>{
   if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}
@@ -83,14 +84,14 @@ export default function AnalysisStudio({onBack}:Props){
   return()=>window.clearTimeout(timer);
  },[autoAnalysis,fen,depth,seconds,multiPv,editMode,activeVariation,promotion]);
  const updateGame=(next:Chess)=>{
-  stopAnalysis();setPast(history=>[...history,game.fen()]);setGame(next);setFenInput(next.fen());setCandidates([]);setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setPromotion(null);setAnalysisStatus('Konum değişti. Yeni analiz başlatabilirsin.');
+  stopAnalysis();setHistoryPreviewPly(null);setPast(history=>[...history,game.fen()]);setGame(next);setFenInput(next.fen());setCandidates([]);setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setPromotion(null);setAnalysisStatus('Konum değişti. Yeni analiz başlatabilirsin.');
  };
  const handleSquare=(square:Square)=>{
   if(editMode){
    const boardCopy=[...editorPieces],index=(8-Number(square[1]))*8+FILES.indexOf(square[0]);
    boardCopy[index]=editorTool==='erase'?'.':editorTool;setEditorPieces(boardCopy);return;
   }
-  if(activeVariation)return;
+  if(activeVariation||historyPreviewPly!==null)return;
   if(promotion)return;
   if(selected&&legalTargets.includes(square)){
    const piece=game.get(selected);
@@ -108,10 +109,10 @@ export default function AnalysisStudio({onBack}:Props){
   try{next.move({...promotion,promotion:promotionPiece});updateGame(next);}catch{setNotice('Terfi hamlesi uygulanamadı.');}
   setPromotion(null);
  };
- const undo=()=>{if(!past.length||activeVariation)return;stopAnalysis();const fen=past[past.length-1];try{setGame(new Chess(fen));setFenInput(fen);setPast(list=>list.slice(0,-1));setCandidates([]);setSelected(null);setTargets([]);setNotice('Önceki konuma dönüldü.');}catch{setNotice('Önceki konum geri yüklenemedi.');}};
- const reset=()=>{stopAnalysis();setGame(new Chess());setFenInput(INITIAL_FEN);setPast([]);setCandidates([]);setSelected(null);setTargets([]);setActiveVariation(null);setBranchOrigin(null);setEditMode(false);setNotice('Standart başlangıç konumu yüklendi.');};
+ const undo=()=>{if(!past.length||activeVariation)return;setHistoryPreviewPly(null);stopAnalysis();const fen=past[past.length-1];try{setGame(new Chess(fen));setFenInput(fen);setPast(list=>list.slice(0,-1));setCandidates([]);setSelected(null);setTargets([]);setNotice('Önceki konuma dönüldü.');}catch{setNotice('Önceki konum geri yüklenemedi.');}};
+ const reset=()=>{setHistoryPreviewPly(null);stopAnalysis();setGame(new Chess());setFenInput(INITIAL_FEN);setPast([]);setCandidates([]);setSelected(null);setTargets([]);setActiveVariation(null);setBranchOrigin(null);setEditMode(false);setNotice('Standart başlangıç konumu yüklendi.');};
  const loadFen=()=>{
-  try{const next=new Chess(fenInput.trim());stopAnalysis();setGame(next);setPast([]);setCandidates([]);setActiveVariation(null);setBranchOrigin(null);setSelected(null);setTargets([]);setNotice('FEN konumu yasal olarak yüklendi.');}
+  try{const next=new Chess(fenInput.trim());setHistoryPreviewPly(null);stopAnalysis();setGame(next);setPast([]);setCandidates([]);setActiveVariation(null);setBranchOrigin(null);setSelected(null);setTargets([]);setNotice('FEN konumu yasal olarak yüklendi.');}
   catch(error){setNotice('FEN yüklenemedi: '+String(error));}
  };
  const beginEdit=()=>{
@@ -123,7 +124,7 @@ export default function AnalysisStudio({onBack}:Props){
  const commitEditor=()=>{
   const castling=['K','Q','k','q'].filter(right=>editorCastling.includes(right)).join('')||'-';
   const fenValue=boardFen(editorPieces)+' '+editorTurn+' '+castling+' '+(editorEp.trim()||'-')+' 0 1';
-  try{const next=new Chess(fenValue);setGame(next);setFenInput(next.fen());setPast([]);setCandidates([]);setEditMode(false);setActiveVariation(null);setBranchOrigin(null);setNotice('Düzenlenmiş pozisyon yasal FEN olarak yüklendi.');}
+  try{const next=new Chess(fenValue);setHistoryPreviewPly(null);setGame(next);setFenInput(next.fen());setPast([]);setCandidates([]);setEditMode(false);setActiveVariation(null);setBranchOrigin(null);setNotice('Düzenlenmiş pozisyon yasal FEN olarak yüklendi.');}
   catch(error){setNotice('Pozisyon geçersiz: '+String(error));}
  };
  const clearEditor=()=>setEditorPieces(Array(64).fill('.'));
@@ -221,7 +222,8 @@ export default function AnalysisStudio({onBack}:Props){
      {uiSettings.showEngineArrows&&bestFrom&&bestTo&&!editMode&&!activeVariation&&<svg className="analysis-engine-arrow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="analysis-arrow-head" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 z" fill="#b7ef74"/></marker></defs><line x1={bestFrom.x} y1={bestFrom.y} x2={bestTo.x} y2={bestTo.y} markerEnd="url(#analysis-arrow-head)"/></svg>}
      {promotion&&<div className="analysis-promotion"><b>Piyon hangi taşa dönüşsün?</b>{(['q','r','b','n'] as const).map(piece=><button key={piece} onClick={()=>choosePromotion(piece)}>{GLYPHS[promotion.color==='w'?piece.toUpperCase():piece]}</button>)}</div>}
     </div>
-    <div className="analysis-move-strip"><span>{moves.length} yarım hamle</span><div><button onClick={undo} disabled={!past.length||!!activeVariation||editMode}>Geri al</button><button onClick={()=>{setActiveVariation(null);setPreviewPly(0);setBranchOrigin(null);}}>Ana konum</button></div></div>
+    <div className="analysis-move-strip"><span>{moves.length} yarım hamle · {historyPreviewPly===null?'Canlı konum':historyPreviewPly===0?'Başlangıç konumu':historyPreviewPly+'. yarım hamle'}</span><div><button onClick={undo} disabled={!past.length||!!activeVariation||editMode}>Geri al</button><button onClick={()=>{setActiveVariation(null);setPreviewPly(0);setBranchOrigin(null);}}>Ana konum</button></div></div>
+    {moves.length>0&&!activeVariation&&<div className="analysis-move-timeline"><button className={historyPreviewPly===0?'active':''} onClick={()=>{setHistoryPreviewPly(0);setSelected(null);setTargets([]);}}>Başlangıç</button>{moves.map((san,index)=><button key={index} className={historyPreviewPly===index+1?'active':''} onClick={()=>{setHistoryPreviewPly(index+1);setSelected(null);setTargets([]);}}>{Math.floor(index/2)+1}{index%2===0?'.':'…'} {san}</button>)}<button className={historyPreviewPly===null?'active':''} onClick={()=>setHistoryPreviewPly(null)}>Canlı konum</button></div>}
     {activeVariation&&<div className="analysis-preview-controls"><b>{activeVariation.name}</b><span>{previewPly}/{activeVariation.san.length} hamle</span><button onClick={()=>setPreviewPly(value=>Math.max(0,value-1))} disabled={!previewPly}>←</button><button onClick={()=>setPreviewPly(value=>Math.min(activeVariation.san.length,value+1))} disabled={previewPly>=activeVariation.san.length}>→</button><button onClick={branchFromPreview}>Bu konumdan dal aç</button><button onClick={()=>{setActiveVariation(null);setBranchOrigin(null);}}>Varyantı kapat</button></div>}
     {editMode&&<div className="position-editor">
      <div className="editor-heading"><div><b>Taş yerleştir</b><small>Bir taş seç, ardından tahtada kareye dokun.</small></div><button onClick={clearEditor}>Tahtayı temizle</button></div>
@@ -239,7 +241,7 @@ export default function AnalysisStudio({onBack}:Props){
       <label>Süre<select value={seconds} onChange={event=>setSeconds(Number(event.target.value))}>{[2,4,8,12,20].map(value=><option key={value} value={value}>{value} sn</option>)}</select></label>
       <label>Varyant sayısı<select value={multiPv} onChange={event=>setMultiPv(Number(event.target.value))}>{[1,2,3,4,5].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
      </div>
-     <div className="analysis-run-row"><button className="study-primary" onClick={startAnalysis} disabled={analyzing||editMode||!!activeVariation}> {analyzing?'Analiz ediliyor…':'Analizi başlat'}</button><button className={autoAnalysis?'study-primary':'study-secondary'} onClick={()=>{if(autoAnalysis){setAutoAnalysis(false);autoAnalysisKeyRef.current='';stopAnalysis();setAnalysisStatus('Otomatik analiz kapatıldı.');}else{setAutoAnalysis(true);autoAnalysisKeyRef.current='';setAnalysisStatus('Otomatik analiz açık. Her hamlede ve analiz ayarı değiştiğinde yeni konum incelenecek.');}}} aria-pressed={autoAnalysis} disabled={editMode||!!activeVariation}>⟳ Otomatik analiz: {autoAnalysis?'Açık':'Kapalı'}</button><button className="study-secondary" onClick={()=>{stopAnalysis();setAnalysisStatus('Analiz durduruldu.');}} disabled={!analyzing}>Durdur</button></div>
+     <div className="analysis-run-row"><button className="study-primary" onClick={startAnalysis} disabled={analyzing||editMode||!!activeVariation||historyPreviewPly!==null}> {analyzing?'Analiz ediliyor…':'Analizi başlat'}</button><button className={autoAnalysis?'study-primary':'study-secondary'} onClick={()=>{if(autoAnalysis){setAutoAnalysis(false);autoAnalysisKeyRef.current='';stopAnalysis();setAnalysisStatus('Otomatik analiz kapatıldı.');}else{setAutoAnalysis(true);autoAnalysisKeyRef.current='';setAnalysisStatus('Otomatik analiz açık. Her hamlede ve analiz ayarı değiştiğinde yeni konum incelenecek.');}}} aria-pressed={autoAnalysis} disabled={editMode||!!activeVariation||historyPreviewPly!==null}>⟳ Otomatik analiz: {autoAnalysis?'Açık':'Kapalı'}</button><button className="study-secondary" onClick={()=>{stopAnalysis();setAnalysisStatus('Analiz durduruldu.');}} disabled={!analyzing}>Durdur</button></div>
      <p className="analysis-status">{analysisStatus}</p><div className="analysis-position-facts"><span>{game.moves().length} yasal hamle</span><span>{game.isCheckmate()?'Mat':game.isStalemate()?'Pat':game.isCheck()?'Şah altında':game.isDraw()?'Berabere':'Şah güvenliği normal'}</span><span>{game.turn()==='w'?'Beyaz':'Siyah'} oynar</span></div>
      {uiSettings.showEvaluationBar&&candidates[0]&&<><div className="analysis-eval-bar" role="img" aria-label={'Beyaz değerlendirmesi '+scoreText(candidates[0])}><span className="white-fill" style={{width:(50+Math.max(-1000,Math.min(1000,candidates[0].score))/20)+'%'}}/><span className="black-fill" style={{width:(50-Math.max(-1000,Math.min(1000,candidates[0].score))/20)+'%'}}/></div><div className="analysis-eval-caption"><span>Beyaz</span><b>{scoreText(candidates[0])}</b><span>Siyah</span></div></>}
      <div className="analysis-candidates">{candidates.map(candidate=><article key={candidate.rank} className={'analysis-candidate'+(selectedCandidateRank===candidate.rank?' selected':'')} onClick={()=>setSelectedCandidateRank(candidate.rank)}><div className="candidate-heading"><b>#{candidate.rank} · {scoreText(candidate)}</b><small>Derinlik {candidate.depth}</small></div><p>{candidate.pv.join(' ')}</p><div className="candidate-actions"><button onClick={event=>{event.stopPropagation();setSelectedCandidateRank(candidate.rank);const item:Variation={id:'preview-'+candidate.rank,name:'Aday '+candidate.rank,fen,san:candidate.pv,createdAt:new Date().toLocaleDateString('tr-TR')};setActiveVariation(item);setPreviewPly(0);setSelected(null);setTargets([]);}}>Tahtada incele</button><button onClick={event=>{event.stopPropagation();saveVariation(candidate);}}>Varyantı kaydet</button></div></article>)}</div>
