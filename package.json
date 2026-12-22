@@ -1,14 +1,14 @@
 {
   "name": "veyra-chess",
   "private": true,
-  "version": "0.25.8",
+  "version": "0.25.9",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && node scripts/copy-stockfish.mjs --required && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "postinstall": "node scripts/copy-stockfish.mjs",
-    "test": "node --test scripts/sanity-check.test.mjs scripts/product-smoke.test.mjs scripts/archive-insights.test.mjs scripts/coach-intelligence.test.mjs scripts/move-feedback.test.mjs scripts/live-move-feedback.test.mjs scripts/endgame-lessons.test.mjs"
+    "test": "node --test scripts/sanity-check.test.mjs scripts/product-smoke.test.mjs scripts/archive-insights.test.mjs scripts/coach-intelligence.test.mjs scripts/move-feedback.test.mjs scripts/live-move-feedback.test.mjs scripts/endgame-lessons.test.mjs scripts/cloudflare-readiness.test.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",
