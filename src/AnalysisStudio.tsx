@@ -202,14 +202,14 @@ export default function AnalysisStudio({onBack}:Props){
     <div className="analysis-board-wrap">
      <div className="analysis-board" role="grid" aria-label="Analiz tahtası">
       {Array.from({length:64},(_,index)=>{
-       const square=parseSquare(flipped?63-index:index),boardIndex=(8-Number(square[1]))*8+FILES.indexOf(square[0]),piece=editMode?editorPieces[boardIndex]:((activeVariation?board:game).get(square)?((activeVariation?board:game).get(square)!.color==='w'?'':''):'');
-       const actualPiece=editMode?null:(activeVariation?board:game).get(square);
+       const square=parseSquare(flipped?63-index:index),boardIndex=(8-Number(square[1]))*8+FILES.indexOf(square[0]),piece=editMode?editorPieces[boardIndex]:(board.get(square)?(board.get(square)!.color==='w'?'':''):'');
+       const actualPiece=editMode?null:board.get(square);
        const symbol=editMode?(editorPieces[boardIndex]==='.'?'':GLYPHS[editorPieces[boardIndex]]):(actualPiece?GLYPHS[(actualPiece.color==='w'?'':'')+actualPiece.type.toUpperCase()+(actualPiece.color==='b'?'_black':'')]: '');
        const glyph=editMode?(piece==='.'?'':GLYPHS[piece]):actualPiece?GLYPHS[actualPiece.color==='w'?actualPiece.type.toUpperCase():actualPiece.type]: '';
        const row=Math.floor(index/8),file=index%8,light=(row+file)%2===0;
        const last=activeVariation?false:(game.history({verbose:true}).at(-1)?.from===square||game.history({verbose:true}).at(-1)?.to===square);
        const chosen=selected===square;
-       const bestUci=candidates[0]?.uci?.[0]??'';
+       const bestUci=activeCandidate?.uci?.[0]??'';
        const engineFrom=uiSettings.showEngineArrows&&historyPreviewPly===null&&bestUci.slice(0,2)===square;
        const engineTo=uiSettings.showEngineArrows&&historyPreviewPly===null&&bestUci.slice(2,4)===square;
        return <button key={square} type="button" className={'analysis-square '+(light?'light':'dark')+(chosen?' selected':'')+(last?' last':'')+(engineFrom?' engine-from':'')+(engineTo?' engine-to':'')} aria-label={square+(editMode?'':actualPiece?' '+actualPiece.color+' '+actualPiece.type:'')} onClick={()=>handleSquare(square)}>
