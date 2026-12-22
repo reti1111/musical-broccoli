@@ -53,6 +53,7 @@ export default function AnalysisStudio({onBack}:Props){
  const [targets,setTargets]=useState<Square[]>([]);
  const [promotion,setPromotion]=useState<{from:Square;to:Square;color:'w'|'b'}|null>(null);
  const [fenInput,setFenInput]=useState(INITIAL_FEN);
+ const [pgnInput,setPgnInput]=useState('');
  const [notice,setNotice]=useState('Analiz etmek istediğin pozisyonu kur veya FEN kodu yükle.');
  const [editMode,setEditMode]=useState(false);
  const [editorPieces,setEditorPieces]=useState<string[]>(()=>readBoard(INITIAL_FEN));
@@ -102,7 +103,7 @@ export default function AnalysisStudio({onBack}:Props){
   return()=>window.clearTimeout(timer);
  },[autoAnalysis,fen,depth,seconds,multiPv,editMode,activeVariation,promotion]);
  const updateGame=(next:Chess)=>{
-  stopAnalysis();setHistoryPreviewPly(null);setPast(history=>[...history,game.fen()]);setGame(next);setFenInput(next.fen());setCandidates([]);setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setPromotion(null);setAnalysisStatus('Konum değişti. Yeni analiz başlatabilirsin.');
+  stopAnalysis();setGameGraph([]);setGraphStatus('Konum değişti. Parti grafiğini yeniden hesapla.');setHistoryPreviewPly(null);setPast(history=>[...history,game.fen()]);setGame(next);setFenInput(next.fen());setCandidates([]);setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setPromotion(null);setAnalysisStatus('Konum değişti. Yeni analiz başlatabilirsin.');
  };
  const handleSquare=(square:Square)=>{
   if(editMode){
@@ -127,10 +128,10 @@ export default function AnalysisStudio({onBack}:Props){
   try{next.move({...promotion,promotion:promotionPiece});updateGame(next);}catch{setNotice('Terfi hamlesi uygulanamadı.');}
   setPromotion(null);
  };
- const undo=()=>{if(!past.length||activeVariation)return;setHistoryPreviewPly(null);stopAnalysis();const fen=past[past.length-1];try{setGame(new Chess(fen));setFenInput(fen);setPast(list=>list.slice(0,-1));setCandidates([]);setSelected(null);setTargets([]);setNotice('Önceki konuma dönüldü.');}catch{setNotice('Önceki konum geri yüklenemedi.');}};
- const reset=()=>{setHistoryPreviewPly(null);stopAnalysis();setGame(new Chess());setFenInput(INITIAL_FEN);setPast([]);setCandidates([]);setSelected(null);setTargets([]);setActiveVariation(null);setBranchOrigin(null);setEditMode(false);setNotice('Standart başlangıç konumu yüklendi.');};
+ const undo=()=>{if(!past.length||activeVariation)return;setHistoryPreviewPly(null);stopAnalysis();setGameGraph([]);setGraphStatus('Hamle geri alındı. Grafiği yeniden hesapla.');const fen=past[past.length-1];try{setGame(new Chess(fen));setFenInput(fen);setPast(list=>list.slice(0,-1));setCandidates([]);setSelected(null);setTargets([]);setNotice('Önceki konuma dönüldü.');}catch{setNotice('Önceki konum geri yüklenemedi.');}};
+ const reset=()=>{setHistoryPreviewPly(null);stopAnalysis();setGameGraph([]);setGraphStatus('Yeni konum yüklendi. Grafiği yeniden hesapla.');setGame(new Chess());setFenInput(INITIAL_FEN);setPast([]);setCandidates([]);setSelected(null);setTargets([]);setActiveVariation(null);setBranchOrigin(null);setEditMode(false);setNotice('Standart başlangıç konumu yüklendi.');};
  const loadFen=()=>{
-  try{const next=new Chess(fenInput.trim());setHistoryPreviewPly(null);stopAnalysis();setGame(next);setPast([]);setCandidates([]);setActiveVariation(null);setBranchOrigin(null);setSelected(null);setTargets([]);setNotice('FEN konumu yasal olarak yüklendi.');}
+  try{const next=new Chess(fenInput.trim());setHistoryPreviewPly(null);stopAnalysis();setGameGraph([]);setGraphStatus('FEN konumu yüklendi. Grafiği yeniden hesapla.');setGame(next);setPast([]);setCandidates([]);setActiveVariation(null);setBranchOrigin(null);setSelected(null);setTargets([]);setNotice('FEN konumu yasal olarak yüklendi.');}
   catch(error){setNotice('FEN yüklenemedi: '+String(error));}
  };
  const beginEdit=()=>{
@@ -142,7 +143,7 @@ export default function AnalysisStudio({onBack}:Props){
  const commitEditor=()=>{
   const castling=['K','Q','k','q'].filter(right=>editorCastling.includes(right)).join('')||'-';
   const fenValue=boardFen(editorPieces)+' '+editorTurn+' '+castling+' '+(editorEp.trim()||'-')+' 0 1';
-  try{const next=new Chess(fenValue);setHistoryPreviewPly(null);setGame(next);setFenInput(next.fen());setPast([]);setCandidates([]);setEditMode(false);setActiveVariation(null);setBranchOrigin(null);setNotice('Düzenlenmiş pozisyon yasal FEN olarak yüklendi.');}
+  try{const next=new Chess(fenValue);setHistoryPreviewPly(null);setGameGraph([]);setGraphStatus('Düzenlenmiş konum yüklendi. Grafiği yeniden hesapla.');setGame(next);setFenInput(next.fen());setPast([]);setCandidates([]);setEditMode(false);setActiveVariation(null);setBranchOrigin(null);setNotice('Düzenlenmiş pozisyon yasal FEN olarak yüklendi.');}
   catch(error){setNotice('Pozisyon geçersiz: '+String(error));}
  };
  const clearEditor=()=>setEditorPieces(Array(64).fill('.'));
@@ -235,6 +236,15 @@ export default function AnalysisStudio({onBack}:Props){
  const previewVariation=(variation:Variation)=>{stopAnalysis();setHistoryPreviewPly(null);setActiveVariation(variation);setPreviewPly(0);setSelected(null);setTargets([]);setNotice(variation.name+' varyantı gösteriliyor.');};
  const branchFromPreview=()=>{if(!activeVariation)return;const parent=activeVariation,next=new Chess(board.fen());stopAnalysis();setHistoryPreviewPly(null);setGame(next);setFenInput(next.fen());setPast([]);setCandidates([]);setBranchOrigin({parentId:parent.id,ply:previewPly,parentName:parent.name});setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setNotice(parent.name+' varyasyonunun '+previewPly+'. hamlesinden yeni dal açıldı. Hamle yapıp analiz ederek bu dalı kaydedebilirsin.');};
  const removeVariation=(id:string)=>{const removed=new Set([id]);let changed=true;while(changed){changed=false;for(const item of variations){if(item.parentId&&removed.has(item.parentId)&&!removed.has(item.id)){removed.add(item.id);changed=true;}}}setVariations(current=>current.filter(item=>!removed.has(item.id)));if(activeVariation&&removed.has(activeVariation.id)){setActiveVariation(null);setPreviewPly(0);}if(branchOrigin&&removed.has(branchOrigin.parentId))setBranchOrigin(null);};
+ const loadPgn=()=>{
+  try{
+   const next=new Chess();next.loadPgn(pgnInput.trim());
+   const replay=new Chess(),positions=[replay.fen()];
+   for(const move of next.history({verbose:true})){replay.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});positions.push(replay.fen());}
+   stopAnalysis();setGameGraph([]);setGraphStatus('PGN içe aktarıldı. Grafiği yeniden hesapla.');
+   setGame(next);setFenInput(next.fen());setPast(positions.slice(0,-1));setHistoryPreviewPly(null);setCandidates([]);setActiveVariation(null);setBranchOrigin(null);setSelected(null);setTargets([]);setEditMode(false);setNotice('PGN başarıyla yüklendi · '+next.history().length+' yarım hamle.');
+  }catch(error){setNotice('PGN yüklenemedi: '+String(error));}
+ };
  const exportPgn=()=>{
   const content=game.pgn()||'[Event "CHECKMATE ARENA ANALYSIS"]\n\n*';
   const url=URL.createObjectURL(new Blob([content],{type:'application/x-chess-pgn'}));
@@ -378,9 +388,11 @@ export default function AnalysisStudio({onBack}:Props){
      <button className="study-secondary" onClick={saveNote}>Notu kaydet</button>
     </section>
     <section className="analysis-card">
-     <div className="analysis-card-title"><div><small>FEN / PGN</small><h2>Pozisyon yükle</h2></div></div>
-     <textarea className="fen-input" value={fenInput} onChange={event=>setFenInput(event.target.value)} aria-label="FEN kodu"/>
+     <div className="analysis-card-title"><div><small>FEN / PGN</small><h2>Pozisyon ve parti aktarımı</h2></div></div>
+     <label className="analysis-import-label">FEN konumu<textarea className="fen-input" value={fenInput} onChange={event=>setFenInput(event.target.value)} aria-label="FEN kodu"/></label>
      <div className="analysis-run-row"><button className="study-secondary" onClick={loadFen}>FEN yükle</button><button className="study-secondary" onClick={()=>setFenInput(game.fen())}>Mevcut FEN</button></div>
+     <label className="analysis-import-label">PGN parti<textarea value={pgnInput} onChange={event=>setPgnInput(event.target.value)} placeholder={'[Event "Friendly game"]\n\n1. e4 e5 2. Nf3 Nc6 *'} aria-label="PGN parti metni"/></label>
+     <div className="analysis-run-row"><button className="study-secondary" onClick={loadPgn} disabled={!pgnInput.trim()}>PGN içe aktar</button><button className="study-secondary" onClick={exportPgn} disabled={!moves.length}>PGN indir</button></div>
     </section>
    </aside>
   </section>
