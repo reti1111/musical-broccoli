@@ -422,7 +422,7 @@ export default function App(){
     if(line==='readyok'){search(beforeFen,'before');return;}
     if(line.startsWith('info ')&&line.includes(' score ')){
      const depthMatch=line.match(/\bdepth (\d+)/),scoreMatch=line.match(/\bscore (cp|mate) (-?\d+)/);
-     if(depthMatch&&scoreMatch){const depth=Number(depthMatch[1]),score=scoreToCentipawns(scoreMatch[1],Number(scoreMatch[2]));if(stage==='before'&&depth>=beforeDepth){beforeDepth=depth;beforeScore=score;}if(stage==='after'&&depth>=afterDepth){afterDepth=depth;afterScore=score;}}
+     if(depthMatch&&scoreMatch){const depth=Number(depthMatch[1]),score=scoreToCentipawns(scoreMatch[1] as 'cp'|'mate',Number(scoreMatch[2]));if(stage==='before'&&depth>=beforeDepth){beforeDepth=depth;beforeScore=score;}if(stage==='after'&&depth>=afterDepth){afterDepth=depth;afterScore=score;}}
      return;
     }
     if(line.startsWith('bestmove ')){
@@ -433,8 +433,8 @@ export default function App(){
       search(afterFen,'after');return;
      }
      completed=true;finish();
-     if(beforeScore===null||afterScore===null||beforeDepth<8||afterDepth<8){setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Her iki konumda da yeterli derinlikte değerlendirme alınamadı. Güvenilir olmayan bir hamle etiketi gösterilmiyor.',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});return;}
-     const loss=calculateMoveLoss(beforeScore,-afterScore);if(loss===null){setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Motor değerlendirmeleri geçerli bir kayıp hesabı üretmedi.',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});return;}const label=classifyMoveLoss(loss);
+     const beforeValue=beforeScore,afterValue=afterScore;if(beforeValue===null||afterValue===null||beforeDepth<8||afterDepth<8){setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Her iki konumda da yeterli derinlikte değerlendirme alınamadı. Güvenilir olmayan bir hamle etiketi gösterilmiyor.',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});return;}
+     const loss=calculateMoveLoss(beforeValue,-afterValue);if(loss===null){setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Motor değerlendirmeleri geçerli bir kayıp hesabı üretmedi.',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});return;}const label=classifyMoveLoss(loss);
      setLiveFeedback({status:'ready',san,bestSan,label,summary:moveFeedbackSummary(loss,bestSan,san),lossCp:loss,depth:Math.min(beforeDepth,afterDepth)});
     }
    };
