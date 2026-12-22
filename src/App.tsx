@@ -35,6 +35,24 @@ function getPageFromLocation():AppPage{
 type Clocks={w:number;b:number};
 const glyphs:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
 const files=['a','b','c','d','e','f','g','h'];
+function collectThreatArrows(position:Chess,defendedColor:Color):Array<{from:Square;to:Square}>{
+ const attackingColor:Color=defendedColor==='w'?'b':'w';
+ const arrows:Array<{from:Square;to:Square;priority:number}>=[];
+ for(let rank=1;rank<=8;rank++)for(const file of files){
+  const target=(file+rank) as Square,piece=position.get(target);
+  if(!piece||piece.color!==defendedColor||piece.type==='k')continue;
+  let attackers:Square[]=[];
+  try{attackers=position.attackers(target,attackingColor) as Square[];}catch{continue;}
+  for(const from of attackers){
+   const attacker=position.get(from);
+   if(!attacker)continue;
+   const priority=({q:5,r:4,n:3,b:3,p:1,k:0} as Record<string,number>)[piece.type]??0;
+   arrows.push({from,to:target,priority});
+  }
+ }
+ return arrows.sort((a,b)=>b.priority-a.priority).slice(0,5).map(({from,to})=>({from,to}));
+}
+
 const presets=[{label:'Süresiz',minutes:0,increment:0},{label:'1 + 0',minutes:1,increment:0},{label:'3 + 2',minutes:3,increment:2},{label:'5 + 3',minutes:5,increment:3},{label:'10 + 0',minutes:10,increment:0},{label:'15 + 10',minutes:15,increment:10}];
 
 type BotProfile={id:string;name:string;rating:number;group:string;style:string;description:string;skill:number;depth:number;avatar:string};
@@ -200,6 +218,9 @@ export default function App(){
  const [fullscreen,setFullscreen]=useState(false);
  const [resultDismissed,setResultDismissed]=useState(false);
  const board=useMemo(()=>{const ranks=orientation==='w'?['8','7','6','5','4','3','2','1']:['1','2','3','4','5','6','7','8'];const cols=orientation==='w'?files:[...files].reverse();return ranks.flatMap(rank=>cols.map(file=>(file+rank) as Square));},[orientation]);
+ const threatArrows=useMemo(()=>vsComputer&&userSettings.showThreatArrows&&game.turn()===humanColor&&reviewPly===null?collectThreatArrows(displayGame,humanColor):[],[vsComputer,userSettings.showThreatArrows,game,displayGame,humanColor,reviewPly]);
+ const engineSuggestionArrow=vsComputer&&userSettings.showEngineArrows&&analysis?.candidates[0]?{from:analysis.candidates[0].from,to:analysis.candidates[0].to}:null;
+
  const displayGame=useMemo(()=>{if(reviewPly===null)return game;const preview=new Chess(reviewBaseFen||undefined);for(const move of reviewMoves.slice(0,reviewPly)){try{preview.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});}catch{break;}}return preview;},[game,reviewPly,reviewBaseFen,reviewMoves]);
  const turnName=displayGame.turn()==='w'?'Beyaz':'Siyah',finished=game.isGameOver()||!!flagged;
  const premoveInput=userSettings.premoves&&vsComputer&&thinking&&game.turn()!==humanColor&&!paused&&!finished&&reviewPly===null&&!puzzleMode;
