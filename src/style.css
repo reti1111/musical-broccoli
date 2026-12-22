@@ -469,3 +469,17 @@ html[data-background-theme="warm"] body{background:radial-gradient(ellipse at 14
 .analysis-toolbar button[aria-pressed=true]{border-color:#d6b879;background:#3a3323;color:#f3e4bd}
 .analysis-move-strip button:disabled{opacity:.4}
 @media(max-width:720px){.analysis-shortcut-dialog{padding:15px}.analysis-shortcut-dialog dl{grid-template-columns:90px 1fr}}
+
+
+/* Lichess Masters explorer and Syzygy tablebase result cards */
+.analysis-explorer-results,.analysis-tablebase-results{display:grid;gap:8px;margin-top:12px;padding:11px;border:1px solid #344b3b;border-radius:9px;background:#101c15}
+.analysis-explorer-results>b,.analysis-tablebase-results>b{font-size:12px;color:#e7efdf}
+.analysis-explorer-results>small,.analysis-tablebase-results>small{font-size:9px;color:#9eb2a2}
+.analysis-explorer-score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.analysis-explorer-score span{padding:6px 5px;border:1px solid #334538;border-radius:6px;background:#1a2a20;text-align:center;font-size:9px;color:#c7d7c8}
+.analysis-explorer-move{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #26382c}
+.analysis-explorer-move:last-of-type{border-bottom:0}
+.analysis-explorer-move button{border:1px solid #48644f;border-radius:6px;background:#24382a;color:#f0f4e9;padding:6px 8px;font-size:11px;font-weight:800;cursor:pointer}
+.analysis-explorer-move button:disabled{opacity:.4;cursor:not-allowed}
+.analysis-explorer-move span{font-size:9px;color:#c5d2c7}
+.analysis-explorer-move small{font-size:8px;color:#91a596}
