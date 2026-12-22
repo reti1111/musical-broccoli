@@ -11,6 +11,9 @@ const PUZZLES:Puzzle[]=[
  {id:'king-queen-mate',title:'Şah desteğiyle mat',theme:'Şah aktivitesi · Mat',level:'Başlangıç',side:'w',fen:'k7/8/1QK5/8/8/8/8/8 w - - 0 1',steps:[{by:'player',san:'Qb7#'}],concept:'Oyun sonunda şahın da saldırıya katılması mat ağını tamamlar.',hint:'Veziri b7’ye getir. Bu kareyi beyaz şahın koruduğunu fark et.',explain:'Qb7 mat eder. Beyaz şah b7 karesini korur; vezir a8 şahının kaçış karelerini kontrol eder.'},
  {id:'opera-game-finish',title:'Opera Oyunu: Son saldırı',theme:'Açık hat · Saptırma · Mat ağı',level:'İleri',side:'w',setup:['e4','e5','Nf3','d6','d4','Bg4','dxe5','Bxf3','Qxf3','dxe5','Bc4','Nf6','Qb3','Qe7','Nc3','c6','Bg5','b5','Nxb5','cxb5','Bxb5+','Nbd7','O-O-O','Rd8'],steps:[{by:'player',san:'Rxd7'},{by:'reply',san:'Rxd7'},{by:'player',san:'Rd1'},{by:'reply',san:'Qe6'},{by:'player',san:'Bxd7+'},{by:'reply',san:'Nxd7'},{by:'player',san:'Qb8+'},{by:'reply',san:'Nxb8'},{by:'player',san:'Rd8#'}],concept:'Açık d hattını kullanarak savunucuları sırayla uzaklaştır ve son kaleyi mat ağına sok.',hint:'Önce d7 karesindeki savunucuyu ortadan kaldır. Rakibin kaleyle geri almasına izin verdiğinde d hattı açılacak.',explain:'Morphy’nin Opera Oyunu finalindeki kombinasyon: d7’deki at ve kaleyi saptır, kaleyi d hattına getir, fili d7’ye fedâ et ve vezirle şahı b8’e çek. Son Rd8# hamlesi fil tarafından korunur.'}
 ];
+export type TacticsPuzzle=Puzzle;
+export const TACTICS_PUZZLES:readonly TacticsPuzzle[]=PUZZLES;
+export function tacticsPuzzleStart(puzzle:TacticsPuzzle){return startPosition(puzzle).fen();}
 const GLYPHS:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
 const FILES='abcdefgh',STORAGE='veyra:tactics-arena:v2',ENGINE_URL=import.meta.env.BASE_URL+'stockfish/stockfish-19-lite-single.js';
 type Progress={solved:string[];attempts:number;correct:number;streak:number;dailySolvedDates:string[];};
