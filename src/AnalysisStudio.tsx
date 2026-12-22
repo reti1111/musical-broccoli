@@ -334,6 +334,6 @@ export default function AnalysisStudio({onBack}:Props){
    </aside>
   </section>
   {showShortcutHelp&&<div className="analysis-shortcut-backdrop" role="presentation" onClick={()=>setShowShortcutHelp(false)}><section className="analysis-shortcut-dialog" role="dialog" aria-modal="true" aria-label="Analiz tahtası kısayolları" onClick={event=>event.stopPropagation()}><div><h2>Analiz tahtası kısayolları</h2><button onClick={()=>setShowShortcutHelp(false)}>Kapat ×</button></div><dl><dt>← / →</dt><dd>Bir önceki / sonraki hamle</dd><dt>↑ / ↓</dt><dd>Başlangıç / canlı konum</dd><dt>F</dt><dd>Tahtayı çevir</dd><dt>B</dt><dd>Pozisyon düzenleyici</dd><dt>L</dt><dd>Otomatik analizi aç / kapat</dd><dt>Space</dt><dd>En iyi motor hamlesini uygula</dd><dt>Shift + tık</dt><dd>Kareye daire çiz</dd><dt>Sağ tık × 2</dt><dd>İki kare arasında ok çiz</dd><dt>Tahta üzerinde kaydırma</dt><dd>Hamleler arasında gezin</dd></dl></section></div>}<p className="analysis-notice">{notice}</p>
-  <footer className="study-footer"><span>CHECKMATE ANALYSIS · 0.22</span><span>Stockfish 19 Lite · Tek iş parçacıklı WASM</span></footer>
+  <footer className="study-footer"><span>VEYRA CHESS ANALYSIS · 0.25.7</span><span>Stockfish 19 Lite · Tek iş parçacıklı WASM</span></footer>
  </main>;
 }
