@@ -7,7 +7,7 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 test('Stockfish Dev is isolated in a dedicated module worker', () => {
   const studio = read('src/AnalysisStudio.tsx');
   const worker = read('src/stockfish-engine.worker.ts');
-  assert.ok(studio.includes("new Worker(new URL('./stockfish-engine.worker.ts', import.meta.url), { type: 'module' })"));
+  assert.ok(studio.includes("new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'})"));
   assert.ok(worker.includes("import.meta.env.BASE_URL + 'stockfish/sf_dev.js'"));
   assert.ok(worker.includes('crossOriginIsolated'));
 });
