@@ -20,6 +20,7 @@ function normalizeEntry(value) {
   if (['w', 'b'].includes(row.color)) entry.color = row.color;
   if (['w', 'b'].includes(row.flagged)) entry.flagged = row.flagged;
   if (typeof row.botId === 'string') entry.botId = row.botId.slice(0, 80);
+  if (typeof row.assisted === 'boolean') entry.assisted = row.assisted;
   if (['lichess', 'chesscom'].includes(row.provider)) entry.provider = row.provider;
   if (typeof row.externalKey === 'string') entry.externalKey = row.externalKey.slice(0, 180);
   return entry;
