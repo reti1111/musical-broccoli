@@ -1,4 +1,4 @@
-export function classifyMoveLoss(lossCp: number): MoveQuality {
+export function classifyMoveLoss(lossCp) {
   if (!Number.isFinite(lossCp)) return 'Blunder';
   const loss = Math.max(0, lossCp);
   if (loss <= 10) return 'En iyi';
@@ -9,7 +9,7 @@ export function classifyMoveLoss(lossCp: number): MoveQuality {
   if (loss <= 300) return 'Büyük hata';
   return 'Blunder';
 }
-export function moveFeedbackSummary(lossCp: number, bestSan: string, playedSan: string): string {
+export function moveFeedbackSummary(lossCp, bestSan, playedSan) {
   const quality = classifyMoveLoss(lossCp);
   const loss = Math.max(0, Number.isFinite(lossCp) ? lossCp : 0);
   if (quality === 'En iyi' || quality === 'Çok iyi') return `${quality}: ${playedSan} hamlesi motorun en iyi seçeneğine çok yakın (yaklaşık ${Math.round(loss)} cp fark).`;
