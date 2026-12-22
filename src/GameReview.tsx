@@ -92,7 +92,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
   const headers=game.getHeaders();const startFen=headers.FEN||new Chess().fen();const moveList=moves.map(m=>({from:m.from as Square,to:m.to as Square,...(m.promotion?{promotion:m.promotion}:{})}));
   const positions:string[]=[];const replay=new Chess(startFen);try{for(const move of moveList){positions.push(replay.fen());replay.move(move);}}catch(error){setNotice('PGN hamleleri doğrulanamadı: '+String(error));return;}
   const canResume=resume&&reportSourceRef.current===sourcePgn&&reportDepthRef.current===runDepth&&report.length>0&&report.length<moves.length;
-  const cacheKey='game-review|'+sourcePgn.trim().length+'|'+hashPgn(sourcePgn.trim())+'|'+runDepth;
+  const cacheKey='game-review-brilliant-v1|'+sourcePgn.trim().length+'|'+hashPgn(sourcePgn.trim())+'|'+runDepth;
   if(!canResume&&!onEngineGuardReport){
    const cached=readEngineAnalysisCache<MoveRecord[]>(cacheKey);
    if(cached?.length===moves.length&&cached.every((entry,index)=>entry.ply===index+1&&entry.fen===positions[index])){
