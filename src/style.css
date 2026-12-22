@@ -396,7 +396,7 @@ body.game-fallback-fullscreen{overflow:hidden!important}
 /* Board annotations and paid evaluation bar */
 .board-frame{position:relative;}
 .board-arrow-layer{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible;}
-.board{touch-action:pan-y;}
+ .board{touch-action:none;}
 .eval-option{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:10px 0;border:1px solid rgba(214,184,121,.28);border-radius:12px;background:rgba(23,107,80,.12);font-size:13px;font-weight:700;cursor:pointer;}
 .eval-option input{accent-color:#d6b879;width:17px;height:17px;}
 .eval-option span{display:flex;flex-direction:column;gap:2px;}
