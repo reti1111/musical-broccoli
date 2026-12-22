@@ -483,3 +483,23 @@ html[data-background-theme="warm"] body{background:radial-gradient(ellipse at 14
 .analysis-explorer-move button:disabled{opacity:.4;cursor:not-allowed}
 .analysis-explorer-move span{font-size:9px;color:#c5d2c7}
 .analysis-explorer-move small{font-size:8px;color:#91a596}
+
+/* Veyra background palette expansion */
+html[data-background-theme="aurora"] body{background:radial-gradient(ellipse at 12% -12%,#245b62 0%,transparent 42%),radial-gradient(ellipse at 95% 8%,#3a326e 0%,transparent 38%),linear-gradient(155deg,#0b171c 0%,#10252a 52%,#0c111d 100%)}
+html[data-background-theme="violet"] body{background:radial-gradient(ellipse at 15% -12%,#513c76 0%,transparent 44%),radial-gradient(ellipse at 100% 8%,#342c62 0%,transparent 38%),linear-gradient(155deg,#171222 0%,#211a32 55%,#100e19 100%)}
+html[data-background-theme="ember"] body{background:radial-gradient(ellipse at 15% -12%,#713c2c 0%,transparent 43%),radial-gradient(ellipse at 100% 8%,#553026 0%,transparent 38%),linear-gradient(155deg,#1b1110 0%,#2b1915 55%,#100c0b 100%)}
+html[data-background-theme="sandstone"] body{background:radial-gradient(ellipse at 15% -12%,#66513a 0%,transparent 43%),radial-gradient(ellipse at 100% 8%,#4a4536 0%,transparent 38%),linear-gradient(155deg,#211d17 0%,#29251d 55%,#12110e 100%)}
+.background-theme-previews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 0 14px 0}
+.background-theme-swatch{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 9px;border:1px solid #35483d;border-radius:9px;background:#17231c;color:#dce9df;cursor:pointer;text-align:left;font-size:10px;font-weight:750}
+.background-theme-swatch i{display:block;flex:0 0 24px;width:24px;height:24px;border-radius:7px;border:1px solid #ffffff25}
+.background-theme-swatch.active{border-color:#d6b879;box-shadow:0 0 0 1px #d6b87955}
+.background-theme-swatch.forest i{background:linear-gradient(135deg,#1b4938,#0b1714)}
+.background-theme-swatch.midnight i{background:linear-gradient(135deg,#283d69,#0a1020)}
+.background-theme-swatch.graphite i{background:linear-gradient(135deg,#3b4147,#111518)}
+.background-theme-swatch.ocean i{background:linear-gradient(135deg,#14516a,#081923)}
+.background-theme-swatch.warm i{background:linear-gradient(135deg,#64432e,#1b1511)}
+.background-theme-swatch.aurora i{background:linear-gradient(135deg,#245b62,#3a326e,#0b171c)}
+.background-theme-swatch.violet i{background:linear-gradient(135deg,#513c76,#171222)}
+.background-theme-swatch.ember i{background:linear-gradient(135deg,#713c2c,#1b1110)}
+.background-theme-swatch.sandstone i{background:linear-gradient(135deg,#66513a,#211d17)}
+@media(max-width:560px){.background-theme-previews{grid-template-columns:repeat(2,minmax(0,1fr))}}
