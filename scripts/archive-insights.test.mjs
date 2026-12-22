@@ -64,6 +64,14 @@ test('archive storage drops malformed records and tolerates corrupt persisted JS
   const storage = { getItem: () => '{bad json' };
   assert.deepEqual(readArchive(storage, 'archive'), []);
 });
+test('archive storage preserves assisted-game metadata so crown rewards stay disabled', () => {
+  const values = new Map();
+  const storage = { setItem(key, value) { values.set(key, value); }, getItem(key) { return values.get(key) ?? null; } };
+  const source = [{ id: 7, pgn: '1. e4 e5', result: 'Beyaz kazandı', date: '22.12.2026', moves: 2, outcome: 'win', mode: 'computer', botId: 'test-bot', assisted: true }];
+  const saved = writeArchive(storage, 'archive', source);
+  assert.equal(saved.entries[0].assisted, true);
+  assert.equal(readArchive(storage, 'archive')[0].assisted, true);
+});
 
 test('archive storage falls back to a smaller safe snapshot after a quota failure', () => {
   const data = Array.from({ length: 400 }, (_, index) => ({

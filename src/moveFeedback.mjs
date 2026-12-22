@@ -1,5 +1,32 @@
-export function classifyMoveLoss(lossCp) {
+import { Chess } from 'chess.js';
+
+export function isBrilliantSacrifice({fen,playedUci,bestUci,lossCp,replyUci}) {
+  if(typeof fen!=='string'||!Number.isFinite(lossCp)||lossCp>15) return false;
+  if(!playedUci||playedUci!==bestUci||!replyUci) return false;
+  if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(playedUci)||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(String(replyUci).trim().split(/\s+/)[0]??'')) return false;
+  try {
+    const before=new Chess(fen);
+    const from=playedUci.slice(0,2),to=playedUci.slice(2,4);
+    const sacrificed=before.get(from);
+    if(!sacrificed||sacrificed.type==='p'||sacrificed.type==='k') return false;
+    const after=new Chess(fen);
+    const played=after.move({from,to,...(playedUci[4]?{promotion:playedUci[4]}:{})});
+    if(!played||played.captured) return false;
+    const opponentColor=sacrificed.color==='w'?'b':'w';
+    const replies=String(replyUci).trim().split(/\s+/);
+    for(const token of replies){
+      if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token))break;
+      const reply=after.move({from:token.slice(0,2),to:token.slice(2,4),...(token[4]?{promotion:token[4]}:{})});
+      if(reply.color===opponentColor&&reply.captured===sacrificed.type&&reply.to===to)return true;
+      if(after.isGameOver())break;
+    }
+    return false;
+  } catch { return false; }
+}
+
+export function classifyMoveLoss(lossCp, options = {}) {
   if (!Number.isFinite(lossCp)) return 'Analiz yok';
+  if (options.brilliant === true) return 'Brilliant';
   const loss = Math.max(0, lossCp);
   if (loss <= 10) return 'En iyi';
   if (loss <= 25) return 'Çok iyi';
@@ -10,21 +37,20 @@ export function classifyMoveLoss(lossCp) {
   return 'Blunder';
 }
 
-export function moveFeedbackSummary(lossCp, bestSan, playedSan) {
+export function moveFeedbackSummary(lossCp, bestSan, playedSan, options = {}) {
   if (!Number.isFinite(lossCp)) return 'Güvenilir motor değerlendirmesi alınamadı. Bu hamle için kalite etiketi üretilmedi.';
-  const quality = classifyMoveLoss(lossCp);
+  const quality = classifyMoveLoss(lossCp, options);
   const loss = Math.max(0, lossCp);
+  if (quality === 'Brilliant') return 'Brilliant! Motorun en iyi hamlesi olan bu fedayı rakibin en güçlü karşı alışına rağmen değerlendirme kaybı yaratmadan gerçekleştirdin. Taktiksel telafinin devam varyantını incele.';
   if (quality === 'En iyi' || quality === 'Çok iyi') return `${quality}: ${playedSan} hamlesi motorun en iyi seçeneğine çok yakın (yaklaşık ${Math.round(loss)} cp fark).`;
   return `${quality}: ${bestSan} daha güçlüydü. Bu hamle yaklaşık ${Math.round(loss)} cp değerlendirme kaybına yol açtı.`;
 }
-
 
 // Map White-perspective centipawn evaluations into the fixed 13..117 SVG plot area.
 export function evaluationToChartY(evalCp) {
   const safeCp = Number.isFinite(evalCp) ? Math.max(-800, Math.min(800, evalCp)) : 0;
   return 65 - (safeCp / 800) * 52;
 }
-
 
 // Re-check significant evaluation swings at a deeper, bounded search depth.
 export function verificationDepthForLoss(lossCp, requestedDepth) {
