@@ -3,7 +3,7 @@ import { Chess, type Square } from 'chess.js';
 import studyData from './studyData.json';
 import { saveAnalyzedMistakes } from './mistakeInsights';
 import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache';
-import { classifyMoveLoss, moveFeedbackSummary } from './moveFeedback.mjs';
+import { classifyMoveLoss, moveFeedbackSummary, evaluationToChartY } from './moveFeedback.mjs';
 
 type ArchiveGame={id:number;pgn:string;result:string;date:string;moves:number;outcome?:string;mode?:string;provider?:string};
 type Props={archive:ArchiveGame[];onBack:()=>void;initialPgn?:string;autoStartDepth?:number;onEngineGuardReport?:(entries:Array<{ply:number;color:'w'|'b';bestUci:string;topCandidates:string[];lossCp:number;legalMoveCount:number}>)=>void};
@@ -81,7 +81,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
  const sideStats=(color:'w'|'b')=>{const list=report.filter(item=>item.color===color);return {count:list.length,avg:list.length?Math.round(list.reduce((sum,item)=>sum+Math.max(0,100-item.loss/12),0)/list.length):0,mistakes:list.filter(item=>item.loss>110).length,blunders:list.filter(item=>item.loss>300).length};};
  const white=sideStats('w'),black=sideStats('b');
  const average=report.length?Math.round(report.reduce((sum,item)=>sum+Math.max(0,100-item.loss/12),0)/report.length):0;
- const chartPoints=report.map((entry,index)=>({x:24+index*(552/Math.max(1,report.length-1)),y:100-Math.max(-8,Math.min(8,entry.evalWhite/100))*10}));
+ const chartPoints=report.map((entry,index)=>({x:24+index*(552/Math.max(1,report.length-1)),y:evaluationToChartY(entry.evalWhite)}));
  const chartPath=chartPoints.map((point,index)=>(index?'L':'M')+' '+point.x+' '+point.y).join(' ');
  useEffect(()=>()=>{cancelRef.current=true;if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);workerRef.current?.terminate();},[]);
  const loadArchive=(id:string)=>{setSelectedId(id);const item=archive.find(game=>String(game.id)===id);if(item){setPgn(item.pgn);setReport([]);setActivePly(null);setRetryGame(null);setNotice('Oyun yüklendi. Gerçek Stockfish incelemesini başlatabilirsin.');}};
@@ -152,7 +152,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
   <p role="status" style={{margin:'16px 0',color:'var(--muted,#a8b8ae)'}}>{notice}</p>
   {report.length>0&&<section style={{marginTop:24,display:'grid',gap:20}}>
    {showEvalGraph&&<><div className="training-section-head"><div><p className="eyebrow">DEĞERLENDİRME GRAFİĞİ</p><h2>Oyunun gidişatı</h2></div><span>Centipawn · Beyaz açısından</span></div>
-   <article className="training-course-card"><svg viewBox="0 0 600 130" role="img" aria-label="Hamle başına değerlendirme grafiği" style={{width:'100%',height:'auto'}}><line x1="24" y1="100" x2="576" y2="100" stroke="#718579" strokeDasharray="4 5"/><line x1="24" y1="20" x2="24" y2="116" stroke="#718579"/><path d={chartPath} fill="none" stroke="#70c9a0" strokeWidth="3" strokeLinejoin="round"/>{chartPoints.map((point,index)=><circle key={index} cx={point.x} cy={point.y} r={report[index].loss>110?4:2.4} fill={labelColor(report[index].label)}/> )}</svg><div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'var(--muted,#a8b8ae)'}}><span>Başlangıç</span><span>Oyun sonu</span></div></article>
+   <article className="training-course-card"><svg viewBox="0 0 600 130" role="img" aria-label="Hamle başına değerlendirme grafiği" style={{width:'100%',height:'auto'}}><line x1="24" y1="65" x2="576" y2="65" stroke="#718579" strokeDasharray="4 5"/><line x1="24" y1="13" x2="576" y2="13" stroke="#718579" strokeOpacity=".22"/><line x1="24" y1="117" x2="576" y2="117" stroke="#718579" strokeOpacity=".22"/><line x1="24" y1="20" x2="24" y2="116" stroke="#718579"/><path d={chartPath} fill="none" stroke="#70c9a0" strokeWidth="3" strokeLinejoin="round"/>{chartPoints.map((point,index)=><circle key={index} cx={point.x} cy={point.y} r={report[index].loss>110?4:2.4} fill={labelColor(report[index].label)}/> )}</svg><div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'var(--muted,#a8b8ae)'}}><span>Başlangıç</span><span>Oyun sonu</span></div></article>
    </>}
    <div className="training-section-head"><div><p className="eyebrow">TARAF BAZLI PERFORMANS</p><h2>Beyaz ve Siyah raporu</h2></div></div>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:14}}>{sideCard('♔ Beyaz',white,'#f3f5f0')}{sideCard('♚ Siyah',black,'#70c9a0')}</div>
