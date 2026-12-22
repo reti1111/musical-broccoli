@@ -523,3 +523,8 @@ html[data-background-theme="sandstone"] body{background:radial-gradient(ellipse 
 .analysis-graph-legend{display:flex;justify-content:space-between;gap:6px;color:#9aab9f;font-size:9px}
 .analysis-graph-legend span:nth-child(2){color:#d6b879}
 @media(max-width:720px){.analysis-board-stage{grid-template-columns:17px minmax(0,1fr);gap:6px}.analysis-eval-rail span{font-size:7px}.analysis-move-tree{max-height:160px}.analysis-eval-graph{height:88px}}
+
+.analysis-import-label{display:grid;gap:6px;color:#aab9ad;font-size:10px;font-weight:800;letter-spacing:.04em}
+.analysis-import-label textarea{min-height:100px;resize:vertical}
+.analysis-engine-compat-note{margin:10px 0;padding:10px 11px;border:1px solid #65583b;border-radius:9px;background:#28261c;color:#d5d0bb;font-size:10px;line-height:1.65}
+.analysis-engine-compat-note b{color:#e8d49c}.analysis-engine-compat-note a{color:#b7ef74;text-decoration:underline}
