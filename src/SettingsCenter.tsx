@@ -7,7 +7,7 @@ type Props={onBack:()=>void};
 type Section='general'|'board'|'game'|'sound'|'analysis'|'coach'|'accessibility'|'shortcuts'|'privacy'|'fairplay'|'advanced';
 type BooleanSetting={ [K in keyof AppSettings]: AppSettings[K] extends boolean?K:never }[keyof AppSettings];
 const SECTIONS:{id:Section;title:string;description:string;icon:string;keywords:string}[]=[
- {id:'general',title:'Genel ve görünüm',description:'Yazı tipi, ölçek ve arayüz yoğunluğu',icon:'Aa',keywords:'genel görünüm tema font yazı tipi boyut ölçek kompakt arayüz'},
+ {id:'general',title:'Genel ve görünüm',description:'Yazı tipi, ölçek ve arayüz yoğunluğu',icon:'Aa',keywords:'genel görünüm tema arka plan fon renk font yazı tipi boyut ölçek kompakt arayüz'},
  {id:'board',title:'Tahta ve taşlar',description:'Tahta teması, koordinatlar ve hamle girişi',icon:'♟',keywords:'tahta satranç taş kare renk koordinat hamle sürükle'},
  {id:'game',title:'Oyun ve süreler',description:'Yeni oyun, renk, zaman kontrolü ve onaylar',icon:'◷',keywords:'oyun süre saat zaman kontrol renk beyaz siyah yeni oyun onay'},
  {id:'sound',title:'Ses ve animasyon',description:'Hamle sesleri, ses düzeyi ve hareket',icon:'♫',keywords:'ses efekt ses düzeyi volume animasyon hareket'},
@@ -103,6 +103,7 @@ export default function SettingsCenter({onBack}:Props){
      {panelHeading('ARAYÜZ VE KİŞİSELLEŞTİRME','Genel görünüm','Okunabilirliği, metin yoğunluğunu ve temel arayüz tercihlerini düzenle.')}
      {row('Yazı tipi ailesi','Inter + Manrope veya cihazının sistem yazı tipi.',select(settings.fontFamily,v=>update('fontFamily',v as AppSettings['fontFamily']),[{value:'inter',label:'Inter + Manrope'},{value:'system',label:'Sistem yazı tipi'}]))}
      {row('Yazı boyutu','Tüm uygulama metinlerini ölçeklendir.',<div className="setting-range"><input type="range" min=".85" max="1.3" step=".05" value={settings.fontScale} onChange={event=>update('fontScale',Number(event.target.value))}/><b>{Math.round(settings.fontScale*100)}%</b></div>)}
+     {row('Uygulama arka planı','Tahta karelerinden bağımsız olarak tüm sayfaların arka plan atmosferini değiştir.',select(settings.backgroundTheme,v=>update('backgroundTheme',v as AppSettings['backgroundTheme']),[{value:'forest',label:'Veyra Ormanı · zümrüt'},{value:'midnight',label:'Gece · lacivert'},{value:'graphite',label:'Grafit · kömür'},{value:'ocean',label:'Okyanus · mavi'},{value:'warm',label:'Sıcak · bronz'}]))}
      {row('Kompakt arayüz','Kart ve panel boşluklarını azaltarak daha fazla içerik göster.',toggle('compactMode'))}
      <div className="settings-info-note"><b>Canlı uygulama tercihi</b><span>Yaptığın değişiklikler kaydedilir ve desteklenen ekranlarda anında uygulanır. Bazı sayfalar yeni açıldığında tercihleri yeniden okur.</span></div>
     </>}
