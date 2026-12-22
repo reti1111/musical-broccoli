@@ -276,6 +276,8 @@ export default function AnalysisStudio({onBack}:Props){
  const pointForSquare=(square:string)=>({x:((flipped?7-FILES.indexOf(square[0]):FILES.indexOf(square[0]))+.5)*12.5,y:((flipped?Number(square[1])-1:8-Number(square[1]))+.5)*12.5});
  const arrowLines=(showAllCandidateArrows?candidates:(activeCandidate?[activeCandidate]:[])).map(candidate=>{const uci=candidate.uci[0]??'';return uci.length>=4?{rank:candidate.rank,from:pointForSquare(uci.slice(0,2)),to:pointForSquare(uci.slice(2,4))}:null;}).filter((item):item is {rank:number;from:{x:number;y:number};to:{x:number;y:number}}=>item!==null);
  const annotationLines=annotations.filter(mark=>mark.kind==='arrow'&&mark.to).map(mark=>({from:pointForSquare(mark.from),to:pointForSquare(mark.to!),color:mark.color}));
+ const evaluationWhitePercent=50+Math.max(-1000,Math.min(1000,candidates[0]?.score??0))/20;
+ const graphPolyline=gameGraph.map((point,index)=>{if(point.score===null)return null;const x=gameGraph.length<=1?50:index/(gameGraph.length-1)*100;const y=30-Math.max(-800,Math.min(800,point.score))/800*27;return x+','+y;}).filter((point):point is string=>point!==null).join(' ');
  const threatenedSquares=showThreats?Array.from({length:64},(_,index)=>parseSquare(index)).filter(square=>board.isAttacked(square,board.turn()==='w'?'b':'w')):[];
  useEffect(()=>{
   const onKeyDown=(event:KeyboardEvent)=>{
