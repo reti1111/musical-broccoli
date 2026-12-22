@@ -218,10 +218,9 @@ export default function App(){
  const [fullscreen,setFullscreen]=useState(false);
  const [resultDismissed,setResultDismissed]=useState(false);
  const board=useMemo(()=>{const ranks=orientation==='w'?['8','7','6','5','4','3','2','1']:['1','2','3','4','5','6','7','8'];const cols=orientation==='w'?files:[...files].reverse();return ranks.flatMap(rank=>cols.map(file=>(file+rank) as Square));},[orientation]);
+ const displayGame=useMemo(()=>{if(reviewPly===null)return game;const preview=new Chess(reviewBaseFen||undefined);for(const move of reviewMoves.slice(0,reviewPly)){try{preview.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});}catch{break;}}return preview;},[game,reviewPly,reviewBaseFen,reviewMoves]);
  const threatArrows=useMemo(()=>vsComputer&&userSettings.showThreatArrows&&game.turn()===humanColor&&reviewPly===null?collectThreatArrows(displayGame,humanColor):[],[vsComputer,userSettings.showThreatArrows,game,displayGame,humanColor,reviewPly]);
  const engineSuggestionArrow=vsComputer&&userSettings.showEngineArrows&&analysis?.candidates[0]?{from:analysis.candidates[0].from,to:analysis.candidates[0].to}:null;
-
- const displayGame=useMemo(()=>{if(reviewPly===null)return game;const preview=new Chess(reviewBaseFen||undefined);for(const move of reviewMoves.slice(0,reviewPly)){try{preview.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});}catch{break;}}return preview;},[game,reviewPly,reviewBaseFen,reviewMoves]);
  const turnName=displayGame.turn()==='w'?'Beyaz':'Siyah',finished=game.isGameOver()||!!flagged;
  const premoveInput=userSettings.premoves&&vsComputer&&thinking&&game.turn()!==humanColor&&!paused&&!finished&&reviewPly===null&&!puzzleMode;
  const status=thinking?'BİLGİSAYAR DÜŞÜNÜYOR…':reviewPly!==null?'OYUN İNCELEMESİ · '+(reviewPly===0?'Başlangıç konumu':reviewPly+'. yarım hamle'):flagged?(game.isInsufficientMaterial()?'Süre doldu · yetersiz materyal nedeniyle berabere':(flagged==='w'?'Beyaz':'Siyah')+' süresi doldu · '+(flagged==='w'?'Siyah':'Beyaz')+' kazandı'):displayGame.isCheckmate()?'ŞAH MAT · '+(displayGame.turn()==='w'?'Siyah':'Beyaz')+' kazandı':displayGame.isStalemate()?'PAT · Berabere':displayGame.isDraw()?'BERABERE':displayGame.isCheck()?turnName+' şah altında':turnName+' oynuyor';
