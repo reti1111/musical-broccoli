@@ -1177,7 +1177,7 @@ test('main game screen renders only a small recent archive preview and links to 
   const app = read('src/App.tsx');
   assert.ok(app.includes('archive.slice(0,8)'));
   assert.ok(app.includes("navigateToPage('records')"));
-  assert.ok(app.includes('SÜRÜM · 0.25.6'));
+  assert.ok(app.includes('SÜRÜM · 0.25.7'));
 });
 
 
