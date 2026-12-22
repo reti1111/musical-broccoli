@@ -1,3 +1,13 @@
+## 0.25.7 — Lichess-inspired Analysis Studio and background themes
+
+- Add analysis-board keyboard navigation, mouse-wheel move browsing, board flipping, best-move playback, and a shortcut reference.
+- Add right-click arrow annotations and Shift-click square circles, with a clear-annotations action.
+- Add opponent attack-square highlighting and optional MultiPV candidate arrows.
+- Integrate the Lichess Masters Opening Explorer and Syzygy tablebase lookup for positions with seven or fewer pieces.
+- Add five app background palettes independent of the chessboard square theme; saved themes now apply before the first render.
+- Preserve the existing home-page layout.
+- Keep Stockfish 19 Lite as the active local engine. The supplied Stockfish development WASM build is not enabled on GitHub Pages because its pthread/proxy-to-pthread build requires a cross-origin-isolated deployment; do not label the current engine as Stockfish 20.
+
 ## 0.25.6 — Live move feedback and training integration
 
 - Add opt-in live move feedback powered by Stockfish 19 Lite, comparing evaluations before and after a human move at matching search depth.
