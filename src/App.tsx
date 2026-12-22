@@ -410,10 +410,10 @@ export default function App(){
    stopLiveFeedback();setLiveFeedback({status:'analyzing',san,bestSan:'—',label:'Analiz ediliyor',summary:'Stockfish 19 Lite iki konumu aynı derinlikte karşılaştırıyor…',lossCp:null,depth:0});
    let worker:Worker;try{worker=createStockfishWorker();}catch(error){setLiveFeedback({status:'error',san,bestSan:'—',label:'Analiz başlatılamadı',summary:String(error),lossCp:null,depth:0});return;}
    liveFeedbackWorkerRef.current=worker;
-   let stage:'before'|'after'='before',beforeScore:number|null=null,afterScore:number|null=null,beforeDepth=0,afterDepth=0,bestUci='',bestSan='—',completed=false;
+   let stage:'before'|'after'='before',beforeScore:number|null=null,afterScore:number|null=null,beforeDepth=0,afterDepth=0,bestUci='',bestSan='—',completed=false,searchDepth=12,verification=false;
    const finish=()=>{if(liveFeedbackTimeoutRef.current!==null){window.clearTimeout(liveFeedbackTimeoutRef.current);liveFeedbackTimeoutRef.current=null;}if(liveFeedbackWorkerRef.current===worker)liveFeedbackWorkerRef.current=null;worker.terminate();};
    const fail=(message:string)=>{if(completed)return;completed=true;finish();setLiveFeedback({status:'error',san,bestSan,label:'Geri bildirim alınamadı',summary:message,lossCp:null,depth:0});};
-   const search=(fen:string,which:'before'|'after')=>{stage=which;worker.postMessage('position fen '+fen);worker.postMessage('go depth 10');};
+   const search=(fen:string,which:'before'|'after')=>{stage=which;if(which==='before'){beforeScore=null;beforeDepth=0;}else{afterScore=null;afterDepth=0;}worker.postMessage('position fen '+fen);worker.postMessage('go depth '+searchDepth);};
    liveFeedbackTimeoutRef.current=window.setTimeout(()=>{if(completed)return;completed=true;finish();setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Motor araması zaman sınırına ulaştı. Eksik analizden hatalı bir etiket üretmemek için bu hamle sınıflandırılmadı.',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});},22000);
    worker.onerror=()=>fail('Stockfish worker veya WASM dosyası yanıt vermedi.');
    worker.onmessage=(event:MessageEvent<string>)=>{
@@ -434,8 +434,9 @@ export default function App(){
       search(afterFen,'after');return;
      }
      completed=true;finish();
-     const beforeValue=beforeScore,afterValue=afterScore;if(beforeValue===null||afterValue===null||beforeDepth<8||afterDepth<8){setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Her iki konumda da yeterli derinlikte değerlendirme alınamadı. Güvenilir olmayan bir hamle etiketi gösterilmiyor.',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});return;}
-     const loss=calculateMoveLoss(beforeValue,-afterValue);if(loss===null){setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Motor değerlendirmeleri geçerli bir kayıp hesabı üretmedi.',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});return;}const label=classifyMoveLoss(loss);
+     const beforeValue=beforeScore,afterValue=afterScore;if(beforeValue===null||afterValue===null||beforeDepth<searchDepth||afterDepth<searchDepth){setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Her iki konumda da istenen derinlikte değerlendirme alınamadı. Güvenilir olmayan bir hamle etiketi gösterilmiyor.',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});return;}
+     const loss=calculateMoveLoss(beforeValue,-afterValue);if(loss===null){setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Motor değerlendirmeleri geçerli bir kayıp hesabı üretmedi.',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});return;}if(!verification&&loss>=80){verification=true;searchDepth=15;setLiveFeedback({status:'analyzing',san,bestSan,label:'Derin doğrulama',summary:'Önemli değerlendirme farkı daha yüksek derinlikte tekrar kontrol ediliyor…',lossCp:null,depth:Math.min(beforeDepth,afterDepth)});search(beforeFen,'before');return;}
+     const label=classifyMoveLoss(loss);
      setLiveFeedback({status:'ready',san,bestSan,label,summary:moveFeedbackSummary(loss,bestSan,san),lossCp:loss,depth:Math.min(beforeDepth,afterDepth)});
     }
    };
