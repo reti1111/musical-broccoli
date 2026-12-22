@@ -452,3 +452,20 @@ html[data-background-theme="midnight"] body{background:radial-gradient(ellipse a
 html[data-background-theme="graphite"] body{background:radial-gradient(ellipse at 20% -15%,#3b4147 0%,transparent 43%),radial-gradient(ellipse at 100% 0%,#272e34 0%,transparent 36%),linear-gradient(160deg,#111518 0%,#1a2024 55%,#0b0f12 100%)}
 html[data-background-theme="ocean"] body{background:radial-gradient(ellipse at 14% -15%,#14516a 0%,transparent 42%),radial-gradient(ellipse at 100% 0%,#123b58 0%,transparent 35%),linear-gradient(160deg,#081923 0%,#0c2635 55%,#07131d 100%)}
 html[data-background-theme="warm"] body{background:radial-gradient(ellipse at 14% -15%,#64432e 0%,transparent 42%),radial-gradient(ellipse at 100% 0%,#493021 0%,transparent 36%),linear-gradient(160deg,#1b1511 0%,#241a14 55%,#100d0a 100%)}
+
+
+/* Lichess-inspired analysis tools: visual annotations, threats and keyboard help */
+.analysis-square.threatened{box-shadow:inset 0 0 0 3px rgba(222,82,75,.72);background-image:linear-gradient(135deg,rgba(224,77,67,.2),rgba(224,77,67,.04))}
+.analysis-square.annotated-circle:after{content:"";position:absolute;inset:9%;border:4px solid #e8b35b;border-radius:50%;z-index:3;pointer-events:none;box-shadow:0 0 8px #241a0a55}
+.analysis-engine-arrow{overflow:visible}
+.analysis-shortcut-backdrop{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:18px;background:rgba(3,9,6,.78);backdrop-filter:blur(8px)}
+.analysis-shortcut-dialog{width:min(100%,520px);max-height:min(80vh,680px);overflow:auto;padding:20px;border:1px solid #45634f;border-radius:16px;background:linear-gradient(155deg,#192a20,#101a15);box-shadow:0 25px 90px #0009;color:#edf4ed}
+.analysis-shortcut-dialog>div{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.analysis-shortcut-dialog h2{margin:0;font-size:18px}
+.analysis-shortcut-dialog button{border:1px solid #4c6754;border-radius:8px;background:#203629;color:#edf4ed;padding:8px 10px;cursor:pointer}
+.analysis-shortcut-dialog dl{display:grid;grid-template-columns:minmax(95px,.7fr) 1.5fr;gap:8px 12px;margin:0}
+.analysis-shortcut-dialog dt{font:800 11px ui-monospace,monospace;color:#e5c783}
+.analysis-shortcut-dialog dd{margin:0;color:#b9c9bc;font-size:11px;line-height:1.5}
+.analysis-toolbar button[aria-pressed=true]{border-color:#d6b879;background:#3a3323;color:#f3e4bd}
+.analysis-move-strip button:disabled{opacity:.4}
+@media(max-width:720px){.analysis-shortcut-dialog{padding:15px}.analysis-shortcut-dialog dl{grid-template-columns:90px 1fr}}
