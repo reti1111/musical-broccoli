@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { detectTacticalMotif } from '../src/tacticalInsights.mjs';
+
+test('detects a knight fork against king and rook',()=>{
+  const result=detectTacticalMotif('5k2/8/8/2r1N3/8/8/8/4K3 w - - 0 1','e5d7');
+  assert.equal(result.motif,'Çatal');
+  assert.match(result.description,/değerli hedefe/);
+});
+test('does not call an ordinary pawn capture brilliant or a material win',()=>{
+  const result=detectTacticalMotif('4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1','e4d5');
+  assert.equal(result.motif,'Taş alışı');
+  assert.match(result.description,/karşı alışlarla doğrulanmalı/);
+});
+test('reports mate and rejects invalid engine moves conservatively',()=>{
+  assert.equal(detectTacticalMotif('7k/6Q1/5K2/8/8/8/8/8 w - - 0 1','g7g8').motif,'Belirlenemedi');
+  assert.equal(detectTacticalMotif('invalid','e2e4').motif,'Belirlenemedi');
+});
