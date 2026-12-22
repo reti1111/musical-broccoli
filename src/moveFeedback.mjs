@@ -23,3 +23,11 @@ export function evaluationToChartY(evalCp) {
   const safeCp = Number.isFinite(evalCp) ? Math.max(-800, Math.min(800, evalCp)) : 0;
   return 65 - (safeCp / 800) * 52;
 }
+
+
+// Re-check only material evaluation swings at a deeper, bounded search depth.
+export function verificationDepthForLoss(lossCp, requestedDepth) {
+  if (!Number.isFinite(lossCp) || !Number.isFinite(requestedDepth)) return null;
+  if (lossCp < 110 || requestedDepth >= 20) return null;
+  return Math.min(20, Math.max(1, Math.floor(requestedDepth) + 3));
+}
