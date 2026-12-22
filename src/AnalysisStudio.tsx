@@ -79,6 +79,7 @@ export default function AnalysisStudio({onBack}:Props){
  const [savedNotes,setSavedNotes]=useState<Record<string,string>>(()=>{try{return JSON.parse(localStorage.getItem('checkmate-arena-analysis-notes-v1')||'{}');}catch{return {};}});
  const workerRef=useRef<Worker|null>(null);
  const timeoutRef=useRef<number|null>(null);
+ const crossOriginIsolationReady=typeof crossOriginIsolated!=='undefined'&&crossOriginIsolated&&typeof SharedArrayBuffer!=='undefined';
  const fen=game.fen();
  const sideToMove=game.turn();
  const moves=game.history();
@@ -348,7 +349,7 @@ export default function AnalysisStudio({onBack}:Props){
    <aside className="analysis-controls-panel">
     <section className="analysis-card">
      <div className="analysis-card-title"><div><small>STOCKFISH 19 LITE · YEREL WASM</small><h2>Motor analizi</h2></div><span className="analysis-local-badge">Yerel</span></div>
-     <p className="analysis-engine-compat-note"><b>Stockfish 20 Dev geçişi:</b> Gönderdiğin Lichess sf_dev derlemesi WebAssembly iş parçacıkları için SharedArrayBuffer ve cross-origin isolation ister. Bu GitHub Pages yayını gerekli COOP/COEP yanıt başlıklarını doğrudan ayarlayamadığından motoru henüz değiştirmedim; mevcut Stockfish 19 Lite güvenli yedek olarak çalışıyor. <a href="https://github.com/lichess-org/stockfish-web" target="_blank" rel="noreferrer">sf_dev teknik kaynağı</a>.</p>
+     <p className="analysis-engine-compat-note"><b>Stockfish 20 Dev hazırlığı:</b> Lichess sf_dev derlemesi SharedArrayBuffer ve cross-origin isolation gerektiriyor. Bu tarayıcıda izolasyon durumu: <strong>{crossOriginIsolationReady?'AKTİF':'AKTİF DEĞİL'}</strong>. Cloudflare Pages için COOP/COEP başlıkları ve manuel dağıtım hattı hazırlandı; ilk Cloudflare dağıtımı ve motor Worker doğrulaması tamamlanana kadar Stockfish 19 Lite yedek motor olarak çalışıyor. <a href="https://github.com/lichess-org/stockfish-web" target="_blank" rel="noreferrer">sf_dev teknik kaynağı</a>.</p>
      <div className="analysis-settings-grid">
       <label>Derinlik<select value={depth} onChange={event=>setDepth(Number(event.target.value))}>{[8,10,12,14,16,18,20].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
       <label>Süre<select value={seconds} onChange={event=>setSeconds(Number(event.target.value))}>{[2,4,8,12,20].map(value=><option key={value} value={value}>{value} sn</option>)}</select></label>
