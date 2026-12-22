@@ -1,0 +1,85 @@
+import { Chess } from 'chess.js';
+
+const VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+export function inspectCoachPosition(fen) {
+  const game = new Chess(fen);
+  let whiteMaterial = 0;
+  let blackMaterial = 0;
+  const pieces = { white: 0, black: 0 };
+  for (const rank of game.board()) {
+    for (const piece of rank) {
+      if (!piece) continue;
+      const value = VALUES[piece.type] ?? 0;
+      if (piece.color === 'w') {
+        whiteMaterial += value;
+        pieces.white += 1;
+      } else {
+        blackMaterial += value;
+        pieces.black += 1;
+      }
+    }
+  }
+  const castling = fen.trim().split(/\s+/)[2] ?? '-';
+  return {
+    turn: game.turn(),
+    inCheck: game.isCheck(),
+    checkmate: game.isCheckmate(),
+    stalemate: game.isStalemate(),
+    draw: game.isDraw(),
+    insufficientMaterial: game.isInsufficientMaterial(),
+    legalMoveCount: game.moves().length,
+    whiteMaterial,
+    blackMaterial,
+    materialBalance: whiteMaterial - blackMaterial,
+    pieces,
+    whiteCanCastle: castling.includes('K') || castling.includes('Q'),
+    blackCanCastle: castling.includes('k') || castling.includes('q'),
+  };
+}
+
+export function formatPositionReport(fen, candidates = []) {
+  const position = inspectCoachPosition(fen);
+  const side = position.turn === 'w' ? 'Beyaz' : 'Siyah';
+  const lines = [
+    'Konum raporu:',
+    '• Hamle sırası: ' + side + '.',
+    '• Yasal hamle: ' + position.legalMoveCount + '.',
+  ];
+  if (position.checkmate) lines.push('• Sonuç: ŞAH MAT.');
+  else if (position.stalemate) lines.push('• Sonuç: PAT.');
+  else if (position.draw) lines.push('• Sonuç: Beraberlik durumu algılandı.');
+  else lines.push('• Şah durumu: ' + (position.inCheck ? side + ' şah altında.' : 'Hamle sırasındaki şah şu anda tehdit altında değil.'));
+  const balance = position.materialBalance;
+  const material = Math.abs(balance) < 1
+    ? 'Materyal eşit.'
+    : (balance > 0 ? 'Beyaz' : 'Siyah') + ' yaklaşık ' + Math.abs(balance) + ' piyon puanı önde.';
+  lines.push('• Materyal: ' + material + ' (yalnızca taş değerleri; konumsal motor değerlendirmesi değildir).');
+  lines.push('• Taş sayısı: Beyaz ' + position.pieces.white + ', Siyah ' + position.pieces.black + '.');
+  const canCastle = position.turn === 'w' ? position.whiteCanCastle : position.blackCanCastle;
+  lines.push('• Hamle sırasındaki tarafın rok hakkı: ' + (canCastle ? 'en az bir kanatta var; rok için yol ve şah güvenliği ayrıca kontrol edilmeli.' : 'FEN kaydında görünmüyor.') );
+  const best = candidates[0];
+  if (best?.san?.length) lines.push('• Son Stockfish çizgisi: ' + best.san.slice(0, 7).join(' ') + '.');
+  if (!position.checkmate && !position.stalemate && position.legalMoveCount > 0) {
+    lines.push(position.inCheck
+      ? 'Çalışma önerisi: Önce şahı kurtaran bütün yasal cevapları incele; şah çekişi, saldıran taşı alma ve araya girme seçeneklerini karşılaştır.'
+      : 'Çalışma önerisi: Önce şah çekişlerini, taş alışlarını ve doğrudan tehditleri aday hamle olarak sırala; ardından rakibin en güçlü cevabını hesapla.');
+  }
+  return lines.join('\n');
+}
+
+export function formatArchiveReport(summary) {
+  if (!summary?.count) return 'Henüz incelenebilir kayıtlı oyunun yok. Birkaç oyun tamamlayıp PGN arşivine kaydettiğinde kişisel performansını burada inceleyebiliriz.';
+  const rate = Math.round((summary.wins / summary.count) * 100);
+  const lines = [
+    'Arşiv özeti (' + summary.count + ' oyun):',
+    '• Galibiyet ' + summary.wins + ', beraberlik ' + summary.draws + ', mağlubiyet ' + summary.losses + '.',
+    '• Galibiyet oranı: yaklaşık %' + rate + '.',
+    '• Ortalama oyun uzunluğu: ' + summary.avgMoves + ' hamle.',
+  ];
+  if (summary.topOpenings?.length) {
+    lines.push('• En sık görülen başlangıç dizileri: ' + summary.topOpenings.map(([line, count]) => line + ' (' + count + ')').join('; ') + '.');
+  }
+  lines.push('Bu özet yalnızca cihazındaki kayıtlı PGN arşivinden hesaplanır; rakip havuzuna göre Elo veya açılış başarı oranı değildir.');
+  return lines.join('\n');
+}
