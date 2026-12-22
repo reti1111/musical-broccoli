@@ -43,3 +43,7 @@ test('coach archive summary calculates a rounded win percentage and labels its s
   assert.match(report, /%50/);
   assert.match(report, /kayıtlı PGN arşivinden/);
 });
+
+test('coach gives a safe correction when the typed FEN is incomplete', () => {
+  assert.match(formatPositionReport('not a valid fen'), /FEN geçersiz veya eksik/);
+});
