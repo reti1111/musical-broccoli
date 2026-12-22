@@ -30,6 +30,8 @@ export default function AnalysisStudio({onBack}:Props){
  const [game,setGame]=useState(()=>new Chess());
  const [past,setPast]=useState<string[]>([]);
  const [selected,setSelected]=useState<Square|null>(null);
+ const [flipped,setFlipped]=useState(false);
+ const [selectedCandidateRank,setSelectedCandidateRank]=useState(1);
  const [targets,setTargets]=useState<Square[]>([]);
  const [promotion,setPromotion]=useState<{from:Square;to:Square;color:'w'|'b'}|null>(null);
  const [fenInput,setFenInput]=useState(INITIAL_FEN);
@@ -184,22 +186,23 @@ export default function AnalysisStudio({onBack}:Props){
   const anchor=document.createElement('a');anchor.href=url;anchor.download='checkmate-analysis.pgn';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
  };
  const saveNote=()=>{setSavedNotes(current=>({...current,[fen]:note}));setNotice('Bu pozisyonun notu yerel olarak kaydedildi.');};
- const bestUci=candidates[0]?.uci?.[0]??'';
+ const activeCandidate=candidates.find(candidate=>candidate.rank===selectedCandidateRank)??candidates[0];
+ const bestUci=activeCandidate?.uci?.[0]??'';
  const bestFrom=bestUci.length>=4?{x:(FILES.indexOf(bestUci[0])+.5)*12.5,y:(8-Number(bestUci[1])+.5)*12.5}:null;
  const bestTo=bestUci.length>=4?{x:(FILES.indexOf(bestUci[2])+.5)*12.5,y:(8-Number(bestUci[3])+.5)*12.5}:null;
  return <main className="app-shell analysis-shell">
   <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#analysis" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> ANALYSIS</span></span></a><span className="study-version">STOCKFISH 19 LITE · WASM</span></header>
   <section className="study-hero"><div><p className="eyebrow">ANALİZ TAHTASI 2.0</p><h1>Konumunu <em>incele.</em></h1><p>Pozisyon kur, FEN yükle, motorla hesapla ve alternatif çizgilerini sakla.</p></div><div className="analysis-engine-status"><i className={analyzing?'busy':''}/><span>{analyzing?'Motor çalışıyor':'Yerel motor hazır'}</span></div></section>
-  <div className="analysis-toolbar"><button className={!editMode?'active':''} onClick={()=>{setActiveVariation(null);setEditMode(false);}}>Tahta</button><button className={editMode?'active':''} onClick={beginEdit}>Pozisyon düzenle</button><button onClick={reset}>Başlangıç konumu</button><button onClick={undo} disabled={!past.length||!!activeVariation||editMode}>↶ Geri al</button><button onClick={copyFen}>FEN kopyala</button><button onClick={exportPgn} disabled={!moves.length}>PGN dışa aktar</button></div>
+  <div className="analysis-toolbar"><button className={!editMode?'active':''} onClick={()=>{setActiveVariation(null);setEditMode(false);}}>Tahta</button><button className={editMode?'active':''} onClick={beginEdit}>Pozisyon düzenle</button><button onClick={()=>setFlipped(value=>!value)} aria-pressed={flipped}>Tahtayı çevir</button><button onClick={reset}>Başlangıç konumu</button><button onClick={undo} disabled={!past.length||!!activeVariation||editMode}>↶ Geri al</button><button onClick={copyFen}>FEN kopyala</button><button onClick={exportPgn} disabled={!moves.length}>PGN dışa aktar</button></div>
   <section className="analysis-studio-grid">
    <div className="analysis-board-column">
     <div className="analysis-turn-label">{activeVariation?'VARYANT ÖNİZLEMESİ':(editMode?'POZİSYON DÜZENLEME':(board.turn()==='w'?'BEYAZ OYNAR':'SİYAH OYNAR'))}</div>
     <div className="analysis-board-wrap">
      <div className="analysis-board" role="grid" aria-label="Analiz tahtası">
       {Array.from({length:64},(_,index)=>{
-       const square=parseSquare(index),piece=editMode?editorPieces[index]:((activeVariation?board:game).get(square)?((activeVariation?board:game).get(square)!.color==='w'?'':''):'');
+       const square=parseSquare(flipped?63-index:index),boardIndex=(8-Number(square[1]))*8+FILES.indexOf(square[0]),piece=editMode?editorPieces[boardIndex]:((activeVariation?board:game).get(square)?((activeVariation?board:game).get(square)!.color==='w'?'':''):'');
        const actualPiece=editMode?null:(activeVariation?board:game).get(square);
-       const symbol=editMode?(editorPieces[index]==='.'?'':GLYPHS[editorPieces[index]]):(actualPiece?GLYPHS[(actualPiece.color==='w'?'':'')+actualPiece.type.toUpperCase()+(actualPiece.color==='b'?'_black':'')]: '');
+       const symbol=editMode?(editorPieces[boardIndex]==='.'?'':GLYPHS[editorPieces[boardIndex]]):(actualPiece?GLYPHS[(actualPiece.color==='w'?'':'')+actualPiece.type.toUpperCase()+(actualPiece.color==='b'?'_black':'')]: '');
        const glyph=editMode?(piece==='.'?'':GLYPHS[piece]):actualPiece?GLYPHS[actualPiece.color==='w'?actualPiece.type.toUpperCase():actualPiece.type]: '';
        const row=Math.floor(index/8),file=index%8,light=(row+file)%2===0;
        const last=activeVariation?false:(game.history({verbose:true}).at(-1)?.from===square||game.history({verbose:true}).at(-1)?.to===square);
@@ -208,8 +211,8 @@ export default function AnalysisStudio({onBack}:Props){
        const engineFrom=uiSettings.showEngineArrows&&bestUci.slice(0,2)===square;
        const engineTo=uiSettings.showEngineArrows&&bestUci.slice(2,4)===square;
        return <button key={square} type="button" className={'analysis-square '+(light?'light':'dark')+(chosen?' selected':'')+(last?' last':'')+(engineFrom?' engine-from':'')+(engineTo?' engine-to':'')} aria-label={square+(editMode?'':actualPiece?' '+actualPiece.color+' '+actualPiece.type:'')} onClick={()=>handleSquare(square)}>
-        {file===0&&<small className="analysis-coordinate rank">{8-row}</small>}
-        {row===7&&<small className="analysis-coordinate file">{FILES[file]}</small>}
+        {(flipped?file===7:file===0)&&<small className="analysis-coordinate rank">{square[1]}</small>}
+        {(flipped?row===0:row===7)&&<small className="analysis-coordinate file">{square[0]}</small>}
         {glyph&&<span className={'analysis-piece '+(editMode?(piece===piece.toUpperCase()?'white':'black'):(actualPiece?.color==='w'?'white':'black'))}>{glyph}</span>}
         {!editMode&&targets.includes(square)&&<i className={actualPiece?'capture':'dot'}/>}
        </button>;
@@ -237,9 +240,9 @@ export default function AnalysisStudio({onBack}:Props){
       <label>Varyant sayısı<select value={multiPv} onChange={event=>setMultiPv(Number(event.target.value))}>{[1,2,3,4,5].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
      </div>
      <div className="analysis-run-row"><button className="study-primary" onClick={startAnalysis} disabled={analyzing||editMode||!!activeVariation}> {analyzing?'Analiz ediliyor…':'Analizi başlat'}</button><button className={autoAnalysis?'study-primary':'study-secondary'} onClick={()=>{if(autoAnalysis){setAutoAnalysis(false);autoAnalysisKeyRef.current='';stopAnalysis();setAnalysisStatus('Otomatik analiz kapatıldı.');}else{setAutoAnalysis(true);autoAnalysisKeyRef.current='';setAnalysisStatus('Otomatik analiz açık. Her hamlede ve analiz ayarı değiştiğinde yeni konum incelenecek.');}}} aria-pressed={autoAnalysis} disabled={editMode||!!activeVariation}>⟳ Otomatik analiz: {autoAnalysis?'Açık':'Kapalı'}</button><button className="study-secondary" onClick={()=>{stopAnalysis();setAnalysisStatus('Analiz durduruldu.');}} disabled={!analyzing}>Durdur</button></div>
-     <p className="analysis-status">{analysisStatus}</p>
+     <p className="analysis-status">{analysisStatus}</p><div className="analysis-position-facts"><span>{game.moves().length} yasal hamle</span><span>{game.isCheck()?'Şah altında':game.isCheckmate()?'Mat':game.isStalemate()?'Pat':game.isDraw()?'Berabere':'Şah güvenliği normal'}</span><span>{game.turn()==='w'?'Beyaz':'Siyah'} oynar</span></div>
      {uiSettings.showEvaluationBar&&candidates[0]&&<><div className="analysis-eval-bar" role="img" aria-label={'Beyaz değerlendirmesi '+scoreText(candidates[0])}><span className="white-fill" style={{width:(50+Math.max(-1000,Math.min(1000,candidates[0].score))/20)+'%'}}/><span className="black-fill" style={{width:(50-Math.max(-1000,Math.min(1000,candidates[0].score))/20)+'%'}}/></div><div className="analysis-eval-caption"><span>Beyaz</span><b>{scoreText(candidates[0])}</b><span>Siyah</span></div></>}
-     <div className="analysis-candidates">{candidates.map(candidate=><article key={candidate.rank} className="analysis-candidate"><div className="candidate-heading"><b>#{candidate.rank} · {scoreText(candidate)}</b><small>Derinlik {candidate.depth}</small></div><p>{candidate.pv.join(' ')}</p><button onClick={()=>saveVariation(candidate)}>Varyantı kaydet</button></article>)}</div>
+     <div className="analysis-candidates">{candidates.map(candidate=><article key={candidate.rank} className={'analysis-candidate'+(selectedCandidateRank===candidate.rank?' selected':'')} onClick={()=>setSelectedCandidateRank(candidate.rank)}><div className="candidate-heading"><b>#{candidate.rank} · {scoreText(candidate)}</b><small>Derinlik {candidate.depth}</small></div><p>{candidate.pv.join(' ')}</p><div className="candidate-actions"><button onClick={event=>{event.stopPropagation();setSelectedCandidateRank(candidate.rank);const item:Variation={id:'preview-'+candidate.rank,name:'Aday '+candidate.rank,fen,san:candidate.pv,createdAt:new Date().toLocaleDateString('tr-TR')};setActiveVariation(item);setPreviewPly(0);setSelected(null);setTargets([]);}}>Tahtada incele</button><button onClick={event=>{event.stopPropagation();saveVariation(candidate);}}>Varyantı kaydet</button></div></article>)}</div>
     </section>
     <section className="analysis-card">
      <div className="analysis-card-title"><div><small>ÇALIŞMA AĞACI</small><h2>Kaydedilen varyantlar</h2></div><span>{variations.length}</span></div>
