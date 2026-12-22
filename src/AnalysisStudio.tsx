@@ -70,6 +70,7 @@ export default function AnalysisStudio({onBack}:Props){
   if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}
   workerRef.current?.terminate();workerRef.current=null;setAnalyzing(false);
  };
+ const showHistoryPosition=(ply:number|null)=>{stopAnalysis();setAutoAnalysis(false);autoAnalysisKeyRef.current='';setHistoryPreviewPly(ply);setSelected(null);setTargets([]);setNotice(ply===null?'Canlı konuma dönüldü.':ply===0?'Başlangıç konumu gösteriliyor.':ply+'. yarım hamle sonrası gösteriliyor.');};
  useEffect(()=>()=>{if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);workerRef.current?.terminate();workerRef.current=null;},[]);
  useEffect(()=>{const refresh=()=>setUiSettings(loadSettings());window.addEventListener('checkmate-settings-change',refresh);return()=>window.removeEventListener('checkmate-settings-change',refresh);},[]);
  useEffect(()=>{try{localStorage.setItem(VARIATION_KEY,JSON.stringify(variations));}catch{/* Storage quota or privacy mode. */}},[variations]);
@@ -209,8 +210,8 @@ export default function AnalysisStudio({onBack}:Props){
        const last=activeVariation?false:(game.history({verbose:true}).at(-1)?.from===square||game.history({verbose:true}).at(-1)?.to===square);
        const chosen=selected===square;
        const bestUci=candidates[0]?.uci?.[0]??'';
-       const engineFrom=uiSettings.showEngineArrows&&bestUci.slice(0,2)===square;
-       const engineTo=uiSettings.showEngineArrows&&bestUci.slice(2,4)===square;
+       const engineFrom=uiSettings.showEngineArrows&&historyPreviewPly===null&&bestUci.slice(0,2)===square;
+       const engineTo=uiSettings.showEngineArrows&&historyPreviewPly===null&&bestUci.slice(2,4)===square;
        return <button key={square} type="button" className={'analysis-square '+(light?'light':'dark')+(chosen?' selected':'')+(last?' last':'')+(engineFrom?' engine-from':'')+(engineTo?' engine-to':'')} aria-label={square+(editMode?'':actualPiece?' '+actualPiece.color+' '+actualPiece.type:'')} onClick={()=>handleSquare(square)}>
         {(flipped?file===7:file===0)&&<small className="analysis-coordinate rank">{square[1]}</small>}
         {(flipped?row===0:row===7)&&<small className="analysis-coordinate file">{square[0]}</small>}
@@ -219,11 +220,11 @@ export default function AnalysisStudio({onBack}:Props){
        </button>;
       })}
      </div>
-     {uiSettings.showEngineArrows&&bestFrom&&bestTo&&!editMode&&!activeVariation&&<svg className="analysis-engine-arrow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="analysis-arrow-head" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 z" fill="#b7ef74"/></marker></defs><line x1={bestFrom.x} y1={bestFrom.y} x2={bestTo.x} y2={bestTo.y} markerEnd="url(#analysis-arrow-head)"/></svg>}
+     {uiSettings.showEngineArrows&&bestFrom&&bestTo&&!editMode&&!activeVariation&&historyPreviewPly===null&&<svg className="analysis-engine-arrow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="analysis-arrow-head" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 z" fill="#b7ef74"/></marker></defs><line x1={bestFrom.x} y1={bestFrom.y} x2={bestTo.x} y2={bestTo.y} markerEnd="url(#analysis-arrow-head)"/></svg>}
      {promotion&&<div className="analysis-promotion"><b>Piyon hangi taşa dönüşsün?</b>{(['q','r','b','n'] as const).map(piece=><button key={piece} onClick={()=>choosePromotion(piece)}>{GLYPHS[promotion.color==='w'?piece.toUpperCase():piece]}</button>)}</div>}
     </div>
     <div className="analysis-move-strip"><span>{moves.length} yarım hamle · {historyPreviewPly===null?'Canlı konum':historyPreviewPly===0?'Başlangıç konumu':historyPreviewPly+'. yarım hamle'}</span><div><button onClick={undo} disabled={!past.length||!!activeVariation||editMode}>Geri al</button><button onClick={()=>{setActiveVariation(null);setPreviewPly(0);setBranchOrigin(null);}}>Ana konum</button></div></div>
-    {moves.length>0&&!activeVariation&&<div className="analysis-move-timeline"><button className={historyPreviewPly===0?'active':''} onClick={()=>{setHistoryPreviewPly(0);setSelected(null);setTargets([]);}}>Başlangıç</button>{moves.map((san,index)=><button key={index} className={historyPreviewPly===index+1?'active':''} onClick={()=>{setHistoryPreviewPly(index+1);setSelected(null);setTargets([]);}}>{Math.floor(index/2)+1}{index%2===0?'.':'…'} {san}</button>)}<button className={historyPreviewPly===null?'active':''} onClick={()=>setHistoryPreviewPly(null)}>Canlı konum</button></div>}
+    {moves.length>0&&!activeVariation&&<div className="analysis-move-timeline"><button className={historyPreviewPly===0?'active':''} onClick={()=>showHistoryPosition(0)}>Başlangıç</button>{moves.map((san,index)=><button key={index} className={historyPreviewPly===index+1?'active':''} onClick={()=>showHistoryPosition(index+1)}>{Math.floor(index/2)+1}{index%2===0?'.':'…'} {san}</button>)}<button className={historyPreviewPly===null?'active':''} onClick={()=>showHistoryPosition(null)}>Canlı konum</button></div>}
     {activeVariation&&<div className="analysis-preview-controls"><b>{activeVariation.name}</b><span>{previewPly}/{activeVariation.san.length} hamle</span><button onClick={()=>setPreviewPly(value=>Math.max(0,value-1))} disabled={!previewPly}>←</button><button onClick={()=>setPreviewPly(value=>Math.min(activeVariation.san.length,value+1))} disabled={previewPly>=activeVariation.san.length}>→</button><button onClick={branchFromPreview}>Bu konumdan dal aç</button><button onClick={()=>{setActiveVariation(null);setBranchOrigin(null);}}>Varyantı kapat</button></div>}
     {editMode&&<div className="position-editor">
      <div className="editor-heading"><div><b>Taş yerleştir</b><small>Bir taş seç, ardından tahtada kareye dokun.</small></div><button onClick={clearEditor}>Tahtayı temizle</button></div>
