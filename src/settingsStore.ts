@@ -29,6 +29,7 @@ export type AppSettings={
  multiPv:number;
  showEvaluationBar:boolean;
  showEngineArrows:boolean;
+ showThreatArrows:boolean;
  coachEnabled:boolean;
  coachHints:boolean;
  coachFeedback:boolean;
@@ -40,7 +41,7 @@ export const DEFAULT_SETTINGS:AppSettings={
  boardTheme:'forest',backgroundTheme:'forest',pieceStyle:'classic',showCoordinates:true,showLegalMoves:true,showLastMove:true,
  movement:'both',premoves:true,autoQueen:'when-premove',soundTheme:'default',moveSounds:true,captureSounds:true,soundVolume:70,animations:true,resultAnimations:true,confirmNewGame:true,confirmModeChanges:true,
  defaultClock:0,defaultColor:'w',analysisDepth:16,analysisSeconds:8,multiPv:3,
- showEvaluationBar:true,showEngineArrows:true,coachEnabled:true,coachHints:true,coachFeedback:true,autoSaveStudy:true
+ showEvaluationBar:true,showEngineArrows:false,showThreatArrows:false,coachEnabled:true,coachHints:true,coachFeedback:true,autoSaveStudy:true
 };
 export function normalizeSettings(value:unknown):AppSettings{
  const saved=(value&&typeof value==='object'?value:{}) as Partial<AppSettings>;
@@ -65,7 +66,7 @@ export function normalizeSettings(value:unknown):AppSettings{
   showCoordinates:saved.showCoordinates!==false,showLegalMoves:saved.showLegalMoves!==false,showLastMove:saved.showLastMove!==false,
   moveSounds:saved.moveSounds!==false,captureSounds:saved.captureSounds!==false,animations:saved.animations!==false,resultAnimations:saved.resultAnimations!==false,
   confirmNewGame:saved.confirmNewGame!==false,confirmModeChanges:saved.confirmModeChanges!==false,
-  showEvaluationBar:saved.showEvaluationBar!==false,showEngineArrows:saved.showEngineArrows!==false,
+  showEvaluationBar:saved.showEvaluationBar!==false,showEngineArrows:saved.showEngineArrows===true,showThreatArrows:saved.showThreatArrows===true,
   coachEnabled:saved.coachEnabled!==false,coachHints:saved.coachHints!==false,coachFeedback:saved.coachFeedback!==false,autoSaveStudy:saved.autoSaveStudy!==false
  };
 }
