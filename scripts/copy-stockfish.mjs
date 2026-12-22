@@ -50,7 +50,7 @@ try {
       throw new Error(file.name + ' has unexpected size: ' + bytes.length);
     }
     if (file.minimumSize && bytes.length < file.minimumSize) {
-      throw new Error(file.name + ' is unexpectedly small');
+      throw new Error(file.name + ' is unexpectedly small: ' + sourceBytes.length + ' bytes (minimum ' + file.minimumSize + ')');
     }
     if (file.sha256) {
       const digest = createHash('sha256').update(bytes).digest('hex');
