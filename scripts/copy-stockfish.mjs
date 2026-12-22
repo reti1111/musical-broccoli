@@ -22,6 +22,17 @@ const files = [
     size: 1845971,
     sha256: 'ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de',
   },
+  {
+    name: 'sf_dev.js',
+    source: join(packageRoot, 'sf_dev.js'),
+    minimumSize: 1000,
+  },
+  {
+    name: 'sf_dev.wasm',
+    source: join(packageRoot, 'sf_dev.wasm'),
+    minimumSize: 1000000,
+  },
+  { name: 'StockfishWeb-COPYING.txt', source: join(packageRoot, 'LICENSE'), minimumSize: 30000 },
   { name: 'Copying.txt', source: join(packageRoot, 'LICENSE'), minimumSize: 30000 },
   { name: 'NOTICE.txt', source: join(packageRoot, 'NOTICE'), minimumSize: 1000 },
 ];
@@ -47,7 +58,7 @@ try {
     await writeFile(join(destination, file.name), bytes);
     console.log('Prepared ' + file.name + ' (' + bytes.length.toLocaleString() + ' bytes).');
   }
-  console.log('Stockfish 19 Lite assets are ready. Only the 1.8 MB single-threaded engine is included.');
+  console.log('Stockfish 19 Lite assets are ready. Stockfish 19 Lite fallback and the pinned Stockfish Dev WebAssembly assets are ready.');
 } catch (error) {
   if (required) throw error;
   console.warn('Stockfish assets could not be prepared during postinstall. The app shell can still start; computer play and Stockfish analysis require the engine files. ' + String(error));
