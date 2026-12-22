@@ -8,7 +8,7 @@
     "build": "tsc -b && node scripts/copy-stockfish.mjs --required && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "postinstall": "node scripts/copy-stockfish.mjs",
-    "test": "node --test scripts/sanity-check.test.mjs scripts/product-smoke.test.mjs scripts/archive-insights.test.mjs scripts/coach-intelligence.test.mjs scripts/move-feedback.test.mjs scripts/game-review-chart.test.mjs scripts/live-move-feedback.test.mjs scripts/endgame-lessons.test.mjs scripts/cloudflare-readiness.test.mjs scripts/stockfish-dev.test.mjs"
+    "test": "node --test scripts/sanity-check.test.mjs scripts/product-smoke.test.mjs scripts/archive-insights.test.mjs scripts/coach-intelligence.test.mjs scripts/move-feedback.test.mjs scripts/game-review-chart.test.mjs scripts/game-review-verification.test.mjs scripts/live-move-feedback.test.mjs scripts/endgame-lessons.test.mjs scripts/cloudflare-readiness.test.mjs scripts/stockfish-dev.test.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",
