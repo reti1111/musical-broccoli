@@ -31,6 +31,11 @@ export default function AnalysisStudio({onBack}:Props){
  const [past,setPast]=useState<string[]>([]);
  const [selected,setSelected]=useState<Square|null>(null);
  const [flipped,setFlipped]=useState(false);
+ const [annotations,setAnnotations]=useState<Array<{kind:'arrow'|'circle';from:Square;to?:Square;color:string}>>([]);
+ const [annotationStart,setAnnotationStart]=useState<Square|null>(null);
+ const [showThreats,setShowThreats]=useState(false);
+ const [showAllCandidateArrows,setShowAllCandidateArrows]=useState(false);
+ const [showShortcutHelp,setShowShortcutHelp]=useState(false);
  const [selectedCandidateRank,setSelectedCandidateRank]=useState(1);
  const [historyPreviewPly,setHistoryPreviewPly]=useState<number|null>(null);
  const [targets,setTargets]=useState<Square[]>([]);
@@ -189,9 +194,28 @@ export default function AnalysisStudio({onBack}:Props){
  };
  const saveNote=()=>{setSavedNotes(current=>({...current,[fen]:note}));setNotice('Bu pozisyonun notu yerel olarak kaydedildi.');};
  const activeCandidate=candidates.find(candidate=>candidate.rank===selectedCandidateRank)??candidates[0];
- const bestUci=activeCandidate?.uci?.[0]??'';
- const bestFrom=bestUci.length>=4?{x:((flipped?7-FILES.indexOf(bestUci[0]):FILES.indexOf(bestUci[0]))+.5)*12.5,y:((flipped?Number(bestUci[1])-1:8-Number(bestUci[1]))+.5)*12.5}:null;
- const bestTo=bestUci.length>=4?{x:((flipped?7-FILES.indexOf(bestUci[2]):FILES.indexOf(bestUci[2]))+.5)*12.5,y:((flipped?Number(bestUci[3])-1:8-Number(bestUci[3]))+.5)*12.5}:null;
+ const pointForSquare=(square:string)=>({x:((flipped?7-FILES.indexOf(square[0]):FILES.indexOf(square[0]))+.5)*12.5,y:((flipped?Number(square[1])-1:8-Number(square[1]))+.5)*12.5});
+ const arrowLines=(showAllCandidateArrows?candidates:(activeCandidate?[activeCandidate]:[])).map(candidate=>{const uci=candidate.uci[0]??'';return uci.length>=4?{rank:candidate.rank,from:pointForSquare(uci.slice(0,2)),to:pointForSquare(uci.slice(2,4))}:null;}).filter((item):item is {rank:number;from:{x:number;y:number};to:{x:number;y:number}}=>item!==null);
+ const annotationLines=annotations.filter(mark=>mark.kind==='arrow'&&mark.to).map(mark=>({from:pointForSquare(mark.from),to:pointForSquare(mark.to!),color:mark.color}));
+ const threatenedSquares=showThreats?Array.from({length:64},(_,index)=>parseSquare(index)).filter(square=>board.isAttacked(square,board.turn()==='w'?'b':'w')):[];
+ useEffect(()=>{
+  const onKeyDown=(event:KeyboardEvent)=>{
+   const target=event.target as HTMLElement|null;
+   if(target&&(['INPUT','TEXTAREA','SELECT'].includes(target.tagName)||target.isContentEditable))return;
+   const key=event.key.toLowerCase();
+   if(key==='arrowleft'){event.preventDefault();if(activeVariation)setPreviewPly(value=>Math.max(0,value-1));else showHistoryPosition(Math.max(0,(historyPreviewPly??moves.length)-1));}
+   else if(key==='arrowright'){event.preventDefault();if(activeVariation)setPreviewPly(value=>Math.min(activeVariation.san.length,value+1));else showHistoryPosition(Math.min(moves.length,(historyPreviewPly??moves.length)+1));}
+   else if(key==='arrowup'){event.preventDefault();if(activeVariation)setPreviewPly(0);else showHistoryPosition(0);}
+   else if(key==='arrowdown'){event.preventDefault();if(activeVariation)setPreviewPly(activeVariation.san.length);else showHistoryPosition(null);}
+   else if(key==='f')setFlipped(value=>!value);
+   else if(key==='b'&&!activeVariation)beginEdit();
+   else if(key==='l'&&!editMode&&!activeVariation){setAutoAnalysis(value=>{if(value){stopAnalysis();setAnalysisStatus('Otomatik analiz kapatıldı.');autoAnalysisKeyRef.current='';return false;}setAnalysisStatus('Otomatik analiz açık.');autoAnalysisKeyRef.current='';return true;});}
+   else if(key==='?'||key==='/')setShowShortcutHelp(value=>!value);
+   else if(key===' '&&activeCandidate?.uci[0]&&!editMode&&!activeVariation&&historyPreviewPly===null){event.preventDefault();const uci=activeCandidate.uci[0],next=new Chess(game.fen());try{next.move({from:uci.slice(0,2) as Square,to:uci.slice(2,4) as Square,...(uci[4]?{promotion:uci[4]}:{})});updateGame(next);setNotice('Seçili Stockfish hamlesi tahtaya uygulandı.');}catch{setNotice('Motor hamlesi artık yasal değil.');}}
+  };
+  window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown);
+ },[activeVariation,previewPly,historyPreviewPly,moves.length,flipped,editMode,activeCandidate,game]);
+
  return <main className="app-shell analysis-shell">
   <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#analysis" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>CHECKMATE<span className="brand-accent"> ANALYSIS</span></span></a><span className="study-version">STOCKFISH 19 LITE · WASM</span></header>
   <section className="study-hero"><div><p className="eyebrow">ANALİZ TAHTASI 2.0</p><h1>Konumunu <em>incele.</em></h1><p>Pozisyon kur, FEN yükle, motorla hesapla ve alternatif çizgilerini sakla.</p></div><div className="analysis-engine-status"><i className={analyzing?'busy':''}/><span>{analyzing?'Motor çalışıyor':'Yerel motor hazır'}</span></div></section>
