@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 const root = dirname(fileURLToPath(import.meta.url));
 const packageRoot = join(root, '..', 'node_modules', '@hum2a', 'stockfish-studio');
 const engineRoot = join(packageRoot, 'engine');
+const devPackageRoot = join(root, '..', 'node_modules', '@lichess-org', 'stockfish-web');
 const destination = join(root, '..', 'public', 'stockfish');
 const required = process.argv.includes('--required');
 
@@ -24,12 +25,12 @@ const files = [
   },
   {
     name: 'sf_dev.js',
-    source: join(packageRoot, 'sf_dev.js'),
+    source: join(devPackageRoot, 'sf_dev.js'),
     minimumSize: 1000,
   },
   {
     name: 'sf_dev.wasm',
-    source: join(packageRoot, 'sf_dev.wasm'),
+    source: join(devPackageRoot, 'sf_dev.wasm'),
     minimumSize: 1000000,
   },
   { name: 'StockfishWeb-COPYING.txt', source: join(packageRoot, 'LICENSE'), minimumSize: 30000 },
