@@ -12,7 +12,8 @@ test('does not call an ordinary pawn capture brilliant or a material win',()=>{
   assert.equal(result.motif,'Taş alışı');
   assert.match(result.description,/karşı alışlarla doğrulanmalı/);
 });
-test('reports mate and rejects invalid engine moves conservatively',()=>{
-  assert.equal(detectTacticalMotif('7k/6Q1/5K2/8/8/8/8/8 w - - 0 1','g7g8').motif,'Belirlenemedi');
+test('detects a forced mate and rejects invalid engine moves conservatively',()=>{
+  assert.equal(detectTacticalMotif('7k/8/5KQ1/8/8/8/8/8 w - - 0 1','g6g7').motif,'Mat');
+  assert.equal(detectTacticalMotif('7k/6Q1/5K2/8/8/8/8/8 w - - 0 1','e2e4').motif,'Belirlenemedi');
   assert.equal(detectTacticalMotif('invalid','e2e4').motif,'Belirlenemedi');
 });
