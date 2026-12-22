@@ -6,6 +6,9 @@ import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnaly
 type Candidate={rank:number;depth:number;score:number;mate?:number;pv:string[];uci:string[]};
 type Variation={id:string;name:string;fen:string;san:string[];createdAt:string;parentId?:string;branchPly?:number};
 type Props={onBack:()=>void};
+type ExplorerMove={uci:string;san:string;white:number;draws:number;black:number;averageRating?:number};
+type ExplorerResult={opening?:{eco:string;name:string};white:number;draws:number;black:number;moves:ExplorerMove[]};
+type TablebaseResult={category:string;dtz?:number;dtm?:number;moves:Array<{uci:string;san:string;category:string;dtz?:number;dtm?:number}>};
 const FILES='abcdefgh';
 const GLYPHS:Record<string,string>={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
 const PIECES=['K','Q','R','B','N','P','k','q','r','b','n','p'];
@@ -36,6 +39,10 @@ export default function AnalysisStudio({onBack}:Props){
  const [showThreats,setShowThreats]=useState(false);
  const [showAllCandidateArrows,setShowAllCandidateArrows]=useState(false);
  const [showShortcutHelp,setShowShortcutHelp]=useState(false);
+ const [explorerResult,setExplorerResult]=useState<ExplorerResult|null>(null);
+ const [tablebaseResult,setTablebaseResult]=useState<TablebaseResult|null>(null);
+ const [positionDataLoading,setPositionDataLoading]=useState(false);
+ const [positionDataError,setPositionDataError]=useState('');
  const [selectedCandidateRank,setSelectedCandidateRank]=useState(1);
  const [historyPreviewPly,setHistoryPreviewPly]=useState<number|null>(null);
  const [targets,setTargets]=useState<Square[]>([]);
@@ -193,6 +200,27 @@ export default function AnalysisStudio({onBack}:Props){
   const anchor=document.createElement('a');anchor.href=url;anchor.download='checkmate-analysis.pgn';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
  };
  const saveNote=()=>{setSavedNotes(current=>({...current,[fen]:note}));setNotice('Bu pozisyonun notu yerel olarak kaydedildi.');};
+ const loadPositionData=async()=>{
+  const positionFen=board.fen(),pieceCount=board.board().flat().filter(Boolean).length;
+  setPositionDataLoading(true);setPositionDataError('');setExplorerResult(null);setTablebaseResult(null);
+  try{
+   const explorerUrl='https://explorer.lichess.ovh/masters?fen='+encodeURIComponent(positionFen)+'&moves=10&topGames=0&recentGames=0';
+   const explorerResponse=await fetch(explorerUrl,{headers:{Accept:'application/json'}});
+   if(!explorerResponse.ok)throw new Error('Açılış verisi alınamadı (HTTP '+explorerResponse.status+').');
+   const explorer=await explorerResponse.json() as ExplorerResult;
+   setExplorerResult(explorer);
+   if(pieceCount<=7){
+    const tablebaseResponse=await fetch('https://tablebase.lichess.org/standard?fen='+encodeURIComponent(positionFen),{headers:{Accept:'application/json'}});
+    if(tablebaseResponse.ok)setTablebaseResult(await tablebaseResponse.json() as TablebaseResult);
+   }
+  }catch(error){setPositionDataError(error instanceof Error?error.message:'Lichess verileri yüklenemedi.');}
+  finally{setPositionDataLoading(false);}
+ };
+ const playExplorerMove=(uci:string)=>{
+  if(editMode||activeVariation||historyPreviewPly!==null){setNotice('Gezgin hamlesini oynamak için canlı konuma dön.');return;}
+  const next=new Chess(game.fen());
+  try{next.move({from:uci.slice(0,2) as Square,to:uci.slice(2,4) as Square,...(uci[4]?{promotion:uci[4]}:{})});updateGame(next);setExplorerResult(null);setTablebaseResult(null);}catch{setNotice('Gezgin hamlesi bu konumda yasal değil.');}
+ };
  const activeCandidate=candidates.find(candidate=>candidate.rank===selectedCandidateRank)??candidates[0];
  const pointForSquare=(square:string)=>({x:((flipped?7-FILES.indexOf(square[0]):FILES.indexOf(square[0]))+.5)*12.5,y:((flipped?Number(square[1])-1:8-Number(square[1]))+.5)*12.5});
  const arrowLines=(showAllCandidateArrows?candidates:(activeCandidate?[activeCandidate]:[])).map(candidate=>{const uci=candidate.uci[0]??'';return uci.length>=4?{rank:candidate.rank,from:pointForSquare(uci.slice(0,2)),to:pointForSquare(uci.slice(2,4))}:null;}).filter((item):item is {rank:number;from:{x:number;y:number};to:{x:number;y:number}}=>item!==null);
@@ -277,6 +305,21 @@ export default function AnalysisStudio({onBack}:Props){
      <div className="analysis-card-title"><div><small>ÇALIŞMA AĞACI</small><h2>Kaydedilen varyantlar</h2></div><span>{variations.length}</span></div>
      {variations.length?<div className="analysis-variation-list">{variations.map(item=>{const parent=variations.find(value=>value.id===item.parentId);return <div key={item.id} className={item.parentId?'analysis-variation-child':''}><button onClick={()=>previewVariation(item)}><b>{item.parentId?'↳ ':''}{item.name}</b><small>{item.parentId?(parent?.name??'Önceki dal')+' · '+(item.branchPly??0)+'. hamlede ayrıldı · ': 'Ana dal · '}{item.san.slice(0,8).join(' ')}{item.san.length>8?' …':''}</small></button><button className="remove-variation" onClick={()=>removeVariation(item.id)}>×</button></div>;})}</div>:<p className="analysis-empty">Analizden bir çizgiyi kaydederek kendi çalışma ağacını oluştur.</p>}
      <input value={variationName} onChange={event=>setVariationName(event.target.value)} placeholder="Varyant adı (isteğe bağlı)"/>
+    </section>
+    <section className="analysis-card">
+     <div className="analysis-card-title"><div><small>AÇILIŞ / OYUN SONU GEZGİNİ</small><h2>Veritabanı keşfi</h2></div><span className="analysis-local-badge">Lichess</span></div>
+     <p className="analysis-empty">Usta oyunlarının açılış istatistiklerini ve en fazla 7 taşlı oyun sonlarında Syzygy tablo tabanı sonuçlarını sorgula.</p>
+     <button className="study-secondary" onClick={loadPositionData} disabled={positionDataLoading||editMode}>{positionDataLoading?'Veriler yükleniyor…':'Bu konumu gezginde incele'}</button>
+     {positionDataError&&<p className="analysis-status">{positionDataError}</p>}
+     {explorerResult&&<div className="analysis-explorer-results">
+      <b>{explorerResult.opening?explorerResult.opening.eco+' · '+explorerResult.opening.name:'Adlandırılmış açılış bulunamadı'}</b>
+      <small>Usta oyunları · {explorerResult.white+explorerResult.draws+explorerResult.black} oyun</small>
+      <div className="analysis-explorer-score"><span>Beyaz {explorerResult.white}</span><span>Berabere {explorerResult.draws}</span><span>Siyah {explorerResult.black}</span></div>
+      {explorerResult.moves?.slice(0,10).map(move=><div className="analysis-explorer-move" key={move.uci}><button onClick={()=>playExplorerMove(move.uci)} disabled={editMode||!!activeVariation||historyPreviewPly!==null}>{move.san}</button><span>{move.white} / {move.draws} / {move.black}</span><small>{move.averageRating?('Ort. '+move.averageRating):''}</small></div>)}
+      <small>Veri kaynağı: Lichess Masters Opening Explorer.</small>
+     </div>}
+     {tablebaseResult&&<div className="analysis-tablebase-results"><b>Syzygy tablo tabanı · {tablebaseResult.category}</b><small>{tablebaseResult.dtz!==undefined?'DTZ '+tablebaseResult.dtz:''} {tablebaseResult.dtm!==undefined?'· DTM '+tablebaseResult.dtm:''}</small>{tablebaseResult.moves?.slice(0,8).map(move=><div className="analysis-explorer-move" key={move.uci}><button onClick={()=>playExplorerMove(move.uci)} disabled={editMode||!!activeVariation||historyPreviewPly!==null}>{move.san}</button><span>{move.category}</span><small>{move.dtz!==undefined?'DTZ '+move.dtz:''}</small></div>)}</div>}
+     {!tablebaseResult&&explorerResult&&board.board().flat().filter(Boolean).length>7&&<small>Tablo tabanı yalnızca 7 veya daha az taş bulunan konumlarda sorgulanır.</small>}
     </section>
     <section className="analysis-card">
      <div className="analysis-card-title"><div><small>POZİSYON NOTU</small><h2>Kendi yorumun</h2></div></div>
