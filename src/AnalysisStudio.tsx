@@ -44,6 +44,11 @@ export default function AnalysisStudio({onBack}:Props){
  const [positionDataLoading,setPositionDataLoading]=useState(false);
  const [positionDataError,setPositionDataError]=useState('');
  const [selectedCandidateRank,setSelectedCandidateRank]=useState(1);
+ const [showBestMoveArrow,setShowBestMoveArrow]=useState(true);
+ const [gameGraph,setGameGraph]=useState<Array<{ply:number;score:number|null}>>([]);
+ const [graphLoading,setGraphLoading]=useState(false);
+ const [graphProgress,setGraphProgress]=useState({done:0,total:0});
+ const [graphStatus,setGraphStatus]=useState('Parti değerlendirme grafiği henüz hesaplanmadı.');
  const [historyPreviewPly,setHistoryPreviewPly]=useState<number|null>(null);
  const [targets,setTargets]=useState<Square[]>([]);
  const [promotion,setPromotion]=useState<{from:Square;to:Square;color:'w'|'b'}|null>(null);
@@ -80,7 +85,7 @@ export default function AnalysisStudio({onBack}:Props){
  const legalTargets=useMemo(()=>selected&&!activeVariation?game.moves({square:selected,verbose:true}).map(move=>move.to as Square):[],[game,selected,activeVariation]);
  const stopAnalysis=()=>{
   if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}
-  workerRef.current?.terminate();workerRef.current=null;setAnalyzing(false);
+  workerRef.current?.terminate();workerRef.current=null;setAnalyzing(false);setGraphLoading(false);
  };
  const showHistoryPosition=(ply:number|null)=>{stopAnalysis();setAutoAnalysis(false);autoAnalysisKeyRef.current='';setHistoryPreviewPly(ply);setSelected(null);setTargets([]);setNotice(ply===null?'Canlı konuma dönüldü.':ply===0?'Başlangıç konumu gösteriliyor.':ply+'. yarım hamle sonrası gösteriliyor.');};
  useEffect(()=>()=>{if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);workerRef.current?.terminate();workerRef.current=null;},[]);
@@ -186,6 +191,42 @@ export default function AnalysisStudio({onBack}:Props){
   };
   try{worker.postMessage('uci');}catch(error){fail('Motor başlatılamadı: '+String(error));}
  };
+  const startGameGraph=()=>{
+   if(editMode||activeVariation||historyPreviewPly!==null){setGraphStatus('Grafik için canlı ana konuma dön.');return;}
+   stopAnalysis();
+   const allPositions=[...past,game.fen()];
+   const step=Math.max(1,Math.ceil((allPositions.length-1)/80));
+   const positions=allPositions.map((position,ply)=>({fen:position,ply})).filter((item,index)=>index===0||index===allPositions.length-1||index%step===0);
+   setGameGraph([]);setGraphProgress({done:0,total:positions.length});setGraphLoading(true);setGraphStatus('Stockfish her konumu sırayla değerlendiriyor…');
+   let worker:Worker;
+   try{worker=makeWorker();}catch(error){setGraphLoading(false);setGraphStatus('Grafik motoru başlatılamadı: '+String(error));return;}
+   workerRef.current=worker;let index=0,lastScore:number|null=null,lastDepth=0,finished=false;
+   const values:Array<{ply:number;score:number|null}>=[];
+   const finish=(message:string)=>{if(finished)return;finished=true;if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}if(workerRef.current===worker)workerRef.current=null;worker.terminate();setGraphLoading(false);setGameGraph(values);setGraphStatus(message);};
+   timeoutRef.current=window.setTimeout(()=>finish('Grafik zaman sınırına ulaştı. Tamamlanan konumlar gösteriliyor.'),Math.min(120000,positions.length*1800+12000));
+   worker.onerror=()=>finish('Stockfish hata verdi. Tamamlanan konumlar korunuyor.');
+   worker.onmessageerror=()=>finish('Motor yanıtı okunamadı. Tamamlanan konumlar korunuyor.');
+   const evaluateCurrent=()=>{lastScore=null;lastDepth=0;worker.postMessage('position fen '+positions[index].fen);worker.postMessage('go movetime 450');};
+   worker.onmessage=(event:MessageEvent<string>)=>{
+    if(workerRef.current!==worker||finished)return;
+    const line=String(event.data??'').trim();
+    if(line==='uciok'){worker.postMessage('isready');return;}
+    if(line==='readyok'){evaluateCurrent();return;}
+    if(line.startsWith('info ')){
+     const d=Number(line.match(/\bdepth (\d+)/)?.[1]??0),scoreMatch=line.match(/\bscore (cp|mate) (-?\d+)/);
+     if(!scoreMatch||d<lastDepth)return;
+     const kind=scoreMatch[1],raw=Number(scoreMatch[2]),side=positions[index].fen.split(/\s+/)[1]??'w';
+     const score=kind==='mate'?(raw>0?1:-1)*(30000-Math.min(100,Math.abs(raw))*100):raw;
+     lastScore=side==='w'?score:-score;lastDepth=d;return;
+    }
+    if(line.startsWith('bestmove ')){
+     values.push({ply:positions[index].ply,score:lastScore});index++;setGraphProgress({done:index,total:positions.length});
+     if(index>=positions.length){finish('Grafik tamamlandı · '+values.filter(value=>value.score!==null).length+'/'+positions.length+' konum değerlendirildi.');return;}
+     evaluateCurrent();
+    }
+   };
+   try{worker.postMessage('uci');}catch(error){finish('Motor başlatılamadı: '+String(error));}
+  };
  const saveVariation=(candidate:Candidate)=>{
   const baseName=variationName.trim()||('Varyant '+(variations.length+1));
   const item:Variation={id:Date.now().toString()+'-'+candidate.rank,name:baseName,fen,san:candidate.pv,createdAt:new Date().toLocaleDateString('tr-TR'),...(branchOrigin?{parentId:branchOrigin.parentId,branchPly:branchOrigin.ply}:{})};
