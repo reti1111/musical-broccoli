@@ -431,3 +431,16 @@ body.game-fallback-fullscreen{overflow:hidden!important}
 .analysis-move-timeline{display:flex;gap:6px;flex-wrap:wrap;max-height:150px;overflow:auto;margin:10px 0 14px;padding:9px;border:1px solid #34483a;border-radius:9px;background:#111b15}
 .analysis-move-timeline button{border:1px solid #33483a;border-radius:6px;background:#1a2921;color:#cbd8cd;padding:6px 8px;font-size:10px;cursor:pointer}
 .analysis-move-timeline button.active{border-color:#d6b879;background:#3b3525;color:#f4e8c8}
+
+/* Live Stockfish move feedback */
+.live-feedback-panel{display:grid;gap:10px;padding:13px;border:1px solid var(--border,#385243);border-radius:12px;background:var(--surface-2,#17251d)}
+.live-feedback-panel>label{display:flex;align-items:center;gap:9px;color:var(--text,#f3f5f0);font-size:12px;font-weight:800;cursor:pointer}
+.live-feedback-panel input{accent-color:#70c9a0;width:16px;height:16px}
+.live-feedback-panel>small{color:var(--muted,#aab9ac);font-size:10px;line-height:1.6}
+.live-feedback-result{display:grid;gap:6px;padding:11px;border:1px solid #536c5a;border-radius:9px;background:#1b3024;color:#e9f3e9}
+.live-feedback-result>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.live-feedback-result>div b{font-size:12px}.live-feedback-result>div span{font-size:11px;color:#b9d1bd}
+.live-feedback-result p{margin:0;font-size:11px;line-height:1.65}.live-feedback-result small{color:#a9c0ad;font-size:9px;line-height:1.5}
+.live-feedback-result.analyzing,.live-feedback-result.waiting{border-color:#806f43;background:#302d1e}
+.live-feedback-result.provisional{border-color:#806f43;background:#2b281e}
+.live-feedback-result.error{border-color:#80564d;background:#30211f}
