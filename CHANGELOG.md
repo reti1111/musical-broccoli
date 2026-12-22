@@ -1,3 +1,15 @@
+## 0.25.8 — Analysis board workspace and theme expansion
+
+- Add a vertical evaluation rail beside the analysis board.
+- Add a Stockfish-backed evaluation graph that samples game history and converts engine scores to White's perspective.
+- Present the move list in paired move-number rows with direct position navigation.
+- Add PGN import alongside the existing FEN import and PGN export.
+- Add shortcuts for attack-map visibility, best-move arrows, candidate arrows, and opening/tablebase lookup.
+- Expand app background palettes to Aurora, Violet, Ember, and Sandstone with visual swatches.
+- Clear stale game evaluation graphs whenever the position or game changes.
+- Keep Stockfish 19 Lite active while documenting the cross-origin isolation requirement for the linked Stockfish dev build.
+- Preserve the main menu layout.
+
 ## 0.25.7 — Lichess-inspired Analysis Studio and background themes
 
 - Add analysis-board keyboard navigation, mouse-wheel move browsing, board flipping, best-move playback, and a shortcut reference.
