@@ -12,8 +12,15 @@ export function isBrilliantSacrifice({fen,playedUci,bestUci,lossCp,replyUci}) {
     const after=new Chess(fen);
     const played=after.move({from,to,...(playedUci[4]?{promotion:playedUci[4]}:{})});
     if(!played||played.captured) return false;
-    const reply=after.move({from:replyUci.slice(0,2),to:replyUci.slice(2,4),...(replyUci[4]?{promotion:replyUci[4]}:{})});
-    return Boolean(reply&&reply.captured===sacrificed.type&&reply.to===to);
+    const opponentColor=sacrificed.color==='w'?'b':'w';
+    const replies=String(replyUci).trim().split(/\\s+/);
+    for(const token of replies){
+      if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token))break;
+      const reply=after.move({from:token.slice(0,2),to:token.slice(2,4),...(token[4]?{promotion:token[4]}:{})});
+      if(reply.color===opponentColor&&reply.captured===sacrificed.type&&reply.to===to)return true;
+      if(after.isGameOver())break;
+    }
+    return false;
   } catch { return false; }
 }
 
