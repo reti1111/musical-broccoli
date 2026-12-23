@@ -1,6 +1,15 @@
 name: Package VEYRA CHESS (HTML + Android APK)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.ts'
+      - 'vite.singlefile.config.ts'
+      - 'scripts/inline-single-html.mjs'
+      - '.github/workflows/package-android-html.yml'
   workflow_dispatch:
 
 permissions:
