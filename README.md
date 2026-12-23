@@ -164,3 +164,23 @@ Real-time Veyra matches need a backend for identity, matchmaking, server-authori
 - Matchmaking and move submission are routed through the authenticated `veyra-game-api` Edge Function. Queue polling is used as a fallback to discover a newly-created match.
 - Live clocks are rendered from server-persisted clock values and the latest move timestamp; server-side timeout adjudication and end-to-end two-player validation remain release gates.
 - Online play is an early implementation and must not be described as production-ready until two separate accounts/devices pass matchmaking, legal move, reconnect, clock and game-completion tests.
+
+
+## Single HTML export and Android APK
+
+The `Package VEYRA CHESS (HTML + Android APK)` GitHub Actions workflow creates downloadable build artifacts. It runs automatically when packaging configuration changes are merged to `main`, and can also be started manually from **Actions**.
+
+- **Single HTML:** application JavaScript and CSS are inlined into one `index.html`. The Stockfish WebAssembly files and the bundled review worker are fetched from the published VEYRA CHESS site, so this export requires an internet connection for engine features and is not a fully offline, self-contained file.
+- **Android APK:** Capacitor wraps the same production web build in an Android application. The workflow generates the Android project and uploads an installable debug APK as an Actions artifact. A Play Store release or trusted public distribution still requires a separately configured signing key; no signing secrets are stored in this repository.
+
+Download both files from the successful workflow run's **Artifacts** section:
+- `veyra-chess-single-html`
+- `veyra-chess-android-apk`
+
+Local commands:
+```bash
+npm run build:single-html
+npm run build
+npx cap add android
+npx cap sync android
+```
