@@ -9,6 +9,7 @@ test('Stockfish 20 Dev is clearly identified in Analysis Studio and isolated in 
   const worker = read('src/stockfish-engine.worker.ts');
   assert.ok(studio.includes('STOCKFISH 20 DEV / 19 LITE'));
   assert.ok(studio.includes('dev-20261121-1c6f497a'));
+  assert.ok(studio.includes('VEYRA CHESS ANALYSIS · 0.27.2'));
   assert.ok(studio.includes('Stockfish 20 Dev → Stockfish 19 Lite'));
   assert.ok(studio.includes("new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'})"));
   assert.ok(worker.includes("import.meta.env.BASE_URL + 'stockfish/sf_dev.js'"));
