@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { formatArchiveReport, formatPositionReport } from './coachIntelligence.mjs';
+import { parseUciInfoLine } from './moveFeedback.mjs';
 
 type ArchiveGame = { id:number; pgn:string; result:string; date:string; moves:number; outcome?:'win'|'loss'|'draw'; mode?:string; color?:'w'|'b' };
 type CoachProfile = 'ada'|'kaan'|'mira'|'orion';
@@ -38,17 +39,45 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
  const [analyzing,setAnalyzing]=useState(false);
  const [depth,setDepth]=useState(14);
  const workerRef=useRef<Worker|null>(null);
- const [voiceEnabled,setVoiceEnabled]=useState(false);
+ const timeoutRef=useRef<number|null>(null);
+ const timeoutRef=useRef<number|null>(null);
  const summary=useMemo(()=>archiveSummary(archive),[archive]);
  const current=useMemo(()=>{try{return new Chess(fen);}catch{return new Chess();}},[fen]);
  const profile=COACHES[coach];
  useEffect(()=>{try{localStorage.setItem(STORAGE,JSON.stringify({coach,done,day:localDayKey(),messages:messages.slice(-30)}));}catch{}},[coach,done,messages]);
- useEffect(()=>()=>{workerRef.current?.terminate();workerRef.current=null;},[]);
- const stop=()=>{workerRef.current?.terminate();workerRef.current=null;setAnalyzing(false);};
- const analyze=()=>{try{new Chess(fen);}catch{setCandidates([]);setAnalyzing(false);setNotice('FEN geçersiz. Analizden önce FEN doğrula düğmesini kullan.');return;}stop();setCandidates([]);setAnalyzing(true);setNotice('Stockfish 19 Lite hazırlanıyor…');let worker:Worker;try{worker=new Worker(import.meta.env.BASE_URL+'stockfish/stockfish-19-lite-single.js');}catch(e){setAnalyzing(false);setNotice('Motor başlatılamadı: '+String(e));return;}workerRef.current=worker;let bestDepth=0;const latest=new Map<number,Candidate>();const timeout=window.setTimeout(()=>{if(workerRef.current===worker){stop();setNotice('Analiz zaman sınırına ulaştı. Daha düşük derinlik deneyebilirsin.');}},45000);const finish=()=>{window.clearTimeout(timeout);if(workerRef.current===worker)workerRef.current=null;worker.terminate();setAnalyzing(false);};worker.onerror=()=>{finish();setNotice('Stockfish worker hata verdi.');};worker.onmessage=(event:MessageEvent<string>)=>{if(workerRef.current!==worker)return;const line=String(event.data??'').trim();if(line==='uciok'){worker.postMessage('setoption name MultiPV value 3');worker.postMessage('isready');return;}if(line==='readyok'){worker.postMessage('position fen '+fen);worker.postMessage('go depth '+depth);setNotice('Üç aday varyant hesaplanıyor…');return;}if(line.startsWith('info ')){const d=Number(line.match(/\\bdepth (\\d+)/)?.[1]??0),rank=Number(line.match(/\\bmultipv (\\d+)/)?.[1]??1),score=line.match(/\\bscore (cp|mate) (-?\\d+)/),pv=line.match(/\\bpv (.+)$/);if(!d||!score||!pv)return;const uci:string[]=[];const replay=new Chess(fen);for(const token of pv[1].split(/\\s+/)){if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token))break;try{replay.move({from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})});uci.push(token);}catch{break;}}if(!uci.length)return;const raw=Number(score[2]);const candidate:Candidate={rank,depth:d,score:score[1]==='mate'?Math.sign(raw||1)*30000:raw,...(score[1]==='mate'?{mate:raw}:{}),uci,san:moveSan(fen,uci)};if(!latest.has(rank)||d>=latest.get(rank)!.depth)latest.set(rank,candidate);if(d>=bestDepth){bestDepth=d;setCandidates([...latest.values()].sort((a,b)=>a.rank-b.rank));setNotice('Derinlik '+d+' · '+latest.size+' varyant');}return;}if(line.startsWith('bestmove ')){finish();setNotice('Analiz tamamlandı. Değerlendirme Stockfish 19 Lite WASM tarafından üretildi.');}};worker.postMessage('uci');};
- const addCoachMessage=(text:string)=>{const message:ChatMessage={id:Date.now()+'-'+Math.random(),role:'coach',text,time:fmtTime()};setMessages(list=>[...list,message]);if(voiceEnabled&&'speechSynthesis'in window){const utterance=new SpeechSynthesisUtterance(text);utterance.lang='tr-TR';window.speechSynthesis.cancel();window.speechSynthesis.speak(utterance);}};
- const submit=(event:FormEvent)=>{event.preventDefault();const question=draft.trim();if(!question)return;setMessages(list=>[...list,{id:Date.now()+'-u',role:'user',text:question,time:fmtTime()}]);setDraft('');window.setTimeout(()=>addCoachMessage(buildCoachReply(question,coach,fen,candidates,summary)),120);};
- const startVoice=()=>{type Recognition={lang:string;interimResults:boolean;maxAlternatives:number;onresult:((event:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void)|null;onerror:(()=>void)|null;onend:(()=>void)|null;start:()=>void};type VoiceWindow=Window&{SpeechRecognition?:new()=>Recognition;webkitSpeechRecognition?:new()=>Recognition};const w=window as VoiceWindow;const Constructor=w.SpeechRecognition??w.webkitSpeechRecognition;if(!Constructor){setNotice('Bu tarayıcı sesli dikteyi desteklemiyor. Mesajını yazarak gönderebilirsin.');return;}const recognition=new Constructor();recognition.lang='tr-TR';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onresult=event=>{const text=event.results[0]?.[0]?.transcript??'';setDraft(value=>(value?value+' ':'')+text);};recognition.onerror=()=>setNotice('Mikrofon kullanılamadı. Tarayıcı izinlerini kontrol et.');recognition.onend=()=>setNotice('Sesli giriş tamamlandı.');recognition.start();setNotice('Dinliyorum… Konuşabilirsin.');};
+ useEffect(()=>()=>{if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);workerRef.current?.terminate();workerRef.current=null;},[]);
+ const stop=()=>{if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}workerRef.current?.terminate();workerRef.current=null;setAnalyzing(false);};
+ const analyze=()=>{
+  try{new Chess(fen);}catch{setCandidates([]);setAnalyzing(false);setNotice('FEN geçersiz. Analizden önce FEN doğrula düğmesini kullan.');return;}
+  stop();setCandidates([]);setAnalyzing(true);setNotice('Stockfish 20 Dev başlatılıyor; gerekirse Stockfish 19 Lite yedek kullanılacak.');
+  let worker:Worker;try{worker=new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'});}catch(error){setAnalyzing(false);setNotice('Motor başlatılamadı: '+String(error));return;}
+  workerRef.current=worker;let bestDepth=0;const latest=new Map<number,Candidate>();
+  timeoutRef.current=window.setTimeout(()=>{if(workerRef.current===worker){stop();setNotice('Motor zaman sınırına ulaştı. Daha düşük derinlik deneyebilirsin.');}},75000);
+  const finish=()=>{if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}if(workerRef.current===worker)workerRef.current=null;worker.terminate();setAnalyzing(false);};
+  worker.onerror=()=>{finish();setNotice('Stockfish worker hata verdi.');};
+  worker.onmessage=(event:MessageEvent<string>)=>{
+   if(workerRef.current!==worker)return;
+   const line=String(event.data??'').trim();
+   if(line.startsWith('info string Veyra engine:')){setNotice(line.replace('info string Veyra engine:','').trim());return;}
+   if(line==='uciok'){worker.postMessage('setoption name MultiPV value 3');worker.postMessage('isready');return;}
+   if(line==='readyok'){worker.postMessage('position fen '+fen);worker.postMessage('go depth '+depth);setNotice('Üç aday varyant hesaplanıyor…');return;}
+   if(line.startsWith('info ')){
+    const info=parseUciInfoLine(line);if(!info)return;
+    const uci:string[]=[],replay=new Chess(fen);
+    for(const token of info.pv.trim().split(/\s+/)){if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token))break;try{replay.move({from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})});uci.push(token);}catch{break;}}
+    if(!uci.length)return;
+    const mateMatch=line.match(/\bscore mate (-?\d+)/);
+    const candidate:Candidate={rank:info.rank,depth:info.depth,score:info.scoreCp,...(mateMatch?{mate:Number(mateMatch[1])}:{}),uci,san:moveSan(fen,uci)};
+    if(!latest.has(info.rank)||info.depth>=latest.get(info.rank)!.depth)latest.set(info.rank,candidate);
+    if(info.depth>=bestDepth){bestDepth=info.depth;setCandidates([...latest.values()].sort((a,b)=>a.rank-b.rank));setNotice('Derinlik '+info.depth+' · '+latest.size+' varyant');}
+    return;
+   }
+   if(line.startsWith('bestmove ')){finish();setNotice('Analiz tamamlandı. Motor: Stockfish 20 Dev veya otomatik Lite yedeği.');}
+  };
+  worker.postMessage('veyra-engine auto');worker.postMessage('uci');
+ };
+ const addCoachMessage=(text:string)=>{const message:ChatMessage={id:Date.now()+'-'+Math.random(),role:'coach',text,time:fmtTime()};setMessages(list=>[...list,message]);};
+ const submit=(event:FormEvent)=>{event.preventDefault();const question=draft.trim();if(!question)return;setMessages(list=>[...list,{id:Date.now()+'-u',role:'user',text:question,time:fmtTime()}]);setDraft('');addCoachMessage(buildCoachReply(question,coach,fen,candidates,summary));};
  const playMove=(square:Square)=>{if(selected){const next=new Chess(fen);try{next.move({from:selected,to:square});setFen(next.fen());setSelected(null);setCandidates([]);setNotice('Konum güncellendi. Yeni analiz başlatabilirsin.');return;}catch{}}const piece=current.get(square);setSelected(piece?.color===current.turn()?square:null);};
  const resetBoard=()=>{setFen(new Chess().fen());setSelected(null);setCandidates([]);setNotice('Başlangıç konumu yüklendi.');};
  const loadFen=()=>{try{const next=new Chess(fen);setFen(next.fen());setSelected(null);setCandidates([]);setNotice('FEN doğrulandı ve yüklendi.');}catch{setNotice('FEN geçersiz. Lütfen tam ve yasal bir FEN gir.');}};
@@ -59,10 +88,10 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
  return <main className="app-shell veyra-coach-shell" style={shell}>
   <header style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:24}}>
    <button style={button} onClick={onBack}>← Ana sayfa</button>
-   <div style={{textAlign:'right'}}><div style={{fontSize:11,letterSpacing:2,color:'#a8d5bd',fontWeight:900}}>THINK. PLAY. MASTER.</div><b style={{letterSpacing:1}}>VEYRA <span style={{color:'#d6b879'}}>AI COACH</span></b></div>
+   <div style={{textAlign:'right'}}><div style={{fontSize:11,letterSpacing:2,color:'#a8d5bd',fontWeight:900}}>THINK. PLAY. MASTER.</div><b style={{letterSpacing:1}}>VEYRA <span style={{color:'#d6b879'}}>COACH</span></b></div>
   </header>
   <section style={{...card,display:'grid',gridTemplateColumns:'1fr auto',gap:20,alignItems:'center',background:'linear-gradient(120deg,#10251c,#1b3428)'}}>
-   <div><small style={{letterSpacing:2,color:'#a8d5bd',fontWeight:900}}>PERSONAL CHESS INTELLIGENCE</small><h1 style={{fontSize:'clamp(30px,5vw,48px)',lineHeight:1.05,margin:'10px 0'}}>Daha iyi düşün.<br/><span style={{color:'#d6b879'}}>Daha iyi oyna.</span></h1><p style={{color:'#c1d0c7',maxWidth:650,lineHeight:1.65,margin:0}}>Oyun arşivini incele, konumları Stockfish ile hesapla ve çalışma planını kendi hedeflerine göre düzenle.</p></div>
+   <div><small style={{letterSpacing:2,color:'#a8d5bd',fontWeight:900}}>MOTOR DESTEKLİ SATRANÇ REHBERİ</small><h1 style={{fontSize:'clamp(30px,5vw,48px)',lineHeight:1.05,margin:'10px 0'}}>Daha iyi düşün.<br/><span style={{color:'#d6b879'}}>Daha iyi oyna.</span></h1><p style={{color:'#c1d0c7',maxWidth:650,lineHeight:1.65,margin:0}}>Oyun arşivini incele, konumları Stockfish ile hesapla ve çalışma planını kendi hedeflerine göre düzenle.</p></div>
    <div style={{width:100,height:100,borderRadius:28,display:'grid',placeItems:'center',fontSize:62,background:'#d6b87918',border:'1px solid #d6b87966',color:'#d6b879'}}>{profile.avatar}</div>
   </section>
   <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,margin:'18px 0'}}>
@@ -101,15 +130,15 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
      {candidates.map(candidate=><div key={candidate.rank} style={{padding:12,borderRadius:10,background:'#0e1c16',marginTop:9}}><div style={{display:'flex',justifyContent:'space-between'}}><b>{candidate.rank}. {candidate.san[0]??'—'}</b><small>Derinlik {candidate.depth} · {candidate.mate!==undefined?'Mat '+candidate.mate:(candidate.score/100).toFixed(2)}</small></div><p style={{margin:'7px 0 0',color:'#c2d0c8'}}>{candidate.san.slice(0,9).join(' ')}</p></div>)}
     </article>
     <article style={card}>
-     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}><div><small style={{color:'#a8d5bd',fontWeight:900,letterSpacing:1}}>KOÇ İLE SOHBET</small><h2 style={{margin:'5px 0'}}>Sor, hesapla, öğren</h2></div><button style={button} onClick={()=>setVoiceEnabled(v=>!v)}>{voiceEnabled?'🔊 Ses açık':'🔈 Ses kapalı'}</button></div>
-     <p style={{fontSize:12,color:'#91a69a'}}>Sesli okuma ve tarayıcı destekliyorsa konuşarak yazma. Sohbet yanıtları yerel satranç rehberidir; harici bir bulut LLM bağlantısı değildir.</p>
+     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}><div><small style={{color:'#a8d5bd',fontWeight:900,letterSpacing:1}}>KOÇ İLE SOHBET</small><h2 style={{margin:'5px 0'}}>Sor, hesapla, öğren</h2></div></div>
+     <p style={{fontSize:12,color:'#91a69a'}}>Bu sürümde sohbet yanıtları kural tabanlı yerel rehberdir; gerçek üretken yapay zekâ bağlantısı yapılandırılmamıştır. Konum analizi Stockfish motoruyla yapılır.</p>
      <div aria-live="polite" style={{display:'grid',gap:9,maxHeight:300,overflowY:'auto',padding:'8px 2px'}}>{messages.length?messages.map(message=><div key={message.id} style={{justifySelf:message.role==='user'?'end':'start',maxWidth:'92%',padding:12,borderRadius:12,background:message.role==='user'?'#244a38':'#0e1c16',border:'1px solid #34483d'}}><small style={{color:'#a8d5bd'}}>{message.role==='user'?'Sen':profile.name+' · Veyra Coach'} · {message.time}</small><p style={{margin:'6px 0 0',lineHeight:1.55}}>{message.text}</p></div>):<div style={{padding:14,borderRadius:12,background:'#0e1c16',color:'#c3d1c8'}}>{profile.intro}<br/><small style={{color:'#91a69a'}}>Başlamak için aşağıdaki sorulardan birini seç.</small></div>}</div>
      <div style={{display:'flex',gap:7,flexWrap:'wrap',margin:'10px 0'}}>{['Bu konumu değerlendir','Bu konumda en iyi hamle ne?','Oyun arşivimi özetle','Taktik nasıl hesaplanır?','Oyun sonu planım ne olmalı?'].map(q=><button key={q} style={{...button,fontSize:11}} onClick={()=>addQuickQuestion(q)}>{q}</button>)}</div>
-     <form onSubmit={submit} style={{display:'flex',gap:8,alignItems:'stretch'}}><textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={2} placeholder="Satranç sorunu yaz…" style={{flex:1,minWidth:0,padding:11,borderRadius:10,background:'#0d1713',color:'inherit',border:'1px solid #496354',resize:'vertical'}}/><div style={{display:'grid',gap:6}}><button type="button" style={button} onClick={startVoice}>🎙</button><button type="submit" style={{...button,background:'#176b50'}} disabled={!draft.trim()}>Gönder</button></div></form>
-     <button style={{...button,marginTop:8}} onClick={()=>speak(messages.filter(m=>m.role==='coach').at(-1)?.text??profile.intro)}>Son yanıtı seslendir</button>
+      <form onSubmit={submit} style={{display:'flex',gap:8,alignItems:'stretch'}}><textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={2} placeholder="Satranç sorunu yaz…" style={{flex:1,minWidth:0,padding:11,borderRadius:10,background:'#0d1713',color:'inherit',border:'1px solid #496354',resize:'vertical'}}/><button type="submit" style={{...button,background:'#176b50'}} disabled={!draft.trim()}>Gönder</button></form>
+
     </article>
    </div>
   </section>
-  <footer style={{marginTop:22,padding:14,borderTop:'1px solid #34483d',color:'#91a69a',fontSize:12}}>Motor analizi: Stockfish 19 Lite WASM, cihazında çalışır. Arşiv özeti kayıtlı PGN'lerden hesaplanır. Sohbetin bu sürümü kurallı ve yerel satranç rehberidir; bulut tabanlı üretken yapay zekâ değildir. Kişisel çalışma verileri bu tarayıcıda saklanır.</footer>
+  <footer style={{marginTop:22,padding:14,borderTop:'1px solid #34483d',color:'#91a69a',fontSize:12}}>Motor analizi: Stockfish 20 Dev → Stockfish 19 Lite otomatik yedek. Arşiv özeti kayıtlı PGN'lerden hesaplanır. Sohbet yanıtları bu sürümde kural tabanlı yerel rehberdir; bulut tabanlı üretken yapay zekâ değildir. Kişisel çalışma verileri bu tarayıcıda saklanır.</footer>
  </main>;
 }
