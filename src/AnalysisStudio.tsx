@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { loadSettings, saveSettings, type AppSettings } from './settingsStore';
 import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache';
+import { parseUciInfoLine, scoreToWhitePerspective, mateToWhitePerspective } from './moveFeedback.mjs';
 
 type Candidate={rank:number;depth:number;score:number;mate?:number;pv:string[];uci:string[]};
 type Variation={id:string;name:string;fen:string;san:string[];createdAt:string;parentId?:string;branchPly?:number};
@@ -188,7 +189,7 @@ export default function AnalysisStudio({onBack}:Props){
  const startAnalysis=()=>{
   if(editMode)return;
   stopAnalysis();
-  const cacheKey=[positionFen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|');
+  const cacheKey=['analysis-studio-uci-v2',positionFen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|');
   const cached=readEngineAnalysisCache<Candidate[]>(cacheKey);
   if(cached?.length){
    setCandidates(cached);setAnalyzing(false);setAnalysisStatus('Önbellekten yüklendi · '+cached.length+' varyant · tekrar hesaplama gerekmedi.');return;
@@ -197,7 +198,7 @@ export default function AnalysisStudio({onBack}:Props){
   let worker:Worker;
   try{worker=makeWorker();}catch(error){setAnalyzing(false);setAnalysisStatus('Motor başlatılamadı: '+String(error));return;}
   workerRef.current=worker;let finished=false;
-  const latest=new Map<number,Candidate>();
+  const latest=new Map<number,Candidate>();let candidateDepth=0;
   const finish=()=>{if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}if(workerRef.current===worker)workerRef.current=null;worker.terminate();setAnalyzing(false);};
   const fail=(message:string)=>{if(finished)return;finished=true;finish();setAnalysisStatus(message);};
   // Motor başlangıcı (Dev + NNUE indirme veya Lite yedeği) analiz süresinden bağımsızdır.
@@ -213,20 +214,24 @@ export default function AnalysisStudio({onBack}:Props){
    if(line==='uciok'){worker.postMessage('setoption name MultiPV value '+multiPv);worker.postMessage('setoption name Hash value '+hashSize);if(engineMode==='auto'||engineMode==='lite-mt')worker.postMessage('setoption name Threads value '+threads);worker.postMessage('isready');return;}
    if(line==='readyok'){worker.postMessage('position fen '+positionFen);worker.postMessage('go depth '+depth+' movetime '+(seconds*1000));setAnalysisStatus('Stockfish pozisyonu hesaplıyor…');return;}
    if(line.startsWith('info ')){
-    const d=Number(line.match(/\bdepth (\d+)/)?.[1]??0),rank=Number(line.match(/\bmultipv (\d+)/)?.[1]??1);
-    const scoreMatch=line.match(/\bscore (cp|mate) (-?\d+)/),pvMatch=line.match(/\bpv (.+)$/);
-    if(!d||!scoreMatch||!pvMatch)return;
-    const kind=scoreMatch[1],raw=Number(scoreMatch[2]),scoreSide=kind==='mate'?Math.sign(raw||1)*30000:raw;
-    const scoreWhite=positionTurn==='w'?scoreSide:-scoreSide;
+    const info=parseUciInfoLine(line);
+    if(!info||info.rank>multiPv)return;
+    if(info.depth>candidateDepth){candidateDepth=info.depth;latest.clear();}
+    if(info.depth!==candidateDepth)return;
+    const scoreWhite=scoreToWhitePerspective(info.scoreCp,positionTurn);
+    if(scoreWhite===null)return;
+    const mateMatch=line.match(/\bscore mate (-?\d+)/);
+    const mateRaw=mateMatch?Number(mateMatch[1]):null;
+    const mate=mateRaw===null?undefined:mateToWhitePerspective(mateRaw,positionTurn)??undefined;
     const replay=new Chess(positionFen),san:string[]=[],uci:string[]=[];
-    for(const token of pvMatch[1].split(/\s+/)){
+    for(const token of info.pv.split(/\s+/)){
      if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token))break;
      const move={from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})};
      try{const result=replay.move(move);if(!result)break;san.push(result.san);uci.push(token);}catch{break;}
     }
     if(!san.length)return;
-    latest.set(rank,{rank,depth:d,score:scoreWhite,...(kind==='mate'?{mate:sideToMove==='w'?raw:-raw}:{}),pv:san,uci});
-    setCandidates([...latest.values()].sort((a,b)=>a.rank-b.rank));setAnalysisStatus('Derinlik '+d+' · '+latest.size+' varyant güncelleniyor');
+    latest.set(info.rank,{rank:info.rank,depth:info.depth,score:scoreWhite,...(mate!==undefined?{mate}:{}),pv:san,uci});
+    setCandidates([...latest.values()].sort((a,b)=>a.rank-b.rank));setAnalysisStatus('Derinlik '+candidateDepth+' · '+latest.size+'/'+multiPv+' varyant güncelleniyor');
     return;
    }
    if(line.startsWith('bestmove ')){finished=true;const completed=[...latest.values()].sort((a,b)=>a.rank-b.rank);if(completed.length)writeEngineAnalysisCache(cacheKey,completed);finish();setAnalysisStatus('Analiz tamamlandı. Sonuçlar yerel Stockfish motoruyla üretildi.');}
