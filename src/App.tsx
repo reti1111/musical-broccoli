@@ -28,10 +28,10 @@ import { readArchive, writeArchive } from './archiveStorage.mjs';
 type Piece={type:PieceSymbol;color:Color}|null;
 const pageFallback=<div className="page-loading" role="status">Veyra Chess yükleniyor…</div>;
 function getPageFromLocation():AppPage{
- if(sessionStorage.getItem('veyra-lichess-live-game-id'))return 'online';
  const query=new URLSearchParams(window.location.search);
  if(query.has('code')||query.has('error'))return 'accounts';
  const page=window.location.hash.replace(/^#\/?/,'').split('?')[0] as AppPage;
+ if(sessionStorage.getItem('veyra-lichess-live-game-id')&&page!=='accounts')return 'online';
  return ['home','play','online','variants','academy','openings','coach','analysis','records','awards','friends','settings','profile','statistics','messages','support','explorer','leaderboard','tv','vision','training','game-review','tournaments','accounts'].includes(page)?page:'home';
 }
 type Clocks={w:number;b:number};
@@ -175,7 +175,7 @@ export default function App(){
  const [evalBarPaid,setEvalBarPaid]=useState(()=>{try{return localStorage.getItem('veyra-eval-bar-paid-v1')==='true';}catch{return false;}});
  const evalAnalyzedFenRef=useRef('');
  const [activePage,setActivePage]=useState<AppPage>(()=>getPageFromLocation());
- const navigateToPage=(page:AppPage)=>{if(page!=='online'&&sessionStorage.getItem('veyra-lichess-live-game-id')){window.alert('Lichess maçın devam ediyor. Fair Play için maç bitmeden Veyra analiz ve yardım ekranlarına geçiş kapalı. Önce Lichess maçını tamamla veya terk et.');if(window.location.hash!=='#/online')window.history.pushState({page:'online'},'','#/online');setActivePage('online');return;}if(page!=='play')setActiveVariant(null);if(window.location.hash!==`#/${page}`)window.history.pushState({page},'',`#/${page}`);setActivePage(page);window.scrollTo({top:0,left:0,behavior:'auto'});};
+ const navigateToPage=(page:AppPage)=>{if(page!=='online'&&page!=='accounts'&&sessionStorage.getItem('veyra-lichess-live-game-id')){window.alert('Lichess maçın devam ediyor. Fair Play için maç bitmeden Veyra analiz ve yardım ekranlarına geçiş kapalı. Önce Lichess maçını tamamla veya terk et.');if(window.location.hash!=='#/online')window.history.pushState({page:'online'},'','#/online');setActivePage('online');return;}if(page!=='play')setActiveVariant(null);if(window.location.hash!==`#/${page}`)window.history.pushState({page},'',`#/${page}`);setActivePage(page);window.scrollTo({top:0,left:0,behavior:'auto'});};
  const navigateToQuickMatch=()=>{window.history.pushState({page:'online',quick:true},'','#/online?quick=1');setActivePage('online');window.scrollTo({top:0,left:0,behavior:'auto'});};
  const [hinting,setHinting]=useState(false),[hintSquares,setHintSquares]=useState<Square[]>([]);
  const [analysis,setAnalysis]=useState<{engine:'stockfish';depth:number;nodes:number;score:number;mate?:number;candidates:{from:Square;to:Square;promotion?:string;san:string;score:number;pv:string[]}[]} | null>(null),[analyzing,setAnalyzing]=useState(false);
