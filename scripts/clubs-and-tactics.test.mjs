@@ -46,3 +46,14 @@ test('Game Review recognizes a verified pin and skewer without misclassifying bl
   assert.notEqual(blocked.motif, 'Açmaz');
   assert.notEqual(blocked.motif, 'Şiş');
 });
+
+test('club writes are RPC-only and quota checks are serialized',()=>{
+  const writes=read('supabase/migrations/20261228210000_veyra_clubs_rpc_only_writes.sql');
+  assert.ok(writes.includes('revoke insert,update,delete on public.veyra_clubs from anon, authenticated'));
+  assert.ok(writes.includes('revoke insert,update,delete on public.veyra_club_members from anon, authenticated'));
+  assert.ok(writes.includes('private.veyra_club_lock_user'));
+  assert.ok(writes.includes('private.veyra_club_lock_club'));
+  assert.ok(writes.includes('security invoker'));
+  assert.ok(writes.includes('private.veyra_club_create(p_name,p_description,p_join_mode)'));
+  assert.ok(writes.includes('private.veyra_club_join(p_club_id)'));
+});
