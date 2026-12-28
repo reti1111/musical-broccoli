@@ -78,6 +78,17 @@ export function parseUciInfoLine(line) {
   return { depth, rank, scoreCp, pv, firstMove };
 }
 
+// Convert UCI scores from the searched side's perspective to White's perspective.
+export function scoreToWhitePerspective(scoreCp, sideToMove) {
+  if (!Number.isFinite(scoreCp) || (sideToMove !== 'w' && sideToMove !== 'b')) return null;
+  return sideToMove === 'w' ? scoreCp : -scoreCp;
+}
+
+export function mateToWhitePerspective(mate, sideToMove) {
+  if (!Number.isFinite(mate) || (sideToMove !== 'w' && sideToMove !== 'b')) return null;
+  return sideToMove === 'w' ? mate : -mate;
+}
+
 // Map White-perspective centipawn evaluations into the fixed 13..117 SVG plot area.
 export function evaluationToChartY(evalCp) {
   const safeCp = Number.isFinite(evalCp) ? Math.max(-800, Math.min(800, evalCp)) : 0;
