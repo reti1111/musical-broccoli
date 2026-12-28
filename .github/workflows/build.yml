@@ -1,4 +1,5 @@
 name: Build and chess regression checks
+# Keep validating the latest Stockfish model matrix and Analysis Studio controls.
 # Validate feature branches after every push, including analysis and engine-worker fixes.
 on:
   push:
