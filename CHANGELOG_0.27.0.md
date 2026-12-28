@@ -104,3 +104,18 @@
 - MultiPV UCI parsing is rank-aware: only rank 1 updates the primary evaluation used for move-loss classification, preventing alternative lines from corrupting the played-move score comparison.
 - Bumped the Game Review analysis cache namespace so reports created before candidate-line support are recomputed rather than rendered without the new data.
 - Updated regression tests for the shared Dev-to-Lite worker and added UCI MultiPV parser / candidate comparison coverage.
+
+
+# Veyra Chess 0.28.0 — Clubs and Game Review tactical verification
+
+## Clubs
+- Added a dedicated Clubs page under the existing Community navigation group without changing the primary menu structure.
+- Players can create clubs, choose open or approval-based membership, discover and search clubs, request membership, inspect members, and approve or decline requests as owner/admin.
+- Added server-side membership limits and SECURITY DEFINER RPCs with fixed search paths; browser roles have no direct table privileges and mutations are validated against auth.uid().
+- Guest memberships remain tied to the current anonymous Supabase identity; the UI warns that clearing browser data can lose access until a permanent identity is linked.
+
+## Game Review 2.2
+- Extended tactical motif detection with conservative slider-ray pin and skewer recognition.
+- Pin/skewer labels require a legal engine candidate move and two enemy targets on an unobstructed ray; blocked lines are rejected.
+- Kept mate, check, promotion, fork and ordinary capture categories distinct. A capture alone is not presented as a material win.
+- Added regression cases for pins, skewers and blocked rays.
