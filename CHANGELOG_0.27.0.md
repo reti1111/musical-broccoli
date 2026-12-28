@@ -11,6 +11,8 @@
   - **Lichess server:** a connected Lichess account can create a seek and play the resulting game on Lichess through the official Board API.
 - Lichess OAuth now requests the `board:play` permission. Existing connections may need to be re-authorized with the new permission.
 - Lichess Board API mode includes live event/game NDJSON streams, legal move selection, promotion choice, clocks, resignation and a link to the Lichess game.
+- Analysis Studio now offers Lichess Cloud Eval for cached positions, with cloud principal variations that can be previewed on the analysis board.
+- Opening Explorer can switch between the Masters database and rated Lichess games (Blitz/Rapid/Classical, rating bands 1600–2500), using the linked Lichess token for the latter.
 - Added optional Google, GitHub and Discord identity linking to the Veyra account. These are Veyra sign-in identities, not chess-server integrations.
 - External Lichess and Chess.com game imports are routed into the Veyra local archive with provider IDs used for duplicate checks.
 
@@ -25,5 +27,7 @@
 ## Verification status
 
 - Source changes are committed on branch `feature/lichess-board-play-and-board-themes`.
+- Lichess Cloud Eval is a cache lookup, not a replacement for local Stockfish. A 404 means the position is not cached.
+- Lichess rated-game Opening Explorer requires a valid linked Lichess token; Masters remains available without a linked account.
 - Repository-level TypeScript/build tests and real OAuth / Lichess live-game tests have not yet been run in a browser session.
 - Social provider readiness depends on the Supabase dashboard configuration described above.
