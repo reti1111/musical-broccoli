@@ -29,7 +29,7 @@ type Piece={type:PieceSymbol;color:Color}|null;
 const pageFallback=<div className="page-loading" role="status">Veyra Chess yükleniyor…</div>;
 function getPageFromLocation():AppPage{
  const query=new URLSearchParams(window.location.search);
- if(query.has('code')||query.has('error'))return 'home';
+ if(query.has('code')||query.has('error'))return 'accounts';
  const page=window.location.hash.replace(/^#\/?/,'').split('?')[0] as AppPage;
  return ['home','play','online','variants','academy','openings','coach','analysis','records','awards','friends','settings','profile','statistics','messages','support','explorer','leaderboard','tv','vision','training','game-review','tournaments','accounts'].includes(page)?page:'home';
 }
