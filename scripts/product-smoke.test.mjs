@@ -418,7 +418,7 @@ test('Analysis Studio reuses bounded, expiring Stockfish analysis cache entries'
   const analysis = read('src/AnalysisStudio.tsx');
   const cache = read('src/engineAnalysisCache.ts');
   assert.ok(analysis.includes("import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache'"));
-  assert.ok(analysis.includes('const cacheKey=[fen,depth,seconds,multiPv,engineMode].join'));
+  assert.ok(analysis.includes('const cacheKey=[fen,depth,seconds,multiPv,engineMode,threads,hashSize].join'));
   assert.ok(analysis.includes('readEngineAnalysisCache<Candidate[]>(cacheKey)'));
   assert.ok(analysis.includes('writeEngineAnalysisCache(cacheKey,completed)'));
   assert.ok(cache.includes('CACHE_TTL=7*24*60*60*1000'));
