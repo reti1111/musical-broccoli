@@ -149,3 +149,22 @@
 - Today's daily puzzle metadata is now loaded from the Supabase calendar snapshot and matched to the local answer record by puzzle ID, preventing the UI from silently showing a different puzzle than the server validates.
 
 - Follow-up club hardening moves pg_catalog ahead of public in every privileged helper search path, revokes direct execution of advisory-lock helpers, and serializes admin changes, leave and closure with the same per-club lock.
+
+
+# Veyra 0.28.1 — Analysis integrity and critical-moment navigation
+
+## Analysis Studio
+- Replaced the duplicated UCI parser with the shared rank-aware parser; bounded `lowerbound` / `upperbound` scores and malformed PV lines are ignored.
+- Candidate lines now come only from the same deepest completed MultiPV iteration; a new deeper iteration clears lower-depth candidates so the UI never mixes depths.
+- Fixed mate-score perspective conversion for White and Black to move; centipawn and mate signs now use shared tested conversion helpers.
+- Bumped the Analysis Studio cache namespace so reports created by the older candidate parser are not reused.
+- Opening Explorer and Syzygy requests now settle independently. A missing explorer response no longer prevents a valid tablebase result from appearing, and vice versa.
+
+## Game Review
+- Fixed the TypeScript contract for tactical target squares used by the review board.
+- Corrected the engine selector label to Stockfish 20 Dev → Stockfish 19 Lite fallback.
+- Added a critical-moment navigator showing up to eight largest verified evaluation losses (≥80 cp), ordered by severity and linked to the corresponding pre-move board position. The panel explicitly labels this threshold as a review aid, not a definitive game-outcome judgment.
+
+## Validation
+- Added tests for score perspective, mate perspective, UCI bound rejection, MultiPV depth consistency, independent explorer/tablebase handling and critical-moment navigation.
+- Build and full CI status are pending on the latest feature-branch head.
