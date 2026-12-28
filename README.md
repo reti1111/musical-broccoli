@@ -63,7 +63,7 @@ Veyra Chess is a local-first chess application with browser-based play, computer
 ## Data, privacy and security
 - Local games, notes, saved analysis branches and imported archives are stored in browser storage on the current device.
 - Online features use Supabase Auth and server functions. Guest access uses an anonymous Supabase session; clearing browser data can remove access to that temporary identity.
-- Club tables use row-level security. Browser roles do not receive direct club-table write privileges; public RPCs run as invoker and narrow private helpers enforce membership and quota checks.
+- Club tables use row-level security. Authenticated clients receive only RLS-filtered club table access; the anonymous role has no direct club-table privileges. Public RPCs run as invoker and narrow private helpers enforce membership and quota checks.
 - Lichess OAuth tokens are held in session storage for the current tab. Reauthorization may be needed when the requested API scopes change.
 - No Chess.com or Lichess password is requested by Veyra.
 
