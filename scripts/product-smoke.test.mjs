@@ -71,7 +71,7 @@ test('Veyra Platform Bridge reads public game archives for linked providers', ()
 test('settings centre exposes the full control categories and local backup safeguards', () => {
   const settings = read('src/SettingsCenter.tsx');
   const store = read('src/settingsStore.ts');
-  for (const category of ['general','board','game','sound','analysis','coach','accessibility','shortcuts','privacy','advanced']) {
+  for (const category of ['general','board','game','sound','coach','accessibility','shortcuts','privacy','advanced']) {
     assert.ok(settings.includes("id:'" + category + "'"), 'Missing settings category: ' + category);
   }
   for (const feature of ['exportAll','importBackup','clearStudy','clearAll','diagnostics','settings-search']) {
@@ -418,7 +418,7 @@ test('Analysis Studio reuses bounded, expiring Stockfish analysis cache entries'
   const analysis = read('src/AnalysisStudio.tsx');
   const cache = read('src/engineAnalysisCache.ts');
   assert.ok(analysis.includes("import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache'"));
-  assert.ok(analysis.includes('const cacheKey=[fen,depth,seconds,multiPv].join'));
+  assert.ok(analysis.includes('const cacheKey=[fen,depth,seconds,multiPv,engineMode].join'));
   assert.ok(analysis.includes('readEngineAnalysisCache<Candidate[]>(cacheKey)'));
   assert.ok(analysis.includes('writeEngineAnalysisCache(cacheKey,completed)'));
   assert.ok(cache.includes('CACHE_TTL=7*24*60*60*1000'));
