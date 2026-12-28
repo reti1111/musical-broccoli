@@ -282,6 +282,7 @@ export default function App(){
    for(const line of messages){
     if(line==='uciok'){
      worker.postMessage('setoption name Skill Level value '+skillLevel);
+     worker.postMessage('setoption name MultiPV value 3');
      worker.postMessage('setoption name Move Overhead value 80');
      worker.postMessage('isready');continue;
     }
