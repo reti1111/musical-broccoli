@@ -44,10 +44,21 @@ const files = [
 try {
   await mkdir(destination, { recursive: true });
   for (const file of files) {
-    let sourceBytes;\n    try { sourceBytes = await readFile(file.source); } catch (error) {\n      if (!file.downloadUrl) throw error;\n      console.log('Downloading pinned ' + file.name + ' from Stockfish.js v19.0.2…');\n      const response = await fetch(file.downloadUrl, { signal: AbortSignal.timeout(120000) });\n      if (!response.ok) throw new Error(file.name + ' download failed: HTTP ' + response.status);\n      sourceBytes = Buffer.from(await response.arrayBuffer());\n      if (sourceBytes.length !== file.size) throw new Error(file.name + ' download size mismatch: ' + sourceBytes.length);\n      await writeFile(file.source, sourceBytes);\n    }
+    let sourceBytes;
+    try { sourceBytes = await readFile(file.source); } catch (error) {
+      if (!file.downloadUrl) throw error;
+      console.log('Downloading pinned ' + file.name + ' from Stockfish.js v19.0.2…');
+      const response = await fetch(file.downloadUrl, { signal: AbortSignal.timeout(120000) });
+      if (!response.ok) throw new Error(file.name + ' download failed: HTTP ' + response.status);
+      sourceBytes = Buffer.from(await response.arrayBuffer());
+      if (sourceBytes.length !== file.size) throw new Error(file.name + ' download size mismatch: ' + sourceBytes.length);
+      await writeFile(file.source, sourceBytes);
+    }
     // The npm tarball normalizes the worker script to CRLF; restore upstream LF bytes before hash verification.
     const bytes = file.downloadUrl ? sourceBytes : file.name.endsWith('.js')
-      ? Buffer.from(sourceBytes.toString('utf8').replace(/\r\n/g, '\n'))
+      ? Buffer.from(sourceBytes.toString('utf8').replace(/\r
+/g, '
+'))
       : sourceBytes;
     if (file.size && bytes.length !== file.size) {
       throw new Error(file.name + ' has unexpected size: ' + bytes.length);
