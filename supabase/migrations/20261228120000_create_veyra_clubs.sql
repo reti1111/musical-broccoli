@@ -146,3 +146,38 @@ begin
 end $$;
 revoke all on function public.veyra_club_leave(uuid) from public, anon;
 grant execute on function public.veyra_club_leave(uuid) to authenticated;
+
+
+create or replace function public.veyra_club_set_admin(p_club_id uuid,p_user_id uuid,p_make_admin boolean)
+returns jsonb language plpgsql security definer
+set search_path = public, pg_temp
+as $$
+declare v_user uuid := auth.uid();
+begin
+  if v_user is null then raise exception 'Authentication required'; end if;
+  if not exists(select 1 from public.veyra_club_members where club_id=p_club_id and user_id=v_user and role='owner' and status='active') then
+    raise exception 'Yalnızca kulüp kurucusu yönetici atayabilir';
+  end if;
+  if p_user_id=v_user then raise exception 'Kurucu rolü değiştirilemez'; end if;
+  update public.veyra_club_members set role=case when p_make_admin then 'admin' else 'member' end
+  where club_id=p_club_id and user_id=p_user_id and status='active' and role in ('member','admin');
+  if not found then raise exception 'Aktif kulüp üyesi bulunamadı'; end if;
+  return jsonb_build_object('admin',p_make_admin);
+end $$;
+revoke all on function public.veyra_club_set_admin(uuid,uuid,boolean) from public, anon;
+grant execute on function public.veyra_club_set_admin(uuid,uuid,boolean) to authenticated;
+
+create or replace function public.veyra_club_close(p_club_id uuid)
+returns jsonb language plpgsql security definer
+set search_path = public, pg_temp
+as $$
+declare v_user uuid := auth.uid();
+begin
+  if v_user is null then raise exception 'Authentication required'; end if;
+  delete from public.veyra_clubs c where c.id=p_club_id and c.created_by=v_user
+    and exists(select 1 from public.veyra_club_members m where m.club_id=c.id and m.user_id=v_user and m.role='owner' and m.status='active');
+  if not found then raise exception 'Kulübü yalnızca kurucusu kapatabilir'; end if;
+  return jsonb_build_object('closed',true);
+end $$;
+revoke all on function public.veyra_club_close(uuid) from public, anon;
+grant execute on function public.veyra_club_close(uuid) to authenticated;
