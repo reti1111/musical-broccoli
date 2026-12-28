@@ -254,7 +254,7 @@ export default function AnalysisStudio({onBack}:Props){
   }catch(error){setNotice('PGN yüklenemedi: '+String(error));}
  };
  const exportPgn=()=>{
-  const content=game.pgn()||'[Event "CHECKMATE ARENA ANALYSIS"]\n\n*';
+  const content=game.pgn()||'[Event "VEYRA CHESS ANALYSIS"]\n\n*';
   const url=URL.createObjectURL(new Blob([content],{type:'application/x-chess-pgn'}));
   const anchor=document.createElement('a');anchor.href=url;anchor.download='checkmate-analysis.pgn';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
  };
@@ -338,7 +338,7 @@ export default function AnalysisStudio({onBack}:Props){
    else if(key===' '&&activeCandidate?.uci[0]&&!editMode&&!activeVariation&&historyPreviewPly===null){event.preventDefault();const uci=activeCandidate.uci[0],next=new Chess(game.fen());try{next.move({from:uci.slice(0,2) as Square,to:uci.slice(2,4) as Square,...(uci[4]?{promotion:uci[4]}:{})});updateGame(next);setNotice('Seçili Stockfish hamlesi tahtaya uygulandı.');}catch{setNotice('Motor hamlesi artık yasal değil.');}}
   };
   window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown);
- },[activeVariation,previewPly,historyPreviewPly,moves.length,flipped,editMode,activeCandidate,game]);
+ },[activeVariation,previewPly,historyPreviewPly,moves.length,flipped,editMode,activeCandidate,game,explorerSource]);
 
  return <main className="app-shell analysis-shell">
   <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#analysis" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>VEYRA<span className="brand-accent"> ANALYSIS</span></span></a><span className="study-version">STOCKFISH DEV · 19 LITE FALLBACK · WASM</span></header>
