@@ -305,6 +305,7 @@ export default function AnalysisStudio({onBack}:Props){
   const item:Variation={id:'cloud-'+Date.now()+'-'+index,name:'Lichess Bulut #'+(index+1),fen:cloudEvalResult?.fen??board.fen(),san,createdAt:new Date().toLocaleDateString('tr-TR')};
   stopAnalysis();setHistoryPreviewPly(null);setActiveVariation(item);setPreviewPly(0);setSelected(null);setTargets([]);setNotice('Lichess bulut varyantı tahtada açıldı.');
  };
+ useEffect(()=>{setExplorerResult(null);setTablebaseResult(null);setPositionDataError('');setCloudEvalResult(null);setCloudEvalError('');},[fen]);
  const playExplorerMove=(uci:string)=>{
   if(editMode||activeVariation||historyPreviewPly!==null){setNotice('Gezgin hamlesini oynamak için canlı konuma dön.');return;}
   const next=new Chess(game.fen());
