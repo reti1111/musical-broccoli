@@ -24,6 +24,7 @@ import { applySettings, loadSettings, saveSettings, type AppSettings } from './s
 import { playChessSound } from './chessAudio';
 import { classifyMoveLoss, moveFeedbackSummary, isBrilliantSacrifice } from './moveFeedback.mjs';
 import { calculateMoveLoss, scoreToCentipawns } from './liveMoveFeedback.mjs';
+import { chooseBotStyleMove } from './botStyleSelection.mjs';
 import GameEndOverlay from './GameEndOverlay';
 import { readArchive, writeArchive } from './archiveStorage.mjs';
 type Piece={type:PieceSymbol;color:Color}|null;
@@ -268,7 +269,8 @@ export default function App(){
   catch(error){setThinking(false);setNotice('Bot başlatılamadı: '+String(error));return;}
   const skillLevel=Math.max(0,Math.min(20,activeOpponent.skill));
   const searchDepth=Math.max(7,Math.min(16,activeOpponent.depth));
-  let finishedSearch=false,startedSearch=false;
+  let finishedSearch=false,startedSearch=false,candidateDepth=0;
+  const styleCandidates=new Map<number,{uci:string;scoreCp:number}>();
   const timeout=window.setTimeout(()=>{
    if(finishedSearch)return;
    finishedSearch=true;worker.terminate();setThinking(false);
@@ -289,9 +291,16 @@ export default function App(){
      worker.postMessage('go movetime '+Math.min(4200,Math.max(700,searchDepth*220)));
      continue;
     }
+    if(line.startsWith('info ')){
+     const parsed=line.match(/\\bdepth (\\d+).*?\\bmultipv (\\d+).*?\\bscore (cp|mate) (-?\\d+).*?\\bpv ([a-h][1-8][a-h][1-8][qrbn]?)/);
+     if(parsed){const depthValue=Number(parsed[1]),rank=Number(parsed[2]),raw=Number(parsed[4]);if(depthValue>candidateDepth){candidateDepth=depthValue;styleCandidates.clear();}if(depthValue===candidateDepth&&rank<=3)styleCandidates.set(rank,{uci:parsed[5],scoreCp:parsed[3]==='mate'?(raw>0?100000-Math.abs(raw)*100:-100000+Math.abs(raw)*100):raw});}
+     continue;
+    }
     if(line.startsWith('bestmove ')){
      if(finishedSearch)return;
-     finishedSearch=true;const token=line.split(/\s+/)[1];
+     finishedSearch=true;const engineToken=line.split(/\\s+/)[1];
+     const styledToken=chooseBotStyleMove(fen,activeOpponent.style,[...styleCandidates.values()]);
+     const token=styledToken??engineToken;
      if(token&&token!=='(none)'&&token!=='0000'&&game.fen()===fen){
       const move={from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})};
       const next=new Chess(fen);
