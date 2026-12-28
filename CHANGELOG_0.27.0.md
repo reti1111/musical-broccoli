@@ -91,3 +91,9 @@
 ## Validation additions
 - Added focused regression coverage for Lichess Board API authorization, seek/event stream ordering, legal move submission, reconnect persistence and fair-play navigation guards.
 - Repository CI now runs the regression suite and production build on pull requests and pushes to `main`.
+
+## 0.27.2 — Analysis correctness and UI consistency
+- Centralized move-loss calculation for Game Review: the post-move UCI score is converted back to the mover's perspective before centipawn loss is calculated.
+- Added regression coverage for positive/negative scores, zero-loss positions, mate-scale clamping and invalid engine values.
+- Corrected the Analysis Studio footer to display the package release version (0.27.2).
+- Automated CI verifies the Analysis Studio release label; browser-level engine runtime verification remains a separate deployment check.
