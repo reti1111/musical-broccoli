@@ -52,8 +52,11 @@ export function detectTacticalMotif(fen,uci){
    else if(moved.type==='r')attacks=(df===0&&dr!==0)||(dr===0&&df!==0);
    else if(moved.type==='q')attacks=(af===ar&&af>0)||(df===0&&dr!==0)||(dr===0&&df!==0);
    if(attacks){
-    const stepF=Math.sign(df),stepR=Math.sign(dr);let f=FILES.indexOf(to[0])+stepF,r=Number(to[1])+stepR,clear=true;
-    while(f!==FILES.indexOf(square[0])||r!==Number(square[1])){if(game.get(FILES[f]+r)){clear=false;break;}f+=stepF;r+=stepR;}
+    let clear=true;
+    if(['b','r','q'].includes(moved.type)){
+     const stepF=Math.sign(df),stepR=Math.sign(dr);let f=FILES.indexOf(to[0])+stepF,r=Number(to[1])+stepR;
+     while(f!==FILES.indexOf(square[0])||r!==Number(square[1])){if(game.get(FILES[f]+r)){clear=false;break;}f+=stepF;r+=stepR;}
+    }
     if(clear)attacked.push({square,piece:target});
    }
   }
