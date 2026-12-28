@@ -66,7 +66,7 @@ using (
 )
 with check (
   user_id<>auth.uid() and (
-    private.veyra_club_is_owner(club_id)
+    private.veyra_club_is_owner(club_id) and role in ('admin','member')
     or (private.veyra_club_is_admin(club_id) and role='member')
   )
 );
@@ -107,13 +107,14 @@ as $$
 declare v_user uuid := auth.uid(); v_club public.veyra_clubs%rowtype; v_status text;
 begin
   if v_user is null then raise exception 'Authentication required'; end if;
-  select * into v_club from public.veyra_clubs where id=p_club_id for update;
+  select * into v_club from public.veyra_clubs where id=p_club_id;
   if not found then raise exception 'Kulüp bulunamadı'; end if;
   if exists(select 1 from public.veyra_club_members where club_id=p_club_id and user_id=v_user and status='active') then return jsonb_build_object('status','active','already_member',true); end if;
+  if exists(select 1 from public.veyra_club_members where club_id=p_club_id and user_id=v_user and status='pending') then return jsonb_build_object('status','pending','already_pending',true); end if;
   if private.veyra_user_active_club_count() >= 20 then raise exception 'Bir hesap en fazla 20 kulübe katılabilir'; end if;
   if private.veyra_club_member_count(p_club_id) >= 200 then raise exception 'Kulüp üye sınırına ulaştı'; end if;
+  delete from public.veyra_club_members where club_id=p_club_id and user_id=v_user and status='declined';
   v_status := case when v_club.join_mode='open' then 'active' else 'pending' end;
-  insert into public.veyra_club_members(club_id,user_id,role,status) values(p_club_id,v_user,'member',v_status)
-  on conflict(club_id,user_id) do update set status=excluded.status,joined_at=now(),role='member';
+  insert into public.veyra_club_members(club_id,user_id,role,status) values(p_club_id,v_user,'member',v_status);
   return jsonb_build_object('status',v_status);
 end $$;
