@@ -17,3 +17,17 @@ test('detects a forced mate and rejects invalid engine moves conservatively',()=
   assert.equal(detectTacticalMotif('7k/6Q1/5K2/8/8/8/8/8 w - - 0 1','e2e4').motif,'Belirlenemedi');
   assert.equal(detectTacticalMotif('invalid','e2e4').motif,'Belirlenemedi');
 });
+
+test('recognizes a rook pin against the king on an unobstructed file',()=>{
+  const result=detectTacticalMotif('4k3/4n3/8/8/8/8/R7/7K w - - 0 1','a2e2');
+  assert.equal(result.motif,'Açmaz');
+});
+test('recognizes a rook skewer against a queen with a rook behind it',()=>{
+  const result=detectTacticalMotif('4r1k1/4q3/8/8/8/8/R7/7K w - - 0 1','a2e2');
+  assert.equal(result.motif,'Şiş');
+});
+test('does not label a blocked ray as a pin or skewer',()=>{
+  const result=detectTacticalMotif('4k3/4n3/8/4p3/8/8/R7/7K w - - 0 1','a2e2');
+  assert.notEqual(result.motif,'Açmaz');
+  assert.notEqual(result.motif,'Şiş');
+});
