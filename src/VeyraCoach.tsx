@@ -81,7 +81,6 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
  const playMove=(square:Square)=>{if(selected){const next=new Chess(fen);try{next.move({from:selected,to:square});setFen(next.fen());setSelected(null);setCandidates([]);setNotice('Konum güncellendi. Yeni analiz başlatabilirsin.');return;}catch{}}const piece=current.get(square);setSelected(piece?.color===current.turn()?square:null);};
  const resetBoard=()=>{setFen(new Chess().fen());setSelected(null);setCandidates([]);setNotice('Başlangıç konumu yüklendi.');};
  const loadFen=()=>{try{const next=new Chess(fen);setFen(next.fen());setSelected(null);setCandidates([]);setNotice('FEN doğrulandı ve yüklendi.');}catch{setNotice('FEN geçersiz. Lütfen tam ve yasal bir FEN gir.');}};
- const speak=(text:string)=>{if(!('speechSynthesis'in window)){setNotice('Sesli okuma bu tarayıcıda desteklenmiyor.');return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='tr-TR';window.speechSynthesis.speak(utterance);};
  const completion=Math.round(done.filter(Boolean).length/DAILY.length*100);
  const latestGames=archive.slice(0,5);
  const addQuickQuestion=(text:string)=>{setDraft(text);};
