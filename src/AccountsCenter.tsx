@@ -497,6 +497,13 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
       </section>
     </div>
 
+    <section className="account-provider-card account-identities-card">
+      <div className="account-provider-heading"><span className="provider-logo identity-mark">◎</span><div><small>VEYRA GİRİŞ KİMLİKLERİ</small><h2>Diğer hesaplarını bağla</h2></div><span className="account-status">İSTEĞE BAĞLI</span></div>
+      <p className="account-description">Google, GitHub veya Discord kimliğini Veyra hesabına bağlayabilirsin. Bunlar Veyra'ya giriş sağlayıcılarıdır; Lichess ya da Chess.com oyun sunucusu yerine geçmez. Harici parolan Veyra'ya gönderilmez.</p>
+      <div className="account-identity-grid">{[{id:'google',name:'Google',icon:'G'},{id:'github',name:'GitHub',icon:'⌘'},{id:'discord',name:'Discord',icon:'◈'}].map(provider=><article key={provider.id}><span>{provider.icon}</span><div><b>{provider.name}</b><small>{identityProviders.includes(provider.id)?'Veyra hesabına bağlı':'Bağlı değil'}</small></div>{identityProviders.includes(provider.id)?<button type="button" onClick={()=>void unlinkVeyraIdentity(provider.id as 'google'|'github'|'discord')} disabled={identityBusy!==''}>{identityBusy===provider.id?'İşleniyor…':'Ayır'}</button>:<button type="button" onClick={()=>void linkVeyraIdentity(provider.id as 'google'|'github'|'discord')} disabled={identityBusy!==''}>{identityBusy===provider.id?'Açılıyor…':'Hesaba bağla'}</button>}</article>)}</div>
+      <small className="account-footnote">Bu sağlayıcılar Supabase Authentication → Providers bölümünde ayrıca etkinleştirilmelidir. Sağlayıcı yapılandırılmamışsa bağlantı tamamlanmaz.</small>
+    </section>
+
     {error && <div className="account-error" role="alert">{error}</div>}
     <div className="account-notice" role="status">{notice}</div>
     {(links.lichess || links.chesscom) && <section className="account-primary-card">
@@ -508,9 +515,10 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
     {syncAccounts.length > 0 && <PlatformBridge accounts={syncAccounts} onImportGames={onImportGames} />}
     <section className="account-explainer">
       <h2>Bağlantıların sınırları</h2>
-      <div><b>Lichess</b><p>OAuth ile kimlik doğrulanır. Bu sürüm hesabı tanır ve performans özetini okur; canlı oyunlara hamle göndermez.</p></div>
+      <div><b>Lichess</b><p>OAuth kimliği ve Board API izniyle normal Lichess hesabında canlı maç oynanabilir. Canlı maç sırasında motor, ipucu veya harici yardım kapalı tutulur.</p></div>
       <div><b>Chess.com</b><p>PubAPI salt okunurdur. Profil ve istatistik sunar; platform adına işlem yapma izni vermez. Sahiplik doğrulaması Veyra çevrim içi oyunları için gerekmez; kullanıcı adıyla herkese açık oyun arşivi ve istatistikler okunur.</p></div>
       <div><b>FIDE</b><p>Lichess'in FIDE oyuncu arama uç noktası üzerinden herkese açık oyuncu kartı ve standart, rapid, blitz puanları okunur. Bu, FIDE hesabına giriş veya sahiplik doğrulaması değildir.</p></div>
+      <div><b>Google / GitHub / Discord</b><p>Veyra hesabına alternatif giriş kimlikleri bağlar. Bu bağlantılar başka satranç platformlarının maç sunucularına erişim sağlamaz.</p></div>
       <small>Bağlantı kayıtları bu cihazda saklanır; Veyra bulut hesabı ve cihazlar arası senkronizasyon henüz etkin değildir. Chess.com veya Lichess ile resmî ortaklık/bağlılık bulunmaz.</small>
     </section>
     <footer className="study-footer"><span>CHECKMATE ARENA · HESAPLAR</span><span>Verilerin ve izinlerin kontrolü sende.</span></footer>
