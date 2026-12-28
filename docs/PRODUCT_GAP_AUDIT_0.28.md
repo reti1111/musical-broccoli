@@ -96,7 +96,7 @@ The main quality risks are now engine-result correctness, gaps between the UI cl
 ### Confirmed content gaps
 - The 730 daily puzzle bank currently has two main themes: queen mate and rook mate. Calendar coverage is broad, but tactical variety is not.
 - Personal mistake training can add positions from the user's own Game Review, but it does not replace a curated multi-theme tactical curriculum.
-- Endgame Lab includes queen mate, rook mate, promotion, king activity and a Syzygy-guided bishop-and-knight sparring mode. The KBNK mode validates each White move and automatically plays Black's strongest tablebase reply; richer corner-guidance and pedagogical stages remain open.
+- Endgame Lab includes queen mate, rook mate, promotion, king activity and a Syzygy-guided bishop-and-knight sparring mode. The KBNK mode validates each White move, automatically plays Black's strongest tablebase reply, highlights the bishop-colour mating corner and displays a live technique stage; additional staged positions and a full narrated course remain open.
 - Veyra Coach is local rule-based guidance, not a configured generative AI service.
 
 ### Recommended content order
@@ -135,14 +135,14 @@ The uploaded archive was reviewed as a reference, not transplanted wholesale. It
 
 1. Finish the current Analysis Studio/Game Review correctness patch and obtain a clean CI run.
 2. Deploy a Vercel preview and run real browser acceptance tests.
-3. Expand the live Syzygy-guided KBNK practice with corner-guidance overlays, training stages and move-by-move explanations.
+3. Expand the live Syzygy-guided KBNK practice with more staged positions, guided checkpoints and move-by-move explanations.
 4. Build the multi-theme multi-move tactical bank with legal-line validation.
 5. Add PGN annotation/comment/NAG export and continue-from-position-vs-bot workflow.
 
 ## 9. Incremental coverage added after the 0.28 audit
 
 ### Added in the latest development commits
-- Analysis Studio exports mainline PGN with position notes as PGN comments. Saved study branches are preserved as portable Veyra-specific PGN comment directives (percent-directive form) and can be read back by the Veyra helper. These are not yet standard PGN RAV branches, and third-party PGN viewers may display them as comments rather than navigable variations.
+- Analysis Studio exports mainline PGN with position notes as PGN comments. Saved branches are now serialized as standard RAV alternatives when their start position can be anchored to the mainline or a parent branch. Portable Veyra comment directives remain for metadata round-tripping and for unanchored branches. Arbitrary external RAV-tree import and NAG export remain open.
 - Game Review now summarizes archived opening repertoire by longest matching catalogue prefix, counts games per opening, distinguishes complete catalogue-line matches from early deviations, and reports the first observed divergence. It does not yet calculate engine-based opening novelty quality, score trend by repertoire, or color-specific user win rates.
 - Game Review coach cards now show the saved engine continuation and a heuristic scan for attacked pieces that lack same-side defenders. This scan is explanatory only; it does not calculate exchange sequences or replace Stockfish.
 - Bot moves now request up to three MultiPV candidates and apply a bounded style preference within a 55 cp window of the engine's best candidate. This produces modest style variation but does not create distinct trained personalities or measured Elo ratings.
