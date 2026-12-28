@@ -106,7 +106,6 @@ export default function AnalysisStudio({onBack}:Props){
  const positionDataAbortRef=useRef<AbortController|null>(null);
  const cloudEvalAbortRef=useRef<AbortController|null>(null);
  const crossOriginIsolationReady=typeof crossOriginIsolated!=='undefined'&&crossOriginIsolated&&typeof SharedArrayBuffer!=='undefined';
- const fen=game.fen();
  const moves=game.history();
  const board=useMemo(()=>{if(activeVariation){const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;}if(historyPreviewPly!==null){const positionFen=historyPreviewPly===moves.length?game.fen():historyPreviewPly===0?(past[0]??game.fen()):(past[historyPreviewPly]??game.fen());return new Chess(positionFen);}return game;},[activeVariation,previewPly,historyPreviewPly,moves.length,past,game]);
  const positionFen=board.fen();
@@ -124,7 +123,7 @@ export default function AnalysisStudio({onBack}:Props){
  useEffect(()=>{setNote(savedNotes[positionFen]??'');},[positionFen,savedNotes]);
  useEffect(()=>{
   if(!autoAnalysis){autoAnalysisKeyRef.current='';return;}
-  if(editMode||activeVariation||promotion)return;
+  if(editMode||promotion)return;
   const requestKey=[positionFen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|');
   if(autoAnalysisKeyRef.current===requestKey)return;
   const timer=window.setTimeout(()=>{autoAnalysisKeyRef.current=requestKey;startAnalysis();},220);
@@ -187,7 +186,7 @@ export default function AnalysisStudio({onBack}:Props){
  const clearEditor=()=>setEditorPieces(Array(64).fill('.'));
  const copyFen=async()=>{try{await navigator.clipboard.writeText(positionFen);setNotice('FEN panoya kopyalandı.');}catch{setNotice('Panoya erişim izni verilmedi. FEN alanından elle kopyalayabilirsin.');}};
  const startAnalysis=()=>{
-  if(editMode||activeVariation)return;
+  if(editMode)return;
   stopAnalysis();
   const cacheKey=[positionFen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|');
   const cached=readEngineAnalysisCache<Candidate[]>(cacheKey);
@@ -449,8 +448,8 @@ export default function AnalysisStudio({onBack}:Props){
       <button className={showThreats?'active':''} aria-pressed={showThreats} onClick={()=>setShowThreats(value=>!value)}>Rakip saldırı alanı {showThreats?'Açık':'Kapalı'}</button>
      </div>
      <p className="analysis-engine-mode-note">{({auto:'Otomatik: izolasyon uygunsa Stockfish Dev + doğrulanmış NNUE; aksi durumda Lite tek iş parçacığı.',lite:'Lite tek iş parçacığı: düşük kaynak tüketimi ve geniş tarayıcı uyumluluğu.','lite-mt':'Lite çoklu iş parçacığı: cross-origin isolation varsa birden fazla çekirdek kullanır.',asm:'ASM-JS: WASM uyumluluğu sorunlu ortamlarda son çare; daha yavaştır.'})[engineMode]} Motor seçimi bu analiz ekranında saklanır.</p>
-     <div className="analysis-run-row"><button className="study-primary" onClick={startAnalysis} disabled={analyzing||editMode||!!activeVariation||historyPreviewPly!==null}> {analyzing?'Analiz ediliyor…':'Analizi başlat'}</button><button className={autoAnalysis?'study-primary':'study-secondary'} onClick={()=>{if(autoAnalysis){setAutoAnalysis(false);autoAnalysisKeyRef.current='';stopAnalysis();setAnalysisStatus('Otomatik analiz kapatıldı.');}else{setAutoAnalysis(true);autoAnalysisKeyRef.current='';setAnalysisStatus('Otomatik analiz açık. Her hamlede ve analiz ayarı değiştiğinde yeni konum incelenecek.');}}} aria-pressed={autoAnalysis} disabled={editMode||!!activeVariation||historyPreviewPly!==null}>⟳ Otomatik analiz: {autoAnalysis?'Açık':'Kapalı'}</button><button className="study-secondary" onClick={()=>{stopAnalysis();setAnalysisStatus('Analiz durduruldu.');}} disabled={!analyzing}>Durdur</button></div>
-     <div className="analysis-cloud-row"><button className="study-secondary" onClick={loadCloudEvaluation} disabled={cloudEvalLoading||editMode||!!activeVariation||historyPreviewPly!==null}>{cloudEvalLoading?'Bulut verisi aranıyor…':'☁ Lichess bulut değerlendirmesi'}</button><small>Önceden hesaplanmış konumlar · internet gerekir</small></div>
+     <div className="analysis-run-row"><button className="study-primary" onClick={startAnalysis} disabled={analyzing||editMode}> {analyzing?'Analiz ediliyor…':'Analizi başlat'}</button><button className={autoAnalysis?'study-primary':'study-secondary'} onClick={()=>{if(autoAnalysis){setAutoAnalysis(false);autoAnalysisKeyRef.current='';stopAnalysis();setAnalysisStatus('Otomatik analiz kapatıldı.');}else{setAutoAnalysis(true);autoAnalysisKeyRef.current='';setAnalysisStatus('Otomatik analiz açık. Her hamlede ve analiz ayarı değiştiğinde yeni konum incelenecek.');}}} aria-pressed={autoAnalysis} disabled={editMode}>⟳ Otomatik analiz: {autoAnalysis?'Açık':'Kapalı'}</button><button className="study-secondary" onClick={()=>{stopAnalysis();setAnalysisStatus('Analiz durduruldu.');}} disabled={!analyzing}>Durdur</button></div>
+     <div className="analysis-cloud-row"><button className="study-secondary" onClick={loadCloudEvaluation} disabled={cloudEvalLoading||editMode}>{cloudEvalLoading?'Bulut verisi aranıyor…':'☁ Lichess bulut değerlendirmesi'}</button><small>Önceden hesaplanmış konumlar · internet gerekir</small></div>
       {cloudEvalError&&<p className="analysis-status">{cloudEvalError}</p>}
       {cloudEvalResult&&<div className="analysis-cloud-results"><div className="analysis-cloud-heading"><b>Lichess bulut analizi</b><small>Derinlik {cloudEvalResult.depth} · {cloudEvalResult.knodes.toLocaleString('tr-TR')} kN</small></div>{cloudEvalResult.pvs.map((line,index)=><div className="analysis-cloud-line" key={index}><button onClick={()=>previewCloudLine(line,index)}>{line.moves.split(/\s+/).slice(0,8).join(' ')||'Varyantı aç'}</button><b>{cloudScoreText(line)}</b></div>)}</div>}
       <p className="analysis-status">{analysisStatus}</p><div className="analysis-position-facts"><span>{game.moves().length} yasal hamle</span><span>{game.isCheckmate()?'Mat':game.isStalemate()?'Pat':game.isCheck()?'Şah altında':game.isDraw()?'Berabere':'Şah güvenliği normal'}</span><span>{game.turn()==='w'?'Beyaz':'Siyah'} oynar</span></div>
