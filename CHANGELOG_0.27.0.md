@@ -1,3 +1,16 @@
+# Veyra Chess 0.27.2 — Stockfish 20 Dev identification
+
+## Clarified
+- The existing automatic engine mode already loads Lichess `sf_dev` build `dev-20261121-1c6f497a`, based on the Stockfish 20 development cycle, with its matching `nn-bddd9d57eb87.nnue` network.
+- Analysis Studio now labels this engine explicitly as **Stockfish 20 Dev** and identifies the exact build date/hash. It is a development build, not a claim that a final stable Stockfish 20 release has shipped.
+- The automatic fallback remains Stockfish 19 Lite; existing Lite single-thread, Lite multi-thread and ASM-JS choices are unchanged.
+
+## Validation
+- Added a regression assertion for the visible model label and pinned development build identifier.
+- Browser-level performance and engine-start verification still depend on a deployed preview with COOP/COEP headers.
+
+---
+
 # Veyra Chess 0.27.1 — Expanded Stockfish engine choices
 
 ## Added
