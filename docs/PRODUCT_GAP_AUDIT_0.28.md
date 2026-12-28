@@ -152,6 +152,6 @@ The uploaded archive was reviewed as a reference, not transplanted wholesale. It
 - Standard PGN RAV serialization and import of arbitrary external RAV trees.
 - Engine-backed repertoire quality, opening transposition grouping and color-specific performance.
 - A large curated multi-theme, multi-move puzzle bank with source/license metadata and validated full solution trees. The 730 calendar bank remains mainly mate-in-one.
-- Complete bishop-and-knight-vs-king course with tablebase-validated defensive replies, not just a first checkpoint.
+- Add richer pedagogical stages, corner-guidance overlays and move-by-move explanations to the Syzygy-guided KBNK practice; verify the live tablebase API in deployed browsers.
 - Real two-browser tests for Arena reconnect, clocks, club membership and Lichess live play.
 - Actual mobile-device testing at small widths and low-memory devices; CSS/CI checks alone cannot certify physical-device behavior.
