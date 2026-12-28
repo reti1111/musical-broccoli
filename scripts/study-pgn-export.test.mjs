@@ -20,6 +20,17 @@ test('saved study branches round-trip in portable PGN comment directives',()=>{
   assert.equal(branches[0].name,'Queen gambit idea');
 });
 
+test('nested saved branches become nested standard RAV alternatives',()=>{
+ const rootFen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+ const afterD4=new Chess(rootFen);afterD4.move('d4');
+ const variations=[
+  {id:'root',name:'Queen pawn',fen:rootFen,san:['d4','d5']},
+  {id:'child',name:'Indian defence',parentId:'root',branchPly:1,fen:afterD4.fen(),san:['Nf6']},
+ ];
+ const exported=buildStudyPgn({mainlinePgn:'1. e4 e5 *',variations});
+ assert.match(exported,/\\(1\\. d4 d5 \\(1\\.\\.\\. Nf6\\)\\)/);
+});
+
 test('illegal saved branch is rejected instead of silently truncated',()=>{
   assert.throws(()=>buildStudyPgn({mainlinePgn:'1. e4 e5 *',variations:[{fen:'7k/8/8/8/8/8/8/K7 w - - 0 1',san:['Qh9']}] }),/yasal olmayan hamle/);
 });

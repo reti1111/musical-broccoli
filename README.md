@@ -84,7 +84,7 @@ A Vercel preview still requires the repository to be connected to the Vercel tea
 1. Complete preview deployment and browser verification for Stockfish Dev/NNUE, Clubs, Lichess OAuth and live Board API reconnection.
 2. Expand the daily puzzle bank beyond mate-in-one and add a genuinely multi-move tactical solver with diverse themes.
 3. Expand the KBNK lesson with additional staged positions and a guided move-by-move course; the current correct-corner overlay and stage guidance are an initial teaching layer.
-4. Add richer PGN annotation/comment export and a dedicated analysis-to-bot continuation workflow.
+4. Add arbitrary external RAV-tree import, richer PGN NAG/annotation export and a dedicated analysis-to-bot continuation workflow.
 5. Keep improving tactical explanations with engine-validated variations rather than pattern-only labels.
 
 See [the 0.28 product gap audit](docs/PRODUCT_GAP_AUDIT_0.28.md) for the detailed inventory, correctness findings and release gates.

@@ -37,7 +37,7 @@ The main quality risks are now engine-result correctness, gaps between the UI cl
 6. Switching the Explorer source aborts the previous request. A missing Lichess token is reported as an Explorer-specific failure while the independent tablebase request can still complete.
 
 ### Remaining Analysis Studio gaps
-- PGN export currently exports the main played game; saved variations and notes are stored separately rather than serialized as PGN comments, NAGs and variation branches.
+- PGN export now serializes saved branches as standard RAV alternatives when their starting FEN can be anchored to the mainline or a parent branch. Veyra metadata directives remain for round-tripping; arbitrary external RAV-tree import and NAG export remain open.
 - No dedicated "continue this position against a bot" workflow is surfaced from the analysis board.
 - The graph samples up to about 80 positions with a short per-position search; it is a trend view, not a full-depth review of every ply.
 - Cloud Eval and Opening Explorer require network access and are subject to upstream cache, rate-limit and availability behavior.
@@ -149,7 +149,7 @@ The uploaded archive was reviewed as a reference, not transplanted wholesale. It
 - Tactics Arena now includes a legal multi-move knight-fork sequence (Nc7+, Ke7, Nxa8) and includes it in the existing rotating daily tactic selection.
 
 ### Still open
-- Standard PGN RAV serialization and import of arbitrary external RAV trees.
+- Arbitrary external RAV-tree import, PGN NAG export and more complete branch/comment editing.
 - Engine-backed repertoire quality, opening transposition grouping and color-specific performance.
 - A large curated multi-theme, multi-move puzzle bank with source/license metadata and validated full solution trees. The 730 calendar bank remains mainly mate-in-one.
 - Add more staged KBNK positions and a full guided lesson sequence; the current update adds a bishop-colour-derived target-corner overlay, a live stage label, and explanatory technique guidance. Verify the live tablebase API in deployed browsers.
