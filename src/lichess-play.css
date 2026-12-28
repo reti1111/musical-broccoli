@@ -1,0 +1,50 @@
+.lichess-server-panel{max-width:1080px;margin:22px auto 70px;padding:0 24px;color:#edf4ee}
+.lichess-server-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 0;border-bottom:1px solid #304238}
+.lichess-server-heading h2{margin:0;font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}
+.lichess-server-heading p:not(.online-kicker){max-width:650px;color:#9eafa2;font-size:12px;line-height:1.6}
+.lichess-server-heading>a,.lichess-live-top>a{color:#c1e3b1;font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap}
+.lichess-server-empty,.lichess-server-queue,.lichess-live-game{max-width:900px;margin:22px auto;padding:20px;border:1px solid #354b3e;border-radius:16px;background:linear-gradient(145deg,#1b2b21,#131e18);box-shadow:0 18px 50px #0003}
+.lichess-server-empty{display:grid;gap:12px;max-width:650px}
+.lichess-server-empty>b{font-size:18px}
+.lichess-server-empty>p{margin:0;color:#a6b6a8;font-size:12px;line-height:1.6}
+.lichess-server-queue{display:grid;gap:15px;max-width:650px}
+.lichess-server-account{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #344a3b;border-radius:11px;background:#17251c}
+.lichess-server-account>span:first-child{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#e0eadb;color:#243a2b;font-size:28px}
+.lichess-server-account>div{display:grid;gap:4px;min-width:0}
+.lichess-server-account small{color:#8fb49a;font-size:9px;font-weight:900;letter-spacing:.12em}
+.lichess-server-account b{font-size:14px}
+.lichess-server-account .online-verified-badge{margin-left:auto}
+.lichess-server-queue>label{display:grid;gap:7px;color:#b8c8bb;font-size:11px;font-weight:800}
+.lichess-server-queue select{width:100%;min-height:44px;padding:0 12px;border:1px solid #3d5545;border-radius:8px;background:#101a14;color:#edf4ee;font:500 13px inherit}
+.lichess-rated-toggle{display:flex!important;align-items:center;gap:9px!important}
+.lichess-rated-toggle input{width:17px;height:17px;accent-color:#8fc4a0}
+.lichess-server-foot{padding-top:12px;border-top:1px solid #304238;color:#8ea192;font-size:10px;line-height:1.6}
+.lichess-live-game{max-width:1040px}
+.lichess-live-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.lichess-live-top h3{margin:0;font-size:20px}
+.lichess-live-top small{display:block;margin-top:5px;color:#92a596;font-size:10px}
+.lichess-board-layout{display:grid;grid-template-columns:minmax(0,620px) minmax(180px,1fr);gap:18px;align-items:start}
+.lichess-board-column{min-width:0}
+.lichess-player-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 2px;color:#c7d7ca;font-size:11px}
+.lichess-player-row b{font-variant-numeric:tabular-nums;font-size:17px}
+.lichess-live-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;overflow:hidden;border:5px solid #263a2e;border-radius:8px;box-shadow:0 14px 36px #0005}
+.lichess-live-square{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1;padding:0;border:0;cursor:pointer}
+.lichess-live-square.light{background:#e4eadc}
+.lichess-live-square.dark{background:#76977f}
+.lichess-live-square.selected{background:#c3d977}
+.lichess-live-square.target:after{content:'';position:absolute;width:25%;height:25%;border-radius:50%;background:#1d5738a8}
+.lichess-live-square.target:has(span):after{width:84%;height:84%;border:4px solid #1d5738a8;background:transparent}
+.lichess-live-square span{z-index:1;font-family:'Segoe UI Symbol','DejaVu Sans',serif;font-size:clamp(23px,5.4vw,58px);line-height:1;user-select:none}
+.lichess-live-square .white-piece{color:#fff;text-shadow:1px 1px 1px #344335,-1px -1px 1px #344335,0 2px 2px #0005}
+.lichess-live-square .black-piece{color:#1d281f;text-shadow:0 1px 1px #f0f1e7}
+.lichess-live-info{display:grid;gap:10px}
+.lichess-live-info>div{display:grid;gap:5px;padding:12px;border:1px solid #344a3b;border-radius:9px;background:#17251c}
+.lichess-live-info small{color:#91b69a;font-size:9px;font-weight:900;letter-spacing:.1em}
+.lichess-live-info b{font-size:12px}
+.lichess-live-info button{margin-top:5px}
+.lichess-opponent-away{color:#f0d69b;font-size:10px;line-height:1.5}
+.lichess-promotion{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px;padding:12px;border:1px solid #48654b;border-radius:10px;background:#17251c}
+.lichess-promotion b{margin-right:auto;font-size:11px}
+.lichess-promotion button{width:42px;height:42px;border:1px solid #3d5545;border-radius:8px;background:#25372a;color:#fff;font-size:29px;cursor:pointer}
+.lichess-promotion button:hover{border-color:#b7ef74}
+@media(max-width:760px){.lichess-server-panel{padding:0 12px;margin-top:12px}.lichess-server-heading{align-items:flex-start;flex-direction:column}.lichess-server-empty,.lichess-server-queue,.lichess-live-game{padding:15px;margin:15px auto}.lichess-board-layout{grid-template-columns:1fr}.lichess-live-info{grid-template-columns:repeat(2,minmax(0,1fr))}.lichess-live-info button{grid-column:1/-1}.lichess-live-top{align-items:flex-start;flex-direction:column}}
