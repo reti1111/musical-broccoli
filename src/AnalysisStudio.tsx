@@ -286,7 +286,7 @@ export default function AnalysisStudio({onBack}:Props){
  const exportPgn=()=>{
   const content=game.pgn()||'[Event "VEYRA CHESS ANALYSIS"]\n\n*';
   const url=URL.createObjectURL(new Blob([content],{type:'application/x-chess-pgn'}));
-  const anchor=document.createElement('a');anchor.href=url;anchor.download='checkmate-analysis.pgn';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const anchor=document.createElement('a');anchor.href=url;anchor.download='veyra-analysis.pgn';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
  };
  const saveNote=()=>{setSavedNotes(current=>({...current,[fen]:note}));setNotice('Bu pozisyonun notu yerel olarak kaydedildi.');};
  const loadPositionData=async()=>{
@@ -421,7 +421,7 @@ export default function AnalysisStudio({onBack}:Props){
    <aside className="analysis-controls-panel">
     <section className="analysis-card">
      <div className="analysis-card-title"><div><small>STOCKFISH DEV / 19 LITE · YEREL WASM</small><h2>Motor analizi</h2></div><span className="analysis-local-badge">Yerel</span></div>
-     <p className="analysis-engine-compat-note"><b>Stockfish Dev motor durumu:</b> Bu tarayıcıda cross-origin isolation: <strong>{crossOriginIsolationReady?'AKTİF':'AKTİF DEĞİL'}</strong>. İzolasyon etkinse Stockfish Dev ve eşleşen NNUE yüklenip SHA-256 doğrulamasından geçtikten sonra kullanılır; herhangi bir başlatma, ağ yükleme veya doğrulama hatasında Stockfish 19 Lite otomatik yedek olarak devreye girer. Cloudflare Pages dağıtımı henüz ayrıca doğrulanmalıdır. <a href="https://github.com/lichess-org/stockfish-web" target="_blank" rel="noreferrer">sf_dev teknik kaynağı</a>.</p>
+     <p className="analysis-engine-compat-note"><b>Stockfish Dev motor durumu:</b> Bu tarayıcıda cross-origin isolation: <strong>{crossOriginIsolationReady?'AKTİF':'AKTİF DEĞİL'}</strong>. İzolasyon etkinse Stockfish Dev ve eşleşen NNUE yüklenip SHA-256 doğrulamasından geçtikten sonra kullanılır; herhangi bir başlatma, ağ yükleme veya doğrulama hatasında Stockfish 19 Lite otomatik yedek olarak devreye girer. Önizleme dağıtımında COOP/COEP başlıkları ve cross-origin isolation ayrıca doğrulanmalıdır. <a href="https://github.com/lichess-org/stockfish-web" target="_blank" rel="noreferrer">sf_dev teknik kaynağı</a>.</p>
      <div className="analysis-settings-grid">
       <label>Motor modeli<select value={engineMode} onChange={event=>changeEngineMode(event.target.value as 'auto'|'lite')}><option value="auto">Otomatik · Dev → Lite</option><option value="lite">Stockfish 19 Lite</option></select></label>
       <label>Derinlik<select value={depth} onChange={event=>updateAnalysisPreferences({analysisDepth:Number(event.target.value)})}>{[8,10,12,14,16,18,20,22,24].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
