@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {chooseBotStyleMove} from '../src/botStyleSelection.mjs';
+test('center-oriented profile prefers central move when engine scores are close',()=>{const fen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';assert.equal(chooseBotStyleMove(fen,'Merkez odaklı',[{uci:'a2a3',scoreCp:10},{uci:'e2e4',scoreCp:0}]),'e2e4');});
+test('style selection never exceeds engine safety window',()=>{const fen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';assert.equal(chooseBotStyleMove(fen,'Merkez odaklı',[{uci:'a2a3',scoreCp:0},{uci:'e2e4',scoreCp:-120}]),'a2a3');});
+test('invalid candidates are ignored',()=>{const fen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';assert.equal(chooseBotStyleMove(fen,'Dengeli',[{uci:'e2e5',scoreCp:0}]),null);});
