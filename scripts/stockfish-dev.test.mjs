@@ -9,7 +9,7 @@ test('Stockfish 20 Dev is clearly identified in Analysis Studio and isolated in 
   const worker = read('src/stockfish-engine.worker.ts');
   assert.ok(studio.includes('STOCKFISH 20 DEV / 19 LITE'));
   assert.ok(studio.includes('dev-20261121-1c6f497a'));
-  assert.ok(studio.includes('VEYRA CHESS ANALYSIS · 0.27.2'));
+  assert.ok(studio.includes('VEYRA CHESS ANALYSIS · 0.28.0'));
   assert.ok(studio.includes('Stockfish 20 Dev → Stockfish 19 Lite'));
   assert.ok(studio.includes("new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'})"));
   assert.ok(worker.includes("import.meta.env.BASE_URL + 'stockfish/sf_dev.js'"));
@@ -145,6 +145,6 @@ test('Vercel preview provides cross-origin isolation and a pinned same-origin NN
 test('package version matches the current Stockfish 20 Dev changelog release', () => {
   const pkg = JSON.parse(read('package.json'));
   const changelog = read('CHANGELOG_0.27.0.md');
-  assert.equal(pkg.version, '0.27.2');
-  assert.ok(changelog.startsWith('# Veyra Chess 0.27.2'));
+  assert.equal(pkg.version, '0.28.0');
+  assert.ok(changelog.includes('# Veyra Chess 0.28.0 — Analysis Studio and Game Review 2.3'));
 });
