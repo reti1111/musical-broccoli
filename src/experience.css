@@ -708,3 +708,13 @@ html[data-piece-style="neo"] .lichess-live-square span{font-family:"Noto Sans Sy
 html[data-piece-style="merida"] .lichess-live-square span{font-family:"DejaVu Serif","Noto Sans Symbols 2",serif;font-weight:700;transform:translateY(-1px) scale(1.02)}
 html[data-piece-style="pixel"] .lichess-live-square span{font-family:"DejaVu Sans Mono",monospace;font-weight:700;filter:none}
 html[data-piece-style="alpha"] .lichess-live-square span{font-family:"Noto Sans Symbols 2","DejaVu Sans",serif;font-weight:900;filter:drop-shadow(0 2px 2px #0007)}
+
+/* Existing Veyra palettes also follow the Lichess board. */
+html[data-board-theme="forest"] .lichess-live-square.light{background:#e5edcf}html[data-board-theme="forest"] .lichess-live-square.dark{background:#6f9b63}
+html[data-board-theme="classic"] .lichess-live-square.light{background:#f0dfc1}html[data-board-theme="classic"] .lichess-live-square.dark{background:#a97852}
+html[data-board-theme="blue"] .lichess-live-square.light{background:#dce8ef}html[data-board-theme="blue"] .lichess-live-square.dark{background:#658ba5}
+html[data-board-theme="walnut"] .lichess-live-square.light{background:#e6c99e}html[data-board-theme="walnut"] .lichess-live-square.dark{background:#76503b}
+html[data-board-theme="marble"] .lichess-live-square.light{background:#edf0e9}html[data-board-theme="marble"] .lichess-live-square.dark{background:#9ca9a0}
+html[data-board-theme="royal"] .lichess-live-square.light{background:#d7e8d8}html[data-board-theme="royal"] .lichess-live-square.dark{background:#277153}
+html[data-board-theme="dusk"] .lichess-live-square.light{background:#e4dced}html[data-board-theme="dusk"] .lichess-live-square.dark{background:#79648d}
+html[data-piece-style="minimal"] .lichess-live-square span{font-weight:400;text-shadow:none;filter:none}
