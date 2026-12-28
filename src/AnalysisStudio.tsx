@@ -122,11 +122,11 @@ export default function AnalysisStudio({onBack}:Props){
  useEffect(()=>{
   if(!autoAnalysis){autoAnalysisKeyRef.current='';return;}
   if(editMode||activeVariation||promotion)return;
-  const requestKey=[fen,depth,seconds,multiPv,engineMode].join('|');
+  const requestKey=[fen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|');
   if(autoAnalysisKeyRef.current===requestKey)return;
   const timer=window.setTimeout(()=>{autoAnalysisKeyRef.current=requestKey;startAnalysis();},220);
   return()=>window.clearTimeout(timer);
- },[autoAnalysis,fen,depth,seconds,multiPv,engineMode,editMode,activeVariation,promotion]);
+ },[autoAnalysis,fen,depth,seconds,multiPv,engineMode,threads,hashSize,editMode,activeVariation,promotion]);
  const updateGame=(next:Chess)=>{
   stopAnalysis();setGameGraph([]);setGraphStatus('Konum değişti. Parti grafiğini yeniden hesapla.');setHistoryPreviewPly(null);setPast(history=>[...history,game.fen()]);setGame(next);setFenInput(next.fen());setCandidates([]);setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setPromotion(null);setAnalysisStatus('Konum değişti. Yeni analiz başlatabilirsin.');
  };
@@ -186,7 +186,7 @@ export default function AnalysisStudio({onBack}:Props){
  const startAnalysis=()=>{
   if(editMode||activeVariation)return;
   stopAnalysis();
-  const cacheKey=[fen,depth,seconds,multiPv,engineMode].join('|');
+  const cacheKey=[fen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|');
   const cached=readEngineAnalysisCache<Candidate[]>(cacheKey);
   if(cached?.length){
    setCandidates(cached);setAnalyzing(false);setAnalysisStatus('Önbellekten yüklendi · '+cached.length+' varyant · tekrar hesaplama gerekmedi.');return;
@@ -429,7 +429,7 @@ export default function AnalysisStudio({onBack}:Props){
       <label>Derinlik<select value={depth} onChange={event=>updateAnalysisPreferences({analysisDepth:Number(event.target.value)})}>{[8,10,12,14,16,18,20,22,24].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
       <label>Süre<select value={seconds} onChange={event=>updateAnalysisPreferences({analysisSeconds:Number(event.target.value)})}>{[2,4,8,12,20,30].map(value=><option key={value} value={value}>{value} sn</option>)}</select></label>
       <label>Varyant sayısı<select value={multiPv} onChange={event=>updateAnalysisPreferences({multiPv:Number(event.target.value)})}>{[1,2,3,4,5].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-      <label>İş parçacığı<select value={threads} onChange={event=>setThreads(Number(event.target.value))} disabled={engineMode==='lite'||engineMode==='asm'}>{[1,2,3,4,6,8].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
+      <label>İş parçacığı<select value={threads} onChange={event=>setThreads(Number(event.target.value))} disabled={engineMode==='lite'||engineMode==='asm'||(engineMode==='auto'&&!crossOriginIsolationReady)}>{[1,2,3,4,6,8].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
       <label>RAM / Hash<select value={hashSize} onChange={event=>{const value=Number(event.target.value);setHashSize(value);try{localStorage.setItem('veyra-analysis-hash-mb-v1',String(value));}catch{/* Session value remains active. */}}}>{[16,32,64,128,256].map(value=><option key={value} value={value}>{value} MB</option>)}</select></label>
      </div>
      <div className="analysis-preference-toggles" aria-label="Analiz görünümü ayarları">
