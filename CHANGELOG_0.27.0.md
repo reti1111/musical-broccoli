@@ -99,3 +99,4 @@
 - Automated CI verifies the Analysis Studio release label; browser-level engine runtime verification remains a separate deployment check.
 - Game Review now uses the same managed Stockfish 20 Dev → Stockfish 19 Lite fallback worker as Analysis Studio instead of bypassing it with a separate Lite-only worker. The analysis depth and move-review flow remain unchanged.
 - Added a regression check to prevent Game Review from silently reverting to a direct Lite-only worker.
+- Tightened Brilliant classification: a pawn offer by itself no longer qualifies; the played move must be the engine's top move, preserve evaluation within 15 cp, and the opponent's principal variation must actually accept a non-pawn piece sacrifice.
