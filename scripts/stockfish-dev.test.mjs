@@ -40,3 +40,39 @@ test('Stockfish development package is pinned to the build that matches the NNUE
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.dependencies['@lichess-org/stockfish-web'], '0.6.1');
 });
+
+
+test('analysis worker startup timeout allows Dev NNUE initialization and Lite fallback to finish', () => {
+  const studio = read('src/AnalysisStudio.tsx');
+  assert.ok(studio.includes('55000+seconds*1000'));
+  assert.ok(studio.includes('Math.min(240000,55000+positions.length*1500)'));
+});
+
+test('analysis screen can explicitly select Stockfish 19 Lite while automatic mode keeps Dev-to-Lite fallback', () => {
+  const studio = read('src/AnalysisStudio.tsx');
+  const worker = read('src/stockfish-engine.worker.ts');
+  assert.ok(studio.includes("'auto'|'lite'"));
+  assert.ok(studio.includes("worker.postMessage('veyra-engine '+engineMode)"));
+  assert.ok(worker.includes("command === 'veyra-engine lite'"));
+  assert.ok(worker.includes("startLiteFallback('Kullanıcı Stockfish 19 Lite motorunu seçti.')"));
+});
+
+test('engine depth, time, MultiPV, eval bar and arrows are controlled inside Analysis Studio, not global Settings', () => {
+  const studio = read('src/AnalysisStudio.tsx');
+  const settings = read('src/SettingsCenter.tsx');
+  assert.ok(studio.includes('Motor modeli'));
+  assert.ok(studio.includes('Değerlendirme çubuğu'));
+  assert.ok(studio.includes('Motor okları'));
+  assert.ok(studio.includes('Varyant sayısı'));
+  assert.ok(!settings.includes("{section==='analysis'&&<>"));
+  assert.ok(!settings.includes("id:'analysis',title:'Motor ve analiz'"));
+});
+
+test('analysis board supports legal native drag-and-drop moves and promotion selection', () => {
+  const studio = read('src/AnalysisStudio.tsx');
+  assert.ok(studio.includes('onDragStart='));
+  assert.ok(studio.includes('onDragOver='));
+  assert.ok(studio.includes('onDrop='));
+  assert.ok(studio.includes('const handleDrop='));
+  assert.ok(studio.includes('setPromotion({from,to,color:piece.color})'));
+});
