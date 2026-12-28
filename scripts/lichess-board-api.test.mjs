@@ -98,10 +98,10 @@ test('Lichess server board inherits Veyra board and piece appearance settings', 
   const css = read('src/experience.css');
   const settings = read('src/settingsStore.ts');
   for (const theme of ['tournament','carbon','ice','rose','forest','classic','blue','walnut','marble','royal','dusk']) {
-    assert.ok(css.includes('data-board-theme=\\"' + theme + '\\"'), 'Missing Lichess board palette: ' + theme);
+    assert.ok(css.includes('data-board-theme="' + theme + '"'), 'Missing Lichess board palette: ' + theme);
   }
   for (const style of ['minimal','neo','merida','pixel','alpha']) {
-    assert.ok(css.includes('data-piece-style=\\"' + style + '\\"'), 'Missing Lichess piece style: ' + style);
+    assert.ok(css.includes('data-piece-style="' + style + '"'), 'Missing Lichess piece style: ' + style);
   }
   assert.ok(settings.includes("'tournament','carbon','ice','rose'"));
   assert.ok(settings.includes("'classic','minimal','neo','merida','pixel','alpha'"));
