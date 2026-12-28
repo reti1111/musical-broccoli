@@ -200,7 +200,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
             updatedAt: Date.now(),
           } : current);
         } else if (event.type === 'opponentGone') {
-          setGame(current => current ? { ...current, opponentGone: Boolean(event.opponentGone) } : current);
+          setGame(current => current ? { ...current, opponentGone: Boolean(event.gone) } : current);
         }
       });
     } catch (cause) {
@@ -338,7 +338,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
   return <section className="lichess-server-panel">
     <div className="lichess-server-heading">
       <div><p className="online-kicker">LICHESS BOARD API</p><h2>Lichess sunucusunda oyna</h2><p>Rakip eşleşmesi ve maç Lichess sunucusunda gerçekleşir; Veyra yalnızca tahtayı gösterir.</p></div>
-      <a href="https://lichess.org" target="_blank" rel="noreferrer">Lichess ↗</a>
+      <div className="lichess-server-heading-actions"><button type="button" className="online-text-button" onClick={()=>{if(game?.status==='started'&&!window.confirm('Veyra tahtasına dönersen Lichess maçı sunucuda devam eder. Yine de dönmek istiyor musun?'))return;stopStreams();onBack();}}>← Veyra Arena’ya dön</button><a href="https://lichess.org" target="_blank" rel="noreferrer">Lichess ↗</a></div>
     </div>
     {error && <div className="online-alert error" role="alert">{error}</div>}
     {notice && <div className="online-alert" role="status">{notice}</div>}
