@@ -70,4 +70,6 @@ test('Stockfish MultiPV parser preserves rank, depth, score perspective and cand
   });
   assert.equal(parseUciInfoLine('info depth 12 multipv 3 score cp 20 pv invalid'), null);
   assert.equal(parseUciInfoLine('bestmove e2e4'), null);
+  assert.equal(parseUciInfoLine('info depth 12 multipv 1 score cp 40 lowerbound pv e2e4'), null);
+  assert.equal(parseUciInfoLine('info depth 12 multipv 2 score cp -10 upperbound pv d2d4'), null);
 });
