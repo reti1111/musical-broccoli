@@ -114,4 +114,6 @@ test('Vercel preview provides cross-origin isolation and a pinned same-origin NN
   assert.ok(route.includes("filename !== 'nn-bddd9d57eb87.nnue'"));
   assert.ok(route.includes('tests.stockfishchess.org/api/nn/'));
   assert.ok(route.includes("'Cross-Origin-Resource-Policy', 'same-origin'"));
+  assert.ok(route.includes('Readable.fromWeb(upstream.body)'));
+  assert.ok(!route.includes('upstream.arrayBuffer()'));
 });
