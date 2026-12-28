@@ -105,7 +105,8 @@ export default function AnalysisStudio({onBack}:Props){
  const timeoutRef=useRef<number|null>(null);
  const crossOriginIsolationReady=typeof crossOriginIsolated!=='undefined'&&crossOriginIsolated&&typeof SharedArrayBuffer!=='undefined';
  const fen=game.fen();
- const sideToMove=game.turn();
+ const positionFen=board.fen();
+ const positionTurn=board.turn();
  const moves=game.history();
  const board=useMemo(()=>{if(activeVariation){const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;}if(historyPreviewPly!==null){const positionFen=historyPreviewPly===moves.length?game.fen():historyPreviewPly===0?(past[0]??game.fen()):(past[historyPreviewPly]??game.fen());return new Chess(positionFen);}return game;},[activeVariation,previewPly,historyPreviewPly,moves.length,past,game]);
  const legalTargets=useMemo(()=>selected&&!activeVariation?game.moves({square:selected,verbose:true}).map(move=>move.to as Square):[],[game,selected,activeVariation]);
@@ -118,15 +119,15 @@ export default function AnalysisStudio({onBack}:Props){
  useEffect(()=>{const refresh=()=>setUiSettings(loadSettings());window.addEventListener('checkmate-settings-change',refresh);return()=>window.removeEventListener('checkmate-settings-change',refresh);},[]);
  useEffect(()=>{try{localStorage.setItem(VARIATION_KEY,JSON.stringify(variations));}catch{/* Storage quota or privacy mode. */}},[variations]);
  useEffect(()=>{try{localStorage.setItem('checkmate-arena-analysis-notes-v1',JSON.stringify(savedNotes));}catch{/* Storage can be unavailable. */}},[savedNotes]);
- useEffect(()=>{setNote(savedNotes[fen]??'');},[fen,savedNotes]);
+ useEffect(()=>{setNote(savedNotes[positionFen]??'');},[positionFen,savedNotes]);
  useEffect(()=>{
   if(!autoAnalysis){autoAnalysisKeyRef.current='';return;}
   if(editMode||activeVariation||promotion)return;
-  const requestKey=[fen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|');
+  const requestKey=[positionFen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|');
   if(autoAnalysisKeyRef.current===requestKey)return;
   const timer=window.setTimeout(()=>{autoAnalysisKeyRef.current=requestKey;startAnalysis();},220);
   return()=>window.clearTimeout(timer);
- },[autoAnalysis,fen,depth,seconds,multiPv,engineMode,threads,hashSize,editMode,activeVariation,promotion]);
+ },[autoAnalysis,positionFen,depth,seconds,multiPv,engineMode,threads,hashSize,editMode,activeVariation,promotion]);
  const updateGame=(next:Chess)=>{
   stopAnalysis();setGameGraph([]);setGraphStatus('Konum değişti. Parti grafiğini yeniden hesapla.');setHistoryPreviewPly(null);setPast(history=>[...history,game.fen()]);setGame(next);setFenInput(next.fen());setCandidates([]);setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setPromotion(null);setAnalysisStatus('Konum değişti. Yeni analiz başlatabilirsin.');
  };
@@ -182,11 +183,11 @@ export default function AnalysisStudio({onBack}:Props){
   catch(error){setNotice('Pozisyon geçersiz: '+String(error));}
  };
  const clearEditor=()=>setEditorPieces(Array(64).fill('.'));
- const copyFen=async()=>{try{await navigator.clipboard.writeText(activeVariation?activeVariation.fen:fen);setNotice('FEN panoya kopyalandı.');}catch{setNotice('Panoya erişim izni verilmedi. FEN alanından elle kopyalayabilirsin.');}};
+ const copyFen=async()=>{try{await navigator.clipboard.writeText(positionFen);setNotice('FEN panoya kopyalandı.');}catch{setNotice('Panoya erişim izni verilmedi. FEN alanından elle kopyalayabilirsin.');}};
  const startAnalysis=()=>{
   if(editMode||activeVariation)return;
   stopAnalysis();
-  const cacheKey=[fen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|');
+  const cacheKey=[positionFen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|');
   const cached=readEngineAnalysisCache<Candidate[]>(cacheKey);
   if(cached?.length){
    setCandidates(cached);setAnalyzing(false);setAnalysisStatus('Önbellekten yüklendi · '+cached.length+' varyant · tekrar hesaplama gerekmedi.');return;
@@ -209,14 +210,14 @@ export default function AnalysisStudio({onBack}:Props){
    if(line.startsWith('info string Veyra engine:')){const status=line.slice('info string Veyra engine:'.length).trim();setEngineStatus(status);setAnalysisStatus(status);return;}
    if(line.startsWith('id name ')){setEngineStatus(line.slice(8).trim());return;}
    if(line==='uciok'){worker.postMessage('setoption name MultiPV value '+multiPv);worker.postMessage('setoption name Hash value '+hashSize);if(engineMode==='auto'||engineMode==='lite-mt')worker.postMessage('setoption name Threads value '+threads);worker.postMessage('isready');return;}
-   if(line==='readyok'){worker.postMessage('position fen '+fen);worker.postMessage('go depth '+depth+' movetime '+(seconds*1000));setAnalysisStatus('Stockfish pozisyonu hesaplıyor…');return;}
+   if(line==='readyok'){worker.postMessage('position fen '+positionFen);worker.postMessage('go depth '+depth+' movetime '+(seconds*1000));setAnalysisStatus('Stockfish pozisyonu hesaplıyor…');return;}
    if(line.startsWith('info ')){
     const d=Number(line.match(/\bdepth (\d+)/)?.[1]??0),rank=Number(line.match(/\bmultipv (\d+)/)?.[1]??1);
     const scoreMatch=line.match(/\bscore (cp|mate) (-?\d+)/),pvMatch=line.match(/\bpv (.+)$/);
     if(!d||!scoreMatch||!pvMatch)return;
     const kind=scoreMatch[1],raw=Number(scoreMatch[2]),scoreSide=kind==='mate'?Math.sign(raw||1)*30000:raw;
-    const scoreWhite=sideToMove==='w'?scoreSide:-scoreSide;
-    const replay=new Chess(fen),san:string[]=[],uci:string[]=[];
+    const scoreWhite=positionTurn==='w'?scoreSide:-scoreSide;
+    const replay=new Chess(positionFen),san:string[]=[],uci:string[]=[];
     for(const token of pvMatch[1].split(/\s+/)){
      if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token))break;
      const move={from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})};
@@ -270,7 +271,7 @@ export default function AnalysisStudio({onBack}:Props){
   };
  const saveVariation=(candidate:Candidate)=>{
   const baseName=variationName.trim()||('Varyant '+(variations.length+1));
-  const item:Variation={id:Date.now().toString()+'-'+candidate.rank,name:baseName,fen,san:candidate.pv,createdAt:new Date().toLocaleDateString('tr-TR'),...(branchOrigin?{parentId:branchOrigin.parentId,branchPly:branchOrigin.ply}:{})};
+  const item:Variation={id:Date.now().toString()+'-'+candidate.rank,name:baseName,fen:positionFen,san:candidate.pv,createdAt:new Date().toLocaleDateString('tr-TR'),...(branchOrigin?{parentId:branchOrigin.parentId,branchPly:branchOrigin.ply}:{})};
   setVariations(list=>[item,...list].slice(0,40));setVariationName('');setNotice('Varyant yerel çalışma listene kaydedildi.');
  };
  const previewVariation=(variation:Variation)=>{stopAnalysis();setHistoryPreviewPly(null);setActiveVariation(variation);setPreviewPly(0);setSelected(null);setTargets([]);setNotice(variation.name+' varyantı gösteriliyor.');};
@@ -290,7 +291,7 @@ export default function AnalysisStudio({onBack}:Props){
   const url=URL.createObjectURL(new Blob([content],{type:'application/x-chess-pgn'}));
   const anchor=document.createElement('a');anchor.href=url;anchor.download='veyra-analysis.pgn';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
  };
- const saveNote=()=>{setSavedNotes(current=>({...current,[fen]:note}));setNotice('Bu pozisyonun notu yerel olarak kaydedildi.');};
+ const saveNote=()=>{setSavedNotes(current=>({...current,[positionFen]:note}));setNotice('Bu pozisyonun notu yerel olarak kaydedildi.');};
  const loadPositionData=async()=>{
   const positionFen=board.fen(),pieceCount=board.board().flat().filter(Boolean).length;
   setPositionDataLoading(true);setPositionDataError('');setExplorerResult(null);setTablebaseResult(null);
@@ -444,7 +445,7 @@ export default function AnalysisStudio({onBack}:Props){
       {cloudEvalResult&&<div className="analysis-cloud-results"><div className="analysis-cloud-heading"><b>Lichess bulut analizi</b><small>Derinlik {cloudEvalResult.depth} · {cloudEvalResult.knodes.toLocaleString('tr-TR')} kN</small></div>{cloudEvalResult.pvs.map((line,index)=><div className="analysis-cloud-line" key={index}><button onClick={()=>previewCloudLine(line,index)}>{line.moves.split(/\s+/).slice(0,8).join(' ')||'Varyantı aç'}</button><b>{cloudScoreText(line)}</b></div>)}</div>}
       <p className="analysis-status">{analysisStatus}</p><div className="analysis-position-facts"><span>{game.moves().length} yasal hamle</span><span>{game.isCheckmate()?'Mat':game.isStalemate()?'Pat':game.isCheck()?'Şah altında':game.isDraw()?'Berabere':'Şah güvenliği normal'}</span><span>{game.turn()==='w'?'Beyaz':'Siyah'} oynar</span></div>
 
-     <div className="analysis-candidates">{candidates.map(candidate=><article key={candidate.rank} className={'analysis-candidate'+(selectedCandidateRank===candidate.rank?' selected':'')} onClick={()=>setSelectedCandidateRank(candidate.rank)}><div className="candidate-heading"><b>#{candidate.rank} · {scoreText(candidate)}</b><small>Derinlik {candidate.depth}</small></div><p>{candidate.pv.join(' ')}</p><div className="candidate-actions"><button onClick={event=>{event.stopPropagation();setSelectedCandidateRank(candidate.rank);const item:Variation={id:'preview-'+candidate.rank,name:'Aday '+candidate.rank,fen,san:candidate.pv,createdAt:new Date().toLocaleDateString('tr-TR')};setActiveVariation(item);setPreviewPly(0);setSelected(null);setTargets([]);}}>Tahtada incele</button><button onClick={event=>{event.stopPropagation();saveVariation(candidate);}}>Varyantı kaydet</button></div></article>)}</div>
+     <div className="analysis-candidates">{candidates.map(candidate=><article key={candidate.rank} className={'analysis-candidate'+(selectedCandidateRank===candidate.rank?' selected':'')} onClick={()=>setSelectedCandidateRank(candidate.rank)}><div className="candidate-heading"><b>#{candidate.rank} · {scoreText(candidate)}</b><small>Derinlik {candidate.depth}</small></div><p>{candidate.pv.join(' ')}</p><div className="candidate-actions"><button onClick={event=>{event.stopPropagation();setSelectedCandidateRank(candidate.rank);const item:Variation={id:'preview-'+candidate.rank,name:'Aday '+candidate.rank,fen:positionFen,san:candidate.pv,createdAt:new Date().toLocaleDateString('tr-TR')};setActiveVariation(item);setPreviewPly(0);setSelected(null);setTargets([]);}}>Tahtada incele</button><button onClick={event=>{event.stopPropagation();saveVariation(candidate);}}>Varyantı kaydet</button></div></article>)}</div>
     </section>
     <section className="analysis-card analysis-graph-card">
      <div className="analysis-card-title"><div><small>PARTİ DEĞERLENDİRMESİ</small><h2>Eval grafiği</h2></div><span>{gameGraph.length} konum</span></div>
