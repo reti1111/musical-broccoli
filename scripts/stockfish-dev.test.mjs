@@ -10,6 +10,8 @@ test('Stockfish Dev is isolated in a dedicated module worker', () => {
   assert.ok(studio.includes("new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'})"));
   assert.ok(worker.includes("import.meta.env.BASE_URL + 'stockfish/sf_dev.js'"));
   assert.ok(worker.includes('crossOriginIsolated'));
+  assert.ok(worker.includes("if (command === 'veyra-engine auto')"));
+  assert.ok(!worker.includes('void startDev();'));
 });
 
 test('Stockfish Dev only starts after its exact matching NNUE is fetched and checksum-verified', () => {
@@ -55,6 +57,8 @@ test('analysis screen can explicitly select Stockfish 19 Lite while automatic mo
   assert.ok(studio.includes("worker.postMessage('veyra-engine '+engineMode)"));
   assert.ok(worker.includes("command === 'veyra-engine lite'"));
   assert.ok(worker.includes("startLiteFallback('Kullanıcı Stockfish 19 Lite motorunu seçti.')"));
+  assert.ok(worker.includes('devStartRequested'));
+  assert.ok(worker.includes('if (fallbackStarted) return;'));
 });
 
 test('engine depth, time, MultiPV, eval bar and arrows are controlled inside Analysis Studio, not global Settings', () => {
