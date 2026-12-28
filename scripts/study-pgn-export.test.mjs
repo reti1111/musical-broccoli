@@ -14,7 +14,8 @@ test('saved study branches export as standard RAV and retain Veyra metadata',()=
   const pgn='[Event "Branch"]\n\n1. e4 e5 *';
   const variation={id:'v1',name:'Queen gambit idea',fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',san:['d4','d5','c4']};
   const exported=buildStudyPgn({mainlinePgn:pgn,variations:[variation]});
-  assert.match(exported,/\(1\. d4 d5 2\. c4\)/);\n  const branches=readVeyraPgnVariations(exported);
+  assert.match(exported,/\(1\. d4 d5 2\. c4\)/);
+  const branches=readVeyraPgnVariations(exported);
   assert.equal(branches.length,1);
   assert.deepEqual(branches[0].san,['d4','d5','c4']);
   assert.equal(branches[0].name,'Queen gambit idea');
