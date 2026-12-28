@@ -101,11 +101,10 @@ test('game archive supports search, outcome/mode filters and portable PGN export
   assert.ok(records.includes(".slice(0,20)") === false, 'Archive view must not silently mutate the stored archive');
 });
 
-test('navigation uses original descriptive product labels rather than copied platform names', () => {
+test('navigation uses Veyra labels and separates the main product areas', () => {
   const tabs = read('src/PageTabs.tsx');
-  assert.ok(tabs.includes("label: 'Veyra AI Coach'"));
-  assert.ok(tabs.includes("label: 'Analiz masası'"));
-  assert.ok(tabs.includes("label: 'Oyun arşivi'"));
+  for (const label of ["label: 'Veyra Coach'", "label: 'Analiz masası'", "label: 'Oyun arşivi'", "label: 'Hesap bağlantıları'"]) assert.ok(tabs.includes(label));
+  for (const group of ["label: 'OYNA'", "label: 'ÖĞREN'", "label: 'ANALİZ'", "label: 'TOPLULUK'", "label: 'HESAP'"]) assert.ok(tabs.includes(group));
   assert.ok(!tabs.includes('Lichess TV'));
 });
 
@@ -118,14 +117,15 @@ test('archive opening insights are derived only from locally saved PGN move pref
   assert.ok(records.includes('Büyük usta verisi veya genel açılış kazanma oranı değildir'));
 });
 
-test('external account imports are no longer exposed in the account-free app', () => {
+test('account linking is available as a separate optional page without forcing account creation for local play', () => {
   const app = read('src/App.tsx');
   const tabs = read('src/PageTabs.tsx');
-  assert.ok(!app.includes("import('./AccountsCenter')"));
-  assert.ok(!app.includes("import('./AuthCenter')"));
-  assert.ok(!app.includes("navigateToPage('accounts')"));
-  assert.ok(!tabs.includes("label: 'Hesaplar'"));
-  assert.ok(!tabs.includes("label: 'Giriş / Kayıt'"));
+  const accounts = read('src/AccountsCenter.tsx');
+  assert.ok(app.includes("lazy(()=>import('./AccountsCenter'))"));
+  assert.ok(app.includes("activePage==='accounts'"));
+  assert.ok(tabs.includes("label: 'Hesap bağlantıları'"));
+  assert.ok(accounts.includes('connectLichess'));
+  assert.ok(accounts.includes('connectChessCom'));
   assert.ok(app.includes("PlayerCenter archive={archive}"));
 });
 
@@ -280,12 +280,15 @@ test('main play page links to quick online matchmaking', () => {
   assert.ok(app.includes("activePage==='awards'"));
 });
 
-test('online play remains optional and local play is not gated by account login', () => {
+test('online play offers both Veyra guest matchmaking and the optional Lichess server', () => {
   const app = read('src/App.tsx');
   const online = read('src/OnlinePlay.tsx');
-  assert.ok(app.includes("if(activePage==='online')"));
-  assert.ok(online.includes('Yerel oyun, botlar veya hesap oluşturmadan misafir olarak çevrim içi maç'));
-  assert.ok(app.includes("activePage==='play' &&"));
+  assert.ok(app.includes("activePage==='online'"));
+  assert.ok(online.includes("useState<'veyra'|'lichess'>"));
+  assert.ok(online.includes('supabase.auth.signInAnonymously'));
+  assert.ok(online.includes("LichessServerPlay"));
+  assert.ok(online.includes('Veyra\'nın misafir eşleşmesi'));
+  assert.ok(app.includes("activePage==='play'"));
 });
 
 
@@ -324,7 +327,7 @@ test('Veyra training hub is routed and includes courses, analysis class, practic
   const lessons = study.tracks.reduce((sum, track) => sum + track.lessons.length, 0);
   assert.ok(lessons >= 55, 'Academy should provide at least 55 lessons');
   assert.ok(app.includes("activePage==='training'"));
-  assert.ok(tabs.includes("id: 'training', label: 'Eğitim al'"));
+  assert.ok(tabs.includes("id: 'training', label: 'Antrenman'"));
   for (const label of ['Satranç kursları','Analiz sınıfı','Taktik antrenmanı','Veyra Insights']) assert.ok(training.includes(label));
   assert.ok(training.includes("onNavigate('analysis')"));
   assert.ok(training.includes("onNavigate('records')"));
@@ -1179,7 +1182,7 @@ test('main game screen renders only a small recent archive preview and links to 
   const app = read('src/App.tsx');
   assert.ok(app.includes('archive.slice(0,8)'));
   assert.ok(app.includes("navigateToPage('records')"));
-  assert.ok(app.includes('SÜRÜM · 0.26.0'));
+  assert.ok(app.includes('SÜRÜM · 0.27.0'));
 });
 
 
@@ -1226,21 +1229,20 @@ test('tournament snapshots calculate live standings without writing every player
   assert.ok(!snapshot.includes('await admin.from("tournament_players").update({'));
 });
 
-test('account creation, OAuth and account management routes are removed', () => {
+test('account management supports optional OAuth identities while guest matchmaking remains available', () => {
   const app = read('src/App.tsx');
   const tabs = read('src/PageTabs.tsx');
+  const accounts = read('src/AccountsCenter.tsx');
   const online = read('src/OnlinePlay.tsx');
-  assert.ok(!app.includes("import('./AuthCenter')"));
-  assert.ok(!app.includes("import('./AccountsCenter')"));
-  assert.ok(!app.includes("return 'auth'"));
-  assert.ok(!app.includes("activePage==='auth'"));
-  assert.ok(!app.includes("activePage==='accounts'"));
-  assert.ok(!tabs.includes("label: 'Giriş / Kayıt'"));
-  assert.ok(!tabs.includes("label: 'Hesaplar'"));
-  assert.ok(app.includes("PlayerCenter archive={archive}"));
+  assert.ok(app.includes("lazy(()=>import('./AccountsCenter'))"));
+  assert.ok(app.includes("activePage==='accounts'"));
+  assert.ok(tabs.includes("label: 'Hesap bağlantıları'"));
+  assert.ok(accounts.includes('supabase.auth.linkIdentity'));
+  assert.ok(accounts.includes("provider: 'lichess'" ) || accounts.includes("scope', 'board:play'"));
   assert.ok(online.includes('supabase.auth.signInAnonymously'));
   assert.ok(!online.includes('supabase.auth.signInWithPassword'));
   assert.ok(!online.includes('supabase.auth.signUp'));
+  assert.ok(!app.includes("import('./AuthCenter')"));
 });
 
 test('local checkmate, stalemate, timeout and draw results use an accessible Veyra result overlay', () => {
