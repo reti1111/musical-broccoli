@@ -6,6 +6,7 @@ import GameReview from './GameReview';
 import LiveGameSocial from './LiveGameSocial';
 import PrivateRoomPanel from './PrivateRoomPanel';
 import OnlineHistoryPanel from './OnlineHistoryPanel';
+import LichessServerPlay from './LichessServerPlay';
 import './online.css';
 
 type Profile = { id: string; username: string; display_name: string; rating_bullet: number; rating_blitz: number; rating_rapid: number; rating_classical: number };
@@ -19,6 +20,7 @@ function messageOf(error:unknown){return error instanceof Error?error.message:'�
 function isGuestUser(user:Session['user']|null|undefined){return Boolean(user&&((user as unknown as {is_anonymous?:boolean}).is_anonymous===true||user.app_metadata?.provider==='anonymous'));}
 
 export default function OnlinePlay(){
+ const [serverChoice,setServerChoice]=useState<'veyra'|'lichess'>(()=>{try{return sessionStorage.getItem('checkmate-arena-lichess-session-token-v1')?'lichess':'veyra';}catch{return 'veyra';}});
  const [session,setSession]=useState<Session|null>(null),[profile,setProfile]=useState<Profile|null>(null),[isGuest,setIsGuest]=useState(false);
  const quickLaunchRequested=new URLSearchParams(window.location.hash.split('?')[1]??'').get('quick')==='1';
  const quickLaunchStarted=useRef(false);
@@ -48,6 +50,7 @@ export default function OnlinePlay(){
  },[]);
  const guestInitStarted=useRef(false);
  useEffect(()=>{
+   if(serverChoice==='lichess')return;
    let alive=true;
    const startGuest=async()=>{
     if(guestInitStarted.current)return;
@@ -84,7 +87,7 @@ export default function OnlinePlay(){
     else window.setTimeout(()=>{void refreshProfile(next.user.id).catch(e=>setError(messageOf(e)));},0);
    });
    return()=>{alive=false;subscription.unsubscribe();};
-  },[refreshProfile]);
+  },[refreshProfile,serverChoice]);
  useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),250);return()=>window.clearInterval(timer);},[]);
  useEffect(()=>{
    if(!gameRow||!session){setOpponentProfile(null);return;}
@@ -218,11 +221,11 @@ export default function OnlinePlay(){
    }catch(e){setError(messageOf(e));}finally{setBusy(false);}
  }
  useEffect(()=>{
-   if(!quickLaunchRequested||quickLaunchStarted.current||!session||!profile||queueState!=='idle')return;
+   if(serverChoice!=='veyra'||!quickLaunchRequested||quickLaunchStarted.current||!session||!profile||queueState!=='idle')return;
    quickLaunchStarted.current=true;
    window.history.replaceState(window.history.state,'',window.location.pathname+'#/online');
    void joinQueue(false);
- },[quickLaunchRequested,session,profile,queueState]);
+ },[quickLaunchRequested,session,profile,queueState,serverChoice]);
  async function leaveQueue(){
    if(!session)return;
    setBusy(true);
@@ -346,7 +349,9 @@ export default function OnlinePlay(){
  const finishedMoveCount=useMemo(()=>{if(!reviewPgn)return 0;try{const completed=new Chess();completed.loadPgn(reviewPgn);return completed.history().length;}catch{return 0;}},[reviewPgn]);
 
  return <main className="online-shell">
-  <header className="online-header"><div><p className="online-kicker">VEYRA CHESS · REALTIME ARENA</p><h1>Çevrim içi satranç</h1><p>Yerel oyun, botlar veya hesap oluşturmadan misafir olarak çevrim içi maç.</p></div><span className="online-mark">♞</span></header>
+  <header className="online-header"><div><p className="online-kicker">VEYRA CHESS · REALTIME ARENA</p><h1>Çevrim içi satranç</h1><p>Veyra'nın misafir eşleşmesi veya bağlı Lichess hesabınla Lichess sunucusunda maç.</p></div><span className="online-mark">♞</span></header>
+  <div className="online-provider-switcher" role="tablist" aria-label="Çevrim içi oyun sunucusu"><button type="button" role="tab" aria-selected={serverChoice==='veyra'} className={serverChoice==='veyra'?'active':''} onClick={()=>setServerChoice('veyra')}><span>♟</span><b>Veyra Arena</b><small>Misafir · Veyra sunucusu</small></button><button type="button" role="tab" aria-selected={serverChoice==='lichess'} className={serverChoice==='lichess'?'active':''} onClick={()=>setServerChoice('lichess')}><span>♞</span><b>Lichess sunucusu</b><small>Bağlı Lichess hesabı</small></button></div>
+  {serverChoice==='lichess'?<LichessServerPlay onBack={()=>setServerChoice('veyra')} autoSeek={quickLaunchRequested}/>:<>
   {error&&<div className="online-alert error" role="alert">{error}</div>}
   {notice&&<div className="online-alert" role="status">{notice}</div>}
   {!session?<section className="online-auth-card"><div className="online-card-heading"><span>♟</span><div><h2>Misafir oturumu hazırlanıyor</h2><p>Çevrim içi oyun için gereken teknik oturum arka planda oluşturuluyor. Hesap veya parola gerekmiyor.</p></div></div><p className="online-footnote">{error||'Bağlantı kurulunca rakip arama ekranı açılacak.'}</p>{error&&<button className="online-secondary" type="button" onClick={()=>window.location.reload()}>Yeniden dene</button>}</section>:<section className="online-content">
@@ -379,5 +384,6 @@ export default function OnlinePlay(){
     <p className="online-footnote">{reviewPgn?"Hızlı Analiz 8 derinlikte kısa bir motor incelemesi başlatır. Oyunu Analiz Et Standart 12 derinlikte Game Review açar. Stockfish Fair Play taraması ise MultiPV 3 ile iki oyuncunun hamle tercihlerini ön inceleme için karşılaştırır.":"Bu maç için kaydedilmiş PGN bulunamadı; analiz başlatılamıyor."} {isGuest?'Guest oturumunda rövanş daveti gönderilemez.':'Rövanş isteği aynı süre kontrolüyle rakibine özel maç daveti olarak gider.'}</p>
    </div>}
   </section>}
+  </>}
  </main>;
 }
