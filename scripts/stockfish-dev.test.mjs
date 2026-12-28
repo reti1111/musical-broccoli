@@ -103,3 +103,15 @@ test('analysis navigation includes Lichess-style J/K, Home/End, all-analysis and
   assert.ok(studio.includes("key==='z'"));
   assert.ok(studio.includes('playExplorerMove(explorerResult.moves[0].uci)'));
 });
+
+
+test('Vercel preview provides cross-origin isolation and a pinned same-origin NNUE proxy', () => {
+  const config = JSON.parse(read('vercel.json'));
+  const headers = config.headers[0].headers;
+  assert.ok(headers.some(header => header.key === 'Cross-Origin-Opener-Policy' && header.value === 'same-origin'));
+  assert.ok(headers.some(header => header.key === 'Cross-Origin-Embedder-Policy' && header.value === 'require-corp'));
+  const route = read('api/stockfish-nnue/[filename].js');
+  assert.ok(route.includes("filename !== 'nn-bddd9d57eb87.nnue'"));
+  assert.ok(route.includes('tests.stockfishchess.org/api/nn/'));
+  assert.ok(route.includes("'Cross-Origin-Resource-Policy', 'same-origin'"));
+});
