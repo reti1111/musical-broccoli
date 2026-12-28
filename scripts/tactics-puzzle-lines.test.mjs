@@ -8,6 +8,5 @@ test('knight fork tactic is a legal three-ply forced sequence',()=>{
   assert.equal(game.isCheck(),true);
   assert.equal(game.move('Ke7').san,'Ke7');
   assert.equal(game.move('Nxa8').san,'Nxa8');
-  assert.equal(game.get('a8'),null);
-  assert.equal(game.get('a8'),null);
+  assert.deepEqual(game.get('a8'),{type:'n',color:'w'});
 });
