@@ -107,10 +107,10 @@ export default function AnalysisStudio({onBack}:Props){
  const cloudEvalAbortRef=useRef<AbortController|null>(null);
  const crossOriginIsolationReady=typeof crossOriginIsolated!=='undefined'&&crossOriginIsolated&&typeof SharedArrayBuffer!=='undefined';
  const fen=game.fen();
- const positionFen=board.fen();
- const positionTurn=board.turn();
  const moves=game.history();
  const board=useMemo(()=>{if(activeVariation){const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;}if(historyPreviewPly!==null){const positionFen=historyPreviewPly===moves.length?game.fen():historyPreviewPly===0?(past[0]??game.fen()):(past[historyPreviewPly]??game.fen());return new Chess(positionFen);}return game;},[activeVariation,previewPly,historyPreviewPly,moves.length,past,game]);
+ const positionFen=board.fen();
+ const positionTurn=board.turn();
  const legalTargets=useMemo(()=>selected&&!activeVariation?game.moves({square:selected,verbose:true}).map(move=>move.to as Square):[],[game,selected,activeVariation]);
  const stopAnalysis=()=>{
   if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}
