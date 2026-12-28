@@ -15,9 +15,9 @@ function rayMotif(game,origin,piece){
      if(target.color!==piece.color){
       const a=first.piece,b=target;
       if(a.type!=='k'&&['k','q'].includes(b.type))
-       return {motif:'Açmaz',description:'Önerilen taş, rakip taşın arkasındaki şahı veya veziri aynı hat üzerinde baskı altında bırakıyor. İlk taşın hareketi önemli materyal kaybına yol açabilir.',forcing:true};
+       return {motif:'Açmaz',description:'Önerilen taş, rakip taşın arkasındaki şahı veya veziri aynı hat üzerinde baskı altında bırakıyor. İlk taşın hareketi önemli materyal kaybına yol açabilir.',forcing:true,targets:[first.square,square]};
       if((a.type==='k'||a.type==='q'||VALUE[a.type]>=VALUE[b.type])&&VALUABLE.has(b.type))
-       return {motif:'Şiş',description:'Önerilen taş önce daha değerli bir hedefe saldırıyor; hedef yer değiştirirse arkasındaki taş açığa çıkabilir.',forcing:true};
+       return {motif:'Şiş',description:'Önerilen taş önce daha değerli bir hedefe saldırıyor; hedef yer değiştirirse arkasındaki taş açığa çıkabilir.',forcing:true,targets:[first.square,square]};
      }
      break;
     }
@@ -35,8 +35,8 @@ export function detectTacticalMotif(fen,uci){
   if(!piece||piece.color!==game.turn())return {motif:'Belirlenemedi',description:'Motor hamlesi bu konumda doğrulanamadı.',forcing:false};
   const move=game.move({from,to,...(uci[4]?{promotion:uci[4]}:{})});
   if(!move)return {motif:'Belirlenemedi',description:'Motor hamlesi yasal değil.',forcing:false};
-  if(move.san.includes('#'))return {motif:'Mat',description:'Motorun önerdiği hamle doğrudan mat ediyor.',forcing:true};
-  if(move.promotion)return {motif:'Terfi',description:'Piyon terfisi maddi dengeyi ve konumun niteliğini değiştiriyor.',forcing:true};
+  if(move.san.includes('#'))return {motif:'Mat',description:'Motorun önerdiği hamle doğrudan mat ediyor.',forcing:true,targets:[to]};
+  if(move.promotion)return {motif:'Terfi',description:'Piyon terfisi maddi dengeyi ve konumun niteliğini değiştiriyor.',forcing:true,targets:[to]};
   const moved=game.get(to),lineMotif=rayMotif(game,to,moved);
   if(lineMotif)return lineMotif;
   const attacked=[];
@@ -63,10 +63,10 @@ export function detectTacticalMotif(fen,uci){
   const valuable=attacked.filter(item=>VALUABLE.has(item.piece.type)),king=attacked.some(item=>item.piece.type==='k');
   if((king&&valuable.length>=1)||valuable.length>=2){
    const names=valuable.slice(0,2).map(item=>item.piece.type==='q'?'vezir':item.piece.type==='r'?'kale':item.piece.type==='b'?'fil':'at');
-   return {motif:'Çatal',description:'Önerilen taş aynı anda birden fazla değerli hedefe saldırıyor'+(names.length?' ('+names.join(', ')+')':'')+'. Rakibin savunma hamlesiyle hedeflerden birini koruyup koruyamayacağı varyantta kontrol edilmeli.',forcing:true};
+   return {motif:'Çatal',description:'Önerilen taş aynı anda birden fazla değerli hedefe saldırıyor'+(names.length?' ('+names.join(', ')+')':'')+'. Rakibin savunma hamlesiyle hedeflerden birini koruyup koruyamayacağı varyantta kontrol edilmeli.',forcing:true,targets:attacked.map(item=>item.square)};
   }
-  if(move.san.includes('+')&&game.isCheck())return {motif:'Şah',description:'Önerilen hamle şah çekiyor; rakibin cevapları yasal şah savunmalarıyla sınırlı.',forcing:true};
-  if(move.captured)return {motif:'Taş alışı',description:'Önerilen hamle taş alıyor; bunun gerçek kazanç olup olmadığı devam varyantındaki karşı alışlarla doğrulanmalı.',forcing:true};
-  return {motif:'Konumsal hamle',description:'Bu hamle için doğrudan mat, şah, terfi, çatal, açmaz veya şiş motifi doğrulanmadı. Fikir konumsal olabilir.',forcing:false};
+  if(move.san.includes('+')&&game.isCheck())return {motif:'Şah',description:'Önerilen hamle şah çekiyor; rakibin cevapları yasal şah savunmalarıyla sınırlı.',forcing:true,targets:[to]};
+  if(move.captured)return {motif:'Taş alışı',description:'Önerilen hamle taş alıyor; bunun gerçek kazanç olup olmadığı devam varyantındaki karşı alışlarla doğrulanmalı.',forcing:false,targets:[to]};
+  return {motif:'Konumsal hamle',description:'Bu hamle için doğrudan mat, şah, terfi, çatal, açmaz veya şiş motifi doğrulanmadı. Fikir konumsal olabilir.',forcing:false,targets:[]};
  }catch{return {motif:'Belirlenemedi',description:'Taktik motif güvenilir biçimde çözümlenemedi.',forcing:false};}
 }
