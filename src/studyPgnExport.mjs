@@ -21,12 +21,16 @@ export function buildStudyPgn({ mainlinePgn, notes = {}, variations = [] }) {
   const game = new Chess();
   game.loadPgn(String(mainlinePgn ?? '').trim());
   const headers = game.getHeaders();
+  const sourceComments = new Map((game.getComments?.() ?? []).map(item => [item.fen, item.comment]));
   const replay = new Chess(headers.FEN || undefined);
+  if (Object.keys(headers).length) replay.setHeader(...Object.entries(headers).flat());
   const history = game.history({ verbose: true });
 
+  appendComment(replay, sourceComments.get(replay.fen()));
   appendComment(replay, notes[replay.fen()]);
   for (const move of history) {
     replay.move({ from: move.from, to: move.to, ...(move.promotion ? { promotion: move.promotion } : {}) });
+    appendComment(replay, sourceComments.get(replay.fen()));
     appendComment(replay, notes[replay.fen()]);
   }
 
