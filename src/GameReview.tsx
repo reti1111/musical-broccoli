@@ -11,7 +11,6 @@ type Props={archive:ArchiveGame[];onBack:()=>void;initialPgn?:string;autoStartDe
 type MoveRecord={ply:number;san:string;color:'w'|'b';bestSan:string;bestUci:string;topCandidates:string[];legalMoveCount:number;bestLine:string[];replyLine:string[];loss:number;evalCp:number;evalWhite:number;label:string;phase:string;fen:string;afterFen:string;analysisDepth?:number};
 type Opening={id:string;eco:string;name:string;moves:string[];idea?:string;plan?:string;blackPlan?:string;mistake?:string};
 const openings=(studyData as {openings:Opening[]}).openings;
-const ENGINE_URL=import.meta.env.BASE_URL+'stockfish/stockfish-19-lite-single.js';
 const GLYPHS:Record<string,string>={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
 const labelFor=(loss:number,brilliant=false)=>classifyMoveLoss(loss,{brilliant});
 const labelColor=(label:string)=>label==='Brilliant'||label==='En iyi'||label==='Çok iyi'?'#70c9a0':label==='İyi'?'#a8d5bd':label==='Hafif hata'?'#d6b879':'#e58b78';
@@ -100,9 +99,9 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
    }
   }
   const seedEntries:MoveRecord[]=canResume?[...report]:[];
-  workerRef.current?.terminate();if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);cancelRef.current=false;setReport(seedEntries);setProgress(Math.round(seedEntries.length/moves.length*100));setActivePly(Math.min(moves.length,seedEntries.length+1));setRetryGame(null);setRunning(true);setNotice(canResume?'Stockfish incelemesi kaldığı hamleden sürdürülüyor…':'Stockfish 19 Lite başlatılıyor…');
+  workerRef.current?.terminate();if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);cancelRef.current=false;setReport(seedEntries);setProgress(Math.round(seedEntries.length/moves.length*100));setActivePly(Math.min(moves.length,seedEntries.length+1));setRetryGame(null);setRunning(true);setNotice(canResume?'Stockfish incelemesi kaldığı hamleden sürdürülüyor…':'Otomatik motor hazırlanıyor: Stockfish 20 Dev, gerekirse Stockfish 19 Lite…');
   if(!canResume){reportSourceRef.current=sourcePgn;reportDepthRef.current=runDepth;}
-  let worker:Worker;try{worker=new Worker(ENGINE_URL);}catch(error){setRunning(false);setNotice('Stockfish worker açılamadı: '+String(error));return;}workerRef.current=worker;
+  let worker:Worker;try{worker=new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'});}catch(error){setRunning(false);setNotice('Stockfish worker açılamadı: '+String(error));return;}workerRef.current=worker;
   let stage:'before'|'after'='before',index=seedEntries.length,bestMove='',beforeCp:number|null=null,lastCp:number|null=null,lastScoreDepth=0,bestPv='',replyPv='',candidateMoves:string[]=[],candidateDepth=0,searchDepth=runDepth,verification=false;const entries:MoveRecord[]=[...seedEntries];
   const finish=(message:string)=>{if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}if(workerRef.current===worker)workerRef.current=null;worker.terminate();setRunning(false);setNotice(message);};
   const fail=(message:string)=>{if(workerRef.current===worker)finish(message);};
@@ -125,7 +124,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
     entries.push({ply:index+1,san:moves[index].san,color:mover,bestSan,bestUci:bestMove,topCandidates:(onEngineGuardReport?candidateMoves.slice(0,3):[bestMove]),legalMoveCount:new Chess(positions[index]).moves().length,bestLine:pvToSan(positions[index],bestPv),replyLine:pvToSan(after.fen(),replyPv),loss,evalCp:actualForMover,evalWhite:mover==='w'?actualForMover:-actualForMover,label:labelFor(loss,brilliant),phase,fen:positions[index],afterFen:after.fen(),analysisDepth:searchDepth});
     verification=false;searchDepth=runDepth;index++;setProgress(Math.round(index/moves.length*100));setReport([...entries]);if(index>=moves.length){if(!onEngineGuardReport)writeEngineAnalysisCache(cacheKey,entries);saveAnalyzedMistakes(sourcePgn,entries);if(onEngineGuardReport)onEngineGuardReport(entries.map(entry=>({ply:entry.ply,color:entry.color,bestUci:entry.bestUci,topCandidates:entry.topCandidates,lossCp:entry.loss,legalMoveCount:entry.legalMoveCount})));finish(onEngineGuardReport?'Stockfish Fair Play taraması tamamlandı. Sunucuya ön inceleme raporu gönderiliyor.':'İnceleme tamamlandı. Hata örüntülerin kişisel gelişim raporuna kaydedildi.');return;}search(positions[index],'before');
    }
-  };try{worker.postMessage('uci');}catch(error){fail('Stockfish başlatılamadı: '+String(error));}
+  };try{worker.postMessage('veyra-engine auto');worker.postMessage('uci');}catch(error){fail('Stockfish başlatılamadı: '+String(error));}
  };
  useEffect(()=>{if(initialPgn){setPgn(initialPgn);if(autoStartDepth){setDepth(autoStartDepth);setStrengthPreset(autoStartDepth<=8?'quick':autoStartDepth<=12?'standard':'deep');}}},[initialPgn,autoStartDepth]);
  useEffect(()=>{if(initialPgn&&autoStartDepth&&pgn===initialPgn&&!autoStarted.current){autoStarted.current=true;start(initialPgn,autoStartDepth);}},[initialPgn,autoStartDepth,pgn]);
