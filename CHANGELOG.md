@@ -1,3 +1,16 @@
+## 0.28.0 — Analysis integrity, Clubs and critical-moment review
+
+- Add Veyra Clubs with public discovery, creation, open/approval membership, member administration, role changes and owner-only closure.
+- Harden club access with row-level security, invoker-safe public RPCs, private helper functions, membership quotas and rollback-tested membership approval.
+- Correct Analysis Studio mate-score perspective conversion for either side to move.
+- Use the shared UCI info parser in Analysis Studio; reject bounded scores and malformed principal variations.
+- Keep MultiPV candidates at one common deepest search depth and version the analysis cache namespace.
+- Load Lichess Opening Explorer and Syzygy tablebase independently so either source can succeed when the other is unavailable.
+- Add a Game Review critical-moment navigator for the largest verified evaluation swings and correct the visible Stockfish Dev → Lite fallback label.
+- Add regression coverage for score perspective, mate perspective, UCI bound rejection, MultiPV depth consistency, independent position data sources and critical-moment navigation.
+- Refresh the README and add a detailed 0.28 product/technical gap audit.
+- Keep PR #17 in draft until the latest CI run and real browser preview checks pass.
+
 ## 0.26.0 — Stockfish Dev worker and verified NNUE fallback
 
 - Add a dedicated module Worker for the pinned Stockfish Dev build `dev-20261121-1c6f497a`.
