@@ -37,7 +37,6 @@ export function detectTacticalMotif(fen,uci){
   if(!move)return {motif:'Belirlenemedi',description:'Motor hamlesi yasal değil.',forcing:false};
   if(move.san.includes('#'))return {motif:'Mat',description:'Motorun önerdiği hamle doğrudan mat ediyor.',forcing:true};
   if(move.promotion)return {motif:'Terfi',description:'Piyon terfisi maddi dengeyi ve konumun niteliğini değiştiriyor.',forcing:true};
-  if(move.san.includes('+')&&game.isCheck())return {motif:'Şah',description:'Önerilen hamle şah çekiyor; rakibin cevapları yasal şah savunmalarıyla sınırlı.',forcing:true};
   const moved=game.get(to),lineMotif=rayMotif(game,to,moved);
   if(lineMotif)return lineMotif;
   const attacked=[];
@@ -63,6 +62,7 @@ export function detectTacticalMotif(fen,uci){
    const names=valuable.slice(0,2).map(item=>item.piece.type==='q'?'vezir':item.piece.type==='r'?'kale':item.piece.type==='b'?'fil':'at');
    return {motif:'Çatal',description:'Önerilen taş aynı anda birden fazla değerli hedefe saldırıyor'+(names.length?' ('+names.join(', ')+')':'')+'. Rakibin savunma hamlesiyle hedeflerden birini koruyup koruyamayacağı varyantta kontrol edilmeli.',forcing:true};
   }
+  if(move.san.includes('+')&&game.isCheck())return {motif:'Şah',description:'Önerilen hamle şah çekiyor; rakibin cevapları yasal şah savunmalarıyla sınırlı.',forcing:true};
   if(move.captured)return {motif:'Taş alışı',description:'Önerilen hamle taş alıyor; bunun gerçek kazanç olup olmadığı devam varyantındaki karşı alışlarla doğrulanmalı.',forcing:true};
   return {motif:'Konumsal hamle',description:'Bu hamle için doğrudan mat, şah, terfi, çatal, açmaz veya şiş motifi doğrulanmadı. Fikir konumsal olabilir.',forcing:false};
  }catch{return {motif:'Belirlenemedi',description:'Taktik motif güvenilir biçimde çözümlenemedi.',forcing:false};}
