@@ -140,3 +140,10 @@ test('Vercel preview provides cross-origin isolation and a pinned same-origin NN
   assert.ok(route.includes('Readable.fromWeb(upstream.body)'));
   assert.ok(!route.includes('upstream.arrayBuffer()'));
 });
+
+test('package version matches the current Stockfish 20 Dev changelog release', () => {
+  const pkg = JSON.parse(read('package.json'));
+  const changelog = read('CHANGELOG_0.27.0.md');
+  assert.equal(pkg.version, '0.27.2');
+  assert.ok(changelog.startsWith('# Veyra Chess 0.27.2'));
+});
