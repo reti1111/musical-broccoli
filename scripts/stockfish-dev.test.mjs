@@ -4,9 +4,12 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('Stockfish Dev is isolated in a dedicated module worker', () => {
+test('Stockfish 20 Dev is clearly identified in Analysis Studio and isolated in a dedicated module worker', () => {
   const studio = read('src/AnalysisStudio.tsx');
   const worker = read('src/stockfish-engine.worker.ts');
+  assert.ok(studio.includes('STOCKFISH 20 DEV / 19 LITE'));
+  assert.ok(studio.includes('dev-20261121-1c6f497a'));
+  assert.ok(studio.includes('Stockfish 20 Dev → Stockfish 19 Lite'));
   assert.ok(studio.includes("new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'})"));
   assert.ok(worker.includes("import.meta.env.BASE_URL + 'stockfish/sf_dev.js'"));
   assert.ok(worker.includes('crossOriginIsolated'));
@@ -47,7 +50,7 @@ test('Stockfish 19 Lite threaded and ASM-JS browser assets are pinned to the ups
   assert.ok(copy.includes('size: 3155722'));
 });
 
-test('Stockfish development package is pinned to the build that matches the NNUE', () => {
+test('Stockfish 20 development package is pinned to the build that matches the NNUE', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.dependencies['@lichess-org/stockfish-web'], '0.6.1');
 });
