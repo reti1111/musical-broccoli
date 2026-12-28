@@ -71,6 +71,8 @@ export default function AnalysisStudio({onBack}:Props){
  const [depth,setDepth]=useState(()=>loadSettings().analysisDepth);
  const [seconds,setSeconds]=useState(()=>loadSettings().analysisSeconds);
  const [multiPv,setMultiPv]=useState(()=>loadSettings().multiPv);
+ const [threads,setThreads]=useState(()=>{try{return Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1,4));}catch{return 2;}});
+ const [hashSize,setHashSize]=useState(()=>{try{const value=Number(localStorage.getItem('veyra-analysis-hash-mb-v1'));return [16,32,64,128,256].includes(value)?value:64;}catch{return 64;}});
  const [engineMode,setEngineMode]=useState<'auto'|'lite'|'lite-mt'|'asm'>(()=>{try{const saved=localStorage.getItem('veyra-analysis-engine-mode-v1');return saved==='lite'||saved==='lite-mt'||saved==='asm'?saved:'auto';}catch{return 'auto';}});
  const [engineStatus,setEngineStatus]=useState('Motor henüz başlatılmadı.');
  const [analyzing,setAnalyzing]=useState(false);
@@ -206,7 +208,7 @@ export default function AnalysisStudio({onBack}:Props){
    const line=String(event.data??'').trim();
    if(line.startsWith('info string Veyra engine:')){const status=line.slice('info string Veyra engine:'.length).trim();setEngineStatus(status);setAnalysisStatus(status);return;}
    if(line.startsWith('id name ')){setEngineStatus(line.slice(8).trim());return;}
-   if(line==='uciok'){worker.postMessage('setoption name MultiPV value '+multiPv);worker.postMessage('isready');return;}
+   if(line==='uciok'){worker.postMessage('setoption name MultiPV value '+multiPv);worker.postMessage('setoption name Hash value '+hashSize);if(engineMode==='auto'||engineMode==='lite-mt')worker.postMessage('setoption name Threads value '+threads);worker.postMessage('isready');return;}
    if(line==='readyok'){worker.postMessage('position fen '+fen);worker.postMessage('go depth '+depth+' movetime '+(seconds*1000));setAnalysisStatus('Stockfish pozisyonu hesaplıyor…');return;}
    if(line.startsWith('info ')){
     const d=Number(line.match(/\bdepth (\d+)/)?.[1]??0),rank=Number(line.match(/\bmultipv (\d+)/)?.[1]??1);
@@ -249,7 +251,7 @@ export default function AnalysisStudio({onBack}:Props){
    worker.onmessage=(event:MessageEvent<string>)=>{
     if(workerRef.current!==worker||finished)return;
     const line=String(event.data??'').trim();
-    if(line==='uciok'){worker.postMessage('isready');return;}
+    if(line==='uciok'){worker.postMessage('setoption name Hash value '+hashSize);if(engineMode==='auto'||engineMode==='lite-mt')worker.postMessage('setoption name Threads value '+threads);worker.postMessage('isready');return;}
     if(line==='readyok'){evaluateCurrent();return;}
     if(line.startsWith('info ')){
      const d=Number(line.match(/\bdepth (\d+)/)?.[1]??0),scoreMatch=line.match(/\bscore (cp|mate) (-?\d+)/);
@@ -427,6 +429,8 @@ export default function AnalysisStudio({onBack}:Props){
       <label>Derinlik<select value={depth} onChange={event=>updateAnalysisPreferences({analysisDepth:Number(event.target.value)})}>{[8,10,12,14,16,18,20,22,24].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
       <label>Süre<select value={seconds} onChange={event=>updateAnalysisPreferences({analysisSeconds:Number(event.target.value)})}>{[2,4,8,12,20,30].map(value=><option key={value} value={value}>{value} sn</option>)}</select></label>
       <label>Varyant sayısı<select value={multiPv} onChange={event=>updateAnalysisPreferences({multiPv:Number(event.target.value)})}>{[1,2,3,4,5].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
+      <label>İş parçacığı<select value={threads} onChange={event=>setThreads(Number(event.target.value))} disabled={engineMode==='lite'||engineMode==='asm'}>{[1,2,3,4,6,8].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
+      <label>RAM / Hash<select value={hashSize} onChange={event=>{const value=Number(event.target.value);setHashSize(value);try{localStorage.setItem('veyra-analysis-hash-mb-v1',String(value));}catch{/* Session value remains active. */}}}>{[16,32,64,128,256].map(value=><option key={value} value={value}>{value} MB</option>)}</select></label>
      </div>
      <div className="analysis-preference-toggles" aria-label="Analiz görünümü ayarları">
       <button className={uiSettings.showEvaluationBar?'active':''} aria-pressed={uiSettings.showEvaluationBar} onClick={()=>updateAnalysisPreferences({showEvaluationBar:!uiSettings.showEvaluationBar})}>Değerlendirme çubuğu {uiSettings.showEvaluationBar?'Açık':'Kapalı'}</button>
