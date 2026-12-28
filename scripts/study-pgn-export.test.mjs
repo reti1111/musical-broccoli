@@ -21,7 +21,7 @@ test('saved study branches round-trip in portable PGN comment directives',()=>{
 });
 
 test('illegal saved branch is rejected instead of silently truncated',()=>{
-  assert.throws(()=>buildStudyPgn({mainlinePgn:'1. e4 e5 *',variations:[{fen:'8/8/8/8/8/8/8/8 w - - 0 1',san:['Qh9']}] }),/yasal olmayan hamle/);
+  assert.throws(()=>buildStudyPgn({mainlinePgn:'1. e4 e5 *',variations:[{fen:'7k/8/8/8/8/8/8/K7 w - - 0 1',san:['Qh9']}] }),/yasal olmayan hamle/);
 });
 
 test('source PGN comments survive export together with Veyra position notes',()=>{
