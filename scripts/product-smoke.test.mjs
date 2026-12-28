@@ -1379,3 +1379,14 @@ test('diagnostics report the selected engine preference and current release',()=
   assert.ok(settings.includes("Stockfish 20 Dev → Stockfish 19 Lite yedek"));
   assert.ok(settings.includes('VEYRA CHESS 0.28.0'));
 });
+
+test('Game Review reports real ACPL and lets the evaluation graph select moves',()=>{
+  const review=read('src/GameReview.tsx');
+  assert.ok(review.includes('overallAcpl'));
+  assert.ok(review.includes('acpl:list.length?Math.round'));
+  assert.ok(review.includes("inaccuracies:list.filter(item=>item.loss>60&&item.loss<=110).length"));
+  assert.ok(review.includes("phaseStats"));
+  assert.ok(review.includes("onClick={event=>{const rect=event.currentTarget.getBoundingClientRect()"));
+  assert.ok(review.includes("event.key==='ArrowLeft'||event.key==='ArrowRight'"));
+  assert.ok(review.includes("return new Chess(entry.fen)"), 'Review board must show the position before the selected move');
+});
