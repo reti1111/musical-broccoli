@@ -73,13 +73,11 @@ export default function OnlinePlay(){
    };
    void supabase.auth.getSession().then(async({data})=>{
     if(!alive)return;
-    if(data.session&&isGuestUser(data.session.user)){
-     setSession(data.session);setIsGuest(true);
-     try{await refreshProfile(data.session.user.id);}catch(e){if(alive)setError(messageOf(e));}
-    }else{
-     if(data.session)await supabase.auth.signOut();
-     if(alive)void startGuest();
-    }
+    if(data.session){
+     const guest=isGuestUser(data.session.user);
+     setSession(data.session);setIsGuest(guest);
+     try{await refreshProfile(data.session.user.id);if(alive)setNotice(guest?'Misafir oturumun hazır. Çevrim içi maçların derecesizdir.':'Veyra hesabınla bağlandın.');}catch(e){if(alive)setError(messageOf(e));}
+    }else if(alive)void startGuest();
    }).catch(e=>{if(alive)setError(messageOf(e));});
    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{
     setSession(next);setIsGuest(isGuestUser(next?.user));
@@ -355,10 +353,10 @@ export default function OnlinePlay(){
   {error&&<div className="online-alert error" role="alert">{error}</div>}
   {notice&&<div className="online-alert" role="status">{notice}</div>}
   {!session?<section className="online-auth-card"><div className="online-card-heading"><span>♟</span><div><h2>Misafir oturumu hazırlanıyor</h2><p>Çevrim içi oyun için gereken teknik oturum arka planda oluşturuluyor. Hesap veya parola gerekmiyor.</p></div></div><p className="online-footnote">{error||'Bağlantı kurulunca rakip arama ekranı açılacak.'}</p>{error&&<button className="online-secondary" type="button" onClick={()=>window.location.reload()}>Yeniden dene</button>}</section>:<section className="online-content">
-   <div className="online-profile-bar"><div><small>GEÇİCİ MİSAFİR OTURUMU</small><b>{profile?.display_name??'Guest oyuncusu'}</b><span>Bu cihazda otomatik oluşturuldu · Tüm maçlar derecesiz</span></div><span className="online-verified-badge">♟ Guest</span></div>
+   <div className="online-profile-bar"><div><small>{isGuest?'GEÇİCİ MİSAFİR OTURUMU':'VEYRA HESABI'}</small><b>{profile?.display_name??'Guest oyuncusu'}</b><span>{isGuest?'Bu cihazda otomatik oluşturuldu · Maçlar derecesiz':'Bağlı Veyra hesabı · Maçlar derecesiz'}</span></div><span className="online-verified-badge">{isGuest?'♟ Guest':'✓ Veyra hesabı'}</span></div>
    {!gameRow?<>{!isGuest&&<><PrivateRoomPanel session={session} onGameStarted={async(gameId,message)=>{await refreshGame(gameId);setQueueState('matched');setNotice(message);}}/><OnlineHistoryPanel session={session} onOpenGame={async(gameId)=>{await refreshGame(gameId);setQueueState('matched');setNotice('Geçmiş maçın açıldı.');}}/></>}<div className="online-match-card">
-    <div><p className="online-kicker">HIZLI EŞLEŞTİRME · {isGuest?'DERECESİZ':'PUANLI'}</p><h2>Rakibini bul</h2><p>{isGuest?'Guest oturumunla aynı süre kontrolünü seçen başka bir misafirle derecesiz eşleş.':'Aynı süre kontrolünü seçen başka bir misafirle derecesiz eşleş.'}</p></div>
-    <div className="online-verified-badge">♟ Guest · Geçici oturum</div>
+    <div><p className="online-kicker">HIZLI EŞLEŞTİRME · DERECESİZ</p><h2>Rakibini bul</h2><p>{isGuest?'Guest oturumunla aynı süre kontrolünü seçen başka bir misafirle derecesiz eşleş.':'Veyra hesabınla aynı süre kontrolünü seçen bir oyuncuyla derecesiz eşleş.'}</p></div>
+    <div className="online-verified-badge">{isGuest?'♟ Guest · Geçici oturum':'✓ Veyra hesabı'}</div>
     <label>Süre kontrolü<select value={timeIndex} onChange={e=>setTimeIndex(Number(e.target.value))} disabled={queueState==='waiting'}>{TIMES.map((t,i)=><option key={t.label} value={i}>{t.label}</option>)}</select></label>
     {queueState==='waiting'?<button className="online-secondary" onClick={()=>void leaveQueue()} disabled={busy}>Kuyruktan ayrıl</button>:<button className="online-primary" onClick={()=>void joinQueue(false)} disabled={busy||!profile}>{busy?'Bağlanıyor…':'⚡ Hızlı eşleştir · Derecesiz'}</button>}
     <button className="online-text-button" onClick={()=>setCustomSettings(v=>!v)}>{customSettings?'Özel ayarları kapat':'⚙ Özel eşleştirme ayarları'}</button>
