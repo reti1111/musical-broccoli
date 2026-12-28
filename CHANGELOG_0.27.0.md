@@ -111,7 +111,7 @@
 ## Clubs
 - Added a dedicated Clubs page under the existing Community navigation group without changing the primary menu structure.
 - Players can create clubs, choose open or approval-based membership, discover and search clubs, request membership, inspect members, and approve or decline requests as owner/admin.
-- Added server-side membership limits and SECURITY DEFINER RPCs with fixed search paths; browser roles have no direct table privileges and mutations are validated against auth.uid().
+- Added server-side membership limits, row-level policies, invoker-safe public RPCs, and isolated private helper functions. Anonymous users can only act as themselves; browser clients cannot bypass club membership rules.
 - Guest memberships remain tied to the current anonymous Supabase identity; the UI warns that clearing browser data can lose access until a permanent identity is linked.
 
 ## Game Review 2.2
