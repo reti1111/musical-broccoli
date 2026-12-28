@@ -418,7 +418,7 @@ test('Analysis Studio reuses bounded, expiring Stockfish analysis cache entries'
   const analysis = read('src/AnalysisStudio.tsx');
   const cache = read('src/engineAnalysisCache.ts');
   assert.ok(analysis.includes("import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache'"));
-  assert.ok(analysis.includes('const cacheKey=[positionFen,depth,seconds,multiPv,engineMode,threads,hashSize].join'));
+  assert.ok(analysis.includes("const cacheKey=['analysis-studio-uci-v2',positionFen,depth,seconds,multiPv,engineMode,threads,hashSize].join"));
   assert.ok(analysis.includes('readEngineAnalysisCache<Candidate[]>(cacheKey)'));
   assert.ok(analysis.includes('writeEngineAnalysisCache(cacheKey,completed)'));
   assert.ok(cache.includes('CACHE_TTL=7*24*60*60*1000'));
@@ -1360,7 +1360,7 @@ test('analysis searches and saves variations against the displayed historical po
   const analysis=read('src/AnalysisStudio.tsx');
   assert.ok(analysis.includes("const positionFen=board.fen()"));
   assert.ok(analysis.includes("worker.postMessage('position fen '+positionFen)"));
-  assert.ok(analysis.includes("const cacheKey=[positionFen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|')"));
+  assert.ok(analysis.includes("const cacheKey=['analysis-studio-uci-v2',positionFen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|')"));
   assert.ok(analysis.includes("setSavedNotes(current=>({...current,[positionFen]:note}))"));
   assert.ok(analysis.includes("fen:positionFen,san:candidate.pv"));
   assert.ok(analysis.includes("},[positionFen])"), 'Position data must reset when the displayed board position changes');
