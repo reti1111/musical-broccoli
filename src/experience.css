@@ -718,3 +718,38 @@ html[data-board-theme="marble"] .lichess-live-square.light{background:#edf0e9}ht
 html[data-board-theme="royal"] .lichess-live-square.light{background:#d7e8d8}html[data-board-theme="royal"] .lichess-live-square.dark{background:#277153}
 html[data-board-theme="dusk"] .lichess-live-square.light{background:#e4dced}html[data-board-theme="dusk"] .lichess-live-square.dark{background:#79648d}
 html[data-piece-style="minimal"] .lichess-live-square span{font-weight:400;text-shadow:none;filter:none}
+
+
+/* Veyra Analysis 2.1 — local controls and Lichess-style board ergonomics */
+.analysis-preference-toggles{display:flex;flex-wrap:wrap;gap:6px}
+.analysis-preference-toggles button{min-height:32px;padding:0 10px;border:1px solid #3b503e;border-radius:7px;background:#142019;color:#aebfad;font-size:9px;font-weight:800;cursor:pointer}
+.analysis-preference-toggles button:hover,.analysis-preference-toggles button.active{border-color:#9bc976;background:#293b28;color:#eff8e9}
+.analysis-engine-mode-note{margin:0;padding:9px 10px;border-left:2px solid #9bc976;border-radius:0 6px 6px 0;background:#132019;color:#94a797;font-size:9px;line-height:1.6}
+.analysis-square[draggable="true"]{cursor:grab;user-select:none;-webkit-user-drag:element}
+.analysis-square[draggable="true"]:active{cursor:grabbing}
+.analysis-square:focus-visible{z-index:4;outline:3px solid #d7f3a7;outline-offset:-3px}
+.analysis-board{touch-action:manipulation}
+.analysis-move-tree{scrollbar-width:thin;scrollbar-color:#536b4d #17221a}
+.analysis-card{min-width:0}
+.analysis-candidate{cursor:pointer;transition:border-color .12s,background .12s}
+.analysis-candidate:hover,.analysis-candidate.selected{border-color:#8ebd69;background:#213024}
+.analysis-eval-bar{position:relative}
+.analysis-eval-bar .white-fill{transition:width .18s ease}
+.analysis-eval-bar .black-fill{transition:width .18s ease}
+@media(max-width:980px){
+ .analysis-studio-grid{grid-template-columns:minmax(0,1fr)}
+ .analysis-board-wrap{width:min(100%,680px);margin-inline:auto}
+ .analysis-controls-panel{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .analysis-controls-panel>.analysis-card:first-child{grid-column:1/-1}
+}
+@media(max-width:640px){
+ .analysis-controls-panel{grid-template-columns:minmax(0,1fr)}
+ .analysis-controls-panel>.analysis-card:first-child{grid-column:auto}
+ .analysis-settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .analysis-settings-grid label:first-child{grid-column:1/-1}
+ .analysis-run-row{flex-wrap:wrap}
+ .analysis-run-row>*{flex:1 1 130px}
+ .analysis-move-strip{align-items:flex-start;flex-direction:column;gap:8px}
+ .analysis-move-strip>div{width:100%;flex-wrap:wrap}
+ .analysis-card{padding:12px}
+}
