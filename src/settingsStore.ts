@@ -5,9 +5,9 @@ export type AppSettings={
  reducedMotion:boolean;
  highContrast:boolean;
  focusIndicators:boolean;
- boardTheme:'forest'|'classic'|'blue'|'walnut'|'marble'|'royal'|'dusk';
+ boardTheme:'forest'|'classic'|'blue'|'walnut'|'marble'|'royal'|'dusk'|'tournament'|'carbon'|'ice'|'rose';
  backgroundTheme:'forest'|'midnight'|'graphite'|'ocean'|'warm'|'aurora'|'violet'|'ember'|'sandstone';
- pieceStyle:'classic'|'minimal';
+ pieceStyle:'classic'|'minimal'|'neo'|'merida'|'pixel'|'alpha';
  showCoordinates:boolean;
  showLegalMoves:boolean;
  showLastMove:boolean;
@@ -48,10 +48,10 @@ export function normalizeSettings(value:unknown):AppSettings{
  return {...DEFAULT_SETTINGS,...saved,
   fontScale:Math.min(1.3,Math.max(.85,Number(saved.fontScale)||1)),
   soundVolume:Math.min(100,Math.max(0,Number.isFinite(Number(saved.soundVolume))?Number(saved.soundVolume):70)),
-  boardTheme:['forest','classic','blue','walnut','marble','royal','dusk'].includes(String(saved.boardTheme))?saved.boardTheme as AppSettings['boardTheme']:'forest',
+  boardTheme:['forest','classic','blue','walnut','marble','royal','dusk','tournament','carbon','ice','rose'].includes(String(saved.boardTheme))?saved.boardTheme as AppSettings['boardTheme']:'forest',
   backgroundTheme:['forest','midnight','graphite','ocean','warm','aurora','violet','ember','sandstone'].includes(String(saved.backgroundTheme))?saved.backgroundTheme as AppSettings['backgroundTheme']:'forest',
   fontFamily:saved.fontFamily==='system'?'system':'inter',
-  pieceStyle:saved.pieceStyle==='minimal'?'minimal':'classic',
+  pieceStyle:['classic','minimal','neo','merida','pixel','alpha'].includes(String(saved.pieceStyle))?saved.pieceStyle as AppSettings['pieceStyle']:'classic',
   movement:['click','drag','both'].includes(String(saved.movement))?saved.movement as AppSettings['movement']:'both',
   premoves:saved.premoves!==false,
   autoQueen:['never','when-premove','always'].includes(String(saved.autoQueen))?saved.autoQueen as AppSettings['autoQueen']:'when-premove',
