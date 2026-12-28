@@ -40,7 +40,9 @@ export function buildStudyPgn({ mainlinePgn, notes = {}, variations = [] }) {
     const branch = new Chess(variation.fen);
     const san = [];
     for (const token of variation.san) {
-      const move = branch.move(String(token));
+      let move;
+      try { move = branch.move(String(token)); }
+      catch { throw new Error('Varyantta yasal olmayan hamle var: ' + token); }
       if (!move) throw new Error('Varyantta yasal olmayan hamle var: ' + token);
       san.push(move.san);
     }
