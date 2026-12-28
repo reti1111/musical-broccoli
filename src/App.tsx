@@ -109,7 +109,7 @@ const BOT_PROFILES:BotProfile[]=[
  {id:'ilgaz-2500',name:'Ilgaz',rating:2500,group:'Usta seviyesi',style:'Sade teknik',description:'Avantajlı oyunsonlarına geçip küçük üstünlükleri dönüştürür.',skill:18,depth:15,avatar:'♜'},
  {id:'lodos-2600',name:'Lodos',rating:2600,group:'Usta seviyesi',style:'Keskin karşı saldırı',description:'Rakibin aşırı genişlemesini karşı saldırıyla cezalandırır.',skill:19,depth:15,avatar:'♛'},
  {id:'yade-2700',name:'Yade',rating:2700,group:'Usta seviyesi',style:'Çok aşamalı plan',description:'Açılış, oyun ortası ve oyunsonu planları arasında geçiş yapar.',skill:19,depth:15,avatar:'♚'},
- {id:'kırağı-2800',name:'Kırağı',rating:2800,group:'Usta seviyesi',style:'Savunma tekniği',description:'Zor konumlarda en dirençli savunma kaynaklarını arar.',skill:20,depth:16,avatar:'♜'},
+ {id:'kiragi-2800',name:'Kırağı',rating:2800,group:'Usta seviyesi',style:'Savunma tekniği',description:'Zor konumlarda en dirençli savunma kaynaklarını arar.',skill:20,depth:16,avatar:'♜'},
  {id:'kuzgun-2900',name:'Kuzgun',rating:2900,group:'Usta seviyesi',style:'Taktik baskı',description:'Hesaplamaya dayalı zorlayıcı hamlelerle rakibin koordinasyonunu bozar.',skill:20,depth:16,avatar:'♞'},
  {id:'veyra-3000',name:'Veyra',rating:3000,group:'Usta seviyesi',style:'Tam repertuvar',description:'Bu listedeki en yüksek motor ayarlarını ve dengeli oyun tercihlerini kullanır.',skill:20,depth:16,avatar:'✦'}
 ];
