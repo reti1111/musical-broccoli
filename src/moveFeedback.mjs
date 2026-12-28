@@ -24,6 +24,18 @@ export function isBrilliantSacrifice({fen,playedUci,bestUci,lossCp,replyUci}) {
   } catch { return false; }
 }
 
+// UCI "score cp" is reported from the current side-to-move perspective.
+// The first score is before the played move (mover to move); the second is
+// after it (opponent to move), so negate the second before comparing.
+export function compareSideToMoveScores(beforeCp, afterCp) {
+  if (!Number.isFinite(beforeCp) || !Number.isFinite(afterCp)) return null;
+  const afterForMoverCp = -afterCp;
+  return {
+    afterForMoverCp,
+    lossCp: Math.max(0, Math.min(5000, beforeCp - afterForMoverCp)),
+  };
+}
+
 export function classifyMoveLoss(lossCp, options = {}) {
   if (!Number.isFinite(lossCp)) return 'Analiz yok';
   if (options.brilliant === true) return 'Brilliant';
