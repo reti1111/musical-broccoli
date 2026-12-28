@@ -348,7 +348,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
       <label>Süre kontrolü<select value={timeIndex} onChange={event => setTimeIndex(Number(event.target.value))} disabled={queueState === 'searching'}>{RAPID_CONTROLS.map((control,index)=><option key={control.label} value={index}>{control.label}</option>)}</select></label>
       <label className="lichess-rated-toggle"><input type="checkbox" checked={rated} onChange={event => setRated(event.target.checked)} disabled={queueState === 'searching'}/> Dereceli maç iste</label>
       <p className="online-footnote">Board API eşleştirmesi yalnızca Rapid / Classical / Correspondence havuzlarında kullanılabilir. Bu hızlı eşleşme ekranında 10+0 ve 15+10 seçenekleri sunulur.</p>
-      {queueState === 'searching' ? <button className="online-secondary" onClick={cancelSeek} disabled={busy}>Eşleştirmeden ayrıl</button> : <button className="online-primary" onClick={() => void startSeek()} disabled={busy || !accountId}>{busy ? 'Bağlanıyor…' : '⚡ Lichess hızlı eşleş'}</button>}
+      {queueState === 'searching' ? <button className="online-secondary" onClick={cancelSeek} disabled={busy}>Eşleştirmeden ayrıl</button> : queueState === 'playing' ? <button className="online-secondary" disabled>Maç tahtası açılıyor…</button> : <button className="online-primary" onClick={() => void startSeek()} disabled={busy || !accountId}>{busy ? 'Bağlanıyor…' : '⚡ Lichess hızlı eşleş'}</button>}
       <div className="lichess-server-foot">Lichess'in kendi sunucusu rakibi bulur ve maç sonucunu kaydeder. Veyra hesabı gerekmez; Lichess hesabı ve Board API izni gerekir.</div>
     </div> : <div className="lichess-live-game">
       <div className="lichess-live-top"><div><p className="online-kicker">CANLI LICHESS MAÇI</p><h3>{statusLabel}</h3><small>{game.rated ? 'Dereceli' : 'Derecesiz'} · {game.id}</small></div><a href={'https://lichess.org/' + encodeURIComponent(game.id)} target="_blank" rel="noreferrer">Maçı Lichess'te aç ↗</a></div>
@@ -357,7 +357,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
           <div className="lichess-player-row"><span>{game.myColor === 'w' ? game.blackName : game.whiteName}</span><b>{formatClock(game.myColor === 'w' ? blackClock : whiteClock)}</b></div>
           <div className="lichess-live-board">{squares.map(square => {
             const piece = position.get(square);
-            const light = ('abcdefgh'.indexOf(square[0]) + Number(square[1])) % 2 === 1;
+            const light = ('abcdefgh'.indexOf(square[0]) + Number(square[1])) % 2 === 0;
             const chosen = selected === square;
             const target = legalTargets.includes(square);
             return <button type="button" key={square} className={'lichess-live-square ' + (light ? 'light' : 'dark') + (chosen ? ' selected' : '') + (target ? ' target' : '')} onClick={() => clickSquare(square)} aria-label={square}>
