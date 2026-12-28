@@ -130,6 +130,15 @@ export default function ClubsCenter({ onBack }: { onBack: () => void }) {
     }, accept ? 'Üyelik isteği kabul edildi.' : 'Üyelik isteği reddedildi.');
   }
 
+  async function setAdmin(member: Member, makeAdmin: boolean) {
+    if (!selected) return;
+    await run(async () => {
+      await call('veyra_club_set_admin', { p_club_id: selected.id, p_user_id: member.user_id, p_make_admin: makeAdmin });
+      const data = await call<Member[]>('veyra_club_members', { p_club_id: selected.id });
+      setMembers(Array.isArray(data) ? data : []);
+    }, makeAdmin ? 'Üye yönetici yapıldı.' : 'Yönetici yetkisi kaldırıldı.');
+  }
+
   async function closeClub(club: Club) {
     if (!window.confirm('Kulüp ve üyelikleri kalıcı olarak kapatılsın mı? Bu işlem geri alınamaz.')) return;
     await run(async () => {
@@ -191,6 +200,7 @@ export default function ClubsCenter({ onBack }: { onBack: () => void }) {
             <span className="clubs-member-avatar">{member.role === 'owner' ? '♛' : member.role === 'admin' ? '♜' : '♟'}</span>
             <div><b>{member.is_me ? 'Sen' : 'Veyra oyuncusu'}</b><small>{member.role === 'owner' ? 'Kulüp kurucusu' : member.role === 'admin' ? 'Yönetici' : member.status === 'pending' ? 'Katılım isteği' : 'Üye'} · {new Date(member.joined_at).toLocaleDateString('tr-TR')}</small></div>
             {member.status === 'pending' && (selected.my_role === 'owner' || selected.my_role === 'admin') && <><button onClick={() => void decide(member, true)} disabled={busy}>Kabul et</button><button className="quiet" onClick={() => void decide(member, false)} disabled={busy}>Reddet</button></>}
+            {member.status === 'active' && selected.my_role === 'owner' && !member.is_me && <button className="quiet" onClick={() => void setAdmin(member, member.role !== 'admin')} disabled={busy}>{member.role === 'admin' ? 'Yönetici yetkisini kaldır' : 'Yönetici yap'}</button>}
           </div>)}
           {!members.length && <p className="clubs-empty">Henüz üye kaydı yok.</p>}
         </div>
