@@ -698,3 +698,13 @@ html[data-piece-style="alpha"] .black-piece,html[data-piece-style="alpha"] .stud
 .analysis-cloud-line b{color:#e4eee0;font-size:10px;font-variant-numeric:tabular-nums}
 .analysis-explorer-source{display:grid;gap:6px;margin:10px 0;color:#aebdaf;font-size:10px;font-weight:800}
 .analysis-explorer-source select{min-height:38px;padding:0 10px;border:1px solid #3a5040;border-radius:8px;background:#111b15;color:#e5eee3;font:inherit}
+
+/* Keep selected board and piece styles consistent in Lichess server mode. */
+html[data-board-theme="tournament"] .lichess-live-square.light{background:#e5edcf}html[data-board-theme="tournament"] .lichess-live-square.dark{background:#6f9b63}
+html[data-board-theme="carbon"] .lichess-live-square.light{background:#aeb8b6}html[data-board-theme="carbon"] .lichess-live-square.dark{background:#536260}
+html[data-board-theme="ice"] .lichess-live-square.light{background:#e7f1f6}html[data-board-theme="ice"] .lichess-live-square.dark{background:#83a9bd}
+html[data-board-theme="rose"] .lichess-live-square.light{background:#f1e1e4}html[data-board-theme="rose"] .lichess-live-square.dark{background:#b98291}
+html[data-piece-style="neo"] .lichess-live-square span{font-family:"Noto Sans Symbols 2","Segoe UI Symbol","DejaVu Sans",serif;font-weight:400;filter:drop-shadow(0 3px 2px #0005)}
+html[data-piece-style="merida"] .lichess-live-square span{font-family:"DejaVu Serif","Noto Sans Symbols 2",serif;font-weight:700;transform:translateY(-1px) scale(1.02)}
+html[data-piece-style="pixel"] .lichess-live-square span{font-family:"DejaVu Sans Mono",monospace;font-weight:700;filter:none}
+html[data-piece-style="alpha"] .lichess-live-square span{font-family:"Noto Sans Symbols 2","DejaVu Sans",serif;font-weight:900;filter:drop-shadow(0 2px 2px #0007)}
