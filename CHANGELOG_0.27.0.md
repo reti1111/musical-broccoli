@@ -1,3 +1,23 @@
+# Veyra Chess 0.27.1 — Expanded Stockfish engine choices
+
+## Added
+- Analysis Studio now offers four selectable engine modes: automatic Stockfish Dev with Lite fallback, Stockfish 19 Lite single-threaded, Stockfish 19 Lite multi-threaded, and Stockfish 19 ASM-JS compatibility.
+- The Lite multi-threaded and ASM-JS assets are fetched from the pinned Stockfish.js v19.0.2 release during asset preparation, not added to the initial application bundle.
+- Added analysis-local thread-count and Hash memory controls. Multi-thread options are disabled when the browser cannot provide cross-origin isolation.
+- Thread and Hash settings are included in analysis cache keys and automatic-analysis refresh dependencies.
+
+## Compatibility and performance
+- The multi-threaded Lite build uses the existing COOP/COEP isolation headers. If isolation is unavailable, the worker safely falls back to the single-threaded Lite engine.
+- ASM-JS is a compatibility fallback for environments where WebAssembly support is unavailable or unreliable; it is slower and is not the recommended default.
+- The approximately 94 MB Stockfish 19 Full build is intentionally not bundled or downloaded automatically to avoid imposing a large download on every user. The default remains automatic Dev/Lite selection.
+
+## Validation
+- The previous CI run exposed two stale source assertions after cache-key and worker-loader refactors. Both assertions have been updated.
+- A fresh full regression run and TypeScript production build are still required for the latest commit.
+- Real browser checks of the multi-threaded engine and ASM-JS mode remain outstanding.
+
+---
+
 # Veyra Chess 0.27.1 — Analysis Studio and preview engine reliability
 
 ## Added
