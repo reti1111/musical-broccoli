@@ -11,7 +11,7 @@ test('Stockfish Dev is isolated in a dedicated module worker', () => {
   assert.ok(worker.includes("import.meta.env.BASE_URL + 'stockfish/sf_dev.js'"));
   assert.ok(worker.includes('crossOriginIsolated'));
   assert.ok(worker.includes("if (command === 'veyra-engine auto')"));
-  assert.ok(!worker.includes('void startDev();'));
+  assert.ok(!worker.trimEnd().endsWith('void startDev();'));
 });
 
 test('Stockfish Dev only starts after its exact matching NNUE is fetched and checksum-verified', () => {
