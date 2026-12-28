@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyMoveLoss, moveFeedbackSummary, isBrilliantSacrifice } from '../src/moveFeedback.mjs';
+import { classifyMoveLoss, moveFeedbackSummary, isBrilliantSacrifice, compareSideToMoveScores } from '../src/moveFeedback.mjs';
 
 test('a verified sound major-piece sacrifice can be Brilliant', () => {
   const input={fen:'q3k3/8/8/8/8/8/8/R3K3 w - - 0 1',playedUci:'a1a7',bestUci:'a1a7',lossCp:4,replyUci:'a8a7'};
@@ -45,4 +45,17 @@ test('feedback names the engine alternative and reports approximate loss', () =>
   const message = moveFeedbackSummary(145, 'Nf3', 'h3');
   assert.match(message, /Nf3/);
   assert.match(message, /145 cp/);
+});
+
+
+test('move-loss comparison converts the post-move UCI score back to the mover perspective', () => {
+  assert.deepEqual(compareSideToMoveScores(80, 120), { afterForMoverCp: -120, lossCp: 200 });
+  assert.deepEqual(compareSideToMoveScores(-35, -20), { afterForMoverCp: 20, lossCp: 0 });
+  assert.deepEqual(compareSideToMoveScores(0, 0), { afterForMoverCp: 0, lossCp: 0 });
+});
+
+test('move-loss comparison clamps extreme mate-scale swings and rejects invalid scores', () => {
+  assert.deepEqual(compareSideToMoveScores(30000, 30000), { afterForMoverCp: -30000, lossCp: 5000 });
+  assert.equal(compareSideToMoveScores(Number.NaN, 20), null);
+  assert.equal(compareSideToMoveScores(20, Number.POSITIVE_INFINITY), null);
 });
