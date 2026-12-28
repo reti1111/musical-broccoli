@@ -10,6 +10,7 @@ const OnlinePlay=lazy(()=>import('./OnlinePlay'));
 const TournamentCenter=lazy(()=>import('./TournamentCenter'));
 const AwardsCenter=lazy(()=>import('./AwardsCenter'));
 const FriendsCenter=lazy(()=>import('./FriendsCenter'));
+const ClubsCenter=lazy(()=>import('./ClubsCenter'));
 const VeyraFeatures=lazy(()=>import('./VeyraFeatures'));
 import type { VeyraFeaturePage } from './VeyraFeatures';
 const TrainingHub=lazy(()=>import('./TrainingHub'));
@@ -32,7 +33,7 @@ function getPageFromLocation():AppPage{
  if(query.has('code')||query.has('error'))return 'accounts';
  const page=window.location.hash.replace(/^#\/?/,'').split('?')[0] as AppPage;
  if(localStorage.getItem('veyra-lichess-live-game-id')&&page!=='accounts')return 'online';
- return ['home','play','online','variants','academy','openings','coach','analysis','records','awards','friends','settings','profile','statistics','messages','support','explorer','leaderboard','tv','vision','training','game-review','tournaments','accounts'].includes(page)?page:'home';
+ return ['home','play','online','variants','academy','openings','coach','analysis','records','awards','friends','clubs','settings','profile','statistics','messages','support','explorer','leaderboard','tv','vision','training','game-review','tournaments','accounts'].includes(page)?page:'home';
 }
 type Clocks={w:number;b:number};
 const glyphs:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
@@ -551,6 +552,7 @@ export default function App(){
  if(activePage==='tournaments')return <Suspense fallback={pageFallback}><>{pageTabs}<TournamentCenter/></></Suspense>;
  if(activePage==='awards')return <Suspense fallback={pageFallback}><>{pageTabs}<AwardsCenter games={archive} onBack={()=>navigateToPage('home')}/></></Suspense>;
  if(activePage==='friends')return <Suspense fallback={pageFallback}><>{pageTabs}<FriendsCenter onBack={()=>navigateToPage('home')}/></></Suspense>;
+ if(activePage==='clubs')return <Suspense fallback={pageFallback}><>{pageTabs}<ClubsCenter onBack={()=>navigateToPage('home')}/></></Suspense>;
  if(activePage==='settings')return <Suspense fallback={pageFallback}><>{pageTabs}<SettingsCenter onBack={()=>navigateToPage('home')}/></></Suspense>;
  return <>{pageTabs}<main className="app-shell">
  <header className="topbar"><a className="brand" href="#/home" onClick={e=>{e.preventDefault();navigateToPage('home');}}><span className="brand-mark">♞</span><span>VEYRA<span className="brand-accent"> CHESS</span></span></a><nav className="top-links" aria-label="Hızlı bağlantılar"><a href="#/play" onClick={e=>{e.preventDefault();navigateToPage('play');}}>Oyna</a><a href="#/academy" onClick={e=>{e.preventDefault();navigateToPage('academy');}}>Akademi</a><a href="#/openings" onClick={e=>{e.preventDefault();navigateToPage('openings');}}>Açılışlar</a><a href="#/analysis" onClick={e=>{e.preventDefault();navigateToPage('analysis');}}>Analiz</a><a href="#/profile" onClick={e=>{e.preventDefault();navigateToPage('profile');}}>Oyuncu</a><a href="#/accounts" onClick={e=>{e.preventDefault();navigateToPage('accounts');}}>Hesaplar</a><a href="#/settings" onClick={e=>{e.preventDefault();navigateToPage('settings');}}>Ayarlar</a></nav><div className="top-actions"><span className="online-dot"/> <span className="top-label">THINK. PLAY. MASTER.</span><button className="top-auth-button" type="button" onClick={()=>navigateToPage('profile')}>Oyuncu Merkezi</button></div></header>
