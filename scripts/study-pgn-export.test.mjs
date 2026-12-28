@@ -5,8 +5,8 @@ import { buildStudyPgn, readVeyraPgnVariations } from '../src/studyPgnExport.mjs
 test('study PGN keeps headers, mainline and position notes',()=>{
   const pgn='[Event "Training"]\n[Site "Veyra"]\n\n1. e4 e5 2. Nf3 Nc6 *';
   const exported=buildStudyPgn({mainlinePgn:pgn,notes:{'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1':'King-side development plan'}});
-  assert.match(exported,/\\[Event "Training"\\]/);
-  assert.match(exported,/1\\. e4/);
+  assert.match(exported,/\[Event "Training"\]/);
+  assert.match(exported,/1\. e4/);
   assert.match(exported,/King-side development plan/);
 });
 
