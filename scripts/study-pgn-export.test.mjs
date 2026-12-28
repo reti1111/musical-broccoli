@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Chess } from 'chess.js';
 import { buildStudyPgn, readVeyraPgnVariations } from '../src/studyPgnExport.mjs';
 
 test('study PGN keeps headers, mainline and position notes',()=>{
@@ -37,7 +38,7 @@ test('illegal saved branch is rejected instead of silently truncated',()=>{
 });
 
 test('source PGN comments survive export together with Veyra position notes',()=>{
- const pgn='[Event "Commented"]\\n\\n1. e4 {Original PGN comment} e5 *';
+ const pgn='[Event "Commented"]\n\n1. e4 {Original PGN comment} e5 *';
  const out=buildStudyPgn({mainlinePgn:pgn});
  assert.match(out,/Original PGN comment/);
  assert.match(out,/\\[Event "Commented"\\]/);
