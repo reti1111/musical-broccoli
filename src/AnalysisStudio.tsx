@@ -346,6 +346,7 @@ export default function AnalysisStudio({onBack}:Props){
   cloudEvalAbortRef.current?.abort();cloudEvalAbortRef.current=null;
   setPositionDataLoading(false);setCloudEvalLoading(false);
   setExplorerResult(null);setTablebaseResult(null);setPositionDataError('');setCloudEvalResult(null);setCloudEvalError('');
+  setCandidates([]);setSelectedCandidateRank(1);setAnalysisStatus('Görüntülenen konum değişti. Yeni analiz başlat.');
   return()=>{positionDataAbortRef.current?.abort();cloudEvalAbortRef.current?.abort();};
  },[positionFen]);
  const playExplorerMove=(uci:string)=>{
