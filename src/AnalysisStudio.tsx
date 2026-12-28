@@ -103,6 +103,8 @@ export default function AnalysisStudio({onBack}:Props){
  const [savedNotes,setSavedNotes]=useState<Record<string,string>>(()=>{try{return JSON.parse(localStorage.getItem('checkmate-arena-analysis-notes-v1')||'{}');}catch{return {};}});
  const workerRef=useRef<Worker|null>(null);
  const timeoutRef=useRef<number|null>(null);
+ const positionDataAbortRef=useRef<AbortController|null>(null);
+ const cloudEvalAbortRef=useRef<AbortController|null>(null);
  const crossOriginIsolationReady=typeof crossOriginIsolated!=='undefined'&&crossOriginIsolated&&typeof SharedArrayBuffer!=='undefined';
  const fen=game.fen();
  const positionFen=board.fen();
@@ -294,6 +296,7 @@ export default function AnalysisStudio({onBack}:Props){
  const saveNote=()=>{setSavedNotes(current=>({...current,[positionFen]:note}));setNotice('Bu pozisyonun notu yerel olarak kaydedildi.');};
  const loadPositionData=async()=>{
   const positionFen=board.fen(),pieceCount=board.board().flat().filter(Boolean).length;
+  positionDataAbortRef.current?.abort();const controller=new AbortController();positionDataAbortRef.current=controller;
   setPositionDataLoading(true);setPositionDataError('');setExplorerResult(null);setTablebaseResult(null);
   try{
    let explorerUrl='https://explorer.lichess.ovh/masters?fen='+encodeURIComponent(positionFen)+'&moves=10&topGames=0&recentGames=0';
@@ -304,30 +307,31 @@ export default function AnalysisStudio({onBack}:Props){
     explorerUrl='https://explorer.lichess.ovh/lichess?variant=standard&speeds=blitz,rapid,classical&ratings=1600,1800,2000,2200,2500&fen='+encodeURIComponent(positionFen)+'&moves=10&topGames=0&recentGames=0';
     headers.Authorization='Bearer '+token;
    }
-   const explorerResponse=await fetch(explorerUrl,{headers});
+   const explorerResponse=await fetch(explorerUrl,{headers,signal:controller.signal});
    if(!explorerResponse.ok)throw new Error((explorerSource==='masters'?'Usta oyunları':'Lichess oyunları')+' verisi alınamadı (HTTP '+explorerResponse.status+').');
    const explorer=await explorerResponse.json() as ExplorerResult;
    setExplorerResult(explorer);
    if(pieceCount<=7){
-    const tablebaseResponse=await fetch('https://tablebase.lichess.org/standard?fen='+encodeURIComponent(positionFen),{headers:{Accept:'application/json'}});
+    const tablebaseResponse=await fetch('https://tablebase.lichess.org/standard?fen='+encodeURIComponent(positionFen),{headers:{Accept:'application/json'},signal:controller.signal});
     if(tablebaseResponse.ok)setTablebaseResult(await tablebaseResponse.json() as TablebaseResult);
    }
-  }catch(error){setPositionDataError(error instanceof Error?error.message:'Lichess verileri yüklenemedi.');}
-  finally{setPositionDataLoading(false);}
+  }catch(error){if(!controller.signal.aborted)setPositionDataError(error instanceof Error?error.message:'Lichess verileri yüklenemedi.');}
+  finally{if(positionDataAbortRef.current===controller){positionDataAbortRef.current=null;setPositionDataLoading(false);}}
  };
  const loadCloudEvaluation=async()=>{
   const positionFen=board.fen();
+  cloudEvalAbortRef.current?.abort();const controller=new AbortController();cloudEvalAbortRef.current=controller;
   setCloudEvalLoading(true);setCloudEvalError('');setCloudEvalResult(null);
   try{
    const url='https://lichess.org/api/cloud-eval?fen='+encodeURIComponent(positionFen)+'&multiPv='+Math.max(1,Math.min(5,multiPv))+'&variant=standard';
-   const response=await fetch(url,{headers:{Accept:'application/json'}});
+   const response=await fetch(url,{headers:{Accept:'application/json'},signal:controller.signal});
    if(response.status===404)throw new Error('Bu konum Lichess bulut değerlendirme önbelleğinde yok. Yerel Stockfish analiziyle inceleyebilirsin.');
    if(!response.ok)throw new Error('Bulut değerlendirmesi alınamadı (HTTP '+response.status+').');
    const result=await response.json() as CloudEvalResult;
    if(!Array.isArray(result.pvs)||!result.pvs.length)throw new Error('Lichess bu konum için kullanılabilir varyant döndürmedi.');
    setCloudEvalResult(result);
-  }catch(error){setCloudEvalError(error instanceof Error?error.message:'Bulut değerlendirmesi alınamadı.');}
-  finally{setCloudEvalLoading(false);}
+  }catch(error){if(!controller.signal.aborted)setCloudEvalError(error instanceof Error?error.message:'Bulut değerlendirmesi alınamadı.');}
+  finally{if(cloudEvalAbortRef.current===controller){cloudEvalAbortRef.current=null;setCloudEvalLoading(false);}}
  };
  const previewCloudLine=(line:CloudEvalPv,index:number)=>{
   const replay=new Chess(cloudEvalResult?.fen??board.fen()),san:string[]=[];
@@ -338,7 +342,13 @@ export default function AnalysisStudio({onBack}:Props){
   const item:Variation={id:'cloud-'+Date.now()+'-'+index,name:'Lichess Bulut #'+(index+1),fen:cloudEvalResult?.fen??board.fen(),san,createdAt:new Date().toLocaleDateString('tr-TR')};
   stopAnalysis();setHistoryPreviewPly(null);setActiveVariation(item);setPreviewPly(0);setSelected(null);setTargets([]);setNotice('Lichess bulut varyantı tahtada açıldı.');
  };
- useEffect(()=>{setExplorerResult(null);setTablebaseResult(null);setPositionDataError('');setCloudEvalResult(null);setCloudEvalError('');},[fen]);
+ useEffect(()=>{
+  positionDataAbortRef.current?.abort();positionDataAbortRef.current=null;
+  cloudEvalAbortRef.current?.abort();cloudEvalAbortRef.current=null;
+  setPositionDataLoading(false);setCloudEvalLoading(false);
+  setExplorerResult(null);setTablebaseResult(null);setPositionDataError('');setCloudEvalResult(null);setCloudEvalError('');
+  return()=>{positionDataAbortRef.current?.abort();cloudEvalAbortRef.current?.abort();};
+ },[positionFen]);
  const playExplorerMove=(uci:string)=>{
   if(editMode||activeVariation||historyPreviewPly!==null){setNotice('Gezgin hamlesini oynamak için canlı konuma dön.');return;}
   const next=new Chess(game.fen());
