@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
+import './lichess-play.css';
 
 const TOKEN_KEY = 'checkmate-arena-lichess-session-token-v1';
 const RAPID_CONTROLS = [
