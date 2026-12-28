@@ -37,3 +37,14 @@ test('Game Review analyzes and displays three same-depth Stockfish candidate lin
   assert.ok(helper.includes('export function parseUciInfoLine(line)'));
   assert.ok(source.includes('game-review-multipv-v2'));
 });
+
+
+test('Game Review critical-moment navigator surfaces the largest verified centipawn losses', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../src/GameReview.tsx', import.meta.url), 'utf8');
+  assert.ok(source.includes('report.filter(entry=>entry.loss>=80)'));
+  assert.ok(source.includes('.sort((a,b)=>b.loss-a.loss).slice(0,8)'));
+  assert.ok(source.includes('KRİTİK ANLAR · EN BÜYÜK MOTOR KAYIPLARI'));
+  assert.ok(source.includes('entry.loss} cp kayıp'));
+  assert.ok(source.includes('setActivePly(entry.ply)'));
+});
