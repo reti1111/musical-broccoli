@@ -133,6 +133,23 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
         clearOAuthCallback();
         return;
       }
+      if (code && !returnedState) {
+        // Supabase OAuth identity-link callback: let supabase-js exchange its PKCE code.
+        try {
+          const { data: callbackSession, error: callbackError } = await supabase.auth.getSession();
+          if (callbackError) throw callbackError;
+          if (callbackSession.session) {
+            const { error: refreshError } = await supabase.auth.refreshSession();
+            if (refreshError) throw refreshError;
+          }
+          await refreshIdentityProviders();
+          setNotice('Veyra giriş kimliği başarıyla güncellendi.');
+        } catch (cause) {
+          setError(cause instanceof Error ? cause.message : 'Veyra kimlik bağlantısı doğrulanamadı.');
+        }
+        clearOAuthCallback();
+        return;
+      }
       if (code) {
         const expectedState = sessionStorage.getItem(STATE_KEY);
         const verifier = sessionStorage.getItem(VERIFIER_KEY);
@@ -500,8 +517,8 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
     <section className="account-provider-card account-identities-card">
       <div className="account-provider-heading"><span className="provider-logo identity-mark">◎</span><div><small>VEYRA GİRİŞ KİMLİKLERİ</small><h2>Diğer hesaplarını bağla</h2></div><span className="account-status">İSTEĞE BAĞLI</span></div>
       <p className="account-description">Google, GitHub veya Discord kimliğini Veyra hesabına bağlayabilirsin. Bunlar Veyra'ya giriş sağlayıcılarıdır; Lichess ya da Chess.com oyun sunucusu yerine geçmez. Harici parolan Veyra'ya gönderilmez.</p>
-      <div className="account-identity-grid">{[{id:'google',name:'Google',icon:'G'},{id:'github',name:'GitHub',icon:'⌘'},{id:'discord',name:'Discord',icon:'◈'}].map(provider=><article key={provider.id}><span>{provider.icon}</span><div><b>{provider.name}</b><small>{identityProviders.includes(provider.id)?'Veyra hesabına bağlı':'Bağlı değil'}</small></div>{identityProviders.includes(provider.id)?<button type="button" onClick={()=>void unlinkVeyraIdentity(provider.id as 'google'|'github'|'discord')} disabled={identityBusy!==''}>{identityBusy===provider.id?'İşleniyor…':'Ayır'}</button>:<button type="button" onClick={()=>void linkVeyraIdentity(provider.id as 'google'|'github'|'discord')} disabled={identityBusy!==''}>{identityBusy===provider.id?'Açılıyor…':'Hesaba bağla'}</button>}</article>)}</div>
-      <small className="account-footnote">Bu sağlayıcılar Supabase Authentication → Providers bölümünde ayrıca etkinleştirilmelidir. Sağlayıcı yapılandırılmamışsa bağlantı tamamlanmaz.</small>
+      <div className="account-identity-grid">{[{id:'google',name:'Google',icon:'G'},{id:'github',name:'GitHub',icon:'⌘'},{id:'discord',name:'Discord',icon:'◈'}].map(provider=><article key={provider.id}><span>{provider.icon}</span><div><b>{provider.name}</b><small>{identityProviders.includes(provider.id)?'Veyra hesabına bağlı':'Bağlı değil'}</small></div>{identityProviders.includes(provider.id)?<button type="button" onClick={()=>void unlinkVeyraIdentity(provider.id as 'google'|'github'|'discord')} disabled={identityBusy!==''||identityProviders.length<=1} title={identityProviders.length<=1?'Hesapta en az iki giriş kimliği kalmalı.':''}>{identityBusy===provider.id?'İşleniyor…':'Ayır'}</button>:<button type="button" onClick={()=>void linkVeyraIdentity(provider.id as 'google'|'github'|'discord')} disabled={identityBusy!==''}>{identityBusy===provider.id?'Açılıyor…':'Hesaba bağla'}</button>}</article>)}</div>
+      <small className="account-footnote">Bu sağlayıcılar Supabase Authentication → Providers bölümünde etkinleştirilmeli; ayrıca Manual identity linking (beta) açılmalıdır. Son bağlı kimlik ayrılamaz.</small>
     </section>
 
     {error && <div className="account-error" role="alert">{error}</div>}
