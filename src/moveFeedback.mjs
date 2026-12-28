@@ -29,7 +29,7 @@ export function isBrilliantSacrifice({fen,playedUci,bestUci,lossCp,replyUci}) {
 // after it (opponent to move), so negate the second before comparing.
 export function compareSideToMoveScores(beforeCp, afterCp) {
   if (!Number.isFinite(beforeCp) || !Number.isFinite(afterCp)) return null;
-  const afterForMoverCp = -afterCp;
+  const afterForMoverCp = afterCp === 0 ? 0 : -afterCp;
   return {
     afterForMoverCp,
     lossCp: Math.max(0, Math.min(5000, beforeCp - afterForMoverCp)),
