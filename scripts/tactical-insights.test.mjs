@@ -31,3 +31,18 @@ test('does not label a blocked ray as a pin or skewer',()=>{
   assert.notEqual(result.motif,'Açmaz');
   assert.notEqual(result.motif,'Şiş');
 });
+
+test('returns board target squares for forks, pins and skewers',()=>{
+  const fork=detectTacticalMotif('5k2/8/8/2r1N3/8/8/8/4K3 w - - 0 1','e5d7');
+  assert.ok(fork.targets.includes('f8'));
+  assert.ok(fork.targets.includes('c5'));
+  const pin=detectTacticalMotif('4k3/4n3/8/8/8/8/R7/7K w - - 0 1','a2e2');
+  assert.deepEqual(pin.targets,['e7','e8']);
+  const skewer=detectTacticalMotif('4r1k1/4q3/8/8/8/8/R7/7K w - - 0 1','a2e2');
+  assert.deepEqual(skewer.targets,['e7','e8']);
+});
+test('ordinary capture is not marked as a forcing tactical motif',()=>{
+  const result=detectTacticalMotif('4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1','e4d5');
+  assert.equal(result.forcing,false);
+  assert.deepEqual(result.targets,['d5']);
+});
