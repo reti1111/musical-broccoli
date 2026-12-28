@@ -342,6 +342,7 @@ export default function AnalysisStudio({onBack}:Props){
   stopAnalysis();setHistoryPreviewPly(null);setActiveVariation(item);setPreviewPly(0);setSelected(null);setTargets([]);setNotice('Lichess bulut varyantı tahtada açıldı.');
  };
  useEffect(()=>{
+  stopAnalysis();
   positionDataAbortRef.current?.abort();positionDataAbortRef.current=null;
   cloudEvalAbortRef.current?.abort();cloudEvalAbortRef.current=null;
   setPositionDataLoading(false);setCloudEvalLoading(false);
