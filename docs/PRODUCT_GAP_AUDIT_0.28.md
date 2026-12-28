@@ -96,7 +96,7 @@ The main quality risks are now engine-result correctness, gaps between the UI cl
 ### Confirmed content gaps
 - The 730 daily puzzle bank currently has two main themes: queen mate and rook mate. Calendar coverage is broad, but tactical variety is not.
 - Personal mistake training can add positions from the user's own Game Review, but it does not replace a curated multi-theme tactical curriculum.
-- Endgame Lab currently contains four introductory lessons: queen mate, rook mate, promotion and king activity. It does not yet teach the full bishop-and-knight-versus-king mating technique.
+- Endgame Lab includes queen mate, rook mate, promotion, king activity and a Syzygy-guided bishop-and-knight sparring mode. The KBNK mode validates each White move and automatically plays Black's strongest tablebase reply; richer corner-guidance and pedagogical stages remain open.
 - Veyra Coach is local rule-based guidance, not a configured generative AI service.
 
 ### Recommended content order
@@ -135,7 +135,7 @@ The uploaded archive was reviewed as a reference, not transplanted wholesale. It
 
 1. Finish the current Analysis Studio/Game Review correctness patch and obtain a clean CI run.
 2. Deploy a Vercel preview and run real browser acceptance tests.
-3. Implement the bishop-and-knight endgame course using tablebase-validated positions and lines.
+3. Expand the live Syzygy-guided KBNK practice with corner-guidance overlays, training stages and move-by-move explanations.
 4. Build the multi-theme multi-move tactical bank with legal-line validation.
 5. Add PGN annotation/comment/NAG export and continue-from-position-vs-bot workflow.
 
