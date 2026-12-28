@@ -684,3 +684,17 @@ html[data-piece-style="alpha"] .black-piece,html[data-piece-style="alpha"] .stud
 .account-identity-grid article button:disabled{opacity:.55;cursor:wait}
 .lichess-server-heading-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 @media(max-width:760px){.account-identity-grid{grid-template-columns:1fr}}
+
+/* Analysis Studio: Lichess cloud evaluation and dual opening databases */
+.analysis-cloud-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.analysis-cloud-row small{color:#90a495;font-size:9px}
+.analysis-cloud-results{display:grid;gap:7px;margin:10px 0;padding:11px;border:1px solid #38513d;border-radius:10px;background:#142019}
+.analysis-cloud-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.analysis-cloud-heading b{font-size:11px;color:#dcebd7}
+.analysis-cloud-heading small{font-size:9px;color:#91a596}
+.analysis-cloud-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding-top:7px;border-top:1px solid #2c4032}
+.analysis-cloud-line button{overflow:hidden;border:0;background:transparent;color:#bcd8ad;text-align:left;text-overflow:ellipsis;white-space:nowrap;font-size:10px;cursor:pointer}
+.analysis-cloud-line button:hover{text-decoration:underline}
+.analysis-cloud-line b{color:#e4eee0;font-size:10px;font-variant-numeric:tabular-nums}
+.analysis-explorer-source{display:grid;gap:6px;margin:10px 0;color:#aebdaf;font-size:10px;font-weight:800}
+.analysis-explorer-source select{min-height:38px;padding:0 10px;border:1px solid #3a5040;border-radius:8px;background:#111b15;color:#e5eee3;font:inherit}
