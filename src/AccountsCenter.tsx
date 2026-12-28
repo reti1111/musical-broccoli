@@ -128,6 +128,12 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
     const oauthError = params.get('error');
 
     const initialize = async () => {
+      if (oauthError && pendingIdentityProvider) {
+        sessionStorage.removeItem('veyra-pending-identity-link');
+        setError('Veyra ' + pendingIdentityProvider.toUpperCase() + ' kimlik bağlantısı tamamlanmadı: ' + oauthError);
+        clearOAuthCallback();
+        return;
+      }
       if (oauthError && !returnedState) {
         setError('Veyra giriş sağlayıcısı yetkilendirmesi tamamlanmadı: ' + oauthError);
         clearOAuthCallback();
@@ -138,7 +144,8 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
         clearOAuthCallback();
         return;
       }
-      if (code && !returnedState) {
+      if (code && pendingIdentityProvider) {
+        sessionStorage.removeItem('veyra-pending-identity-link');
         // Supabase OAuth identity-link callback: let supabase-js exchange its PKCE code.
         try {
           const { data: callbackSession, error: callbackError } = await supabase.auth.getSession();
@@ -257,11 +264,13 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
         if (guestError) throw new Error('Geçici Veyra oturumu oluşturulamadı: ' + guestError.message);
         if (!guestData.session) throw new Error('Veyra oturumu başlatılamadı.');
       }
+      sessionStorage.setItem('veyra-pending-identity-link', provider);
       const { data, error: linkError } = await supabase.auth.linkIdentity({ provider, options: { redirectTo: window.location.origin + window.location.pathname + '#/accounts' } });
       if (linkError) throw linkError;
       if (data?.url) window.location.assign(data.url);
       setNotice(provider.toUpperCase() + ' bağlantısı için yetkilendirme açıldı.');
     } catch (cause) {
+      sessionStorage.removeItem('veyra-pending-identity-link');
       const detail = cause instanceof Error ? cause.message : 'Bağlantı başlatılamadı.';
       setError(detail + ' Sağlayıcı kapalıysa Supabase Authentication → Providers bölümünde etkinleştirilmelidir.');
     } finally { setIdentityBusy(''); }
@@ -544,6 +553,6 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
       <div><b>Google / GitHub / Discord</b><p>Veyra hesabına alternatif giriş kimlikleri bağlar. Bu bağlantılar başka satranç platformlarının maç sunucularına erişim sağlamaz.</p></div>
       <small>Bağlantı kayıtları bu cihazda saklanır; Veyra bulut hesabı ve cihazlar arası senkronizasyon henüz etkin değildir. Chess.com veya Lichess ile resmî ortaklık/bağlılık bulunmaz.</small>
     </section>
-    <footer className="study-footer"><span>CHECKMATE ARENA · HESAPLAR</span><span>Verilerin ve izinlerin kontrolü sende.</span></footer>
+    <footer className="study-footer"><span>VEYRA CHESS · HESAPLAR</span><span>Verilerin ve izinlerin kontrolü sende.</span></footer>
   </main>;
 }
