@@ -18,3 +18,11 @@ test('absolute pin puzzle legally wins the queen with a protected rook capture',
  assert.equal(game.move('Kd8').san,'Kd8');
  assert.equal(game.get('e7')?.type,'r');
 });
+
+test('rook-file pin wins the queen with check and a legal king reply',()=>{
+ const game=new Chess('k7/q7/8/8/3B4/2K5/8/R7 w - - 0 1');
+ assert.equal(game.move('Rxa7+').san,'Rxa7+');
+ assert.equal(game.isCheck(),true);
+ assert.equal(game.move('Kb8').san,'Kb8');
+ assert.equal(game.get('a7')?.type,'r');
+});
