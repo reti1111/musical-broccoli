@@ -4,11 +4,11 @@ import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 
 const source=readFileSync(new URL('../src/dailyPuzzleBank.ts',import.meta.url),'utf8');
-const match=source.match(/export const DAILY_PUZZLES:DailyPuzzle\\[\\]=([\\s\\S]*?);\\s*export const DAILY_START/);
+const match=source.match(/export const DAILY_PUZZLES:DailyPuzzle\[\]=([\s\S]*?);\s*export const DAILY_START/);
 assert.ok(match,'Daily puzzle array should be present as JSON data');
 const puzzles=JSON.parse(match[1]);
-const start=source.match(/DAILY_START='(\\d{4}-\\d{2}-\\d{2})'/)?.[1];
-const end=source.match(/DAILY_END='(\\d{4}-\\d{2}-\\d{2})'/)?.[1];
+const start=source.match(/DAILY_START='(\d{4}-\d{2}-\d{2})'/)?.[1];
+const end=source.match(/DAILY_END='(\d{4}-\d{2}-\d{2})'/)?.[1];
 
 test('daily puzzle calendar covers every date from 2026-01-01 through 2027-12-31',()=>{
   assert.equal(start,'2026-01-01');
