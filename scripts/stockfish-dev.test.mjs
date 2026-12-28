@@ -38,7 +38,7 @@ test('the NNUE Pages Function only proxies the pinned network and returns same-o
   assert.ok(route.includes("'Cache-Control': 'public, max-age=31536000, immutable'"));
 });
 
-test('Stockfish development package is pinned to the build that matches the NNUE', () => {
+test('Stockfish 19 Lite threaded and ASM-JS browser assets are pinned to the upstream v19.0.2 release', () => {\n  const copy = read('scripts/copy-stockfish.mjs');\n  assert.ok(copy.includes('v19.0.2/stockfish-19-lite.js'));\n  assert.ok(copy.includes('v19.0.2/stockfish-19-lite.wasm'));\n  assert.ok(copy.includes('v19.0.2/stockfish-19-asm.js'));\n  assert.ok(copy.includes('size: 1697617'));\n  assert.ok(copy.includes('size: 3155722'));\n});\n\ntest('Stockfish development package is pinned to the build that matches the NNUE', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.dependencies['@lichess-org/stockfish-web'], '0.6.1');
 });
@@ -53,9 +53,9 @@ test('analysis worker startup timeout allows Dev NNUE initialization and Lite fa
 test('analysis screen can explicitly select Stockfish 19 Lite while automatic mode keeps Dev-to-Lite fallback', () => {
   const studio = read('src/AnalysisStudio.tsx');
   const worker = read('src/stockfish-engine.worker.ts');
-  assert.ok(studio.includes("'auto'|'lite'"));
+  assert.ok(studio.includes("'auto'|'lite'|'lite-mt'|'asm'"));\n  assert.ok(studio.includes('Stockfish 19 Lite · Çoklu iş parçacığı'));\n  assert.ok(studio.includes('Stockfish 19 ASM-JS'));
   assert.ok(studio.includes("worker.postMessage('veyra-engine '+engineMode)"));
-  assert.ok(worker.includes("command === 'veyra-engine lite'"));
+  assert.ok(worker.includes("command === 'veyra-engine lite'"));\n  assert.ok(worker.includes("command === 'veyra-engine lite-mt'"));\n  assert.ok(worker.includes("command === 'veyra-engine asm'"));\n  assert.ok(worker.includes("'stockfish-19-lite.js'"));\n  assert.ok(worker.includes("'stockfish-19-asm.js'"));\n  assert.ok(worker.includes("engine === 'lite-mt' && !scope.crossOriginIsolated"));
   assert.ok(worker.includes("startLiteFallback('Kullanıcı Stockfish 19 Lite motorunu seçti.')"));
   assert.ok(worker.includes('devStartRequested'));
   assert.ok(worker.includes('if (fallbackStarted) return;'));
