@@ -199,7 +199,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
             updatedAt: Date.now(),
           } : current);
         } else if (event.type === 'opponentGone') {
-          setGame(current => current ? { ...current, opponentGone: Boolean(event gone) } : current);
+          setGame(current => current ? { ...current, opponentGone: Boolean(event.opponentGone) } : current);
         }
       });
     } catch (cause) {
@@ -372,7 +372,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
           {game.opponentGone && <div className="lichess-opponent-away">Rakibin bağlantısı kesilmiş görünüyor. Lichess durum güncellemelerini bekle.</div>}
           {game.status === 'started' && <button className="online-secondary" onClick={() => void resign()} disabled={busy}>Maçı terk et</button>}
           {game.status !== 'started' && <button className="online-primary" onClick={() => { setGame(null); setQueueState('idle'); activeGameRef.current = ''; }}>Yeni Lichess maçı</button>}
-          <button className="online-secondary" onClick={() => { stopStreams(); setGame(null); setQueueState('idle'); activeGameRef.current = ''; setNotice('Lichess bağlantısı kapatıldı.'); }}>Lichess maçından çık</button>
+          <button className="online-secondary" onClick={() => { stopStreams(); setGame(null); setQueueState('idle'); activeGameRef.current = ''; setNotice('Veyra tahtası kapatıldı; Lichess sunucusundaki maç devam edebilir.'); }}>Tahtayı kapat</button>
         </aside>
       </div>
       {promotionPending && <div className="lichess-promotion"><b>Terfi taşı seç</b>{(['q','r','b','n'] as PieceSymbol[]).map(piece=><button type="button" key={piece} onClick={()=>void sendMove(promotionPending.from,promotionPending.to,piece)}>{({q:'♕',r:'♖',b:'♗',n:'♘'} as Record<string,string>)[piece]}</button>)}</div>}
