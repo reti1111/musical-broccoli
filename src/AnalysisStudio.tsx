@@ -311,14 +311,14 @@ export default function AnalysisStudio({onBack}:Props){
     explorerUrl='https://explorer.lichess.ovh/lichess?variant=standard&speeds=blitz,rapid,classical&ratings=1600,1800,2000,2200,2500&fen='+encodeURIComponent(positionFen)+'&moves=10&topGames=0&recentGames=0';
     headers.Authorization='Bearer '+token;
    }
-   const explorerResponse=await fetch(explorerUrl,{headers,signal:controller.signal});
-   if(!explorerResponse.ok)throw new Error((explorerSource==='masters'?'Usta oyunları':'Lichess oyunları')+' verisi alınamadı (HTTP '+explorerResponse.status+').');
-   const explorer=await explorerResponse.json() as ExplorerResult;
-   setExplorerResult(explorer);
-   if(pieceCount<=7){
-    const tablebaseResponse=await fetch('https://tablebase.lichess.org/standard?fen='+encodeURIComponent(positionFen),{headers:{Accept:'application/json'},signal:controller.signal});
-    if(tablebaseResponse.ok)setTablebaseResult(await tablebaseResponse.json() as TablebaseResult);
-   }
+   const explorerTask=(async()=>{const response=await fetch(explorerUrl,{headers,signal:controller.signal});if(!response.ok)throw new Error((explorerSource==='masters'?'Usta oyunları':'Lichess oyunları')+' verisi alınamadı (HTTP '+response.status+').');return await response.json() as ExplorerResult;})();
+   const tablebaseTask=pieceCount<=7?(async()=>{const response=await fetch('https://tablebase.lichess.org/standard?fen='+encodeURIComponent(positionFen),{headers:{Accept:'application/json'},signal:controller.signal});if(!response.ok)throw new Error('Syzygy tablo tabanı alınamadı (HTTP '+response.status+').');return await response.json() as TablebaseResult;})():Promise.resolve(null);
+   const [explorerOutcome,tablebaseOutcome]=await Promise.allSettled([explorerTask,tablebaseTask]);
+   if(controller.signal.aborted)return;
+   const errors:string[]=[];
+   if(explorerOutcome.status==='fulfilled')setExplorerResult(explorerOutcome.value);else errors.push(explorerOutcome.reason instanceof Error?explorerOutcome.reason.message:'Açılış verisi alınamadı.');
+   if(tablebaseOutcome.status==='fulfilled')setTablebaseResult(tablebaseOutcome.value);else errors.push(tablebaseOutcome.reason instanceof Error?tablebaseOutcome.reason.message:'Syzygy verisi alınamadı.');
+   setPositionDataError(errors.join(' '));
   }catch(error){if(!controller.signal.aborted)setPositionDataError(error instanceof Error?error.message:'Lichess verileri yüklenemedi.');}
   finally{if(positionDataAbortRef.current===controller){positionDataAbortRef.current=null;setPositionDataLoading(false);}}
  };
