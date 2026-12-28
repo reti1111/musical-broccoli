@@ -56,7 +56,7 @@ test('analysis screen can explicitly select Stockfish 19 Lite while automatic mo
   assert.ok(studio.includes("'auto'|'lite'|'lite-mt'|'asm'"));\n  assert.ok(studio.includes('Stockfish 19 Lite · Çoklu iş parçacığı'));\n  assert.ok(studio.includes('Stockfish 19 ASM-JS'));
   assert.ok(studio.includes("worker.postMessage('veyra-engine '+engineMode)"));
   assert.ok(worker.includes("command === 'veyra-engine lite'"));\n  assert.ok(worker.includes("command === 'veyra-engine lite-mt'"));\n  assert.ok(worker.includes("command === 'veyra-engine asm'"));\n  assert.ok(worker.includes("'stockfish-19-lite.js'"));\n  assert.ok(worker.includes("'stockfish-19-asm.js'"));\n  assert.ok(worker.includes("engine === 'lite-mt' && !scope.crossOriginIsolated"));
-  assert.ok(worker.includes("startLiteFallback('Kullanıcı Stockfish 19 Lite motorunu seçti.')"));
+  assert.ok(worker.includes("startPackagedEngine('lite-single', 'Lite tek iş parçacığı seçildi.')"));
   assert.ok(worker.includes('devStartRequested'));
   assert.ok(worker.includes('if (fallbackStarted) return;'));
 });
