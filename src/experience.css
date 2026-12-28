@@ -753,3 +753,15 @@ html[data-piece-style="minimal"] .lichess-live-square span{font-weight:400;text-
  .analysis-move-strip>div{width:100%;flex-wrap:wrap}
  .analysis-card{padding:12px}
 }
+
+
+/* Lichess-inspired evaluation rail and interactive graph */
+.analysis-board-with-eval{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:stretch;gap:8px;width:100%;max-width:810px}
+.analysis-board-with-eval .analysis-board-wrap{width:100%;max-width:none;min-width:0}
+.analysis-vertical-eval{position:relative;display:flex;flex-direction:column;align-self:stretch;min-height:0;overflow:hidden;border:1px solid #465449;border-radius:5px;background:#111914}
+.analysis-vertical-eval .black{display:block;flex:0 0 auto;min-height:0;background:#39443e;transition:height .2s ease}
+.analysis-vertical-eval .white{display:block;flex:0 0 auto;min-height:0;background:#e8eadf;transition:height .2s ease}
+.analysis-vertical-eval b{position:absolute;top:50%;left:50%;padding:4px 2px;border:1px solid #536052;border-radius:4px;background:#18231c;color:#f0f4e9;font-size:8px;font-variant-numeric:tabular-nums;writing-mode:vertical-rl;transform:translate(-50%,-50%) rotate(180deg)}
+.analysis-eval-graph{cursor:crosshair;outline:none}
+.analysis-eval-graph:focus-visible{filter:drop-shadow(0 0 2px #b7ef74);outline:2px solid #b7ef74;outline-offset:3px}
+@media(max-width:640px){.analysis-board-with-eval{grid-template-columns:14px minmax(0,1fr);gap:5px}}
