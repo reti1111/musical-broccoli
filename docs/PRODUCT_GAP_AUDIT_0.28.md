@@ -157,4 +157,4 @@ The uploaded archive was reviewed as a reference, not transplanted wholesale. It
 - Actual mobile-device testing at small widths and low-memory devices; CSS/CI checks alone cannot certify physical-device behavior.
 
 - The bot roster now contains 50 uniquely identified profiles. They share the same Stockfish engine; a bounded MultiPV selector adds modest style cues for a subset of profiles. Displayed ratings are catalogue difficulty labels, not independently measured Elo.
-- Tactics Arena now includes multi-move fork and absolute-pin exercises alongside the existing Legal trap and Opera Game sequences. This is a small curated supplement, not yet the broad licensed multi-theme daily puzzle curriculum.
+- Tactics Arena now includes multi-move fork and absolute-pin exercises plus a rook-file pin sequence, alongside the existing Legal trap and Opera Game sequences. Puzzle Rush consumes this expanded arena automatically. This is a small curated supplement, not yet the broad licensed multi-theme daily puzzle curriculum.

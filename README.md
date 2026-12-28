@@ -36,7 +36,7 @@ Veyra Chess is a local-first chess application with browser-based play, computer
 ### Learning and training
 - Four original Turkish learning paths, 29 lessons, 63 searchable topic themes, opening repertoire and 25 gambit studies.
 - Daily puzzle calendar for 2026–2027: 730 legal, validated mate-in-one positions. The current bank has two main themes (queen mate and rook mate); it is not yet a broad multi-move tactical database.
-- Tactical arena, Puzzle Rush, weekly training, personal mistake puzzles generated from completed Game Reviews, and a compact Endgame Lab.
+- Tactical arena with fork, pin and rook-file pin exercises, Puzzle Rush, weekly training, personal mistake puzzles generated from completed Game Reviews, and a compact Endgame Lab.
 - The Endgame Lab includes introductory lessons and a Syzygy-guided bishop-and-knight-versus-king sparring mode. The KBNK board highlights the nearest correct-colour mating corner, identifies the current technique stage and explains the king-driving plan. It remains an interactive practice aid, not a full narrated course with every theoretical position.
 - Veyra Coach provides local rule-based chess guidance. It is text-only and does not claim to be connected to a generative AI service.
 
