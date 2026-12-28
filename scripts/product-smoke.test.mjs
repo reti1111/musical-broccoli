@@ -125,7 +125,7 @@ test('account linking is available as a separate optional page without forcing a
   assert.ok(app.includes("activePage==='accounts'"));
   assert.ok(tabs.includes("label: 'Hesap bağlantıları'"));
   assert.ok(accounts.includes('connectLichess'));
-  assert.ok(accounts.includes('connectChessCom'));
+  assert.ok(accounts.includes('verifyChessCom'));
   assert.ok(app.includes("PlayerCenter archive={archive}"));
 });
 
