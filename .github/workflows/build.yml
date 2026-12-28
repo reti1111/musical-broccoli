@@ -1,5 +1,5 @@
 name: Build and chess regression checks
-# Re-run full regression suite after Stockfish model-test repair.
+# Re-run regression suite after updating model-selection and cache assertions.
 # Validate feature branches after every push, including analysis and engine-worker fixes.
 on:
   push:
