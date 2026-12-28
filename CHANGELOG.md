@@ -170,3 +170,6 @@
 - Live online, club and physical-device mobile acceptance tests remain deployment/manual verification gates.
 
 - Endgame Lab's bishop-and-knight lesson now validates each White move against the Lichess Syzygy tablebase and automatically plays Black's strongest tablebase reply while White retains a forced win. If the move loses the tablebase win or the API is unavailable, the board remains at the prior position and explains the issue.
+
+- Expanded the bot roster to 50 distinct profiles with additional style labels; style-aware candidate selection now includes specialized cues such as fianchetto, knight outposts, pawn storms, rook activity, queen exchanges and long castling. All profiles still share one Stockfish engine and their displayed ratings are not measured Elo.
+- Added an absolute-pin queen-winning tactic (Rxe7+ followed by Kd8) to the multi-move Tactics Arena pool, with a legal-line regression test.
