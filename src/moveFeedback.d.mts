@@ -5,3 +5,7 @@ export function classifyMoveLoss(lossCp: number, options?: {brilliant?:boolean})
 export function moveFeedbackSummary(lossCp: number, bestSan: string, playedSan: string, options?: {brilliant?:boolean}): string;
 export function evaluationToChartY(evalCp: number): number;
 export function verificationDepthForLoss(lossCp: number, requestedDepth: number): number | null;
+export type MoveScoreComparison = {afterForMoverCp:number;lossCp:number};
+export function compareSideToMoveScores(beforeCp:number, afterCp:number): MoveScoreComparison | null;
+export type UciInfoLine = {depth:number;rank:number;scoreCp:number;pv:string;firstMove:string};
+export function parseUciInfoLine(line:string): UciInfoLine | null;
