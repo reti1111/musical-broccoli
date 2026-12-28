@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 
 function cleanComment(value) {
-  return String(value ?? '').replace(/[{}]/g, '').replace(/\\s+/g, ' ').trim();
+  return String(value ?? '').replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
 }
 
 function appendComment(game, text) {
@@ -57,7 +57,7 @@ export function buildStudyPgn({ mainlinePgn, notes = {}, variations = [] }) {
 
 export function readVeyraPgnVariations(pgn) {
   const output = [];
-  const pattern = /\\{\\[%veyra-variation\\s+([^}]+)\\]\\}/g;
+  const pattern = /\{\[%veyra-variation\s+([^}]+)\]\}/g;
   let match;
   while ((match = pattern.exec(String(pgn ?? '')))) {
     try {
