@@ -100,3 +100,7 @@
 - Game Review now uses the same managed Stockfish 20 Dev → Stockfish 19 Lite fallback worker as Analysis Studio instead of bypassing it with a separate Lite-only worker. The analysis depth and move-review flow remain unchanged.
 - Added a regression check to prevent Game Review from silently reverting to a direct Lite-only worker.
 - Tightened Brilliant classification: a pawn offer by itself no longer qualifies; the played move must be the engine's top move, preserve evaluation within 15 cp, and the opponent's principal variation must actually accept a non-pawn piece sacrifice.
+- Game Review now runs Stockfish MultiPV 3 for each analyzed position, stores up to three same-depth candidate moves with their side-to-move scores and SAN principal variations, and displays them in a dedicated comparison panel.
+- MultiPV UCI parsing is rank-aware: only rank 1 updates the primary evaluation used for move-loss classification, preventing alternative lines from corrupting the played-move score comparison.
+- Bumped the Game Review analysis cache namespace so reports created before candidate-line support are recomputed rather than rendered without the new data.
+- Updated regression tests for the shared Dev-to-Lite worker and added UCI MultiPV parser / candidate comparison coverage.
