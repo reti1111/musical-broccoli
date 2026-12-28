@@ -120,7 +120,7 @@ declare v_user uuid := auth.uid(); v_role text;
 begin
   if v_user is null then raise exception 'Authentication required'; end if;
   select role into v_role from public.veyra_club_members where club_id=p_club_id and user_id=v_user and status='active';
-  if v_role not in ('owner','admin') then raise exception 'Bu işlem için kulüp yöneticisi olmalısın'; end if;
+  if coalesce(v_role,'') not in ('owner','admin') then raise exception 'Bu işlem için kulüp yöneticisi olmalısın'; end if;
   if p_accept and (select count(*) from public.veyra_club_members where club_id=p_club_id and status='active') >= 200 then raise exception 'Kulüp üye sınırına ulaştı'; end if;
   update public.veyra_club_members set status=case when p_accept then 'active' else 'declined' end,joined_at=case when p_accept then now() else joined_at end
   where club_id=p_club_id and user_id=p_user_id and status='pending' and role='member';
