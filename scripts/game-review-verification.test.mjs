@@ -23,3 +23,17 @@ test('Game Review uses the shared Stockfish Dev-to-Lite worker instead of bypass
   assert.ok(!source.includes("new Worker(ENGINE_URL)"));
   assert.match(source, /Stockfish 20 Dev, gerekirse Stockfish 19 Lite/);
 });
+
+
+test('Game Review analyzes and displays three same-depth Stockfish candidate lines', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../src/GameReview.tsx', import.meta.url), 'utf8');
+  const helper = readFileSync(new URL('../src/moveFeedback.mjs', import.meta.url), 'utf8');
+  assert.ok(source.includes("setoption name MultiPV value 3"));
+  assert.ok(source.includes('candidateInfo.set(info.rank'));
+  assert.ok(source.includes('candidateRecords:MoveCandidate[]'));
+  assert.ok(source.includes('Aday hamle karşılaştırması · MultiPV 3'));
+  assert.ok(source.includes('Üç aday aynı konumda aynı arama derinliğinde karşılaştırılır'));
+  assert.ok(helper.includes('export function parseUciInfoLine(line)'));
+  assert.ok(source.includes('game-review-multipv-v2'));
+});
