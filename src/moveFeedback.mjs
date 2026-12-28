@@ -62,9 +62,9 @@ export function moveFeedbackSummary(lossCp, bestSan, playedSan, options = {}) {
 // Scores are always from the side-to-move perspective of the searched position.
 export function parseUciInfoLine(line) {
   if (typeof line !== 'string' || !line.startsWith('info ')) return null;
-  const depthMatch = line.match(/\bdepth (\\d+)/);
-  const rankMatch = line.match(/\bmultipv (\\d+)/);
-  const scoreMatch = line.match(/\bscore (cp|mate) (-?\\d+)/);
+  const depthMatch = line.match(/\bdepth (\d+)/);
+  const rankMatch = line.match(/\bmultipv (\d+)/);
+  const scoreMatch = line.match(/\bscore (cp|mate) (-?\d+)/);
   const pvMatch = line.match(/\bpv (.+)$/);
   if (!depthMatch || !scoreMatch || !pvMatch) return null;
   const depth = Number(depthMatch[1]);
