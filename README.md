@@ -37,7 +37,7 @@ Veyra Chess is a local-first chess application with browser-based play, computer
 - Four original Turkish learning paths, 29 lessons, 63 searchable topic themes, opening repertoire and 25 gambit studies.
 - Daily puzzle calendar for 2026–2027: 730 legal, validated mate-in-one positions. The current bank has two main themes (queen mate and rook mate); it is not yet a broad multi-move tactical database.
 - Tactical arena, Puzzle Rush, weekly training, personal mistake puzzles generated from completed Game Reviews, and a compact Endgame Lab.
-- The current Endgame Lab has four introductory lessons (queen mate, rook mate, promotion and king activity). A full bishop-and-knight-versus-king mating course is still a planned training improvement.
+- The Endgame Lab includes introductory lessons and a Syzygy-guided bishop-and-knight-versus-king sparring mode. The KBNK board highlights the nearest correct-colour mating corner, identifies the current technique stage and explains the king-driving plan. It remains an interactive practice aid, not a full narrated course with every theoretical position.
 - Veyra Coach provides local rule-based chess guidance. It is text-only and does not claim to be connected to a generative AI service.
 
 ### Online and community
@@ -83,7 +83,7 @@ A Vercel preview still requires the repository to be connected to the Vercel tea
 ## Known gaps and next priorities
 1. Complete preview deployment and browser verification for Stockfish Dev/NNUE, Clubs, Lichess OAuth and live Board API reconnection.
 2. Expand the daily puzzle bank beyond mate-in-one and add a genuinely multi-move tactical solver with diverse themes.
-3. Build the full bishop-and-knight-versus-king endgame course, including correct-corner technique and tablebase-validated move sequences.
+3. Expand the KBNK lesson with additional staged positions and a guided move-by-move course; the current correct-corner overlay and stage guidance are an initial teaching layer.
 4. Add richer PGN annotation/comment export and a dedicated analysis-to-bot continuation workflow.
 5. Keep improving tactical explanations with engine-validated variations rather than pattern-only labels.
 
