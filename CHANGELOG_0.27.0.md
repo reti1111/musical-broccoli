@@ -11,7 +11,7 @@
   - **Lichess server:** a connected Lichess account can create a seek and play the resulting game on Lichess through the official Board API.
 - Lichess OAuth now requests the `board:play` permission. Existing connections may need to be re-authorized with the new permission.
 - Lichess Board API mode includes live event/game NDJSON streams, legal move selection, promotion choice, clocks, resignation and a link to the Lichess game.
-- While a Lichess game is active, Veyra blocks navigation to its own analysis/help pages and can reconnect to the active game after a page refresh. This is a fair-play safeguard, not a complete anti-cheat system.
+- While a Lichess game is active, Veyra blocks navigation to its own analysis/help pages across tabs and can reconnect to the active game after a page refresh. The account page remains accessible for reauthorization. This is a fair-play safeguard, not a complete anti-cheat system.
 - Analysis Studio now offers Lichess Cloud Eval for cached positions, with cloud principal variations that can be previewed on the analysis board.
 - Opening Explorer can switch between the Masters database and rated Lichess games (Blitz/Rapid/Classical, rating bands 1600–2500), using the linked Lichess token for the latter.
 - Added optional Google, GitHub and Discord identity linking to the Veyra account. These are Veyra sign-in identities, not chess-server integrations.
