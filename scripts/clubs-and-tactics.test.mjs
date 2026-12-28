@@ -48,7 +48,7 @@ test('Game Review recognizes a verified pin and skewer without misclassifying bl
 });
 
 test('club writes are RPC-only and quota checks are serialized',()=>{
-  const writes=read('supabase/migrations/20261228210000_veyra_clubs_rpc_only_writes.sql');
+  const writes=read('supabase/migrations/20261228203807_veyra_clubs_rpc_only_writes.sql');
   assert.ok(writes.includes('revoke insert,update,delete on public.veyra_clubs from anon, authenticated'));
   assert.ok(writes.includes('revoke insert,update,delete on public.veyra_club_members from anon, authenticated'));
   assert.ok(writes.includes('private.veyra_club_lock_user'));
@@ -59,7 +59,7 @@ test('club writes are RPC-only and quota checks are serialized',()=>{
 });
 
 test('latest club mutation migration removes direct table writes',()=>{
-  const sql=read('supabase/migrations/20261228210000_veyra_clubs_rpc_only_writes.sql');
+  const sql=read('supabase/migrations/20261228203807_veyra_clubs_rpc_only_writes.sql');
   assert.ok(sql.includes('revoke insert,update,delete on public.veyra_clubs from anon, authenticated'));
   assert.ok(sql.includes('revoke insert,update,delete on public.veyra_club_members from anon, authenticated'));
   assert.ok(sql.includes('pg_advisory_xact_lock'));
@@ -67,7 +67,7 @@ test('latest club mutation migration removes direct table writes',()=>{
 });
 
 test('club privileged helpers use hardened search paths and hide advisory locks',()=>{
-  const sql=read('supabase/migrations/20261228211000_veyra_club_lock_path_hardening.sql');
+  const sql=read('supabase/migrations/20261228204648_veyra_club_lock_path_hardening.sql');
   assert.ok(sql.includes('set search_path = pg_catalog, public, pg_temp'));
   assert.ok(sql.includes('revoke all on function private.veyra_club_lock_user() from public, anon, authenticated'));
   assert.ok(sql.includes('revoke all on function private.veyra_club_lock_club(uuid) from public, anon, authenticated'));
