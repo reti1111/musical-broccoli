@@ -164,9 +164,9 @@
 - Game Review adds an archive-wide personal opening repertoire summary: longest catalogue-prefix match, frequency, complete-line count and first observed deviation. A deviation is descriptive, not an engine verdict.
 - Game Review coach cards add a basic attacked/undefended-square scan and show the stored engine continuation. The scan is explicitly heuristic and does not claim to prove a material win.
 - Bot play now requests MultiPV candidates and applies bounded style preferences (center, tactical, aggressive, defensive and endgame cues) only among candidates within 55 cp of the engine's top candidate. Profiles are still one Stockfish engine with settings, not independently trained or Elo-calibrated opponents.
-- Tactics Arena adds a legal three-ply knight fork exercise (Nc7+ Ke7 Nxa8) to its rotating daily tactic set.
+- Tactics Arena adds legal multi-move knight-fork (Nc7+ Ke7 Nxa8) and absolute-pin (Rxe7+ Kd8) exercises to its rotating daily tactic set.
 - Added regression tests for PGN note/branch export, repertoire grouping, bot style candidate selection and the knight-fork line.
-- The KBNK Endgame Lab item remains an opening checkpoint, not yet a complete forced-mate curriculum. The 730 calendar puzzles remain primarily one-move mates.
+- Endgame Lab now has live Syzygy-guided KBNK sparring: White moves are tablebase-checked and Black's strongest reply is automatic while the forced win remains. Richer teaching stages and live browser verification remain open. The 730 calendar puzzles remain primarily one-move mates.
 - Live online, club and physical-device mobile acceptance tests remain deployment/manual verification gates.
 
 - Endgame Lab's bishop-and-knight lesson now validates each White move against the Lichess Syzygy tablebase and automatically plays Black's strongest tablebase reply while White retains a forced win. If the move loses the tablebase win or the API is unavailable, the board remains at the prior position and explains the issue.
