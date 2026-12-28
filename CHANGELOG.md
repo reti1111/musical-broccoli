@@ -157,3 +157,14 @@
 - Connect academy, openings, analysis and settings pages to the main navigation.
 - Improve typography with Inter and Manrope, scalable text, mobile layouts and reduced-motion support.
 - Add legal SAN sequence regression checks for the curated opening repertoire.
+
+## 0.28.1 — Study, repertoire, tactics and bot behavior
+
+- Analysis Studio PGN export now attaches saved position notes as PGN comments and preserves saved study branches in portable Veyra PGN comment directives. Invalid saved branch moves stop export rather than being silently truncated. These branch directives are Veyra extensions, not standard PGN RAV.
+- Game Review adds an archive-wide personal opening repertoire summary: longest catalogue-prefix match, frequency, complete-line count and first observed deviation. A deviation is descriptive, not an engine verdict.
+- Game Review coach cards add a basic attacked/undefended-square scan and show the stored engine continuation. The scan is explicitly heuristic and does not claim to prove a material win.
+- Bot play now requests MultiPV candidates and applies bounded style preferences (center, tactical, aggressive, defensive and endgame cues) only among candidates within 55 cp of the engine's top candidate. Profiles are still one Stockfish engine with settings, not independently trained or Elo-calibrated opponents.
+- Tactics Arena adds a legal three-ply knight fork exercise (Nc7+ Ke7 Nxa8) to its rotating daily tactic set.
+- Added regression tests for PGN note/branch export, repertoire grouping, bot style candidate selection and the knight-fork line.
+- The KBNK Endgame Lab item remains an opening checkpoint, not yet a complete forced-mate curriculum. The 730 calendar puzzles remain primarily one-move mates.
+- Live online, club and physical-device mobile acceptance tests remain deployment/manual verification gates.
