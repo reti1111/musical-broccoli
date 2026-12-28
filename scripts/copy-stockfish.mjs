@@ -56,9 +56,7 @@ try {
     }
     // The npm tarball normalizes the worker script to CRLF; restore upstream LF bytes before hash verification.
     const bytes = file.downloadUrl ? sourceBytes : file.name.endsWith('.js')
-      ? Buffer.from(sourceBytes.toString('utf8').replace(/\r
-/g, '
-'))
+      ? Buffer.from(sourceBytes.toString('utf8').replace(/\r\n/g, '\n'))
       : sourceBytes;
     if (file.size && bytes.length !== file.size) {
       throw new Error(file.name + ' has unexpected size: ' + bytes.length);
