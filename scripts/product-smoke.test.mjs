@@ -1390,3 +1390,19 @@ test('Game Review reports real ACPL and lets the evaluation graph select moves',
   assert.ok(review.includes("event.key==='ArrowLeft'||event.key==='ArrowRight'"));
   assert.ok(review.includes("return new Chess(entry.fen)"), 'Review board must show the position before the selected move');
 });
+
+test('Veyra Coach uses the shared Dev-to-Lite engine and accurately labels local chat',()=>{
+  const coach=read('src/VeyraCoach.tsx');
+  assert.ok(coach.includes("new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url)"));
+  assert.ok(coach.includes("worker.postMessage('veyra-engine auto')"));
+  assert.ok(coach.includes('parseUciInfoLine'));
+  assert.ok(!coach.includes('speechSynthesis'));
+  assert.ok(!coach.includes('startVoice'));
+  assert.ok(coach.includes('gerçek üretken yapay zekâ bağlantısı yapılandırılmamıştır'));
+});
+test('daily puzzle client uses the scheduled Supabase puzzle metadata for the current day',()=>{
+  const daily=read('src/DailyPuzzleCenter.tsx');
+  assert.ok(daily.includes("data.puzzle.puzzle_key"));
+  assert.ok(daily.includes("DAILY_PUZZLES.find(item=>item.id===cloudPuzzle.id)"));
+  assert.ok(daily.includes("selectedDay===today&&cloudPuzzle"));
+});
