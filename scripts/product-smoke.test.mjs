@@ -1355,3 +1355,27 @@ test('Academy opening repertoire supports saved favorites and per-opening person
   assert.ok(study.includes('OPENING_NOTES_KEY'));
   assert.ok(study.includes('KİŞİSEL AÇILIŞ NOTUM'));
 });
+
+test('analysis searches and saves variations against the displayed historical position',()=>{
+  const analysis=read('src/AnalysisStudio.tsx');
+  assert.ok(analysis.includes("const positionFen=board.fen()"));
+  assert.ok(analysis.includes("worker.postMessage('position fen '+positionFen)"));
+  assert.ok(analysis.includes("const cacheKey=[positionFen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|')"));
+  assert.ok(analysis.includes("setSavedNotes(current=>({...current,[positionFen]:note}))"));
+  assert.ok(analysis.includes("fen:positionFen,san:candidate.pv"));
+  assert.ok(analysis.includes("},[positionFen])"), 'Position data must reset when the displayed board position changes');
+});
+test('Game Review board displays the pre-move position with distinct played and best-move arrows',()=>{
+  const review=read('src/GameReview.tsx');
+  assert.ok(review.includes('return new Chess(entry.fen)'));
+  assert.ok(review.includes('veyra-review-best-arrow'));
+  assert.ok(review.includes('veyra-review-played-arrow'));
+  assert.ok(review.includes('tacticalInsight?.targets'));
+  assert.ok(review.includes('Tahta seçili hamlenin öncesini gösterir'));
+});
+test('diagnostics report the selected engine preference and current release',()=>{
+  const settings=read('src/SettingsCenter.tsx');
+  assert.ok(settings.includes("settingsVersion:'0.28.0'"));
+  assert.ok(settings.includes("Stockfish 20 Dev → Stockfish 19 Lite yedek"));
+  assert.ok(settings.includes('VEYRA CHESS 0.28.0'));
+});
