@@ -146,6 +146,10 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
   }, [token]);
 
   useEffect(() => () => stopStreams(), [stopStreams]);
+  useEffect(() => {
+    const activeGameId = sessionStorage.getItem('veyra-lichess-live-game-id');
+    if (activeGameId && accountId && !game) void openGame(activeGameId);
+  }, [accountId, game, openGame]);
 
   const openGame = useCallback(async (gameId: string) => {
     if (!token || !gameId || activeGameRef.current === gameId) return;
@@ -172,6 +176,8 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
           const ownId = accountId.toLowerCase();
           const myColor: 'w' | 'b' = whiteId === ownId ? 'w' : blackId === ownId ? 'b' : String(event.color ?? 'white') === 'black' ? 'b' : 'w';
           const state = event.state ?? {};
+          if ((state.status ?? 'started') === 'started') sessionStorage.setItem('veyra-lichess-live-game-id', gameId);
+          else sessionStorage.removeItem('veyra-lichess-live-game-id');
           setGame({
             id: gameId,
             initialFen: event.initialFen ?? 'startpos',
@@ -189,6 +195,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
           });
           setNotice('Lichess sunucusuna bağlısın. Bu maçta motor ve hamle yardımı kapalıdır.');
         } else if (event.type === 'gameState') {
+          if (event.status && event.status !== 'started') sessionStorage.removeItem('veyra-lichess-live-game-id');
           setGame(current => current ? {
             ...current,
             moves: event.moves ?? current.moves,
@@ -205,6 +212,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
       });
     } catch (cause) {
       if (!controller.signal.aborted) {
+        if (cause instanceof Error && cause.message.includes('(HTTP 404)')) { sessionStorage.removeItem('veyra-lichess-live-game-id'); setQueueState('idle'); }
         setError(cause instanceof Error ? cause.message : 'Lichess maç bağlantısı kesildi.');
         setNotice('Bağlantıyı yenile veya Lichess üzerinde maçı aç.');
       }
@@ -323,6 +331,8 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
       });
       if (!response.ok) throw new Error(apiError(response, 'Maç terk edilemedi.'));
       setNotice('Maç Lichess sunucusunda terk edildi.');
+      sessionStorage.removeItem('veyra-lichess-live-game-id');
+      setGame(current => current ? { ...current, status: 'resign' } : current);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Maç terk edilemedi.'); }
     finally { setBusy(false); }
   };
@@ -338,7 +348,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
   return <section className="lichess-server-panel">
     <div className="lichess-server-heading">
       <div><p className="online-kicker">LICHESS BOARD API</p><h2>Lichess sunucusunda oyna</h2><p>Rakip eşleşmesi ve maç Lichess sunucusunda gerçekleşir; Veyra yalnızca tahtayı gösterir.</p></div>
-      <div className="lichess-server-heading-actions"><button type="button" className="online-text-button" onClick={()=>{if(game?.status==='started'&&!window.confirm('Veyra tahtasına dönersen Lichess maçı sunucuda devam eder. Yine de dönmek istiyor musun?'))return;stopStreams();onBack();}}>← Veyra Arena’ya dön</button><a href="https://lichess.org" target="_blank" rel="noreferrer">Lichess ↗</a></div>
+      <div className="lichess-server-heading-actions"><button type="button" className="online-text-button" onClick={()=>{if(game?.status==='started'){setError('Lichess maçı devam ederken Veyra analiz ekranlarına geçiş kapalı. Önce maçı tamamla veya terk et.');return;}stopStreams();onBack();}}>← Veyra Arena’ya dön</button><a href="https://lichess.org" target="_blank" rel="noreferrer">Lichess ↗</a></div>
     </div>
     {error && <div className="online-alert error" role="alert">{error}</div>}
     {notice && <div className="online-alert" role="status">{notice}</div>}
@@ -373,7 +383,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
           {game.opponentGone && <div className="lichess-opponent-away">Rakibin bağlantısı kesilmiş görünüyor. Lichess durum güncellemelerini bekle.</div>}
           {game.status === 'started' && <button className="online-secondary" onClick={() => void resign()} disabled={busy}>Maçı terk et</button>}
           {game.status !== 'started' && <button className="online-primary" onClick={() => { setGame(null); setQueueState('idle'); activeGameRef.current = ''; }}>Yeni Lichess maçı</button>}
-          <button className="online-secondary" onClick={() => { stopStreams(); setGame(null); setQueueState('idle'); activeGameRef.current = ''; setNotice('Veyra tahtası kapatıldı; Lichess sunucusundaki maç devam edebilir.'); }}>Tahtayı kapat</button>
+          <button className="online-secondary" disabled={game.status === 'started'} onClick={() => { stopStreams(); setGame(null); setQueueState('idle'); activeGameRef.current = ''; setNotice('Lichess tahtası kapatıldı.'); }}>Tahtayı kapat</button>
         </aside>
       </div>
       {promotionPending && <div className="lichess-promotion"><b>Terfi taşı seç</b>{(['q','r','b','n'] as PieceSymbol[]).map(piece=><button type="button" key={piece} onClick={()=>void sendMove(promotionPending.from,promotionPending.to,piece)}>{({q:'♕',r:'♖',b:'♗',n:'♘'} as Record<string,string>)[piece]}</button>)}</div>}
