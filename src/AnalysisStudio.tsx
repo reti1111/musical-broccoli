@@ -9,6 +9,8 @@ type Props={onBack:()=>void};
 type ExplorerMove={uci:string;san:string;white:number;draws:number;black:number;averageRating?:number};
 type ExplorerResult={opening?:{eco:string;name:string};white:number;draws:number;black:number;moves:ExplorerMove[]};
 type TablebaseResult={category:string;dtz?:number;dtm?:number;moves:Array<{uci:string;san:string;category:string;dtz?:number;dtm?:number}>};
+type CloudEvalPv={moves:string;cp?:number;mate?:number};
+type CloudEvalResult={fen:string;knodes:number;depth:number;pvs:CloudEvalPv[]};
 const FILES='abcdefgh';
 const GLYPHS:Record<string,string>={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
 const PIECES=['K','Q','R','B','N','P','k','q','r','b','n','p'];
@@ -27,6 +29,7 @@ function boardFen(board:string[]){
 }
 function parseSquare(index:number){return (FILES[index%8]+String(8-Math.floor(index/8))) as Square;}
 function scoreText(candidate:Candidate){if(candidate.mate!==undefined)return 'Mat '+(candidate.mate>0?'+':'−')+Math.abs(candidate.mate);return (candidate.score>=0?'+':'')+(candidate.score/100).toFixed(2);}
+function cloudScoreText(pv:CloudEvalPv){if(pv.mate!==undefined)return 'Mat '+(pv.mate>0?'+':'−')+Math.abs(pv.mate);if(pv.cp!==undefined)return (pv.cp>=0?'+':'')+(pv.cp/100).toFixed(2);return '—';}
 function makeWorker(){return new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'});}
 
 export default function AnalysisStudio({onBack}:Props){
@@ -41,6 +44,10 @@ export default function AnalysisStudio({onBack}:Props){
  const [showShortcutHelp,setShowShortcutHelp]=useState(false);
  const [explorerResult,setExplorerResult]=useState<ExplorerResult|null>(null);
  const [tablebaseResult,setTablebaseResult]=useState<TablebaseResult|null>(null);
+ const [explorerSource,setExplorerSource]=useState<'masters'|'lichess'>('masters');
+ const [cloudEvalResult,setCloudEvalResult]=useState<CloudEvalResult|null>(null);
+ const [cloudEvalLoading,setCloudEvalLoading]=useState(false);
+ const [cloudEvalError,setCloudEvalError]=useState('');
  const [positionDataLoading,setPositionDataLoading]=useState(false);
  const [positionDataError,setPositionDataError]=useState('');
  const [selectedCandidateRank,setSelectedCandidateRank]=useState(1);
@@ -256,9 +263,16 @@ export default function AnalysisStudio({onBack}:Props){
   const positionFen=board.fen(),pieceCount=board.board().flat().filter(Boolean).length;
   setPositionDataLoading(true);setPositionDataError('');setExplorerResult(null);setTablebaseResult(null);
   try{
-   const explorerUrl='https://explorer.lichess.ovh/masters?fen='+encodeURIComponent(positionFen)+'&moves=10&topGames=0&recentGames=0';
-   const explorerResponse=await fetch(explorerUrl,{headers:{Accept:'application/json'}});
-   if(!explorerResponse.ok)throw new Error('Açılış verisi alınamadı (HTTP '+explorerResponse.status+').');
+   let explorerUrl='https://explorer.lichess.ovh/masters?fen='+encodeURIComponent(positionFen)+'&moves=10&topGames=0&recentGames=0';
+   const headers:Record<string,string>={Accept:'application/json'};
+   if(explorerSource==='lichess'){
+    const token=sessionStorage.getItem('checkmate-arena-lichess-session-token-v1');
+    if(!token)throw new Error('Lichess oyun veritabanı için Hesap bağlantıları bölümünden Lichess hesabını bağla.');
+    explorerUrl='https://explorer.lichess.ovh/lichess?variant=standard&speeds=blitz,rapid,classical&ratings=1600,1800,2000,2200,2500&fen='+encodeURIComponent(positionFen)+'&moves=10&topGames=0&recentGames=0';
+    headers.Authorization='Bearer '+token;
+   }
+   const explorerResponse=await fetch(explorerUrl,{headers});
+   if(!explorerResponse.ok)throw new Error((explorerSource==='masters'?'Usta oyunları':'Lichess oyunları')+' verisi alınamadı (HTTP '+explorerResponse.status+').');
    const explorer=await explorerResponse.json() as ExplorerResult;
    setExplorerResult(explorer);
    if(pieceCount<=7){
@@ -267,6 +281,29 @@ export default function AnalysisStudio({onBack}:Props){
    }
   }catch(error){setPositionDataError(error instanceof Error?error.message:'Lichess verileri yüklenemedi.');}
   finally{setPositionDataLoading(false);}
+ };
+ const loadCloudEvaluation=async()=>{
+  const positionFen=board.fen();
+  setCloudEvalLoading(true);setCloudEvalError('');setCloudEvalResult(null);
+  try{
+   const url='https://lichess.org/api/cloud-eval?fen='+encodeURIComponent(positionFen)+'&multiPv='+Math.max(1,Math.min(5,multiPv))+'&variant=standard';
+   const response=await fetch(url,{headers:{Accept:'application/json'}});
+   if(response.status===404)throw new Error('Bu konum Lichess bulut değerlendirme önbelleğinde yok. Yerel Stockfish analiziyle inceleyebilirsin.');
+   if(!response.ok)throw new Error('Bulut değerlendirmesi alınamadı (HTTP '+response.status+').');
+   const result=await response.json() as CloudEvalResult;
+   if(!Array.isArray(result.pvs)||!result.pvs.length)throw new Error('Lichess bu konum için kullanılabilir varyant döndürmedi.');
+   setCloudEvalResult(result);
+  }catch(error){setCloudEvalError(error instanceof Error?error.message:'Bulut değerlendirmesi alınamadı.');}
+  finally{setCloudEvalLoading(false);}
+ };
+ const previewCloudLine=(line:CloudEvalPv,index:number)=>{
+  const replay=new Chess(cloudEvalResult?.fen??board.fen()),san:string[]=[];
+  for(const token of line.moves.split(/\\s+/).filter(Boolean)){
+   try{const move=replay.move({from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4] as 'q'|'r'|'b'|'n'}:{})});if(!move)break;san.push(move.san);}catch{break;}
+  }
+  if(!san.length){setCloudEvalError('Bulut varyantı bu konumda oynatılamadı.');return;}
+  const item:Variation={id:'cloud-'+Date.now()+'-'+index,name:'Lichess Bulut #'+(index+1),fen:cloudEvalResult?.fen??board.fen(),san,createdAt:new Date().toLocaleDateString('tr-TR')};
+  stopAnalysis();setHistoryPreviewPly(null);setActiveVariation(item);setPreviewPly(0);setSelected(null);setTargets([]);setNotice('Lichess bulut varyantı tahtada açıldı.');
  };
  const playExplorerMove=(uci:string)=>{
   if(editMode||activeVariation||historyPreviewPly!==null){setNotice('Gezgin hamlesini oynamak için canlı konuma dön.');return;}
