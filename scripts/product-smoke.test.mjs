@@ -511,11 +511,12 @@ test('Game Review exposes engine presets, configurable evaluation bar and move f
 
 test('Game Review teaches missed moves with real Stockfish principal variations and guided retry', () => {
   const review = read('src/GameReview.tsx');
+  const helper = read('src/moveFeedback.mjs');
   assert.ok(review.includes('bestLine:string[];replyLine:string[]'));
-  assert.ok(review.includes('const pv=line.match(/\\bpv (.+)$/)'));
+  assert.ok(helper.includes('const pvMatch = line.match(/\\bpv (.+)$/)'));
   assert.ok(review.includes('pvToSan(positions[index],bestPv)'));
   assert.ok(review.includes('pvToSan(after.fen(),replyPv)'));
-  assert.ok(review.includes('Varyant karşılaştırması'));
+  assert.ok(review.includes('Aday hamle karşılaştırması · MultiPV 3'));
   assert.ok(review.includes('Partideki hamleye karşı en güçlü cevap'));
   assert.ok(review.includes('Doğru hamleyi kendin bul'));
   assert.ok(review.includes('İpucu 1:'));
