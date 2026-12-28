@@ -1,4 +1,4 @@
-export type AppPage = 'home' | 'play' | 'online' | 'variants' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision' | 'training' | 'game-review' | 'tournaments' | 'accounts';
+export type AppPage = 'home' | 'play' | 'online' | 'variants' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'clubs' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision' | 'training' | 'game-review' | 'tournaments' | 'accounts';
 
 type PageItem = { id: AppPage; label: string; icon: string };
 const PAGE_GROUPS: { label: string; items: PageItem[] }[] = [
@@ -23,6 +23,7 @@ const PAGE_GROUPS: { label: string; items: PageItem[] }[] = [
   ]},
   { label: 'TOPLULUK', items: [
     { id: 'friends', label: 'Arkadaşlar', icon: '♧' },
+    { id: 'clubs', label: 'Kulüpler', icon: '♜' },
     { id: 'messages', label: 'Mesajlar', icon: '✉' },
     { id: 'leaderboard', label: 'Liderlik', icon: '♜' },
     { id: 'tv', label: 'Veyra TV', icon: '▶' },
