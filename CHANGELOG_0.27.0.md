@@ -31,7 +31,7 @@
 - Source changes are committed on branch `feature/lichess-board-play-and-board-themes`.
 - Lichess Cloud Eval is a cache lookup, not a replacement for local Stockfish. A 404 means the position is not cached.
 - Lichess rated-game Opening Explorer requires a valid linked Lichess token; Masters remains available without a linked account.
-- Repository-level TypeScript/build tests and real OAuth / Lichess live-game tests have not yet been run in a browser session.
+- GitHub Actions regression tests and the production build pass on the current feature branch. Browser-based OAuth callbacks, a real Lichess live game, and Supabase social-provider configuration still require interactive verification.
 - Social provider readiness depends on the Supabase dashboard configuration described above.
 
 ## Validation additions
