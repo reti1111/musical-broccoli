@@ -76,3 +76,30 @@ test('analysis board supports legal native drag-and-drop moves and promotion sel
   assert.ok(studio.includes('const handleDrop='));
   assert.ok(studio.includes('setPromotion({from,to,color:piece.color})'));
 });
+
+
+test('analysis board uses a vertical Lichess-style evaluation rail without changing board width when hidden', () => {
+  const studio = read('src/AnalysisStudio.tsx');
+  const css = read('src/experience.css');
+  assert.ok(studio.includes('analysis-board-with-eval'));
+  assert.ok(studio.includes('analysis-vertical-eval'));
+  assert.ok(studio.includes("visibility:uiSettings.showEvaluationBar?'visible':'hidden'"));
+  assert.ok(css.includes('.analysis-vertical-eval'));
+});
+
+test('evaluation graph is interactive and jumps to the nearest recorded position', () => {
+  const studio = read('src/AnalysisStudio.tsx');
+  assert.ok(studio.includes('role="button" tabIndex={0}'));
+  assert.ok(studio.includes('gameGraph[Math.round(ratio*(gameGraph.length-1))]'));
+  assert.ok(studio.includes('if(point)showHistoryPosition(point.ply)'));
+});
+
+test('analysis navigation includes Lichess-style J/K, Home/End, all-analysis and explorer shortcuts', () => {
+  const studio = read('src/AnalysisStudio.tsx');
+  assert.ok(studio.includes("key==='j'"));
+  assert.ok(studio.includes("key==='k'"));
+  assert.ok(studio.includes("key==='home'"));
+  assert.ok(studio.includes("key==='end'"));
+  assert.ok(studio.includes("key==='z'"));
+  assert.ok(studio.includes('playExplorerMove(explorerResult.moves[0].uci)'));
+});
