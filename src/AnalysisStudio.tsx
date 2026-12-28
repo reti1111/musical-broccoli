@@ -3,6 +3,7 @@ import { Chess, type Square } from 'chess.js';
 import { loadSettings, saveSettings, type AppSettings } from './settingsStore';
 import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache';
 import { parseUciInfoLine, scoreToWhitePerspective, mateToWhitePerspective } from './moveFeedback.mjs';
+import { buildStudyPgn } from './studyPgnExport.mjs';
 
 type Candidate={rank:number;depth:number;score:number;mate?:number;pv:string[];uci:string[]};
 type Variation={id:string;name:string;fen:string;san:string[];createdAt:string;parentId?:string;branchPly?:number};
@@ -293,7 +294,10 @@ export default function AnalysisStudio({onBack}:Props){
   }catch(error){setNotice('PGN yüklenemedi: '+String(error));}
  };
  const exportPgn=()=>{
-  const content=game.pgn()||'[Event "VEYRA CHESS ANALYSIS"]\n\n*';
+  const mainlinePgn=game.pgn()||'[Event "VEYRA CHESS ANALYSIS"]\n\n*';
+  let content:string;
+  try{content=buildStudyPgn({mainlinePgn,notes:savedNotes,variations});}
+  catch(error){setNotice('PGN dışa aktarılamadı: '+String(error));return;}
   const url=URL.createObjectURL(new Blob([content],{type:'application/x-chess-pgn'}));
   const anchor=document.createElement('a');anchor.href=url;anchor.download='veyra-analysis.pgn';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
  };
