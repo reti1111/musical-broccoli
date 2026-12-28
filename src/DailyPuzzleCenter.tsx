@@ -1,10 +1,11 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {Chess,type Square} from 'chess.js';
 import {supabase} from './supabase';
-import {DAILY_END,DAILY_START,dailyPuzzleFor,localPuzzleDay,type DailyPuzzle} from './dailyPuzzleBank';
+import {DAILY_END,DAILY_START,DAILY_PUZZLES,dailyPuzzleFor,localPuzzleDay,type DailyPuzzle} from './dailyPuzzleBank';
 import './daily-puzzle.css';
 
 type CloudStats={streak:number;longest_streak:number;total_solved:number;completed:boolean;solved_dates?:string[]};
+type CloudPuzzle=Pick<DailyPuzzle,'id'|'key'|'title'|'theme'|'difficulty'|'rating'|'fen'>;
 type LocalProgress={solved:string[]};
 const STORAGE='veyra:daily-puzzles:2026-2027:v1';
 const FILES='abcdefgh';
@@ -24,21 +25,24 @@ function monthCells(year:number,month:number){const first=new Date(year,month,1)
 export default function DailyPuzzleCenter(){
  const [today,setToday]=useState(()=>localPuzzleDay());const [year,setYear]=useState(Number(localPuzzleDay().slice(0,4))===2027?2027:2026);
  const [selectedDay,setSelectedDay]=useState(today);const [local,setLocal]=useState<LocalProgress>(()=>readLocal());
- const [cloud,setCloud]=useState<CloudStats|null>(null);const [userId,setUserId]=useState<string|null>(null);
+ const [cloud,setCloud]=useState<CloudStats|null>(null);const [cloudPuzzle,setCloudPuzzle]=useState<CloudPuzzle|null>(null);const [userId,setUserId]=useState<string|null>(null);
  const [selected,setSelected]=useState<Square|null>(null);const [targets,setTargets]=useState<Square[]>([]);
  const [solved,setSolved]=useState(false);const [notice,setNotice]=useState('En iyi hamleyi hesapla ve tahtada uygula.');
  const [attempts,setAttempts]=useState(0);const [loading,setLoading]=useState(false);
- const puzzle=dailyPuzzleFor(selectedDay);
+ const localPuzzle=dailyPuzzleFor(selectedDay);
+ const scheduledLocal=cloudPuzzle?DAILY_PUZZLES.find(item=>item.id===cloudPuzzle.id):null;
+ const puzzle=selectedDay===today&&cloudPuzzle?(scheduledLocal?{...cloudPuzzle,solution:scheduledLocal.solution}:null):localPuzzle;
  const game=useMemo(()=>new Chess(puzzle?.fen),[puzzle?.fen]);
  const squares=useMemo(()=>Array.from({length:64},(_,i)=>(FILES[i%8]+String(8-Math.floor(i/8))) as Square),[]);
- const isToday=selectedDay===today;const canSolve=isToday&&!!puzzle&&today>=DAILY_START&&today<=DAILY_END;
+ const isToday=selectedDay===today;const canSolve=isToday&&!!puzzle&&!!puzzle.solution&&today>=DAILY_START&&today<=DAILY_END;
  const localStats=useMemo(()=>calculateStats(local.solved,today),[local.solved,today]);
  const stats=cloud??{streak:localStats.streak,longest_streak:localStats.longest,total_solved:localStats.total,completed:local.solved.includes(today)};
  const loadCloud=useCallback(async()=>{
   const {data:{session}}=await supabase.auth.getSession();setUserId(session?.user.id??null);
-  if(!session){setCloud(null);return;}
+  if(!session){setCloud(null);setCloudPuzzle(null);return;}
+  setCloudPuzzle(null);
   const {data,error}=await supabase.functions.invoke('veyra-game-api',{body:{action:'daily_puzzle_snapshot',puzzle_date:today}});
-  if(!error&&!data?.error&&data?.stats){setCloud(data.stats as CloudStats);if(data.stats.completed)setSolved(true);}
+  if(!error&&!data?.error&&data?.stats){setCloud(data.stats as CloudStats);if(data.puzzle){setCloudPuzzle({id:Number(data.puzzle.id),key:String(data.puzzle.puzzle_key),title:String(data.puzzle.title),theme:String(data.puzzle.theme),difficulty:String(data.puzzle.difficulty),rating:Number(data.puzzle.rating),fen:String(data.puzzle.fen)});}if(data.stats.completed)setSolved(true);}
  },[today]);
  useEffect(()=>{void loadCloud();const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{void loadCloud();});return()=>subscription.unsubscribe();},[loadCloud]);
  useEffect(()=>{const refresh=()=>{const next=localPuzzleDay();setToday(current=>current===next?current:next);};const timer=window.setInterval(refresh,30000);window.addEventListener('focus',refresh);return()=>{window.clearInterval(timer);window.removeEventListener('focus',refresh);};},[]);
