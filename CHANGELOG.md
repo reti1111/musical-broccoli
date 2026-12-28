@@ -168,3 +168,5 @@
 - Added regression tests for PGN note/branch export, repertoire grouping, bot style candidate selection and the knight-fork line.
 - The KBNK Endgame Lab item remains an opening checkpoint, not yet a complete forced-mate curriculum. The 730 calendar puzzles remain primarily one-move mates.
 - Live online, club and physical-device mobile acceptance tests remain deployment/manual verification gates.
+
+- Endgame Lab's bishop-and-knight lesson now validates each White move against the Lichess Syzygy tablebase and automatically plays Black's strongest tablebase reply while White retains a forced win. If the move loses the tablebase win or the API is unavailable, the board remains at the prior position and explains the issue.
