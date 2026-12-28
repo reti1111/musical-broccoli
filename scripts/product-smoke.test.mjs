@@ -445,8 +445,11 @@ test('Veyra Game Review uses the bundled Stockfish WASM engine for PGN move revi
   const review = read('src/GameReview.tsx');
   const app = read('src/App.tsx');
   const tabs = read('src/PageTabs.tsx');
-  assert.ok(review.includes('stockfish-19-lite-single.js'));
+  assert.ok(review.includes("new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'})"));
+  assert.ok(review.includes("worker.postMessage('veyra-engine auto')"));
   assert.ok(review.includes("worker.postMessage('uci')"));
+  assert.ok(review.includes("setoption name MultiPV value 3"));
+  assert.ok(review.includes('candidateLines'));
   assert.ok(review.includes("worker.postMessage('go depth '+searchDepth)"));
   assert.ok(review.includes("verificationDepthForLoss(loss,runDepth)"));
   assert.ok(review.includes("verification=false;searchDepth=runDepth;index++"));
