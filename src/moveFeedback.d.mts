@@ -9,3 +9,6 @@ export type MoveScoreComparison = {afterForMoverCp:number;lossCp:number};
 export function compareSideToMoveScores(beforeCp:number, afterCp:number): MoveScoreComparison | null;
 export type UciInfoLine = {depth:number;rank:number;scoreCp:number;pv:string;firstMove:string};
 export function parseUciInfoLine(line:string): UciInfoLine | null;
+
+export function scoreToWhitePerspective(scoreCp:number, sideToMove:'w'|'b'):number|null;
+export function mateToWhitePerspective(mate:number, sideToMove:'w'|'b'):number|null;
