@@ -71,7 +71,7 @@ export default function AnalysisStudio({onBack}:Props){
  const [depth,setDepth]=useState(()=>loadSettings().analysisDepth);
  const [seconds,setSeconds]=useState(()=>loadSettings().analysisSeconds);
  const [multiPv,setMultiPv]=useState(()=>loadSettings().multiPv);
- const [engineMode,setEngineMode]=useState<'auto'|'lite'>(()=>{try{return localStorage.getItem('veyra-analysis-engine-mode-v1')==='lite'?'lite':'auto';}catch{return 'auto';}});
+ const [engineMode,setEngineMode]=useState<'auto'|'lite'|'lite-mt'|'asm'>(()=>{try{const saved=localStorage.getItem('veyra-analysis-engine-mode-v1');return saved==='lite'||saved==='lite-mt'||saved==='asm'?saved:'auto';}catch{return 'auto';}});
  const [engineStatus,setEngineStatus]=useState('Motor henüz başlatılmadı.');
  const [analyzing,setAnalyzing]=useState(false);
  const [autoAnalysis,setAutoAnalysis]=useState(false);
@@ -86,10 +86,10 @@ export default function AnalysisStudio({onBack}:Props){
   if(patch.analysisSeconds!==undefined)setSeconds(next.analysisSeconds);
   if(patch.multiPv!==undefined)setMultiPv(next.multiPv);
  };
- const changeEngineMode=(mode:'auto'|'lite')=>{
+ const changeEngineMode=(mode:'auto'|'lite'|'lite-mt'|'asm')=>{
   setEngineMode(mode);
   try{localStorage.setItem('veyra-analysis-engine-mode-v1',mode);}catch{/* Preferences remain active for this session. */}
-  stopAnalysis();setCandidates([]);setEngineStatus(mode==='lite'?'Stockfish 19 Lite seçildi.':'Otomatik motor seçildi: Dev, uygun değilse Lite.');
+  stopAnalysis();setCandidates([]);setEngineStatus(({auto:'Otomatik motor seçildi: Dev, uygun değilse Lite.',lite:'Stockfish 19 Lite · Tek iş parçacığı seçildi.','lite-mt':'Stockfish 19 Lite · Çoklu iş parçacığı seçildi.',asm:'Stockfish 19 ASM-JS seçildi.'})[mode]);
   setAnalysisStatus('Motor tercihi değişti. Yeni analiz başlat.');autoAnalysisKeyRef.current='';
  };
  const [variations,setVariations]=useState<Variation[]>(()=>{try{return JSON.parse(localStorage.getItem(VARIATION_KEY)||'[]');}catch{return [];}});
@@ -423,7 +423,7 @@ export default function AnalysisStudio({onBack}:Props){
      <div className="analysis-card-title"><div><small>STOCKFISH DEV / 19 LITE · YEREL WASM</small><h2>Motor analizi</h2></div><span className="analysis-local-badge">Yerel</span></div>
      <p className="analysis-engine-compat-note"><b>Stockfish Dev motor durumu:</b> Bu tarayıcıda cross-origin isolation: <strong>{crossOriginIsolationReady?'AKTİF':'AKTİF DEĞİL'}</strong>. İzolasyon etkinse Stockfish Dev ve eşleşen NNUE yüklenip SHA-256 doğrulamasından geçtikten sonra kullanılır; herhangi bir başlatma, ağ yükleme veya doğrulama hatasında Stockfish 19 Lite otomatik yedek olarak devreye girer. Önizleme dağıtımında COOP/COEP başlıkları ve cross-origin isolation ayrıca doğrulanmalıdır. <a href="https://github.com/lichess-org/stockfish-web" target="_blank" rel="noreferrer">sf_dev teknik kaynağı</a>.</p>
      <div className="analysis-settings-grid">
-      <label>Motor modeli<select value={engineMode} onChange={event=>changeEngineMode(event.target.value as 'auto'|'lite')}><option value="auto">Otomatik · Dev → Lite</option><option value="lite">Stockfish 19 Lite</option></select></label>
+      <label>Motor modeli<select value={engineMode} onChange={event=>changeEngineMode(event.target.value as 'auto'|'lite')}><option value="auto">Otomatik · Stockfish Dev → Lite</option><option value="lite-mt">Stockfish 19 Lite · Çoklu iş parçacığı (1,7 MB)</option><option value="lite">Stockfish 19 Lite · Tek iş parçacığı (1,8 MB)</option><option value="asm">Stockfish 19 ASM-JS · Uyumluluk (3,2 MB)</option></select></label>
       <label>Derinlik<select value={depth} onChange={event=>updateAnalysisPreferences({analysisDepth:Number(event.target.value)})}>{[8,10,12,14,16,18,20,22,24].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
       <label>Süre<select value={seconds} onChange={event=>updateAnalysisPreferences({analysisSeconds:Number(event.target.value)})}>{[2,4,8,12,20,30].map(value=><option key={value} value={value}>{value} sn</option>)}</select></label>
       <label>Varyant sayısı<select value={multiPv} onChange={event=>updateAnalysisPreferences({multiPv:Number(event.target.value)})}>{[1,2,3,4,5].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
@@ -433,7 +433,7 @@ export default function AnalysisStudio({onBack}:Props){
       <button className={uiSettings.showEngineArrows?'active':''} aria-pressed={uiSettings.showEngineArrows} onClick={()=>updateAnalysisPreferences({showEngineArrows:!uiSettings.showEngineArrows})}>Motor okları {uiSettings.showEngineArrows?'Açık':'Kapalı'}</button>
       <button className={showThreats?'active':''} aria-pressed={showThreats} onClick={()=>setShowThreats(value=>!value)}>Rakip saldırı alanı {showThreats?'Açık':'Kapalı'}</button>
      </div>
-     <p className="analysis-engine-mode-note">{engineMode==='auto'?'Otomatik mod: izolasyon uygunsa Stockfish Dev + doğrulanmış NNUE; aksi durumda Stockfish 19 Lite.':'Lite modu: tek iş parçacıklı Stockfish 19 Lite kullanılır.'} Motor seçimi bu analiz ekranında saklanır.</p>
+     <p className="analysis-engine-mode-note">{({auto:'Otomatik: izolasyon uygunsa Stockfish Dev + doğrulanmış NNUE; aksi durumda Lite tek iş parçacığı.',lite:'Lite tek iş parçacığı: düşük kaynak tüketimi ve geniş tarayıcı uyumluluğu.','lite-mt':'Lite çoklu iş parçacığı: cross-origin isolation varsa birden fazla çekirdek kullanır.',asm:'ASM-JS: WASM uyumluluğu sorunlu ortamlarda son çare; daha yavaştır.'})[engineMode]} Motor seçimi bu analiz ekranında saklanır.</p>
      <div className="analysis-run-row"><button className="study-primary" onClick={startAnalysis} disabled={analyzing||editMode||!!activeVariation||historyPreviewPly!==null}> {analyzing?'Analiz ediliyor…':'Analizi başlat'}</button><button className={autoAnalysis?'study-primary':'study-secondary'} onClick={()=>{if(autoAnalysis){setAutoAnalysis(false);autoAnalysisKeyRef.current='';stopAnalysis();setAnalysisStatus('Otomatik analiz kapatıldı.');}else{setAutoAnalysis(true);autoAnalysisKeyRef.current='';setAnalysisStatus('Otomatik analiz açık. Her hamlede ve analiz ayarı değiştiğinde yeni konum incelenecek.');}}} aria-pressed={autoAnalysis} disabled={editMode||!!activeVariation||historyPreviewPly!==null}>⟳ Otomatik analiz: {autoAnalysis?'Açık':'Kapalı'}</button><button className="study-secondary" onClick={()=>{stopAnalysis();setAnalysisStatus('Analiz durduruldu.');}} disabled={!analyzing}>Durdur</button></div>
      <div className="analysis-cloud-row"><button className="study-secondary" onClick={loadCloudEvaluation} disabled={cloudEvalLoading||editMode||!!activeVariation||historyPreviewPly!==null}>{cloudEvalLoading?'Bulut verisi aranıyor…':'☁ Lichess bulut değerlendirmesi'}</button><small>Önceden hesaplanmış konumlar · internet gerekir</small></div>
       {cloudEvalError&&<p className="analysis-status">{cloudEvalError}</p>}
@@ -484,6 +484,6 @@ export default function AnalysisStudio({onBack}:Props){
    </aside>
   </section>
   {showShortcutHelp&&<div className="analysis-shortcut-backdrop" role="presentation" onClick={()=>setShowShortcutHelp(false)}><section className="analysis-shortcut-dialog" role="dialog" aria-modal="true" aria-label="Analiz tahtası kısayolları" onClick={event=>event.stopPropagation()}><div><h2>Analiz tahtası kısayolları</h2><button onClick={()=>setShowShortcutHelp(false)}>Kapat ×</button></div><dl><dt>← / → · J / K</dt><dd>Bir önceki / sonraki hamle</dd><dt>↑ / ↓ · Home / End · 0 / $</dt><dd>Başlangıç / canlı konum</dd><dt>Shift + ← / →</dt><dd>Motor aday çizgileri arasında geçiş</dd><dt>F</dt><dd>Tahtayı çevir</dd><dt>X</dt><dd>Rakip saldırı alanını göster / gizle</dd><dt>A</dt><dd>En iyi hamle okunu aç / kapat</dd><dt>V</dt><dd>Aday varyant oklarını aç / kapat</dd><dt>E</dt><dd>Açılış gezginini ve tablo tabanını sorgula</dd><dt>B</dt><dd>Pozisyon düzenleyici</dd><dt>L</dt><dd>Otomatik yerel analizi aç / kapat</dd><dt>Z</dt><dd>Tüm bilgisayar analizini ve aday oklarını aç / kapat</dd><dt>Space</dt><dd>En iyi motor hamlesini uygula</dd><dt>Shift + Space</dt><dd>Açılış gezgininin ilk hamlesini oyna</dd><dt>Shift + tık</dt><dd>Kareye daire çiz</dd><dt>Sağ tık × 2</dt><dd>İki kare arasında ok çiz</dd><dt>Tahta üzerinde kaydırma</dt><dd>Hamleler arasında gezin</dd></dl></section></div>}<p className="analysis-notice">{notice}</p>
-  <footer className="study-footer"><span>VEYRA CHESS ANALYSIS · 0.27.1</span><span>{engineMode==='auto'?'Stockfish Dev / Lite otomatik yedek':'Stockfish 19 Lite · Tek iş parçacıklı WASM'}</span></footer>
+  <footer className="study-footer"><span>VEYRA CHESS ANALYSIS · 0.27.1</span><span>{({auto:'Stockfish Dev / Lite otomatik yedek',lite:'Stockfish 19 Lite · Tek iş parçacığı','lite-mt':'Stockfish 19 Lite · Çoklu iş parçacığı',asm:'Stockfish 19 ASM-JS'})[engineMode]}</span></footer>
  </main>;
 }
