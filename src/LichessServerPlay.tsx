@@ -171,8 +171,8 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
           const ownId = accountId.toLowerCase();
           const myColor: 'w' | 'b' = whiteId === ownId ? 'w' : blackId === ownId ? 'b' : String(event.color ?? 'white') === 'black' ? 'b' : 'w';
           const state = event.state ?? {};
-          if ((state.status ?? 'started') === 'started') sessionStorage.setItem('veyra-lichess-live-game-id', gameId);
-          else sessionStorage.removeItem('veyra-lichess-live-game-id');
+          if ((state.status ?? 'started') === 'started') localStorage.setItem('veyra-lichess-live-game-id', gameId);
+          else localStorage.removeItem('veyra-lichess-live-game-id');
           setGame({
             id: gameId,
             initialFen: event.initialFen ?? 'startpos',
@@ -190,7 +190,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
           });
           setNotice('Lichess sunucusuna bağlısın. Bu maçta motor ve hamle yardımı kapalıdır.');
         } else if (event.type === 'gameState') {
-          if (event.status && event.status !== 'started') sessionStorage.removeItem('veyra-lichess-live-game-id');
+          if (event.status && event.status !== 'started') localStorage.removeItem('veyra-lichess-live-game-id');
           setGame(current => current ? {
             ...current,
             moves: event.moves ?? current.moves,
@@ -207,7 +207,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
       });
     } catch (cause) {
       if (!controller.signal.aborted) {
-        if (cause instanceof Error && cause.message.includes('(HTTP 404)')) { sessionStorage.removeItem('veyra-lichess-live-game-id'); setQueueState('idle'); }
+        if (cause instanceof Error && cause.message.includes('(HTTP 404)')) { localStorage.removeItem('veyra-lichess-live-game-id'); setQueueState('idle'); }
         setError(cause instanceof Error ? cause.message : 'Lichess maç bağlantısı kesildi.');
         setNotice('Bağlantıyı yenile veya Lichess üzerinde maçı aç.');
       }
@@ -215,7 +215,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
   }, [accountId, token]);
 
   useEffect(() => {
-    const activeGameId = sessionStorage.getItem('veyra-lichess-live-game-id');
+    const activeGameId = localStorage.getItem('veyra-lichess-live-game-id');
     if (activeGameId && accountId && !game) void openGame(activeGameId);
   }, [accountId, game, openGame]);
 
@@ -283,7 +283,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
   };
 
   const reconnectActiveGame = () => {
-    const gameId = sessionStorage.getItem('veyra-lichess-live-game-id');
+    const gameId = localStorage.getItem('veyra-lichess-live-game-id');
     if (!gameId) { setQueueState('idle'); return; }
     activeGameRef.current = '';
     setError('');
@@ -339,7 +339,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
       });
       if (!response.ok) throw new Error(apiError(response, 'Maç terk edilemedi.'));
       setNotice('Maç Lichess sunucusunda terk edildi.');
-      sessionStorage.removeItem('veyra-lichess-live-game-id');
+      localStorage.removeItem('veyra-lichess-live-game-id');
       setGame(current => current ? { ...current, status: 'resign' } : current);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Maç terk edilemedi.'); }
     finally { setBusy(false); }
@@ -366,7 +366,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
       <label>Süre kontrolü<select value={timeIndex} onChange={event => setTimeIndex(Number(event.target.value))} disabled={queueState === 'searching'}>{RAPID_CONTROLS.map((control,index)=><option key={control.label} value={index}>{control.label}</option>)}</select></label>
       <label className="lichess-rated-toggle"><input type="checkbox" checked={rated} onChange={event => setRated(event.target.checked)} disabled={queueState === 'searching'}/> Dereceli maç iste</label>
       <p className="online-footnote">Board API eşleştirmesi yalnızca Rapid / Classical / Correspondence havuzlarında kullanılabilir. Bu hızlı eşleşme ekranında 10+0 ve 15+10 seçenekleri sunulur.</p>
-      {queueState === 'searching' ? <button className="online-secondary" onClick={cancelSeek} disabled={busy}>Eşleştirmeden ayrıl</button> : queueState === 'playing' ? <><button className="online-secondary" onClick={reconnectActiveGame}>Maça yeniden bağlan</button>{sessionStorage.getItem('veyra-lichess-live-game-id')&&<a className="online-text-button" href={'https://lichess.org/'+encodeURIComponent(sessionStorage.getItem('veyra-lichess-live-game-id')||'')} target="_blank" rel="noreferrer">Maçı Lichess'te aç ↗</a>}</> : <button className="online-primary" onClick={() => void startSeek()} disabled={busy || !accountId}>{busy ? 'Bağlanıyor…' : '⚡ Lichess hızlı eşleş'}</button>}
+      {queueState === 'searching' ? <button className="online-secondary" onClick={cancelSeek} disabled={busy}>Eşleştirmeden ayrıl</button> : queueState === 'playing' ? <><button className="online-secondary" onClick={reconnectActiveGame}>Maça yeniden bağlan</button>{localStorage.getItem('veyra-lichess-live-game-id')&&<a className="online-text-button" href={'https://lichess.org/'+encodeURIComponent(localStorage.getItem('veyra-lichess-live-game-id')||'')} target="_blank" rel="noreferrer">Maçı Lichess'te aç ↗</a>}</> : <button className="online-primary" onClick={() => void startSeek()} disabled={busy || !accountId}>{busy ? 'Bağlanıyor…' : '⚡ Lichess hızlı eşleş'}</button>}
       <div className="lichess-server-foot">Lichess'in kendi sunucusu rakibi bulur ve maç sonucunu kaydeder. Veyra hesabı gerekmez; Lichess hesabı ve Board API izni gerekir.</div>
     </div> : <div className="lichess-live-game">
       <div className="lichess-live-top"><div><p className="online-kicker">CANLI LICHESS MAÇI</p><h3>{statusLabel}</h3><small>{game.rated ? 'Dereceli' : 'Derecesiz'} · {game.id}</small></div><a href={'https://lichess.org/' + encodeURIComponent(game.id)} target="_blank" rel="noreferrer">Maçı Lichess'te aç ↗</a></div>
