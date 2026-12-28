@@ -147,3 +147,5 @@
 - Veyra Coach now uses the shared Stockfish Dev → Lite fallback worker and the shared bounded-score UCI parser, instead of bypassing the engine manager with a separate Lite-only worker.
 - Removed speech input/output controls; the coach remains text-first. The interface explicitly discloses that its chat replies are local rule-based guidance, not a connected generative AI service.
 - Today's daily puzzle metadata is now loaded from the Supabase calendar snapshot and matched to the local answer record by puzzle ID, preventing the UI from silently showing a different puzzle than the server validates.
+
+- Follow-up club hardening moves pg_catalog ahead of public in every privileged helper search path, revokes direct execution of advisory-lock helpers, and serializes admin changes, leave and closure with the same per-club lock.
