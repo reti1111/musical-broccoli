@@ -24,7 +24,8 @@ test('club UI calls server RPCs and exposes discovery, approvals and moderation'
 });
 
 test('club migration protects tables and restricts management to authenticated owners/admins', () => {
-  const sql = read('supabase/migrations/20261228120000_create_veyra_clubs.sql');
+  const sql = read('supabase/migrations/20261228202045_veyra_clubs.sql');
+  const hardening = read('supabase/migrations/20261228202213_harden_veyra_club_rls.sql');
   assert.ok(sql.includes('enable row level security'));
   assert.ok(sql.includes('revoke all on public.veyra_clubs from anon, authenticated'));
   assert.ok(sql.includes('revoke all on public.veyra_club_members from anon, authenticated'));
@@ -33,6 +34,9 @@ test('club migration protects tables and restricts management to authenticated o
   assert.ok(sql.includes('p_user_id=v_user'));
   assert.ok(sql.includes('Kulübü yalnızca kurucusu kapatabilir'));
   assert.ok(sql.includes('>= 200'));
+  assert.ok(hardening.includes('security invoker'));
+  assert.ok(hardening.includes('create schema if not exists private'));
+  assert.ok(hardening.includes('private.veyra_club_can_read_members'));
 });
 
 test('Game Review recognizes a verified pin and skewer without misclassifying blocked rays', () => {
