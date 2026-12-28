@@ -1,0 +1,140 @@
+# Veyra Chess 0.28 — Product and technical gap audit
+
+Audit date: 2026-12-28  
+Reviewed branch: feature/lichess-board-play-and-board-themes  
+Pull request: #17 (draft; not merged)
+
+This audit distinguishes implemented code, automated verification and browser-level verification. A passing source test does not prove that an OAuth flow, remote API, engine worker or responsive layout has been exercised in a real browser.
+
+## Executive summary
+
+Veyra has grown beyond the original local chess prototype. The most substantial current systems are:
+- local standard chess, clocks, bots and eight two-player variants;
+- a Stockfish-backed Analysis Studio with engine configuration, MultiPV, variations, annotations, game graph, opening explorer, Cloud Eval and Syzygy;
+- Stockfish Game Review with ACPL, candidate comparisons, tactical board annotations and retry;
+- Supabase-backed guest online play, clubs and tournaments;
+- academy, daily puzzles, personal mistake training and endgame lessons.
+
+The main quality risks are now engine-result correctness, gaps between the UI claims and real runtime verification, and training-content depth. The next best work is not another large navigation area; it is correctness, real browser checks and better study material.
+
+## 1. Analysis Studio audit
+
+### Present
+- Board move input, drag-and-drop, promotion, orientation, history navigation and position editor.
+- Engine selector: automatic Stockfish Dev → Lite fallback, Lite single-thread, Lite multi-thread and ASM-JS.
+- Engine depth, duration, MultiPV, thread and Hash settings.
+- Evaluation bar, candidate arrows, user arrows/circles, shortcuts and automatic analysis.
+- FEN/PGN import/export, local notes and saved variation branches.
+- Clickable game graph.
+- Lichess Cloud Eval, Masters/Lichess Opening Explorer, rated Lichess Opening Explorer and Syzygy tablebase for up to seven pieces.
+
+### Correctness defects found and addressed in this change set
+1. Mate-score conversion referenced an undefined side-to-move variable. The build caught it. Shared, typed score and mate perspective helpers now convert the UCI side-to-move score to White's perspective.
+2. The Analysis Studio parsed UCI info lines separately from Game Review and accepted bound scores. It now uses the shared parser, which rejects lowerbound/upperbound records and malformed PV first moves.
+3. Candidate ranks from different depths could remain in the same map. The candidate map now clears when a deeper iteration starts and only presents candidates from the current deepest iteration.
+4. The analysis cache namespace was versioned so cached candidate records from the earlier parser are not reused.
+5. Explorer and Syzygy requests used to be sequential. They now settle independently, so one failed endpoint does not hide a successful response from the other.
+6. Switching the Explorer source aborts the previous request. A missing Lichess token is reported as an Explorer-specific failure while the independent tablebase request can still complete.
+
+### Remaining Analysis Studio gaps
+- PGN export currently exports the main played game; saved variations and notes are stored separately rather than serialized as PGN comments, NAGs and variation branches.
+- No dedicated "continue this position against a bot" workflow is surfaced from the analysis board.
+- The graph samples up to about 80 positions with a short per-position search; it is a trend view, not a full-depth review of every ply.
+- Cloud Eval and Opening Explorer require network access and are subject to upstream cache, rate-limit and availability behavior.
+- Syzygy is standard-chess only and only covers positions within the tablebase piece limit.
+- Stockfish analysis is standard chess. Variant positions do not have an equivalent variant-aware engine path.
+- Real Stockfish Dev startup, NNUE streaming, COOP/COEP isolation and multi-thread behavior still require a deployed preview and browser verification.
+
+## 2. Game Review audit
+
+### Present
+- Stockfish Dev → Lite managed worker, per-ply analysis, bounded deeper verification for significant swings and cache support.
+- MultiPV 3 candidate comparisons.
+- White/Black ACPL and estimated opening/middlegame/endgame summaries.
+- Interactive pre-move board with separate played-move and best-move arrows.
+- Fork, pin, skewer, check, capture and promotion motif annotations with target squares.
+- Retry workflow with progressive hints.
+- Move-quality labels with conservative Brilliant-sacrifice validation.
+
+### Added in this change set
+- Critical-moment navigator: up to eight largest evaluation losses of at least 80 cp, ordered by severity and linked to the corresponding pre-move position.
+- The panel explicitly states that the threshold is a review aid, not proof that a move alone determined the game.
+- Corrected the visible engine selector label to Stockfish 20 Dev → Stockfish 19 Lite fallback.
+- Added the missing TypeScript declaration for tactical target squares.
+
+### Remaining Game Review gaps
+- Coach explanations remain rule-based and should not be presented as a full strategic natural-language explanation.
+- Phase classification is approximate and should remain labelled as such.
+- ACPL is transparent and reproducible, but it is not a proprietary accuracy formula or a playing-strength rating.
+- A richer "show the full best line" autoplay controller and move-by-move PGN annotations are still useful follow-ups.
+
+## 3. Play and online audit
+
+### Present
+- Standard legal chess and clocks.
+- Fifty bot presets using one Stockfish Lite engine with varied settings; these are not separate trained personalities or measured Elo opponents.
+- Eight variants for local two-player play; variant bot support is not claimed.
+- Supabase guest Arena, friend/private rooms, game history, reconnect state synchronization, draw/resign actions and tournament workflows.
+- Lichess Board API server play with a fair-play navigation guard.
+- Clubs with discovery, creation, open/approval membership, member management and role controls.
+
+### Remaining play and online gaps
+- A Vercel preview is not available until the repository is connected to the Vercel team and the deployment reaches READY.
+- Real two-browser tests are still required for guest matchmaking, reconnect, clock synchronization, tournament pairing and club membership flows.
+- Lichess OAuth and live Board API reconnect/completion need interactive browser verification.
+- Google/GitHub/Discord identity linking depends on Supabase provider setup and must not be described as ready until configured and tested.
+- Chess.com PubAPI is read-only; it cannot host Veyra-submitted live games.
+
+## 4. Learning and content audit
+
+### Present
+- Original courses and searchable lessons.
+- Opening repertoire and gambit library.
+- 730 daily positions across the 2026–2027 calendar, all validated as legal mate-in-one solutions.
+- Tactical arena, Puzzle Rush, personal mistake training, weekly training and four introductory endgame lessons.
+
+### Confirmed content gaps
+- The 730 daily puzzle bank currently has two main themes: queen mate and rook mate. Calendar coverage is broad, but tactical variety is not.
+- Personal mistake training can add positions from the user's own Game Review, but it does not replace a curated multi-theme tactical curriculum.
+- Endgame Lab currently contains four introductory lessons: queen mate, rook mate, promotion and king activity. It does not yet teach the full bishop-and-knight-versus-king mating technique.
+- Veyra Coach is local rule-based guidance, not a configured generative AI service.
+
+### Recommended content order
+1. Add a tablebase-validated bishop-and-knight-versus-king course, emphasizing the correct bishop-colour corner and king/knight coordination.
+2. Add a diverse multi-move tactical bank with motifs such as fork, pin, skewer, deflection, clearance, zwischenzug, back-rank mate and promotion tactics.
+3. Validate every imported puzzle's legal solution line and source licence before bundling it.
+
+## 5. Performance, reliability and documentation
+
+### Present
+- Engine workers have cancellation and bounded startup/search timeouts.
+- Stockfish Dev uses a pinned build and matching NNUE checksum; Lite fallback remains available.
+- Cache entries have a TTL and size bound.
+- CI runs tests and the production build.
+- Club RLS and RPC privilege checks were applied to the linked Supabase project.
+
+### Remaining
+- Complete manual browser verification for desktop and mobile.
+- Confirm memory use and responsiveness for Lite multi-thread and ASM-JS on lower-end devices.
+- Add performance budgets for initial JavaScript, engine startup and long Game Review runs.
+- Keep the README aligned with the current release and accurately document which services require configuration.
+
+## 6. ASHINA 8.8.8 archive review
+
+The uploaded archive was reviewed as a reference, not transplanted wholesale. It contains browser-extension-specific engine/model assets, opening books, analysis/review UI and integration code. Several model assets are large enough to undermine Veyra's lightweight startup goal, and extension-specific fair-play avoidance components are not appropriate to carry into Veyra. No such avoidance code was copied. The safe design lessons were limited to analysis organization, engine lifecycle, book metadata and review workflow ideas.
+
+## 7. Validation and release gates
+
+- Automated regression coverage has been expanded for score perspective, mate perspective, UCI bound rejection, same-depth MultiPV, independent Explorer/Syzygy handling and critical-moment navigation.
+- The last completed CI attempt exposed stale cache-key expectations and a missing helper export in the new tests. Those source/test mismatches were corrected; the latest head still requires a fresh completed CI run.
+- The production build must pass before this PR can be considered ready.
+- This PR remains draft and unmerged.
+- Browser verification is still outstanding for engine runtime, OAuth, live online play, clubs and responsive layout.
+
+## 8. Recommended next engineering order
+
+1. Finish the current Analysis Studio/Game Review correctness patch and obtain a clean CI run.
+2. Deploy a Vercel preview and run real browser acceptance tests.
+3. Implement the bishop-and-knight endgame course using tablebase-validated positions and lines.
+4. Build the multi-theme multi-move tactical bank with legal-line validation.
+5. Add PGN annotation/comment/NAG export and continue-from-position-vs-bot workflow.
