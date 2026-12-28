@@ -358,7 +358,7 @@ export default function AnalysisStudio({onBack}:Props){
    else if(key==='arrowleft'||key==='j'){event.preventDefault();if(activeVariation)setPreviewPly(value=>Math.max(0,value-1));else showHistoryPosition(Math.max(0,(historyPreviewPly??moves.length)-1));}
    else if(key==='arrowright'||key==='k'){event.preventDefault();if(activeVariation)setPreviewPly(value=>Math.min(activeVariation.san.length,value+1));else showHistoryPosition(Math.min(moves.length,(historyPreviewPly??moves.length)+1));}
    else if(key==='arrowup'||key==='home'||key==='0'){event.preventDefault();if(activeVariation)setPreviewPly(0);else showHistoryPosition(0);}
-   else if(key==='arrowdown'||key==='end'||key==='
+   else if(key==='arrowdown'||key==='end'||key==='$'){event.preventDefault();if(activeVariation)setPreviewPly(activeVariation.san.length);else showHistoryPosition(null);}
    else if(key==='f')setFlipped(value=>!value);
     else if(key==='x')setShowThreats(value=>!value);
     else if(key==='a')setShowBestMoveArrow(value=>!value);
@@ -381,7 +381,7 @@ export default function AnalysisStudio({onBack}:Props){
   <section className="analysis-studio-grid">
    <div className="analysis-board-column">
     <div className="analysis-turn-label">{activeVariation?'VARYANT ÖNİZLEMESİ':(editMode?'POZİSYON DÜZENLEME':(board.turn()==='w'?'BEYAZ OYNAR':'SİYAH OYNAR'))}</div>
-    <div className="analysis-board-with-eval"><div className="analysis-vertical-eval" style={{visibility:uiSettings.showEvaluationBar?'visible':'hidden'}} role="img" aria-label={'Beyaz değerlendirme çubuğu '+(candidates[0]?scoreText(candidates[0]):'henüz hesaplanmadı')}><span className="black" style={{height:(100-evaluationWhitePercent)+'%'}}/><span className="white" style={{height:evaluationWhitePercent+'%'}}/><b>{candidates[0]?scoreText(candidates[0]):'—'}</b></div>}<div className="analysis-board-wrap">
+    <div className="analysis-board-with-eval"><div className="analysis-vertical-eval" style={{visibility:uiSettings.showEvaluationBar?'visible':'hidden'}} role="img" aria-label={'Beyaz değerlendirme çubuğu '+(candidates[0]?scoreText(candidates[0]):'henüz hesaplanmadı')}><span className="black" style={{height:(100-evaluationWhitePercent)+'%'}}/><span className="white" style={{height:evaluationWhitePercent+'%'}}/><b>{candidates[0]?scoreText(candidates[0]):'—'}</b></div><div className="analysis-board-wrap">
      <div className="analysis-board" role="grid" aria-label="Analiz tahtası" onWheel={event=>{if(Math.abs(event.deltaY)<2)return;event.preventDefault();if(activeVariation)setPreviewPly(value=>Math.max(0,Math.min(activeVariation.san.length,value+(event.deltaY>0?1:-1))));else showHistoryPosition(Math.max(0,Math.min(moves.length,(historyPreviewPly??moves.length)+(event.deltaY>0?1:-1))));}}>
       {Array.from({length:64},(_,index)=>{
        const square=parseSquare(flipped?63-index:index),boardIndex=(8-Number(square[1]))*8+FILES.indexOf(square[0]),piece=editMode?editorPieces[boardIndex]:(board.get(square)?(board.get(square)!.color==='w'?'':''):'');
