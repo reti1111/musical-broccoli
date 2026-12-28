@@ -57,3 +57,11 @@ test('club writes are RPC-only and quota checks are serialized',()=>{
   assert.ok(writes.includes('private.veyra_club_create(p_name,p_description,p_join_mode)'));
   assert.ok(writes.includes('private.veyra_club_join(p_club_id)'));
 });
+
+test('latest club mutation migration removes direct table writes',()=>{
+  const sql=read('supabase/migrations/20261228210000_veyra_clubs_rpc_only_writes.sql');
+  assert.ok(sql.includes('revoke insert,update,delete on public.veyra_clubs from anon, authenticated'));
+  assert.ok(sql.includes('revoke insert,update,delete on public.veyra_club_members from anon, authenticated'));
+  assert.ok(sql.includes('pg_advisory_xact_lock'));
+  assert.ok(sql.includes('private.veyra_club_decide_member(p_club_id,p_user_id,p_accept)'));
+});
