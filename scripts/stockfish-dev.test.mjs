@@ -25,7 +25,7 @@ test('Stockfish Dev only starts after its exact matching NNUE is fetched and che
 test('Stockfish Dev initialization failures fall back to the existing Stockfish 19 Lite worker', () => {
   const worker = read('src/stockfish-engine.worker.ts');
   assert.ok(worker.includes('startLiteFallback'));
-  assert.ok(worker.includes("stockfish/stockfish-19-lite-single.js"));
+  assert.ok(worker.includes("'stockfish-19-lite-single.js'"));
   assert.ok(worker.includes('pending.splice(0)'));
   assert.ok(worker.includes('25000'));
 });
