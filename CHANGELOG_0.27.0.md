@@ -33,3 +33,7 @@
 - Lichess rated-game Opening Explorer requires a valid linked Lichess token; Masters remains available without a linked account.
 - Repository-level TypeScript/build tests and real OAuth / Lichess live-game tests have not yet been run in a browser session.
 - Social provider readiness depends on the Supabase dashboard configuration described above.
+
+## Validation additions
+- Added focused regression coverage for Lichess Board API authorization, seek/event stream ordering, legal move submission, reconnect persistence and fair-play navigation guards.
+- Repository CI now runs the regression suite and production build on pull requests and pushes to `main`.
