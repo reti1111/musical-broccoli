@@ -155,3 +155,6 @@ The uploaded archive was reviewed as a reference, not transplanted wholesale. It
 - Add richer pedagogical stages, corner-guidance overlays and move-by-move explanations to the Syzygy-guided KBNK practice; verify the live tablebase API in deployed browsers.
 - Real two-browser tests for Arena reconnect, clocks, club membership and Lichess live play.
 - Actual mobile-device testing at small widths and low-memory devices; CSS/CI checks alone cannot certify physical-device behavior.
+
+- The bot roster now contains 50 uniquely identified profiles. They share the same Stockfish engine; a bounded MultiPV selector adds modest style cues for a subset of profiles. Displayed ratings are catalogue difficulty labels, not independently measured Elo.
+- Tactics Arena now includes multi-move fork and absolute-pin exercises alongside the existing Legal trap and Opera Game sequences. This is a small curated supplement, not yet the broad licensed multi-theme daily puzzle curriculum.
