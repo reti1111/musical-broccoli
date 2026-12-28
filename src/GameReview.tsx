@@ -3,7 +3,7 @@ import { Chess, type Square } from 'chess.js';
 import studyData from './studyData.json';
 import { saveAnalyzedMistakes } from './mistakeInsights';
 import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache';
-import { classifyMoveLoss, moveFeedbackSummary, evaluationToChartY, verificationDepthForLoss, isBrilliantSacrifice } from './moveFeedback.mjs';
+import { classifyMoveLoss, moveFeedbackSummary, evaluationToChartY, verificationDepthForLoss, isBrilliantSacrifice, compareSideToMoveScores } from './moveFeedback.mjs';
 import { detectTacticalMotif } from './tacticalInsights.mjs';
 
 type ArchiveGame={id:number;pgn:string;result:string;date:string;moves:number;outcome?:string;mode?:string;provider?:string};
@@ -117,7 +117,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
     if(stage==='before'){if(lastCp===null||lastScoreDepth<searchDepth){fail('Stockfish bu konum için yeterli derinlikte geçerli bir değerlendirme vermedi. Eksik analizden hamle etiketi üretilmedi.');return;}beforeCp=lastCp;bestMove=best;candidateDepth=0;if(!bestPv&&best!=='(none)')bestPv=best;if(best!=='(none)'&&!candidateMoves.includes(best))candidateMoves.unshift(best);const next=new Chess(positions[index]);next.move(moveList[index]);search(next.fen(),'after');return;}
     if(!replyPv&&best!=='(none)')replyPv=best;
     if(lastCp===null||lastScoreDepth<Math.min(8,searchDepth)||beforeCp===null){fail('Stockfish hamle sonrası yeterli derinlikte geçerli değerlendirme vermedi. Güvenilir olmayan hamle etiketi gösterilmedi.');return;}
-    const mover=moves[index].color;const actualForMover=-lastCp;const loss=Math.max(0,Math.min(5000,beforeCp-actualForMover));
+    const mover=moves[index].color;const scoreComparison=compareSideToMoveScores(beforeCp,lastCp);if(!scoreComparison){fail('Motor değerlendirmesi geçersiz; hamle etiketi üretilmedi.');return;}const actualForMover=scoreComparison.afterForMoverCp;const loss=scoreComparison.lossCp;
     const deeperDepth=!verification?verificationDepthForLoss(loss,runDepth):null;
     if(deeperDepth!==null){verification=true;searchDepth=deeperDepth;setNotice('Önemli bir değerlendirme farkı bulundu. Daha yüksek derinlikte doğrulanıyor…');search(positions[index],'before');return;}const bestPosition=new Chess(positions[index]);let bestSan='—';
     if(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(bestMove)){try{const result=bestPosition.move({from:bestMove.slice(0,2) as Square,to:bestMove.slice(2,4) as Square,...(bestMove[4]?{promotion:bestMove[4]}:{})});if(result)bestSan=result.san;}catch{/* invalid engine token */}}
