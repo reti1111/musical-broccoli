@@ -146,11 +146,6 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
   }, [token]);
 
   useEffect(() => () => stopStreams(), [stopStreams]);
-  useEffect(() => {
-    const activeGameId = sessionStorage.getItem('veyra-lichess-live-game-id');
-    if (activeGameId && accountId && !game) void openGame(activeGameId);
-  }, [accountId, game, openGame]);
-
   const openGame = useCallback(async (gameId: string) => {
     if (!token || !gameId || activeGameRef.current === gameId) return;
     activeGameRef.current = gameId;
@@ -218,6 +213,11 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
       }
     }
   }, [accountId, token]);
+
+  useEffect(() => {
+    const activeGameId = sessionStorage.getItem('veyra-lichess-live-game-id');
+    if (activeGameId && accountId && !game) void openGame(activeGameId);
+  }, [accountId, game, openGame]);
 
   const startSeek = useCallback(async () => {
     if (!token) { setError('Önce Hesap bağlantıları bölümünden Lichess hesabını Board API izniyle bağla.'); return; }
