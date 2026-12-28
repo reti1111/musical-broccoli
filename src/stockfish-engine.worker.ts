@@ -102,6 +102,13 @@ async function startDev() {
 
 scope.onmessage = event => {
   const command = String(event.data ?? '');
+  // A private Veyra command selects the engine before normal UCI traffic begins.
+  // Handle it before forwarding commands to the Lite worker, which does not know this command.
+  if (command === 'veyra-engine lite') {
+    startLiteFallback('Kullanıcı Stockfish 19 Lite motorunu seçti.');
+    return;
+  }
+  if (command === 'veyra-engine auto') return;
   if (liteWorker) {
     liteWorker.postMessage(command);
     return;
