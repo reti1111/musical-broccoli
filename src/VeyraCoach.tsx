@@ -40,7 +40,6 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
  const [depth,setDepth]=useState(14);
  const workerRef=useRef<Worker|null>(null);
  const timeoutRef=useRef<number|null>(null);
- const timeoutRef=useRef<number|null>(null);
  const summary=useMemo(()=>archiveSummary(archive),[archive]);
  const current=useMemo(()=>{try{return new Chess(fen);}catch{return new Chess();}},[fen]);
  const profile=COACHES[coach];
