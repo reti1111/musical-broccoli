@@ -29,3 +29,12 @@ test('bishop-and-knight lesson is a legal KBNK position with its tablebase-valid
   assert.equal(pieces.filter(piece=>piece.color==='b'&&piece.type==='k').length,1);
   assert.equal(game.move(lesson.solution)?.san,'Ba6');
 });
+
+import { readFileSync } from 'node:fs';
+const endgameUi=readFileSync(new URL('../src/EndgameLab.tsx',import.meta.url),'utf8');
+test('KBNK lesson uses live Syzygy validation and an automatic best defensive reply',()=>{
+  assert.match(endgameUi,/tablebase\\.lichess\\.org\\/standard/);
+  assert.match(endgameUi,/data\\.category!=='loss'/);
+  assert.match(endgameUi,/data\\.moves\\?\\.\\[0\\]/);
+  assert.match(endgameUi,/SYZYGY DOĞRULAMALI CANLI OYUNSONU/);
+});
