@@ -142,3 +142,8 @@
 - Kept public RPCs SECURITY INVOKER; private helpers perform only narrowly scoped writes after checking auth.uid().
 - Added transaction-scoped advisory locks for user and club quota checks to prevent concurrent requests from exceeding the 5-created-club, 20-membership and 200-active-member limits.
 - Added rollback-only database smoke checks after applying the RPC-only migration.
+
+## Coach and daily puzzle reliability
+- Veyra Coach now uses the shared Stockfish Dev → Lite fallback worker and the shared bounded-score UCI parser, instead of bypassing the engine manager with a separate Lite-only worker.
+- Removed speech input/output controls; the coach remains text-first. The interface explicitly discloses that its chat replies are local rule-based guidance, not a connected generative AI service.
+- Today's daily puzzle metadata is now loaded from the Supabase calendar snapshot and matched to the local answer record by puzzle ID, preventing the UI from silently showing a different puzzle than the server validates.
