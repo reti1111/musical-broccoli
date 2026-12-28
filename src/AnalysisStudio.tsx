@@ -305,13 +305,16 @@ export default function AnalysisStudio({onBack}:Props){
   try{
    let explorerUrl='https://explorer.lichess.ovh/masters?fen='+encodeURIComponent(positionFen)+'&moves=10&topGames=0&recentGames=0';
    const headers:Record<string,string>={Accept:'application/json'};
+   let explorerSetupError='';
    if(explorerSource==='lichess'){
     const token=sessionStorage.getItem('checkmate-arena-lichess-session-token-v1');
-    if(!token)throw new Error('Lichess oyun veritabanı için Hesap bağlantıları bölümünden Lichess hesabını bağla.');
-    explorerUrl='https://explorer.lichess.ovh/lichess?variant=standard&speeds=blitz,rapid,classical&ratings=1600,1800,2000,2200,2500&fen='+encodeURIComponent(positionFen)+'&moves=10&topGames=0&recentGames=0';
-    headers.Authorization='Bearer '+token;
+    if(!token)explorerSetupError='Lichess oyun veritabanı için Hesap bağlantıları bölümünden Lichess hesabını bağla.';
+    else{
+     explorerUrl='https://explorer.lichess.ovh/lichess?variant=standard&speeds=blitz,rapid,classical&ratings=1600,1800,2000,2200,2500&fen='+encodeURIComponent(positionFen)+'&moves=10&topGames=0&recentGames=0';
+     headers.Authorization='Bearer '+token;
+    }
    }
-   const explorerTask=(async()=>{const response=await fetch(explorerUrl,{headers,signal:controller.signal});if(!response.ok)throw new Error((explorerSource==='masters'?'Usta oyunları':'Lichess oyunları')+' verisi alınamadı (HTTP '+response.status+').');return await response.json() as ExplorerResult;})();
+   const explorerTask=explorerSetupError?Promise.reject(new Error(explorerSetupError)):(async()=>{const response=await fetch(explorerUrl,{headers,signal:controller.signal});if(!response.ok)throw new Error((explorerSource==='masters'?'Usta oyunları':'Lichess oyunları')+' verisi alınamadı (HTTP '+response.status+').');return await response.json() as ExplorerResult;})();
    const tablebaseTask=pieceCount<=7?(async()=>{const response=await fetch('https://tablebase.lichess.org/standard?fen='+encodeURIComponent(positionFen),{headers:{Accept:'application/json'},signal:controller.signal});if(!response.ok)throw new Error('Syzygy tablo tabanı alınamadı (HTTP '+response.status+').');return await response.json() as TablebaseResult;})():Promise.resolve(null);
    const [explorerOutcome,tablebaseOutcome]=await Promise.allSettled([explorerTask,tablebaseTask]);
    if(controller.signal.aborted)return;
@@ -477,7 +480,7 @@ export default function AnalysisStudio({onBack}:Props){
     <section className="analysis-card">
      <div className="analysis-card-title"><div><small>AÇILIŞ / OYUN SONU GEZGİNİ</small><h2>Veritabanı keşfi</h2></div><span className="analysis-local-badge">Lichess</span></div>
      <p className="analysis-empty">Usta oyunları veya Lichess oyuncularının dereceli oyun istatistiklerini karşılaştır. En fazla 7 taşlı oyunsonlarında Syzygy tablo tabanı da sorgulanır.</p>
-     <label className="analysis-explorer-source">Veri kaynağı<select value={explorerSource} onChange={event=>{setExplorerSource(event.target.value as 'masters'|'lichess');setExplorerResult(null);setPositionDataError('');}}><option value="masters">Usta oyunları · Masters</option><option value="lichess">Lichess dereceli oyunları</option></select></label>
+     <label className="analysis-explorer-source">Veri kaynağı<select value={explorerSource} onChange={event=>{positionDataAbortRef.current?.abort();positionDataAbortRef.current=null;setPositionDataLoading(false);setExplorerSource(event.target.value as 'masters'|'lichess');setExplorerResult(null);setPositionDataError('');}}><option value="masters">Usta oyunları · Masters</option><option value="lichess">Lichess dereceli oyunları</option></select></label>
       <button className="study-secondary" onClick={loadPositionData} disabled={positionDataLoading||editMode}>{positionDataLoading?'Veriler yükleniyor…':explorerSource==='masters'?'Usta veritabanını sorgula':'Lichess oyunlarını sorgula'}</button>
      {positionDataError&&<p className="analysis-status">{positionDataError}</p>}
      {explorerResult&&<div className="analysis-explorer-results">
