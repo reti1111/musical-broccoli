@@ -1,4 +1,25 @@
-# Veyra Chess 0.27.0 — Online servers, account links and board styles
+# Veyra Chess 0.27.1 — Analysis Studio and preview engine reliability
+
+## Added
+- Lichess-style vertical evaluation rail beside the analysis board.
+- Clickable evaluation graph that jumps to the nearest sampled game position.
+- J/K, Home/End, 0/$, Z and Shift+Space analysis shortcuts.
+- Native desktop drag-and-drop moves on the analysis board, including promotion choice.
+- Analysis-only engine selector: automatic Stockfish Dev with Lite fallback, or Stockfish 19 Lite directly.
+- Engine depth, duration, MultiPV, evaluation bar and engine-arrow preferences are now controlled inside Analysis Studio, not the global Settings page.
+- Vercel preview configuration with COOP/COEP headers and a pinned NNUE proxy, so Stockfish Dev can be tested without relying on Cloudflare Pages.
+
+## Fixed
+- Analysis and graph workers no longer time out before the Stockfish Dev initialization / NNUE fallback window has elapsed.
+- Engine selection is included in analysis cache keys and automatic-analysis refresh behavior.
+- Analysis board width remains stable when the evaluation rail is hidden.
+
+## Verification
+- Automated regression tests and production build are running on the feature branch.
+- Vercel preview still needs deployment and browser verification; no live Lichess OAuth or match is claimed as tested.
+
+---
+
 
 ## Added
 
