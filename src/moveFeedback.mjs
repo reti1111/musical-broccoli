@@ -62,10 +62,10 @@ export function moveFeedbackSummary(lossCp, bestSan, playedSan, options = {}) {
 // Scores are always from the side-to-move perspective of the searched position.
 export function parseUciInfoLine(line) {
   if (typeof line !== 'string' || !line.startsWith('info ')) return null;
-  const depthMatch = line.match(/\\bdepth (\\d+)/);
-  const rankMatch = line.match(/\\bmultipv (\\d+)/);
-  const scoreMatch = line.match(/\\bscore (cp|mate) (-?\\d+)/);
-  const pvMatch = line.match(/\\bpv (.+)$/);
+  const depthMatch = line.match(/\bdepth (\\d+)/);
+  const rankMatch = line.match(/\bmultipv (\\d+)/);
+  const scoreMatch = line.match(/\bscore (cp|mate) (-?\\d+)/);
+  const pvMatch = line.match(/\bpv (.+)$/);
   if (!depthMatch || !scoreMatch || !pvMatch) return null;
   const depth = Number(depthMatch[1]);
   const rank = rankMatch ? Number(rankMatch[1]) : 1;
@@ -73,7 +73,7 @@ export function parseUciInfoLine(line) {
   if (!Number.isFinite(depth) || depth < 1 || !Number.isFinite(rank) || rank < 1 || !Number.isFinite(raw)) return null;
   const scoreCp = scoreMatch[1] === 'mate' ? (raw > 0 ? 30000 : raw < 0 ? -30000 : 0) : raw;
   const pv = pvMatch[1].trim();
-  const firstMove = pv.split(/\\s+/)[0];
+  const firstMove = pv.split(/\s+/)[0];
   if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(firstMove)) return null;
   return { depth, rank, scoreCp, pv, firstMove };
 }
