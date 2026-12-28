@@ -130,6 +130,14 @@ export default function ClubsCenter({ onBack }: { onBack: () => void }) {
     }, accept ? 'Üyelik isteği kabul edildi.' : 'Üyelik isteği reddedildi.');
   }
 
+  async function closeClub(club: Club) {
+    if (!window.confirm('Kulüp ve üyelikleri kalıcı olarak kapatılsın mı? Bu işlem geri alınamaz.')) return;
+    await run(async () => {
+      await call('veyra_club_close', { p_club_id: club.id });
+      setSelected(null); setMembers([]);
+    }, 'Kulüp kapatıldı.');
+  }
+
   async function leave(club: Club) {
     if (!window.confirm('Bu kulüpten ayrılmak istediğine emin misin?')) return;
     await run(async () => {
@@ -177,7 +185,7 @@ export default function ClubsCenter({ onBack }: { onBack: () => void }) {
         </div>
       </section>
       {selected && selected.my_status === 'active' && <section className="clubs-panel clubs-members">
-        <div className="clubs-section-heading"><div><small>KULÜP MERKEZİ</small><h2>{selected.name}</h2><p>{selected.description || 'Kulüp açıklaması yok.'}</p></div><button className="quiet" onClick={() => { setSelected(null); setMembers([]); }}>Kapat</button></div>
+        <div className="clubs-section-heading"><div><small>KULÜP MERKEZİ</small><h2>{selected.name}</h2><p>{selected.description || 'Kulüp açıklaması yok.'}</p></div>{selected.my_role === 'owner' && <button type="button" onClick={() => void closeClub(selected)} disabled={busy}>Kulübü kapat</button>}<button className="quiet" onClick={() => { setSelected(null); setMembers([]); }}>Kapat</button></div>
         <div className="clubs-member-list">
           {members.map(member => <div className="clubs-member-row" key={member.user_id}>
             <span className="clubs-member-avatar">{member.role === 'owner' ? '♛' : member.role === 'admin' ? '♜' : '♟'}</span>
