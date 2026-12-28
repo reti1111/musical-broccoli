@@ -138,3 +138,20 @@ The uploaded archive was reviewed as a reference, not transplanted wholesale. It
 3. Implement the bishop-and-knight endgame course using tablebase-validated positions and lines.
 4. Build the multi-theme multi-move tactical bank with legal-line validation.
 5. Add PGN annotation/comment/NAG export and continue-from-position-vs-bot workflow.
+
+## 9. Incremental coverage added after the 0.28 audit
+
+### Added in the latest development commits
+- Analysis Studio exports mainline PGN with position notes as PGN comments. Saved study branches are preserved as portable Veyra-specific PGN comment directives (percent-directive form) and can be read back by the Veyra helper. These are not yet standard PGN RAV branches, and third-party PGN viewers may display them as comments rather than navigable variations.
+- Game Review now summarizes archived opening repertoire by longest matching catalogue prefix, counts games per opening, distinguishes complete catalogue-line matches from early deviations, and reports the first observed divergence. It does not yet calculate engine-based opening novelty quality, score trend by repertoire, or color-specific user win rates.
+- Game Review coach cards now show the saved engine continuation and a heuristic scan for attacked pieces that lack same-side defenders. This scan is explanatory only; it does not calculate exchange sequences or replace Stockfish.
+- Bot moves now request up to three MultiPV candidates and apply a bounded style preference within a 55 cp window of the engine's best candidate. This produces modest style variation but does not create distinct trained personalities or measured Elo ratings.
+- Tactics Arena now includes a legal multi-move knight-fork sequence (Nc7+, Ke7, Nxa8) and includes it in the existing rotating daily tactic selection.
+
+### Still open
+- Standard PGN RAV serialization and import of arbitrary external RAV trees.
+- Engine-backed repertoire quality, opening transposition grouping and color-specific performance.
+- A large curated multi-theme, multi-move puzzle bank with source/license metadata and validated full solution trees. The 730 calendar bank remains mainly mate-in-one.
+- Complete bishop-and-knight-vs-king course with tablebase-validated defensive replies, not just a first checkpoint.
+- Real two-browser tests for Arena reconnect, clocks, club membership and Lichess live play.
+- Actual mobile-device testing at small widths and low-memory devices; CSS/CI checks alone cannot certify physical-device behavior.
