@@ -65,3 +65,12 @@ test('latest club mutation migration removes direct table writes',()=>{
   assert.ok(sql.includes('pg_advisory_xact_lock'));
   assert.ok(sql.includes('private.veyra_club_decide_member(p_club_id,p_user_id,p_accept)'));
 });
+
+test('club privileged helpers use hardened search paths and hide advisory locks',()=>{
+  const sql=read('supabase/migrations/20261228211000_veyra_club_lock_path_hardening.sql');
+  assert.ok(sql.includes('set search_path = pg_catalog, public, pg_temp'));
+  assert.ok(sql.includes('revoke all on function private.veyra_club_lock_user() from public, anon, authenticated'));
+  assert.ok(sql.includes('revoke all on function private.veyra_club_lock_club(uuid) from public, anon, authenticated'));
+  assert.ok(sql.includes('perform private.veyra_club_lock_user()'));
+  assert.ok(sql.includes('perform private.veyra_club_lock_club(p_club_id)'));
+});
