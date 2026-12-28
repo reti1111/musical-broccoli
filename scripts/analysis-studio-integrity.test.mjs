@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseUciInfoLine, scoreToWhitePerspective, mateToWhitePerspective } from '../src/moveFeedback.mjs';
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('UCI centipawn scores are converted to White perspective for both sides to move', () => {
+  assert.equal(scoreToWhitePerspective(125, 'w'), 125);
+  assert.equal(scoreToWhitePerspective(125, 'b'), -125);
+  assert.equal(scoreToWhitePerspective(-240, 'b'), 240);
+  assert.equal(scoreToWhitePerspective(Number.NaN, 'w'), null);
+});
+
+test('UCI mate distances preserve winning side when converting perspective', () => {
+  assert.equal(mateToWhitePerspective(3, 'w'), 3);
+  assert.equal(mateToWhitePerspective(3, 'b'), -3);
+  assert.equal(mateToWhitePerspective(-2, 'b'), 2);
+  assert.equal(mateToWhitePerspective(1, 'x'), null);
+});
+
+test('UCI parser rejects bound scores and malformed principal variations', () => {
+  assert.equal(parseUciInfoLine('info depth 18 score cp 32 lowerbound pv e2e4'), null);
+  assert.equal(parseUciInfoLine('info depth 18 score cp 32 upperbound pv e2e4'), null);
+  assert.equal(parseUciInfoLine('info depth 18 score cp 32 pv not-a-move'), null);
+  const parsed = parseUciInfoLine('info depth 18 seldepth 24 multipv 2 score cp -35 nodes 1000 pv e7e5 g1f3');
+  assert.deepEqual(parsed, { depth: 18, rank: 2, scoreCp: -35, pv: 'e7e5 g1f3', firstMove: 'e7e5' });
+});
+
+test('Analysis Studio only displays candidate lines from the same deepest completed MultiPV depth', () => {
+  const analysis = read('src/AnalysisStudio.tsx');
+  assert.ok(analysis.includes('parseUciInfoLine(line)'));
+  assert.ok(analysis.includes('if(info.depth>candidateDepth){candidateDepth=info.depth;latest.clear();}'));
+  assert.ok(analysis.includes('if(info.depth!==candidateDepth)return;'));
+  assert.ok(analysis.includes('info.rank>multiPv'));
+  assert.ok(analysis.includes("'analysis-studio-uci-v2'"));
+  assert.ok(!analysis.includes("sideToMove==='w'"));
+});
+
+test('Opening Explorer and Syzygy requests settle independently', () => {
+  const analysis = read('src/AnalysisStudio.tsx');
+  assert.ok(analysis.includes('Promise.allSettled([explorerTask,tablebaseTask])'));
+  assert.ok(analysis.includes("if(explorerOutcome.status==='fulfilled')setExplorerResult"));
+  assert.ok(analysis.includes("if(tablebaseOutcome.status==='fulfilled')setTablebaseResult"));
+});
+
+test('Game Review tactical board targets are included in the TypeScript contract', () => {
+  const declaration = read('src/tacticalInsights.d.mts');
+  assert.ok(declaration.includes('targets?: string[]'));
+  const review = read('src/GameReview.tsx');
+  assert.ok(review.includes('tacticalInsight?.targets'));
+  assert.ok(review.includes('Motor gücü · Stockfish 20 Dev → 19 Lite yedek'));
+});
