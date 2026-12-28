@@ -61,7 +61,7 @@ export function moveFeedbackSummary(lossCp, bestSan, playedSan, options = {}) {
 // Parse one Stockfish UCI info line without mixing MultiPV ranks.
 // Scores are always from the side-to-move perspective of the searched position.
 export function parseUciInfoLine(line) {
-  if (typeof line !== 'string' || !line.startsWith('info ')) return null;
+  if (typeof line !== 'string' || !line.startsWith('info ') || /\\b(?:lowerbound|upperbound)\\b/.test(line)) return null;
   const depthMatch = line.match(/\bdepth (\d+)/);
   const rankMatch = line.match(/\bmultipv (\d+)/);
   const scoreMatch = line.match(/\bscore (cp|mate) (-?\d+)/);
