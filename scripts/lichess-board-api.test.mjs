@@ -75,3 +75,34 @@ test('Lichess server game does not invoke Veyra engine or hint services', () => 
     assert.ok(!play.includes(forbidden), 'Lichess server play must not include ' + forbidden);
   }
 });
+
+test('Supabase identity-link OAuth callbacks are separated from Lichess PKCE callbacks', () => {
+  const accounts = read('src/AccountsCenter.tsx');
+  assert.ok(accounts.includes("const pendingIdentityProvider = sessionStorage.getItem('veyra-pending-identity-link')"));
+  assert.ok(accounts.includes('if (code && pendingIdentityProvider)'));
+  assert.ok(accounts.includes("sessionStorage.removeItem('veyra-pending-identity-link')"));
+  assert.ok(accounts.includes("authorize.searchParams.set('scope', 'board:play')"));
+  assert.ok(accounts.includes('sessionStorage.removeItem(\'veyra-pending-identity-link\');\n    setError(\'\');'));
+});
+
+test('Analysis Studio uses Lichess Cloud Eval and both opening database sources', () => {
+  const analysis = read('src/AnalysisStudio.tsx');
+  assert.ok(analysis.includes('https://lichess.org/api/cloud-eval?fen='));
+  assert.ok(analysis.includes('previewCloudLine'));
+  assert.ok(analysis.includes("explorerSource==='lichess'"));
+  assert.ok(analysis.includes('explorer.lichess.ovh/lichess?variant=standard'));
+  assert.ok(analysis.includes('Lichess Masters Opening Explorer'));
+});
+
+test('Lichess server board inherits Veyra board and piece appearance settings', () => {
+  const css = read('src/experience.css');
+  const settings = read('src/settingsStore.ts');
+  for (const theme of ['tournament','carbon','ice','rose','forest','classic','blue','walnut','marble','royal','dusk']) {
+    assert.ok(css.includes('data-board-theme=\\"' + theme + '\\"'), 'Missing Lichess board palette: ' + theme);
+  }
+  for (const style of ['minimal','neo','merida','pixel','alpha']) {
+    assert.ok(css.includes('data-piece-style=\\"' + style + '\\"'), 'Missing Lichess piece style: ' + style);
+  }
+  assert.ok(settings.includes("'tournament','carbon','ice','rose'"));
+  assert.ok(settings.includes("'classic','minimal','neo','merida','pixel','alpha'"));
+});
