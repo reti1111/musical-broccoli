@@ -298,7 +298,7 @@ export default function AnalysisStudio({onBack}:Props){
  };
  const previewCloudLine=(line:CloudEvalPv,index:number)=>{
   const replay=new Chess(cloudEvalResult?.fen??board.fen()),san:string[]=[];
-  for(const token of line.moves.split(/\\s+/).filter(Boolean)){
+  for(const token of line.moves.split(/\s+/).filter(Boolean)){
    try{const move=replay.move({from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4] as 'q'|'r'|'b'|'n'}:{})});if(!move)break;san.push(move.san);}catch{break;}
   }
   if(!san.length){setCloudEvalError('Bulut varyantı bu konumda oynatılamadı.');return;}
