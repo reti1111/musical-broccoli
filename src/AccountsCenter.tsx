@@ -102,6 +102,8 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
   const [chessStats, setChessStats] = useState<ChessComStats | null>(null);
   const [challenge, setChallenge] = useState(() => readPendingChallenge());
   const [serverVerifiedProviders, setServerVerifiedProviders] = useState<string[]>([]);
+  const [identityProviders, setIdentityProviders] = useState<string[]>([]);
+  const [identityBusy, setIdentityBusy] = useState('');
   const [busy, setBusy] = useState<'lichess' | 'chesscom' | 'verify' | ''>('');
   const [notice, setNotice] = useState('Hesaplarını güvenli şekilde bağla veya yalnızca herkese açık profillerini ekle.');
   const [error, setError] = useState('');
@@ -201,6 +203,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
   }, []);
 
   useEffect(() => {
+    void refreshIdentityProviders().catch(() => undefined);
     const saved = readLinks();
     if (saved.chesscom) {
       setChessUsername(saved.chesscom.username);
@@ -212,6 +215,49 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
       setServerVerifiedProviders((status?.accounts ?? []).map((item: { provider: string }) => item.provider));
     });
   }, []);
+
+  async function refreshIdentityProviders() {
+    const { data, error: userError } = await supabase.auth.getUser();
+    if (userError) throw userError;
+    setIdentityProviders((data.user?.identities ?? []).map(identity => identity.provider));
+  }
+
+  async function linkVeyraIdentity(provider: 'google' | 'github' | 'discord') {
+    setIdentityBusy(provider); setError(''); setNotice('');
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session) {
+        const bytes = crypto.getRandomValues(new Uint32Array(1));
+        const guestName = 'Guest' + String((bytes[0] ?? 0) % 900000 + 100000);
+        const { data: guestData, error: guestError } = await supabase.auth.signInAnonymously({ options: { data: { username: guestName, display_name: guestName, is_guest: true } } });
+        if (guestError) throw new Error('Geçici Veyra oturumu oluşturulamadı: ' + guestError.message);
+        if (!guestData.session) throw new Error('Veyra oturumu başlatılamadı.');
+      }
+      const { data, error: linkError } = await supabase.auth.linkIdentity({ provider, options: { redirectTo: window.location.origin + window.location.pathname + '#/accounts' } });
+      if (linkError) throw linkError;
+      if (data?.url) window.location.assign(data.url);
+      setNotice(provider.toUpperCase() + ' bağlantısı için yetkilendirme açıldı.');
+    } catch (cause) {
+      const detail = cause instanceof Error ? cause.message : 'Bağlantı başlatılamadı.';
+      setError(detail + ' Sağlayıcı kapalıysa Supabase Authentication → Providers bölümünde etkinleştirilmelidir.');
+    } finally { setIdentityBusy(''); }
+  }
+
+  async function unlinkVeyraIdentity(provider: 'google' | 'github' | 'discord') {
+    setIdentityBusy(provider); setError('');
+    try {
+      const { data, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      const identity = data.user?.identities?.find(item => item.provider === provider);
+      if (!identity) throw new Error('Bu sağlayıcıya ait bağlı kimlik bulunamadı.');
+      const { error: unlinkError } = await supabase.auth.unlinkIdentity(identity);
+      if (unlinkError) throw unlinkError;
+      await refreshIdentityProviders();
+      setNotice(provider.toUpperCase() + ' kimliği Veyra hesabından ayrıldı.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Kimlik bağlantısı kaldırılamadı.'); }
+    finally { setIdentityBusy(''); }
+  }
 
   async function connectLichess() {
     setError('');
@@ -231,6 +277,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
       authorize.searchParams.set('code_challenge_method', 'S256');
       authorize.searchParams.set('code_challenge', challengeValue);
       authorize.searchParams.set('state', state);
+      authorize.searchParams.set('scope', 'board:play');
       window.location.assign(authorize.toString());
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Lichess bağlantısı başlatılamadı.');
@@ -422,10 +469,10 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
         {lichessAccount ? <>
           <div className="connected-profile"><div className="profile-avatar lichess-avatar">♞</div><div><b>@{lichessAccount.username}{lichessAccount.title && <span style={{display:'inline-block',marginLeft:8,padding:'2px 7px',borderRadius:6,background:'#d6b879',color:'#17231d',fontSize:12,fontWeight:900,letterSpacing:'.04em'}}>{lichessAccount.title}</span>}</b><small>{lichessAccount.title ? 'Resmî Lichess ünvanı' : 'Lichess oyuncusu'} · OAuth onayı tamamlandı</small></div></div>
           <div className="account-ratings"><div><small>BLITZ</small><b>{lichessRating('blitz')}</b></div><div><small>RAPID</small><b>{lichessRating('rapid')}</b></div><div><small>BULLET</small><b>{lichessRating('bullet')}</b></div><div><small>KLASİK</small><b>{lichessRating('classical')}</b></div></div>
-          <div className="account-actions"><a href={'https://lichess.org/@/' + encodeURIComponent(lichessAccount.username)} target="_blank" rel="noreferrer">Profili aç ↗</a>{!serverVerifiedProviders.includes('lichess')&&<button className="account-quiet" onClick={() => void syncLichessForVeyra()} disabled={busy !== ''}>Veyra için doğrula</button>}<button className="account-danger" onClick={() => void disconnectLichess()}>Bağlantıyı kaldır</button></div>
+          <div className="account-actions"><a href={'https://lichess.org/@/' + encodeURIComponent(lichessAccount.username)} target="_blank" rel="noreferrer">Profili aç ↗</a><button className="account-quiet" onClick={() => void connectLichess()} disabled={busy !== ''}>Board API iznini al / yenile</button>{!serverVerifiedProviders.includes('lichess')&&<button className="account-quiet" onClick={() => void syncLichessForVeyra()} disabled={busy !== ''}>Veyra için doğrula</button>}<button className="account-danger" onClick={() => void disconnectLichess()}>Bağlantıyı kaldır</button></div>
         </> : <>
-          <p className="account-description">Lichess'e yönlendirilirsin. İzin verdikten sonra kimliğin Lichess API üzerinden kontrol edilir; şifren bu uygulamaya gelmez.</p>
-          <ul className="account-benefits"><li>Hesap adı ve oyuncu kimliği doğrulanır</li><li>Herkese açık performans puanları gösterilir</li><li>İzni Lichess tarafında iptal edebilirsin</li></ul>
+          <p className="account-description">Lichess'e yönlendirilirsin. İzin verdikten sonra kimliğin Lichess API üzerinden kontrol edilir; Board API izni canlı Lichess maçlarını Veyra tahtasında oynamak içindir. Şifren bu uygulamaya gelmez.</p>
+          <ul className="account-benefits"><li>Hesap adı ve oyuncu kimliği doğrulanır</li><li>Herkese açık performans puanları gösterilir</li><li>Board API izniyle Lichess sunucusunda canlı maç açılabilir</li><li>İzni Lichess tarafında iptal edebilirsin</li></ul>
           <button className="account-primary" onClick={() => void connectLichess()} disabled={busy !== ''}>{busy === 'lichess' ? 'Lichess açılıyor…' : 'Lichess hesabını bağla'}</button>
         </>}
       </section>
