@@ -11,7 +11,6 @@ const SECTIONS:{id:Section;title:string;description:string;icon:string;keywords:
  {id:'board',title:'Tahta ve taşlar',description:'Tahta teması, koordinatlar ve hamle girişi',icon:'♟',keywords:'tahta satranç taş kare renk koordinat hamle sürükle'},
  {id:'game',title:'Oyun ve süreler',description:'Yeni oyun, renk, zaman kontrolü ve onaylar',icon:'◷',keywords:'oyun süre saat zaman kontrol renk beyaz siyah yeni oyun onay'},
  {id:'sound',title:'Ses ve animasyon',description:'Hamle sesleri, ses düzeyi ve hareket',icon:'♫',keywords:'ses efekt ses düzeyi volume animasyon hareket'},
- {id:'analysis',title:'Motor ve analiz',description:'Stockfish arama derinliği ve değerlendirme',icon:'⌕',keywords:'stockfish motor analiz derinlik süre multipv varyant ok değerlendirme'},
  {id:'coach',title:'Eğitmen ve öğrenme',description:'İpuçları, geri bildirim ve ilerleme',icon:'✦',keywords:'eğitmen akademi ders ipucu geri bildirim öğrenme'},
  {id:'accessibility',title:'Erişilebilirlik',description:'Hareket, kontrast, odak ve okunabilirlik',icon:'◉',keywords:'erişilebilirlik kontrast odak hareket azalt yazı'},
  {id:'shortcuts',title:'Klavye kısayolları',description:'Hızlı kullanım ve klavye kontrolleri',icon:'⌨',keywords:'klavye kısayol tuş shortcut'},
@@ -94,7 +93,7 @@ export default function SettingsCenter({onBack}:Props){
  return <main className="app-shell settings-shell">
   <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#settings" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>VEYRA<span className="brand-accent"> SETTINGS</span></span></a><span className="study-version">KONTROL MERKEZİ · 0.27.0</span></header>
   <section className="study-hero settings-hero"><div><p className="eyebrow">OYUN DENEYİMİNİ TAMAMEN KİŞİSELLEŞTİR</p><h1>Ayarlar <em>merkezi.</em></h1><p>Görünüşten oyun kurallarına, analiz motorundan gizlilik ve yedeklemeye kadar bütün tercihlerin tek yerde.</p></div><button className="settings-reset" onClick={reset}>↺ Tüm ayarları sıfırla</button></section>
-  <div className="settings-quick-stats"><div><small>AKTİF TAHTA</small><b>{({forest:'Orman',classic:'Klasik',blue:'Okyanus',walnut:'Ceviz',marble:'Mermer',royal:'Kraliyet',dusk:'Alacakaranlık',tournament:'Turnuva',carbon:'Karbon',ice:'Buz',rose:'Gül'} as const)[settings.boardTheme]}</b></div><div><small>YAZI BOYUTU</small><b>{Math.round(settings.fontScale*100)}%</b></div><div><small>ANALİZ DERİNLİĞİ</small><b>{settings.analysisDepth}</b></div><div><small>YEREL VERİ</small><b>{(storageBytes/1024).toFixed(1)} KB</b></div></div>
+  <div className="settings-quick-stats"><div><small>AKTİF TAHTA</small><b>{({forest:'Orman',classic:'Klasik',blue:'Okyanus',walnut:'Ceviz',marble:'Mermer',royal:'Kraliyet',dusk:'Alacakaranlık',tournament:'Turnuva',carbon:'Karbon',ice:'Buz',rose:'Gül'} as const)[settings.boardTheme]}</b></div><div><small>YAZI BOYUTU</small><b>{Math.round(settings.fontScale*100)}%</b></div><div><small>YEREL VERİ</small><b>{(storageBytes/1024).toFixed(1)} KB</b></div></div>
   <div className="settings-search"><span>⌕</span><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Ayar ara: tahta, ses, Stockfish, gizlilik, yazı tipi…" aria-label="Ayar bölümlerinde ara"/>{search&&<button onClick={()=>setSearch('')}>Temizle</button>}</div>
   <div className="settings-layout">
    <nav className="settings-nav" aria-label="Ayar bölümleri">{filtered.map(item=><button key={item.id} className={section===item.id?'active':''} onClick={()=>setSection(item.id)}><span>{item.icon}</span><div><b>{item.title}</b><small>{item.description}</small></div><i>›</i></button>)}{!filtered.length&&<p className="settings-no-results">Bu aramayla eşleşen bölüm bulunamadı.</p>}</nav>
@@ -140,15 +139,6 @@ export default function SettingsCenter({onBack}:Props){
      {row('Tahta animasyonları','Taş hareketlerinde ve arayüz geçişlerinde animasyonları kullan.',toggle('animations'))}
       {row('Maç sonu kutlaması','Şah mat, pat ve beraberlik sonuçlarında özel maç sonu ekranı ve kutlama animasyonlarını göster.',toggle('resultAnimations'))}
      <div className="settings-info-note"><b>Ses tasarımı</b><span>Veyra Default, Chess.com'daki varsayılan kısa hamle hissini örnek alan özgün bir tarayıcı sesidir; Chess.com ses dosyalarını veya kayıtlarını kopyalamaz. İlk deneme için düğmeye dokunman gerekebilir.</span></div>
-    </>}
-    {section==='analysis'&&<>
-     {panelHeading('STOCKFISH 19 LITE','Motor ve analiz','Analiz stüdyosunun başlangıç arama ayarlarını belirle. Daha yüksek değerler cihazı daha fazla zorlayabilir.')}
-     {row('Varsayılan arama derinliği','Motorun hedefleyeceği başlangıç derinliği.',select(String(settings.analysisDepth),v=>update('analysisDepth',Number(v)),[8,10,12,14,16,18,20].map(v=>({value:String(v),label:'Derinlik '+v}))))}
-     {row('Pozisyon başına süre','Tek konum analizinde kullanılacak başlangıç süresi.',select(String(settings.analysisSeconds),v=>update('analysisSeconds',Number(v)),[2,4,8,12,20].map(v=>({value:String(v),label:v+' saniye'}))))}
-     {row('Aday varyant sayısı','Stockfish MultiPV ile aynı anda gösterilecek çizgi sayısı.',select(String(settings.multiPv),v=>update('multiPv',Number(v)),[1,2,3,4,5].map(v=>({value:String(v),label:v+' varyant'}))))}
-     {row('Değerlendirme çubuğu','Analiz tahtasında beyaz/siyah avantaj göstergesini göster.',toggle('showEvaluationBar'))}
-     {row('Motor okları','En iyi motor hamlesini tahta üzerinde okla göster.',toggle('showEngineArrows'))}
-     <div className="settings-info-note"><b>Motor sınırları</b><span>Bu sürüm Stockfish 19 Lite tek iş parçacıklı WASM sürümünü kullanır. İş parçacığı sayısı ve motor türü değiştirilemez. Derinlik ve süre cihazın hızına göre değişen hedeflerdir.</span></div>
     </>}
     {section==='coach'&&<>
      {panelHeading('AKADEMİ VE GELİŞİM','Eğitmen ve öğrenme','Derslerde ipucu ve geri bildirimin nasıl sunulacağını seç.')}
