@@ -126,6 +126,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
     const code = params.get('code');
     const returnedState = params.get('state');
     const oauthError = params.get('error');
+    const pendingIdentityProvider = sessionStorage.getItem('veyra-pending-identity-link');
 
     const initialize = async () => {
       if (oauthError && pendingIdentityProvider) {
@@ -292,6 +293,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
   }
 
   async function connectLichess() {
+    sessionStorage.removeItem('veyra-pending-identity-link');
     setError('');
     setBusy('lichess');
     try {
