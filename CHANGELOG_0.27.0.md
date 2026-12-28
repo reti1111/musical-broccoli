@@ -119,3 +119,26 @@
 - Pin/skewer labels require a legal engine candidate move and two enemy targets on an unobstructed ray; blocked lines are rejected.
 - Kept mate, check, promotion, fork and ordinary capture categories distinct. A capture alone is not presented as a material win.
 - Added regression cases for pins, skewers and blocked rays.
+
+# Veyra Chess 0.28.0 — Analysis Studio and Game Review 2.3
+
+## Analysis Studio corrections
+- Engine analysis, candidate PV replay, evaluation perspective, saved variations, notes and copied FEN now use the displayed board position, including historical move navigation and variation previews.
+- Historical positions and side variations can be analyzed directly instead of silently using the live game position.
+- Engine candidates are cleared when the displayed FEN changes, preventing arrows and PVs from a previous position from remaining on the board.
+- Opening Explorer, Syzygy and Cloud Eval requests are cancelled when the selected position changes, preventing stale network responses from appearing on a different position.
+- The FEN helper now copies the displayed position rather than always copying the live game FEN.
+
+## Game Review 2.3
+- The interactive review board now displays the position before the selected move. Gold arrows show Stockfish's best move; blue arrows show the move actually played.
+- Tactical target squares for forks, pins, skewers, checks, captures and promotions are returned by the motif detector and highlighted on the board.
+- Replaced the heuristic percentage presented as a quality score with actual average centipawn loss (ACPL), reported overall and separately for White and Black.
+- Added per-phase ACPL summaries for opening, middlegame and endgame. Phase classification is an estimate based on remaining material and ply.
+- The evaluation graph is now clickable and keyboard navigable, selecting the corresponding move and updating the analysis board.
+- Ordinary captures are explicitly not marked as forcing tactical motifs unless a separate forcing pattern is found.
+
+## Club security hardening
+- Removed direct INSERT, UPDATE and DELETE privileges on club tables from browser roles. All club mutations now pass through narrow RPC endpoints.
+- Kept public RPCs SECURITY INVOKER; private helpers perform only narrowly scoped writes after checking auth.uid().
+- Added transaction-scoped advisory locks for user and club quota checks to prevent concurrent requests from exceeding the 5-created-club, 20-membership and 200-active-member limits.
+- Added rollback-only database smoke checks after applying the RPC-only migration.
