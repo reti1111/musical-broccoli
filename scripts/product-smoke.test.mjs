@@ -441,7 +441,7 @@ test('Analysis Studio stores linked variation branches and can continue from any
 });
 
 
-test('Veyra Game Review uses the bundled Stockfish WASM engine for PGN move review', () => {
+test('Veyra Game Review uses the shared managed Stockfish worker and MultiPV candidates', () => {
   const review = read('src/GameReview.tsx');
   const app = read('src/App.tsx');
   const tabs = read('src/PageTabs.tsx');
