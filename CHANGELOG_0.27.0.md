@@ -97,3 +97,5 @@
 - Added regression coverage for positive/negative scores, zero-loss positions, mate-scale clamping and invalid engine values.
 - Corrected the Analysis Studio footer to display the package release version (0.27.2).
 - Automated CI verifies the Analysis Studio release label; browser-level engine runtime verification remains a separate deployment check.
+- Game Review now uses the same managed Stockfish 20 Dev → Stockfish 19 Lite fallback worker as Analysis Studio instead of bypassing it with a separate Lite-only worker. The analysis depth and move-review flow remain unchanged.
+- Added a regression check to prevent Game Review from silently reverting to a direct Lite-only worker.
