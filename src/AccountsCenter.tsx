@@ -128,6 +128,11 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
     const oauthError = params.get('error');
 
     const initialize = async () => {
+      if (oauthError && !returnedState) {
+        setError('Veyra giriş sağlayıcısı yetkilendirmesi tamamlanmadı: ' + oauthError);
+        clearOAuthCallback();
+        return;
+      }
       if (oauthError) {
         setError('Lichess yetkilendirmesi tamamlanmadı: ' + oauthError);
         clearOAuthCallback();
@@ -138,6 +143,7 @@ export default function AccountsCenter({ onBack, onImportGames }: { onBack: () =
         try {
           const { data: callbackSession, error: callbackError } = await supabase.auth.getSession();
           if (callbackError) throw callbackError;
+          if (!callbackSession.session) throw new Error('Veyra OAuth oturumu geri yüklenemedi. Bağlantıyı yeniden başlat.');
           if (callbackSession.session) {
             const { error: refreshError } = await supabase.auth.refreshSession();
             if (refreshError) throw refreshError;
