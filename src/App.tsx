@@ -293,7 +293,7 @@ export default function App(){
      continue;
     }
     if(line.startsWith('info ')){
-     const parsed=line.match(/\\bdepth (\\d+).*?\\bmultipv (\\d+).*?\\bscore (cp|mate) (-?\\d+).*?\\bpv ([a-h][1-8][a-h][1-8][qrbn]?)/);
+     const parsed=line.match(/\bdepth (\d+).*?\bmultipv (\d+).*?\bscore (cp|mate) (-?\d+).*?\bpv ([a-h][1-8][a-h][1-8][qrbn]?)/);
      if(parsed){const depthValue=Number(parsed[1]),rank=Number(parsed[2]),raw=Number(parsed[4]);if(depthValue>candidateDepth){candidateDepth=depthValue;styleCandidates.clear();}if(depthValue===candidateDepth&&rank<=3)styleCandidates.set(rank,{uci:parsed[5],scoreCp:parsed[3]==='mate'?(raw>0?100000-Math.abs(raw)*100:-100000+Math.abs(raw)*100):raw});}
      continue;
     }
