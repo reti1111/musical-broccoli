@@ -4,6 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/#/analysis');
   await expect(page.getByRole('heading', { name: /Konumunu incele/i })).toBeVisible();
   await expect(page.getByRole('grid', { name: 'Analiz tahtası' })).toBeVisible();
+  await expect(page.getByRole('grid', { name: 'Analiz tahtası' })).toHaveAttribute('data-board-model', '2');
 });
 
 test('analysis board accepts a legal move by square taps', async ({ page }) => {
