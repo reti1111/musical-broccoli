@@ -1440,6 +1440,7 @@ test('guest online API validates Bearer JWT and reconstructs full PGN from the a
   assert.ok(api.includes('authenticatedUser.is_anonymous === true'));
   assert.ok(api.includes("'join_queue','leave_queue','submit_move'"));
   assert.ok(api.includes('select("uci").eq("game_id", gameId).order("ply", { ascending: true })'));
+  assert.ok(api.includes('status,current_fen,pgn,time_control_seconds,increment_seconds,white_clock_ms'));
   assert.ok(api.includes('chess.fen() !== game.current_fen'));
   assert.ok(api.includes('p_pgn: chess.pgn()'));
 });
