@@ -21,6 +21,9 @@ test('mobile board supports tap-to-move and stays inside portrait viewport', asy
 test('mobile touch drag moves a piece to the destination square', async ({ page, context }) => {
   const from = page.locator('.analysis-square[aria-label^="c2"] .analysis-piece');
   const to = page.locator('.analysis-square[aria-label^="c4"]');
+  // CDP touch coordinates are viewport-relative. Scroll the board into view
+  // before reading bounding boxes so the gesture cannot start off-screen.
+  await from.scrollIntoViewIfNeeded();
   const fromBox = await from.boundingBox();
   const toBox = await to.boundingBox();
   expect(fromBox).not.toBeNull();
