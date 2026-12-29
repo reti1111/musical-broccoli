@@ -1,0 +1,41 @@
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/#/analysis');
+  await expect(page.getByRole('heading', { name: /Konumunu incele/i })).toBeVisible();
+  await expect(page.getByRole('grid', { name: 'Analiz tahtası' })).toBeVisible();
+});
+
+test('mobile board supports tap-to-move and stays inside portrait viewport', async ({ page }) => {
+  await page.locator('.analysis-square[aria-label^="e2"]').tap();
+  await page.locator('.analysis-square[aria-label^="e4"]').tap();
+  await expect(page.locator('.analysis-square[aria-label="e4 w p"]')).toBeVisible();
+  const board = page.getByRole('grid', { name: 'Analiz tahtası' });
+  const box = await board.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(412);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+});
+
+test('mobile touch drag moves a piece to the destination square', async ({ page, context }) => {
+  const from = page.locator('.analysis-square[aria-label^="c2"] .analysis-piece');
+  const to = page.locator('.analysis-square[aria-label^="c4"]');
+  const fromBox = await from.boundingBox();
+  const toBox = await to.boundingBox();
+  expect(fromBox).not.toBeNull();
+  expect(toBox).not.toBeNull();
+
+  const session = await context.newCDPSession(page);
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: fromBox!.x + fromBox!.width / 2, y: fromBox!.y + fromBox!.height / 2, id: 1 }],
+  });
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: toBox!.x + toBox!.width / 2, y: toBox!.y + toBox!.height / 2, id: 1 }],
+  });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(page.locator('.analysis-square[aria-label="c4 w p"]')).toBeVisible();
+  await session.detach();
+});
