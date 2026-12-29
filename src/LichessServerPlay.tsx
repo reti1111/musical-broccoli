@@ -123,7 +123,7 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
   } as Record<string, string>)[game.status] ?? 'Maç tamamlandı';
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 250);
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
 
