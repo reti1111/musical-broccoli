@@ -24,7 +24,7 @@ test('UCI parser rejects bound scores and malformed principal variations', () =>
   assert.equal(parseUciInfoLine('info depth 18 score cp 32 upperbound pv e2e4'), null);
   assert.equal(parseUciInfoLine('info depth 18 score cp 32 pv not-a-move'), null);
   const parsed = parseUciInfoLine('info depth 18 seldepth 24 multipv 2 score cp -35 nodes 1000 pv e7e5 g1f3');
-  assert.deepEqual(parsed, { depth: 18, rank: 2, scoreCp: -35, pv: 'e7e5 g1f3', firstMove: 'e7e5' });
+  assert.deepEqual(parsed, { depth: 18, rank: 2, scoreCp: -35, scoreType: 'cp', mateIn: null, pv: 'e7e5 g1f3', firstMove: 'e7e5' });
 });
 
 test('Analysis Studio only displays candidate lines from the same deepest completed MultiPV depth', () => {
