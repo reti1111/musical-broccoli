@@ -52,3 +52,12 @@ test('Game Review critical-moment navigator surfaces the largest verified centip
   assert.ok(source.includes('entry.loss} cp kayıp'));
   assert.ok(source.includes('setActivePly(entry.ply)'));
 });
+
+
+test('Game Review resume state cannot mix candidate counts from different MultiPV runs', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../src/GameReview.tsx', import.meta.url), 'utf8');
+  assert.ok(source.includes('reportMultiPvRef=useRef(3)'));
+  assert.ok(source.includes('reportMultiPvRef.current===multiPv'));
+  assert.ok(source.includes('reportMultiPvRef.current=multiPv'));
+});
