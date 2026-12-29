@@ -36,7 +36,10 @@ Veyra Chess is a local-first chess application with browser-based play, computer
 ### Learning and training
 - Four original Turkish learning paths, 29 lessons, 63 searchable topic themes, opening repertoire and 25 gambit studies.
 - Daily puzzle calendar for 2026–2027: 730 legal, validated mate-in-one positions. The current bank has two main themes (queen mate and rook mate); it is not yet a broad multi-move tactical database.
-- Tactical arena with fork, pin and rook-file pin exercises, Puzzle Rush, weekly training, personal mistake puzzles generated from completed Game Reviews, and a compact Endgame Lab.
+- Tactical arena with fork, pin and rook-file pin exercises, plus a separate interactive multi-move Tactics Lab with legal SAN-line validation, Puzzle Rush, weekly training and personal mistake puzzles generated from completed Game Reviews.
+- Interactive master-game study library with replay controls, annotated critical moments, local bookmarks, per-game notes and PGN export; the initial collection includes Morphy's Opera Game and Anderssen's Immortal Game.
+- Player Center performance expansion: separate White/Black results and the most frequent opening tags/prefixes derived from local PGNs. Missing metadata is not inferred; these are archive summaries, not engine accuracy or Elo estimates.
+- Study Center includes a dedicated master-game tab; the existing 25-opening repertoire, personal notes/favorites and Analysis Studio's Masters/Lichess Explorer remain in place.
 - The Endgame Lab includes introductory lessons and a Syzygy-guided bishop-and-knight-versus-king sparring mode. The KBNK board highlights the nearest correct-colour mating corner, identifies the current technique stage and explains the king-driving plan. It remains an interactive practice aid, not a full narrated course with every theoretical position.
 - Veyra Coach provides local rule-based chess guidance. It is text-only and does not claim to be connected to a generative AI service.
 
@@ -91,3 +94,12 @@ See [the 0.28 product gap audit](docs/PRODUCT_GAP_AUDIT_0.28.md) for the detaile
 
 ## Third-party engine licenses
 Stockfish and chessops are GPL-licensed components. Preserve the relevant license texts and notices in THIRD_PARTY_NOTICES.md and the bundled engine asset directory when redistributing Veyra Chess.
+
+
+## 0.29 training expansion (development branch)
+
+- Added a separate multi-move tactical curriculum for knight forks, absolute pins and rook-file tactics. The player enters the expected legal move; the opponent's published defensive reply is applied from the curated line. Every line is checked by automated chess.js tests.
+- Added an interactive study library for two historical master games, including replay navigation, annotated checkpoints, local saved-game bookmarks, personal notes and PGN export. The PGNs are validated by regression tests before release.
+- Expanded Player Center with color-split results and archive-derived opening frequency. Statistics are explicitly limited to the local PGN archive and never presented as engine accuracy or a measured rating.
+- Added an additional king-and-pawn endgame lesson. Existing 25-opening study repertoire, live Analysis Studio Masters/Lichess Explorer, local study notes and KBNK tablebase-guided sparring are preserved.
+- This is still a draft feature increment. Automated CI and browser-level interaction must pass before the PR can be considered ready; the Vercel preview and physical-device checks remain separate release gates.
