@@ -186,6 +186,15 @@ test('matchmaking widens rating tolerance, excludes already-playing users, and s
   assert.ok(migration.includes("least(\n        2000,"));
   assert.ok(migration.includes("and not exists (\n      select 1 from public.games g"));
   assert.ok(migration.includes("grant execute on function public.veyra_join_matchmaking"));
+  const leaseMigration = read('supabase/migrations/20261229183000_matchmaking_presence_lease.sql');
+  const edge = read('supabase/functions/veyra-game-api/index.ts');
+  assert.ok(leaseMigration.includes("last_seen_at < pg_catalog.now() - interval '90 seconds'"));
+  assert.ok(leaseMigration.includes("create or replace function public.veyra_heartbeat_matchmaking"));
+  assert.ok(edge.includes("'heartbeat_queue'"));
+  assert.ok(edge.includes('veyra_heartbeat_matchmaking'));
+  assert.ok(online.includes("action:'heartbeat_queue'"));
+  assert.ok(online.includes('heartbeatTimer=window.setInterval(()=>void heartbeat(),20000)'));
+  assert.ok(online.includes('await joinQueue(customSettings)'));
 });
 
 
