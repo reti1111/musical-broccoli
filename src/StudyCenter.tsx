@@ -29,7 +29,7 @@ function Board({game,onSquare,onMove,selected,targets}:{
  return <div className="study-board" role="grid" aria-label="Eğitim satranç tahtası">
   {squares.map((square,index)=>{
    const piece=game.get(square),row=Math.floor(index/8),file=index%8,light=(row+file)%2===0;
-   return <button type="button" role="gridcell" key={square} aria-label={square+(piece?' '+(piece.color==='w'?'beyaz':'siyah')+' '+piece.type:'')} ...boardDrag.squareProps(square)} onClick={()=>{if(boardDrag.shouldIgnoreClick())return;onSquare(square);}} className={'study-square '+(light?'light':'dark')+(selected===square?' selected':'')}>
+   return <button type="button" role="gridcell" key={square} aria-label={square+(piece?' '+(piece.color==='w'?'beyaz':'siyah')+' '+piece.type:'')} {...boardDrag.squareProps(square)} onClick={()=>{if(boardDrag.shouldIgnoreClick())return;onSquare(square);}} className={'study-square '+(light?'light':'dark')+(selected===square?' selected':'')}>
     {file===0&&<small className="study-coordinate rank">{8-row}</small>}
     {row===7&&<small className="study-coordinate file">{FILES[file]}</small>}
     {piece&&<span {...boardDrag.pieceProps(square,piece.color===game.turn())} className={'study-piece '+(piece.color==='w'?'white':'black')}>{GLYPHS[(piece.color==='w'?'w':'b')+piece.type]}</span>}
