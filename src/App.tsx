@@ -591,7 +591,7 @@ export default function App(){
  if(activePage==='academy')return <Suspense fallback={pageFallback}><>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="paths"/></></Suspense>;
  if(activePage==='openings')return <Suspense fallback={pageFallback}><>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="openings"/></></Suspense>;
  if(activePage==='coach')return <Suspense fallback={pageFallback}><>{pageTabs}<VeyraCoach archive={archive} onBack={()=>navigateToPage('home')} onOpenReview={()=>navigateToPage('game-review')}/></></Suspense>;
- if(activePage==='analysis')return <Suspense fallback={pageFallback}><>{pageTabs}<AnalysisStudio onBack={()=>navigateToPage('home')} onPlayPosition={(fen)=>{setPendingAnalysisBotFen(fen);navigateToPage('play');}}/></></Suspense>;
+ if(activePage==='analysis')return <Suspense fallback={pageFallback}><>{pageTabs}<AnalysisStudio onBack={()=>navigateToPage('home')} onPlayPosition={(fen)=>{if(localStorage.getItem('veyra-lichess-live-game-id')){window.alert('Lichess maçın devam ederken analiz konumundan bot maçına geçemezsin. Önce canlı maçı tamamla veya terk et.');return;}setPendingAnalysisBotFen(fen);navigateToPage('play');}}/></></Suspense>;
  if(activePage==='online')return <Suspense fallback={pageFallback}><>{pageTabs}<OnlinePlay/></></Suspense>;
  if(activePage==='accounts')return <Suspense fallback={pageFallback}><>{pageTabs}<AccountsCenter onBack={()=>navigateToPage('home')} onImportGames={importExternalGames}/></></Suspense>;
  if(activePage==='tournaments')return <Suspense fallback={pageFallback}><>{pageTabs}<TournamentCenter/></></Suspense>;
