@@ -18,8 +18,9 @@ test('Game Review 5.0 imports a PGN and exposes all promotion choices in retry m
   await expect(page.getByText('Beyaz ve Siyah raporu')).toBeVisible({ timeout: 100_000 });
 
   await page.getByRole('button', { name: /Doğru hamleyi kendin bul/i }).click();
-  await page.locator('.game-review-board button[aria-label^="a7"]').click();
-  await page.locator('.game-review-board button[aria-label^="a8"]').click();
+  const retryBoard = page.locator('.game-review-board').last();
+  await retryBoard.locator('button[aria-label^="a7"]').click();
+  await retryBoard.locator('button[aria-label^="a8"]').click();
 
   const promotionPicker = page.getByRole('group', { name: 'Terfi taşı seçimi' });
   await expect(promotionPicker).toBeVisible();
@@ -28,14 +29,14 @@ test('Game Review 5.0 imports a PGN and exposes all promotion choices in retry m
   }
 
   await promotionPicker.getByRole('button', { name: /At/ }).click();
-  await expect(page.locator('.game-review-board button[aria-label="a8 w n"]')).toBeVisible();
+  await expect(retryBoard.locator('button[aria-label="a8 w n"]')).toBeVisible();
 
   await page.getByRole('button', { name: /Tekrar başlat/i }).click();
-  await page.locator('.game-review-board button[aria-label^="a7"]').dragTo(
-    page.locator('.game-review-board button[aria-label^="a8"]')
+  await retryBoard.locator('button[aria-label^="a7"]').dragTo(
+    retryBoard.locator('button[aria-label^="a8"]')
   );
   const dragPromotionPicker = page.getByRole('group', { name: 'Terfi taşı seçimi' });
   await expect(dragPromotionPicker).toBeVisible();
   await dragPromotionPicker.getByRole('button', { name: /Fil/ }).click();
-  await expect(page.locator('.game-review-board button[aria-label="a8 w b"]')).toBeVisible();
+  await expect(retryBoard.locator('button[aria-label="a8 w b"]')).toBeVisible();
 });
