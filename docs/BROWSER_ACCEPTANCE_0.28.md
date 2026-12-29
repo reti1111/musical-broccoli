@@ -94,3 +94,43 @@ For every run, record:
 - Pass / fail / blocked
 
 A source-level test, static CSS assertion, or successful CI run does not replace this browser/device evidence.
+
+
+## Analysis Studio and Game Review 5.0 acceptance
+
+Status: **implementation updated; interactive browser/device acceptance still pending**.
+
+### Analysis Studio — desktop and mobile
+1. Load a normal starting position, run depth 8 / MultiPV 1, then MultiPV 3. Confirm every visible candidate belongs to the same deepest iteration and its score is shown from White's perspective.
+2. Repeat with Black to move and a forced-mate position. Check score sign and mate winner/distance.
+3. Start analysis, change the board position before it finishes, and confirm no result from the old FEN appears on the new board.
+4. Start analysis, cancel it, switch engine mode, and start again. Confirm the previous worker stops and the new engine status is visible.
+5. Toggle automatic analysis, change FEN, depth, MultiPV and engine mode. Confirm one analysis is started for the new settings rather than overlapping searches.
+6. Load a PGN containing sibling and nested RAV branches. Preview each branch, branch from a preview, save it, export PGN, and re-import it. Compare parent IDs, branch ply, SAN legality and comments.
+7. Switch between Masters Explorer and Lichess Explorer; test with no linked token and with a valid linked session. Confirm Explorer failure does not suppress an independent Syzygy result.
+8. Request Cloud Eval, immediately change the position, and confirm the old response is discarded. Confirm a returned FEN mismatch is surfaced instead of being displayed.
+9. Test Syzygy with a supported position of seven or fewer pieces and a position above the limit. Confirm the latter does not make an unsupported request.
+10. Test the bot handoff from the live position, a historical position and a variation preview. Confirm exact FEN and side to move are transferred; terminal positions and active Lichess live games remain guarded.
+
+### Game Review 5.0 — desktop and mobile
+1. Import a PGN with a custom starting FEN and confirm all pre-move boards match the replayed positions.
+2. Run a short game at depth 8 / MultiPV 3. Confirm progress, per-side ACPL, move labels, candidate lines, critical moments and graph navigation.
+3. Switch to MultiPV 5, rerun, and confirm stale MultiPV 3 reports are not mixed into the new result.
+4. Cancel halfway, resume, then finish. Confirm completed earlier plies are retained and no ply is duplicated.
+5. Open a critical moment and compare the played-move arrow, best-move arrow, score perspective and continuation.
+6. Enter retry mode and make a normal move by tap-select/tap-destination and by drag-and-drop.
+7. Test a promotion position in retry mode. Verify queen, rook, bishop and knight choices all work for both tap and drag; canceling the promotion picker must not advance the board.
+8. Test guided playback at 0.6s, 1.2s and 2.0s. Manually navigate, replace the PGN, start a new analysis and enter retry mode; playback must stop cleanly.
+9. Reload a completed review from cache. Confirm its source PGN, FEN sequence, depth and MultiPV match the current request.
+10. Check keyboard graph navigation, screen-reader labels, 200% zoom, narrow portrait layout and landscape layout.
+
+### Suggested 30-minute physical-device run
+This is a **test plan, not a completed test**. Use one real Android phone and record exact browser/device versions:
+- 0–5 min: cold load, navigation, local board tap/drag, flip and promotion.
+- 5–10 min: Analysis Studio depth-8 run, cancel, position change, MultiPV and Cloud Eval stale-response scenario.
+- 10–15 min: PGN/RAV import, variation preview, save/export/re-import.
+- 15–22 min: Game Review short PGN, move selection, eval graph, retry and all promotion choices.
+- 22–27 min: 20-move review, memory/long-task observation, background/resume and landscape rotation.
+- 27–30 min: repeat the most failure-prone board gestures; record console errors, dropped interactions and screenshots.
+
+Record cold-load time, first-board interaction time, first engine response, peak memory if available, and any long task over 50 ms. Do not mark a scenario passed based only on source tests or a desktop viewport emulator.
