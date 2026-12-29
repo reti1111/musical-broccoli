@@ -1436,7 +1436,7 @@ test('Analysis Studio and Game Review expose bounded mobile-friendly engine work
 
 test('guest online API validates Bearer JWT and reconstructs full PGN from the authoritative move log', () => {
   const api = read('supabase/functions/veyra-game-api/index.ts');
-  assert.ok(api.includes('authorization.match(/^Bearer\\\\s+(.+)$/i)'));
+  assert.ok(api.includes('authorization.match(/^Bearer\\s+(.+)$/i)'));
   assert.ok(api.includes('authenticatedUser.is_anonymous === true'));
   assert.ok(api.includes("'join_queue','leave_queue','submit_move'"));
   assert.ok(api.includes('select("uci").eq("game_id", gameId).order("ply", { ascending: true })'));
