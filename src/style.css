@@ -668,3 +668,20 @@ html[data-piece-style="alpha"] .black-piece{
 .game-review-board>button{
   contain:layout paint;
 }
+
+
+/* Settings previews mirror the six selectable Veyra piece treatments. */
+.piece-style-sample{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:#fffdf5;
+  -webkit-text-stroke:.9px #263a2c;
+  text-shadow:0 1px 2px #1119;
+  font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;
+}
+.piece-style-sample.style-minimal{font-weight:600;-webkit-text-stroke:1.5px #263a2c;filter:drop-shadow(0 1px 1px #0007)}
+.piece-style-sample.style-neo{filter:drop-shadow(0 2px 2px #0008);-webkit-text-stroke:.7px #263a2c}
+.piece-style-sample.style-merida{font-family:"Noto Serif Symbols 2","DejaVu Serif","Segoe UI Symbol",serif;font-weight:700}
+.piece-style-sample.style-pixel{font-family:"Segoe UI Symbol","Noto Sans Symbols 2",monospace;font-weight:900;-webkit-text-stroke:1px #263a2c}
+.piece-style-sample.style-alpha{font-weight:900;-webkit-text-stroke:1.3px #263a2c;filter:drop-shadow(0 2px 2px #0009)}
