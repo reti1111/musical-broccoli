@@ -1444,3 +1444,14 @@ test('guest online API validates Bearer JWT and reconstructs full PGN from the a
   assert.ok(api.includes('chess.fen() !== game.current_fen'));
   assert.ok(api.includes('p_pgn: chess.pgn()'));
 });
+
+
+test('server forces anonymous Guest matchmaking to remain unrated even when the request asks for rated play', () => {
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const start = api.indexOf('if (action === "join_queue")');
+  const end = api.indexOf('if (action === "leave_queue")', start);
+  const joinQueue = api.slice(start, end);
+  assert.ok(joinQueue.includes('const rated = isAnonymousUser ? false : body.rated !== false;'));
+  assert.ok(joinQueue.includes('p_rated: rated'));
+  assert.ok(api.includes('const isAnonymousUser = authenticatedUser.is_anonymous === true;'));
+});
