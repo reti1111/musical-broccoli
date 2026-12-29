@@ -71,11 +71,22 @@ export function parseUciInfoLine(line) {
   const rank = rankMatch ? Number(rankMatch[1]) : 1;
   const raw = Number(scoreMatch[2]);
   if (!Number.isFinite(depth) || depth < 1 || !Number.isFinite(rank) || rank < 1 || !Number.isFinite(raw)) return null;
-  const scoreCp = scoreMatch[1] === 'mate' ? (raw > 0 ? 30000 : raw < 0 ? -30000 : 0) : raw;
+  const scoreType = scoreMatch[1];
+  const mateIn = scoreType === 'mate' ? raw : null;
+  const scoreCp = scoreType === 'mate' ? (raw > 0 ? 30000 : raw < 0 ? -30000 : 0) : raw;
   const pv = pvMatch[1].trim();
   const firstMove = pv.split(/\s+/)[0];
   if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(firstMove)) return null;
-  return { depth, rank, scoreCp, pv, firstMove };
+  return { depth, rank, scoreCp, scoreType, mateIn, pv, firstMove };
+}
+
+export function formatEngineScore(scoreCp, mateIn = null) {
+  if (!Number.isFinite(scoreCp)) return '—';
+  if (Number.isFinite(mateIn)) {
+    const mate = Number(mateIn);
+    return (mate > 0 ? '+' : mate < 0 ? '−' : '') + '#' + Math.abs(mate);
+  }
+  return (scoreCp > 0 ? '+' : '') + (scoreCp / 100).toFixed(2);
 }
 
 // Convert UCI scores from the searched side's perspective to White's perspective.
