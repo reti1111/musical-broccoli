@@ -14,17 +14,20 @@ function renderVariation(node){
  return tokens.join(' ');
 }
 function stripRav(pgn){
- let output='',depth=0,inBrace=false,inLine=false;
+ let output='',depth=0,inBrace=false,inLine=false,inTag=false,inQuote=false;
  for(let i=0;i<pgn.length;i++){
-  const char=pgn[i],next=pgn[i+1];
+  const char=pgn[i];
+  if(inTag){if(char==='"')inQuote=!inQuote;if(char===']'&&!inQuote)inTag=false;output+=char;continue;}
   if(inBrace){if(char==='}')inBrace=false;if(depth===0)output+=char;continue;}
   if(inLine){if(char==='\n'||char==='\r'){inLine=false;if(depth===0)output+=char;}continue;}
-  if(char==='{' ){inBrace=true;if(depth===0)output+=char;continue;}
+  if(char==='['&&depth===0){inTag=true;output+=char;continue;}
+  if(char==='{'){inBrace=true;if(depth===0)output+=char;continue;}
   if(char===';'){inLine=true;if(depth===0)output+=char;continue;}
   if(char==='('){depth++;continue;}
   if(char===')'){if(depth===0)throw new Error('PGN varyant parantezi eşleşmiyor.');depth--;continue;}
   if(depth===0)output+=char;
  }
+ if(inTag)throw new Error('PGN başlık etiketi kapatılmamış.');
  if(inBrace)throw new Error('PGN yorum bloğu kapatılmamış.');
  if(depth!==0)throw new Error('PGN varyant parantezi kapatılmamış.');
  return output;
