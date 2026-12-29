@@ -76,3 +76,22 @@ test('live game board supports mobile touch drag-and-drop', async ({ page, conte
   await expect(page.locator('.square[aria-label^="e4"] .piece')).toBeVisible();
   await session.detach();
 });
+
+
+test('local game displays move feedback after a legal move', async ({ page }) => {
+  await page.goto('/#/play');
+  await page.locator('.square[aria-label^="e2"]').click();
+  await page.locator('.square[aria-label^="e4"]').click();
+  await expect(page.locator('.board-feedback-toast')).toBeVisible();
+});
+
+test('training hub reveals daily puzzle hints progressively', async ({ page }) => {
+  await page.goto('/#/training');
+  await expect(page.getByRole('heading', { name: /Eğitim/i })).toBeVisible();
+  const hint = page.getByRole('button', { name: /İpucu al/i });
+  await expect(hint).toBeVisible();
+  await hint.click();
+  await expect(page.locator('.daily-puzzle-board .hint-from')).toHaveCount(1);
+  await page.getByRole('button', { name: /Hedefi göster/i }).click();
+  await expect(page.locator('.daily-puzzle-board .hint-to')).toHaveCount(1);
+});
