@@ -54,3 +54,10 @@ test('board clock display ticks once per second', () => {
   }
   assert.ok(read('src/LichessServerPlay.tsx').includes('setNow(Date.now()), 1000'));
 });
+
+test('touch click suppression resets on the next pointer gesture, including empty squares', () => {
+  const source = read('src/boardDrag.ts');
+  assert.ok(source.includes("if (event.pointerType === 'touch') suppressClick.current = false"));
+  assert.ok(source.includes("if (event.pointerType === 'touch' && touchFrom.current === null) suppressClick.current = false"));
+  assert.ok(source.includes("onPointerDown: (event: PointerEvent<HTMLElement>) => {"));
+});
