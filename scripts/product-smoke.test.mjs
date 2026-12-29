@@ -172,6 +172,22 @@ test('online arena uses Supabase Auth, matchmaking Edge Function and realtime ga
   assert.ok(!client.includes('SUPABASE_SECRET'));
 });
 
+
+test('matchmaking widens rating tolerance, excludes already-playing users, and supports realtime-first queue updates', () => {
+  const online = read('src/OnlinePlay.tsx');
+  const migration = read('supabase/migrations/20261229180000_improve_matchmaking_tolerance_and_cleanup.sql');
+  assert.ok(online.includes("veyra-matchmaking-'+session.user.id"));
+  assert.ok(online.includes("event:'INSERT',schema:'public',table:'games'"));
+  assert.ok(online.includes("event:'UPDATE',schema:'public',table:'games'"));
+  assert.ok(online.includes("setInterval(()=>{if(document.visibilityState==='visible')void check();},2500)"));
+  assert.ok(migration.includes("pg_advisory_xact_lock"));
+  assert.ok(migration.includes("interval '15 minutes'"));
+  assert.ok(migration.includes("floor(extract(epoch from (pg_catalog.now() - q.queued_at)) / 15) * 100"));
+  assert.ok(migration.includes("least(\n        2000,"));
+  assert.ok(migration.includes("and not exists (\n      select 1 from public.games g"));
+  assert.ok(migration.includes("grant execute on function public.veyra_join_matchmaking"));
+});
+
 test('online timeout claims respect the authoritative server clock and are throttled under clock drift', () => {
   const online = read('src/OnlinePlay.tsx');
   assert.ok(online.includes('timeoutRetryAfter=useRef(0)'));
