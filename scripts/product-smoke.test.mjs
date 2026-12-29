@@ -188,6 +188,17 @@ test('matchmaking widens rating tolerance, excludes already-playing users, and s
   assert.ok(migration.includes("grant execute on function public.veyra_join_matchmaking"));
 });
 
+
+test('matchmaking retries preserve original queue age unless the player changes mode', () => {
+  const migration = read('supabase/migrations/20261229181000_idempotent_matchmaking_queue_retries.sql');
+  assert.ok(migration.includes('on conflict (user_id) do update'));
+  assert.ok(migration.includes('public.matchmaking_queue.queued_at'));
+  assert.ok(migration.includes('is distinct from excluded.time_control_seconds'));
+  assert.ok(migration.includes('is distinct from excluded.increment_seconds'));
+  assert.ok(migration.includes('is distinct from excluded.rated'));
+  assert.ok(migration.includes('delete from public.matchmaking_queue q where q.user_id in (p_user_id,v_opponent_id)'));
+});
+
 test('online timeout claims respect the authoritative server clock and are throttled under clock drift', () => {
   const online = read('src/OnlinePlay.tsx');
   assert.ok(online.includes('timeoutRetryAfter=useRef(0)'));
