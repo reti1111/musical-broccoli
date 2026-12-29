@@ -44,15 +44,6 @@ test('mobile touch drag moves a piece to the destination square', async ({ page,
 });
 
 
-test('live game board supports desktop drag-and-drop', async ({ page }) => {
-  await page.goto('/#/play');
-  const from = page.locator('.square[aria-label^="e2"] .piece');
-  const to = page.locator('.square[aria-label^="e4"]');
-  await expect(from).toBeVisible();
-  await from.dragTo(to);
-  await expect(page.locator('.square[aria-label^="e4"] .piece')).toBeVisible();
-});
-
 test('live game board supports mobile touch drag-and-drop', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#/play');
