@@ -1327,7 +1327,7 @@ test('online games recover after realtime interruptions using bounded state resy
 test('completed Stockfish game reviews are cached by PGN fingerprint and depth without caching Fair Play submissions', () => {
   const review = read('src/GameReview.tsx');
   assert.ok(review.includes('readEngineAnalysisCache<MoveRecord[]>'));
-  assert.ok(review.includes('writeEngineAnalysisCache(cacheKey,entries)'));
+  assert.ok(review.includes('writeEngineAnalysisCache(cacheKeyFor(engineIdentity),entries)'));
   assert.ok(review.includes('hashPgn(sourcePgn.trim())'));
   assert.ok(review.includes('cached?.length===moves.length'));
   assert.ok(review.includes('!onEngineGuardReport'));
