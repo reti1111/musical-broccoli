@@ -1,0 +1,107 @@
+/* Veyra board runtime: isolate the 8x8 paint/layout tree without creating a layer per piece. */
+.board,
+.analysis-board,
+.analysis-board-grid,
+.variant-board,
+.daily-puzzle-board,
+.training-puzzle-board,
+.endgame-board {
+  contain: layout paint style;
+  isolation: isolate;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.board .square,
+.analysis-board .analysis-square,
+.analysis-board-grid .analysis-square,
+.variant-board .square,
+.daily-puzzle-board .square,
+.training-puzzle-board .square,
+.endgame-board .square {
+  contain: layout paint style;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.board .piece,
+.analysis-board .analysis-piece,
+.analysis-board-grid .analysis-piece,
+.variant-board .piece,
+.daily-puzzle-board .piece,
+.training-puzzle-board .piece,
+.endgame-board .piece {
+  -webkit-user-drag: element;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.board .white-piece,
+.analysis-board .white-piece,
+.variant-board .white-piece,
+.daily-puzzle-board .white-piece,
+.training-puzzle-board .white-piece,
+.endgame-board .white-piece {
+  color: #fff;
+  -webkit-text-stroke: .45px #344238;
+  paint-order: stroke fill;
+  text-shadow: 0 1px 1px #182219, 0 2px 3px #172018aa;
+  filter: drop-shadow(0 1px 1px #10181099);
+}
+.board .black-piece,
+.analysis-board .black-piece,
+.variant-board .black-piece,
+.daily-puzzle-board .black-piece,
+.training-puzzle-board .black-piece,
+.endgame-board .black-piece {
+  color: #18231b;
+  -webkit-text-stroke: .45px #eef3e8;
+  paint-order: stroke fill;
+  text-shadow: 0 1px 1px #f3f5e9, 0 2px 2px #f3f5e988;
+  filter: drop-shadow(0 1px 1px #f1f4e688);
+}
+/* Keep old move rows cheap to paint in very long PGN/game sessions. */
+.moves-list tr,
+.review-move-list > *,
+.archive-list > * {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 34px;
+}
+/* Board theme contrast is intentionally checked against every supported palette. */
+.board.board-forest .square.light { background-color: #dce5d3; }
+.board.board-forest .square.dark { background-color: #78966e; }
+.board.board-classic .square.light { background-color: #f0d9b5; }
+.board.board-classic .square.dark { background-color: #b58863; }
+.board.board-blue .square.light { background-color: #dee8f1; }
+.board.board-blue .square.dark { background-color: #6f91b5; }
+.board.board-walnut .square.light { background-color: #ead8bc; }
+.board.board-walnut .square.dark { background-color: #916447; }
+.board.board-marble .square.light { background-color: #e8e9e8; }
+.board.board-marble .square.dark { background-color: #929ba2; }
+.board.board-royal .square.light { background-color: #e7d9f1; }
+.board.board-royal .square.dark { background-color: #80649e; }
+.board.board-dusk .square.light { background-color: #e4d9d1; }
+.board.board-dusk .square.dark { background-color: #806f83; }
+.board.board-tournament .square.light { background-color: #eee6d2; }
+.board.board-tournament .square.dark { background-color: #6f8b72; }
+.board.board-carbon .square.light { background-color: #bfc6c4; }
+.board.board-carbon .square.dark { background-color: #4e5a58; }
+.board.board-ice .square.light { background-color: #e5f1f4; }
+.board.board-ice .square.dark { background-color: #78a6b5; }
+.board.board-rose .square.light { background-color: #f1dfe5; }
+.board.board-rose .square.dark { background-color: #ad7187; }
+.board .square.selected { box-shadow: inset 0 0 0 4px #f3d45c; }
+.board .square.hint-square { box-shadow: inset 0 0 0 4px #a8dc6a; }
+.board .square.feedback-from,
+.board .square.feedback-to { box-shadow: inset 0 0 0 3px #e5c36a; }
+@media (max-width: 560px) {
+  .board, .analysis-board, .analysis-board-grid, .variant-board,
+  .daily-puzzle-board, .training-puzzle-board, .endgame-board {
+    touch-action: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board .piece, .analysis-board .analysis-piece { transition: none !important; }
+}
