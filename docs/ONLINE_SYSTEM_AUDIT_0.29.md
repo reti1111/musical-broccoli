@@ -52,3 +52,14 @@ The repository currently has no verified Vercel preview URL for this branch, so 
 ## Release status
 
 PR #17 remains **open, draft, and unmerged**. CI passing does not replace migration reconstruction or two-browser acceptance.
+
+
+## Matchmaking hardening — 2026-12-29
+
+- Rating tolerance now expands by 100 points every 15 seconds after the configured starting range, up to 2,000 points. The time control, increment, and rated/unrated mode must still match exactly.
+- Queue cleanup now removes expired entries and entries belonging to players who already have an active game.
+- Queue retries are idempotent: a transient network retry does not reset the player's original queue timestamp. Changing time control or rated mode starts a fresh wait window.
+- The matchmaking RPC remains transaction-locked to prevent duplicate pairing, and it only grants execution to `service_role`.
+- The browser subscribes to game inserts/updates for near-immediate match notification and keeps a 2.5-second, visibility-aware database resync as a fallback when Realtime disconnects.
+- These SQL migrations were applied to the linked Supabase project and the live function definition was read back for verification.
+- A real two-independent-browser match, network-loss recovery, and sustained concurrency/load test are still required before claiming production acceptance. The current deployment does not prove zero downtime or unlimited scale.
