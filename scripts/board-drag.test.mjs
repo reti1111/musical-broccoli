@@ -61,3 +61,36 @@ test('touch click suppression resets on the next pointer gesture, including empt
   assert.ok(source.includes("if (event.pointerType === 'touch' && touchFrom.current === null) suppressClick.current = false"));
   assert.ok(source.includes("onPointerDown: (event: PointerEvent<HTMLElement>) => {"));
 });
+
+
+test('shared board runtime captures touch drags and keeps bounded resize/performance samples', () => {
+  const runtime = read('src/boardRuntime.ts');
+  for (const token of ['setPointerCapture', 'ResizeObserver', 'MutationObserver', 'longTasks.length > 30', 'boardSizes.length > 12', 'dispose']) {
+    assert.ok(runtime.includes(token), 'missing runtime safeguard: ' + token);
+  }
+});
+
+test('board performance stylesheet isolates layout, supports all live themes and outlines both piece colors', () => {
+  const css = read('src/board-performance.css');
+  for (const token of [
+    'contain: layout paint style',
+    'touch-action: none',
+    '.board.board-forest',
+    '.board.board-classic',
+    '.board.board-blue',
+    '.board.board-walnut',
+    '.board.board-marble',
+    '.board.board-royal',
+    '.board.board-dusk',
+    '.board.board-tournament',
+    '.board.board-carbon',
+    '.board.board-ice',
+    '.board.board-rose',
+    '.board .white-piece',
+    '.board .black-piece',
+    'content-visibility: auto',
+  ]) assert.ok(css.includes(token), 'missing board treatment: ' + token);
+  const entry = read('src/main.tsx');
+  assert.ok(entry.includes("import './board-performance.css'"));
+  assert.ok(entry.includes('installBoardRuntime()'));
+});
