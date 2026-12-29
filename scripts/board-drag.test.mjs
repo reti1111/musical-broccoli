@@ -94,3 +94,14 @@ test('board performance stylesheet isolates layout, supports all live themes and
   assert.ok(entry.includes("import './board-performance.css'"));
   assert.ok(entry.includes('installBoardRuntime()'));
 });
+
+
+test('main game clones the complete move tree instead of resetting history from the current FEN', () => {
+  const app = read('src/App.tsx');
+  assert.ok(app.includes('function cloneCurrentGame():Chess'));
+  assert.ok(app.includes('for(const move of game.history({verbose:true}))'));
+  assert.ok(app.includes('gameStartFenRef.current=puzzle.fen'));
+  assert.ok(app.includes("position.setHeader('FEN',pendingAnalysisBotFen)"));
+  assert.ok(app.includes("next.setHeader('FEN',source)"));
+  assert.ok(!app.includes('new Chess(game.fen())'), 'move/undo paths must not discard earlier plies');
+});
