@@ -26,6 +26,7 @@ export function useBoardDrag<T extends string | number>(
     },
     onDragEnd: () => { dragFrom.current = null; },
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      if (event.pointerType === 'touch') suppressClick.current = false;
       if (event.pointerType === 'touch' && enabled && canStart(square)) {
         touchFrom.current = square;
         try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* Browser may not expose pointer capture. */ }
@@ -51,6 +52,11 @@ export function useBoardDrag<T extends string | number>(
 
   const squareProps = (square: T) => ({
     'data-board-square': String(square),
+    onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      // Empty-square taps must also clear a stale suppression flag if the
+      // browser did not synthesize the click expected after the previous drag.
+      if (event.pointerType === 'touch' && touchFrom.current === null) suppressClick.current = false;
+    },
     onDragOver: (event: DragEvent<HTMLElement>) => {
       if (dragFrom.current !== null) {
         event.preventDefault();
