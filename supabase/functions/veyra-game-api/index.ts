@@ -206,7 +206,7 @@ const authenticatedHandler = withSupabase(
       // ES256 verification and the @supabase/server user wrapper were returning
       // 401 before this handler ran for valid anonymous sessions.
       const authorization = req.headers.get("Authorization") ?? "";
-      const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+      const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
       const accessToken = tokenMatch?.[1]?.trim();
       if (!accessToken) return json({ error: "Authentication required." }, 401);
 
@@ -1091,7 +1091,19 @@ const authenticatedHandler = withSupabase(
         if (gameError || !game) return json({ error: "Game not found." }, 404);
         if (game.status !== "in_progress") return json({ status: game.status, result: game.result ?? null });
 
-        const chess = new Chess(game.current_fen);
+        const chess = new Chess();
+        try {
+          if (typeof game.pgn === "string" && game.pgn.trim()) {
+            chess.loadPgn(game.pgn);
+          } else {
+            chess.load(game.current_fen);
+          }
+        } catch {
+          return json({ error: "Stored game history is invalid; move rejected to protect the game record." }, 409);
+        }
+        if (chess.fen() !== game.current_fen) {
+          return json({ error: "Stored PGN and current position do not match; move rejected to protect the game record." }, 409);
+        }
         const side = chess.turn();
         const isWhite = game.white_player_id === userId;
         const isBlack = game.black_player_id === userId;
