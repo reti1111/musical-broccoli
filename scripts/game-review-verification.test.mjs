@@ -25,15 +25,19 @@ test('Game Review uses the shared Stockfish Dev-to-Lite worker instead of bypass
 });
 
 
-test('Game Review analyzes and displays three same-depth Stockfish candidate lines', async () => {
+test('Game Review supports three or five same-depth Stockfish candidate lines', async () => {
   const { readFileSync } = await import('node:fs');
   const source = readFileSync(new URL('../src/GameReview.tsx', import.meta.url), 'utf8');
   const helper = readFileSync(new URL('../src/moveFeedback.mjs', import.meta.url), 'utf8');
-  assert.ok(source.includes("setoption name MultiPV value 3"));
+  assert.ok(source.includes("worker.postMessage('setoption name MultiPV value '+multiPv)"));
+  assert.ok(source.includes('const [multiPv,setMultiPv]=useState(3)'));
+  assert.ok(source.includes('<option value={5}>5 · Kapsamlı</option>'));
   assert.ok(source.includes('candidateInfo.set(info.rank'));
   assert.ok(source.includes('candidateRecords:MoveCandidate[]'));
-  assert.ok(source.includes('Aday hamle karşılaştırması · MultiPV 3'));
-  assert.ok(source.includes('Üç aday aynı konumda aynı arama derinliğinde karşılaştırılır'));
+  assert.ok(source.includes('Motor varyantları · MultiPV {multiPv}'));
+  assert.ok(source.includes('En iyi adaya farkı:'));
+  assert.ok(source.includes('game-review-multipv-v3'));
+  assert.ok(source.includes('{multiPv} aday aynı konumda aynı arama derinliğinde karşılaştırılır'));
   assert.ok(helper.includes('export function parseUciInfoLine(line)'));
   assert.ok(source.includes('game-review-multipv-v2'));
 });
