@@ -78,6 +78,7 @@ test('Game Review provides guided autoplay with pause, restart and selectable pl
   assert.ok(source.includes('return()=>window.clearTimeout(timer)'));
   assert.ok(source.includes("isPlaying?'Ⅱ Duraklat':'▶ Otomatik oynat'"));
   assert.ok(source.includes('if(isPlaying){setIsPlaying(false);return;}'));
+  assert.ok(source.includes('const beginRetry=()=>{if(!selectedEntry)return;setIsPlaying(false);setRetryGame'));
   assert.ok(source.includes("setIsPlaying(false);setActivePly(1);"));
   assert.ok(source.includes('<option value={600}>Hızlı</option>'));
   assert.ok(source.includes('<option value={1200}>Normal</option>'));
