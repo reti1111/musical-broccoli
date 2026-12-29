@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
+import { useBoardDrag } from './boardDrag';
 import studyJson from './studyData.json';
 import { loadSettings } from './settingsStore';
 import AcademyLibrary from './AcademyLibrary';
@@ -20,17 +21,18 @@ function readStringMap(key:string):Record<string,string>{try{const value=JSON.pa
 type Tab='paths'|'library'|'openings'|'coach'|'gambits';
 type Props={onBack:()=>void;initialTab?:Tab};
 
-function Board({game,onSquare,selected,targets}:{
- game:Chess;onSquare:(square:Square)=>void;selected:Square|null;targets:Square[];
+function Board({game,onSquare,onMove,selected,targets}:{
+ game:Chess;onSquare:(square:Square)=>void;onMove:(from:Square,to:Square)=>void;selected:Square|null;targets:Square[];
 }){
+ const boardDrag=useBoardDrag<Square>(onMove,from=>{const piece=game.get(from);return Boolean(piece&&piece.color===game.turn());});
  const squares=Array.from({length:64},(_,i)=>(FILES[i%8]+String(8-Math.floor(i/8))) as Square);
  return <div className="study-board" role="grid" aria-label="Eğitim satranç tahtası">
   {squares.map((square,index)=>{
    const piece=game.get(square),row=Math.floor(index/8),file=index%8,light=(row+file)%2===0;
-   return <button type="button" role="gridcell" key={square} aria-label={square+(piece?' '+(piece.color==='w'?'beyaz':'siyah')+' '+piece.type:'')} onClick={()=>onSquare(square)} className={'study-square '+(light?'light':'dark')+(selected===square?' selected':'')}>
+   return <button type="button" role="gridcell" key={square} aria-label={square+(piece?' '+(piece.color==='w'?'beyaz':'siyah')+' '+piece.type:'')} ...boardDrag.squareProps(square)} onClick={()=>{if(boardDrag.shouldIgnoreClick())return;onSquare(square);}} className={'study-square '+(light?'light':'dark')+(selected===square?' selected':'')}>
     {file===0&&<small className="study-coordinate rank">{8-row}</small>}
     {row===7&&<small className="study-coordinate file">{FILES[file]}</small>}
-    {piece&&<span className={'study-piece '+(piece.color==='w'?'white':'black')}>{GLYPHS[(piece.color==='w'?'w':'b')+piece.type]}</span>}
+    {piece&&<span {...boardDrag.pieceProps(square,piece.color===game.turn())} className={'study-piece '+(piece.color==='w'?'white':'black')}>{GLYPHS[(piece.color==='w'?'w':'b')+piece.type]}</span>}
     {targets.includes(square)&&<i className={piece?'capture':'dot'}/>}
    </button>;
   })}
@@ -97,6 +99,15 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
    setSelectedSquare(square);setTargets(selectedSquare===square?[]:currentOpeningGame.moves({square,verbose:true}).map(move=>move.to as Square));return;
   }
   setSelectedSquare(null);setTargets([]);
+ };
+ const dragOpeningMove=(from:Square,to:Square)=>{
+  if(pendingPromotion)return;
+  const piece=currentOpeningGame.get(from);
+  if(!piece||piece.color!==currentOpeningGame.turn())return;
+  if(!currentOpeningGame.moves({square:from,verbose:true}).some(move=>move.to===to))return;
+  if(piece.type==='p'&&(to.endsWith('8')||to.endsWith('1'))){setPendingPromotion({from,to,color:piece.color});return;}
+  const next=new Chess(currentOpeningGame.fen());
+  try{next.move({from,to});setCustomFen(next.fen());setSelectedSquare(null);setTargets([]);setOpeningNotice('Sürükle-bırak hamlesi uygulandı. Ana varyanta dönmek için Çizgiye dön seçeneğini kullan.');}catch{setOpeningNotice('Hamle yasal değil.');}
  };
  const choosePromotion=(promotion:'q'|'r'|'b'|'n')=>{
   if(!pendingPromotion)return;
@@ -169,7 +180,7 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
     <div className="study-opening-main">
      <div className="study-opening-heading"><div><span>{opening.eco}</span><h3>{opening.name}</h3><p>{opening.side} repertuvarı · {opening.level}</p></div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="study-secondary" onClick={()=>toggleOpeningFavorite(opening.id)}>{favoriteOpenings.includes(opening.id)?'★ Repertuvarımda':'☆ Repertuvara ekle'}</button><button className="study-secondary" onClick={()=>{setCustomFen(null);setLinePly(0);setSelectedSquare(null);setTargets([]);}}>Çizgiye dön</button></div></div>
      <div className="study-opening-board-wrap">
-      <Board game={currentOpeningGame} onSquare={clickOpeningSquare} selected={selectedSquare} targets={targets}/>
+      <Board game={currentOpeningGame} onSquare={clickOpeningSquare} onMove={dragOpeningMove} selected={selectedSquare} targets={targets}/>
       <div className="study-opening-board-controls"><div className="study-opening-eval"><small>HAMLE</small><b>{currentOpeningGame.history().length?currentOpeningGame.history().length+' yarım hamle':'Başlangıç'}</b></div><div className="study-opening-steps"><button onClick={previousOpeningMove} disabled={linePly===0&&!customFen}>← Önceki</button><button onClick={nextOpeningMove}>{customFen?'Çizgiye dön':'Sonraki →'}</button><button onClick={()=>{setLinePly(0);setCustomFen(null);}}>Baştan</button></div></div>
       <div className="study-opening-moves">{opening.moves.map((move,index)=><button key={index} className={index<linePly&&!customFen?'played':index===linePly&&!customFen?'next':''} onClick={()=>{setCustomFen(null);setLinePly(index+1);}}>{Math.floor(index/2)+1}{index%2===0?'.':'…'} {move}</button>)}</div>
       {pendingPromotion&&<div className="study-promotion"><b>Terfi taşını seç</b>{(['q','r','b','n'] as const).map(type=><button key={type} onClick={()=>choosePromotion(type)}>{GLYPHS[(pendingPromotion.color==='w'?'w':'b')+type]}</button>)}</div>}
