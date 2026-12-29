@@ -182,3 +182,12 @@ The uploaded archive was reviewed as a reference, not transplanted wholesale. It
 - Manual move selection, graph navigation, PGN replacement and a new analysis run stop autoplay so the controller does not fight user navigation.
 - Playback uses already-verified report positions; it does not launch extra engine searches or increase Stockfish CPU use.
 - Source regression coverage verifies timer cleanup, end-of-report stop behavior and the visible controls. Browser interaction and accessibility acceptance remain pending.
+
+
+## 2026-12-29 follow-up — touch recovery, Cloud Eval and Game Review 5.0
+
+- Shared board input now clears stale touch click suppression on the next pointer gesture. This addresses a browser-event edge case at source level; it is not a substitute for Android hardware verification.
+- Analysis Studio checks the Cloud Eval response FEN against the exact requested position and ignores a response after its AbortController has been cancelled.
+- Game Review retry mode supports all four promotion pieces for both tap and drag.
+- Regression suite on implementation commit `f31ecd81cd1f4752f8e5a07cc1c3b3781178bb4c`: **253 tests passed, zero failed**. TypeScript and production build passed in GitHub Actions run [52559086729](https://github.com/reti1111/musical-broccoli/actions/runs/52559086729).
+- Remaining release gates: real physical-device interaction/performance; browser acceptance for Analysis Studio and Game Review; two-independent-profile Guest online match and reconnect; live Lichess Board API; Vercel preview; and Supabase migration-history reproducibility.
