@@ -17,6 +17,7 @@ function firstMove(game, uci) {
 export function chooseBotStyleMove(fen, style, candidates, maxLossCp = 55) {
   const root = new Chess(fen);
   const valid = (Array.isArray(candidates) ? candidates : []).map(candidate => {
+    if (!candidate || typeof candidate !== 'object') return null;
     const probe = new Chess(fen);
     const parsed = firstMove(probe, candidate.uci);
     if (!parsed || !Number.isFinite(candidate.scoreCp)) return null;
@@ -25,7 +26,8 @@ export function chooseBotStyleMove(fen, style, candidates, maxLossCp = 55) {
   if (!valid.length) return null;
   valid.sort((a,b) => b.scoreCp - a.scoreCp);
   const best = valid[0];
-  const pool = valid.filter(item => best.scoreCp - item.scoreCp <= maxLossCp);
+  const lossWindow = Number.isFinite(maxLossCp) ? Math.max(0, maxLossCp) : 55;
+  const pool = valid.filter(item => best.scoreCp - item.scoreCp <= lossWindow);
   const label = String(style ?? '').toLocaleLowerCase('tr-TR');
   const score = item => {
     let value = item.scoreCp;
