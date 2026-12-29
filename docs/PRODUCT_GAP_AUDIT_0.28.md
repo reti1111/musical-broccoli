@@ -175,3 +175,10 @@ The uploaded archive was reviewed as a reference, not transplanted wholesale. It
 - The connected browser extension is unavailable in the current session. Two independent authenticated browser profiles and two independently authorized Lichess accounts are also required for full live acceptance.
 - Physical Android interaction, memory, long-task and Stockfish fallback measurements have not been run.
 - The first CI attempt on head f6666b1 failed because of the PGN helper syntax error; the fix and new regression tests are now committed. Wait for the workflow associated with the latest branch head before treating automated checks as green.
+
+### Guided playback follow-up — Game Review 4.3
+- Added a move-by-move autoplay controller to the interactive review board.
+- Playback supports pause/resume, restart from the first reviewed ply, and three pacing options (600 ms, 1.2 s, 2 s).
+- Manual move selection, graph navigation, PGN replacement and a new analysis run stop autoplay so the controller does not fight user navigation.
+- Playback uses already-verified report positions; it does not launch extra engine searches or increase Stockfish CPU use.
+- Source regression coverage verifies timer cleanup, end-of-report stop behavior and the visible controls. Browser interaction and accessibility acceptance remain pending.
