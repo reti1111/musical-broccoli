@@ -550,12 +550,12 @@ html[data-background-theme="sandstone"] body{background:radial-gradient(ellipse 
 /* Shared board interaction and rendering safeguards.
    Keep gesture handling on the 8x8 surface only; the surrounding page remains scrollable. */
 .board,.analysis-board,.variant-board,.online-board,.lichess-live-board,
-.gambit-board,.tactics-board,.daily-puzzle-board,.endgame-board{
+.gambit-board,.tactics-board,.daily-puzzle-board,.endgame-board,.study-board,.rush-board,.tactics-duel-board,.training-puzzle-board{
   contain:layout paint;
   isolation:isolate;
 }
 .square,.analysis-square,.variant-square,.online-square,.lichess-live-square,
-.gambit-square,.tactics-square,.daily-puzzle-board>button,.endgame-board>button{
+.gambit-square,.tactics-square,.daily-puzzle-board>button,.endgame-board>button,.study-square,.rush-board>button,.tactics-duel-board>button,.training-puzzle-board>button{
   touch-action:none;
   user-select:none;
   -webkit-user-select:none;
@@ -568,7 +568,7 @@ html[data-background-theme="sandstone"] body{background:radial-gradient(ellipse 
 }
 @media(prefers-reduced-motion:reduce){
   .square,.analysis-square,.variant-square,.online-square,.lichess-live-square,
-  .gambit-square,.tactics-square,.daily-puzzle-board>button,.endgame-board>button{
+  .gambit-square,.tactics-square,.daily-puzzle-board>button,.endgame-board>button,.study-square,.rush-board>button,.tactics-duel-board>button,.training-puzzle-board>button{
     scroll-behavior:auto;
   }
 }
