@@ -171,6 +171,7 @@ test('rapid consecutive mobile moves keep square input responsive', async ({ pag
   await expect(page.locator('.square[aria-label="f3 beyaz n"] .piece')).toBeVisible();
   await expect(page.locator('.square[aria-label="c6 siyah n"] .piece')).toBeVisible();
   await expect(page.locator('.square[aria-label="b5 beyaz b"] .piece')).toBeVisible();
+  await expect(page.locator('.moves-list tr')).toHaveCount(3);
 });
 
 test('board rotation and viewport resizing preserve square geometry', async ({ page }) => {
