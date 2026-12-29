@@ -124,3 +124,16 @@ test('Game Review cache and partial resume are bound to the actual engine identi
   assert.ok(source.includes('writeEngineAnalysisCache(cacheKeyFor(engineIdentity),entries)'));
   assert.ok(source.includes('game-review-multipv-v5|'));
 });
+
+
+test('Game Review records and displays before-versus-after evaluations from the mover perspective', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../src/GameReview.tsx', import.meta.url), 'utf8');
+  assert.ok(source.includes('evalBeforeCp?:number'));
+  assert.ok(source.includes('evalBeforeMateIn?:number|null'));
+  assert.ok(source.includes('beforeMateIn=lastMateIn'));
+  assert.ok(source.includes('evalBeforeCp:beforeCp,evalBeforeMateIn:beforeMateIn'));
+  assert.ok(source.includes('Hamle öncesi en iyi oyun değerlendirmesi (oynayan taraf)'));
+  assert.ok(source.includes('Oynanan hamle sonrası değerlendirme (aynı tarafın bakış açısından)'));
+  assert.ok(source.includes('İki konum arasındaki motor farkı'));
+});
