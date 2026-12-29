@@ -33,3 +33,34 @@ jobs:
         run: npm run build -- --base=/musical-broccoli/
       - name: Verify production entry point
         run: test -s ./dist/index.html
+
+  browser-e2e:
+    name: Playwright desktop and mobile browser tests
+    runs-on: ubuntu-latest
+    needs: verify
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Run browser interaction tests
+        run: npm run test:e2e
+        env:
+          CI: true
+      - name: Upload Playwright report and failure traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: veyra-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
