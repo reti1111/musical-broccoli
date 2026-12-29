@@ -6,7 +6,7 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 
 test('shared board drag helper supports mouse and touch gestures', () => {
   const source = read('src/boardDrag.ts');
-  for (const token of ['useBoardDrag', 'onDragStart', 'onDragOver', 'onDrop', 'onPointerDown', 'onPointerUp', 'shouldIgnoreClick']) {
+  for (const token of ['useBoardDrag', 'onDragStart', 'onDragOver', 'onDrop', 'onPointerDown', 'onPointerUp', 'shouldIgnoreClick', 'data-board-square', 'elementFromPoint']) {
     assert.ok(source.includes(token), 'missing interaction: ' + token);
   }
 });
@@ -20,7 +20,11 @@ test('all interactive board surfaces expose drag/drop handlers', () => {
     'src/GambitTacticsArena.tsx',
     'src/DailyPuzzleCenter.tsx',
     'src/EndgameLab.tsx',
-    'src/AnalysisStudio.tsx'
+    'src/AnalysisStudio.tsx',
+    'src/StudyCenter.tsx',
+    'src/TrainingHub.tsx',
+    'src/PuzzleRushCenter.tsx',
+    'src/TacticalDuelCenter.tsx'
   ];
   for (const path of files) {
     const source = read(path);
