@@ -133,6 +133,9 @@ test('mobile live board stays responsive under 4x CPU throttling', async ({ page
         }, 5000);
       });
       from.click();
+      // Let React commit the source-square selection before dispatching the
+      // destination click; two programmatic clicks in one JS task can batch.
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
       to.click();
       return committed;
     });
@@ -163,8 +166,11 @@ test('rapid consecutive mobile moves keep square input responsive', async ({ pag
     await page.locator(`.square[aria-label^="${from}"]`).tap();
     await page.locator(`.square[aria-label^="${to}"]`).tap();
   }
-  await expect(page.locator('.square[aria-label^="b5"] .piece')).toBeVisible();
-  await expect(page.locator('.moves-list tr')).toHaveCount(3);
+  await expect(page.locator('.square[aria-label="e4 beyaz p"] .piece')).toBeVisible();
+  await expect(page.locator('.square[aria-label="e5 siyah p"] .piece')).toBeVisible();
+  await expect(page.locator('.square[aria-label="f3 beyaz n"] .piece')).toBeVisible();
+  await expect(page.locator('.square[aria-label="c6 siyah n"] .piece')).toBeVisible();
+  await expect(page.locator('.square[aria-label="b5 beyaz b"] .piece')).toBeVisible();
 });
 
 test('board rotation and viewport resizing preserve square geometry', async ({ page }) => {
