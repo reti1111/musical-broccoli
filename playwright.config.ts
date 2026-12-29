@@ -24,12 +24,12 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium-desktop',
-      testMatch: ['analysis-studio.spec.ts', 'game-review.spec.ts'],
+      testMatch: ['analysis-studio.spec.ts', 'game-review.spec.ts', 'training-study.spec.ts'],
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'chromium-mobile',
-      testMatch: ['mobile-board.spec.ts'],
+      testMatch: ['mobile-board.spec.ts', 'training-study.spec.ts'],
       use: { ...devices['Pixel 7'] },
     },
   ],
