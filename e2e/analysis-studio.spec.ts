@@ -47,3 +47,10 @@ test('live game board supports desktop drag-and-drop', async ({ page }) => {
   await from.dragTo(to);
   await expect(page.locator('.square[aria-label^="e4"] .piece')).toBeVisible();
 });
+
+test('local game displays move feedback after a legal move on desktop', async ({ page }) => {
+  await page.goto('/#/play');
+  await page.locator('.square[aria-label^="e2"]').click();
+  await page.locator('.square[aria-label^="e4"]').click();
+  await expect(page.locator('.board-feedback-toast')).toBeVisible();
+});
