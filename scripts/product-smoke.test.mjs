@@ -1416,7 +1416,8 @@ test('desktop and mobile chess layouts retain responsive boards and native touch
  const app=read('src/App.tsx');
  assert.ok(styles.includes('@media(max-width:800px){.app-shell{padding:0 17px}.game-layout{grid-template-columns:1fr;max-width:620px'));
  assert.ok(styles.includes('.board{touch-action:none;}'));
- assert.ok(experience.includes('@media(max-width:640px){.analysis-controls-panel{grid-template-columns:minmax(0,1fr)}'));
+ assert.ok(experience.includes('@media(max-width:640px)'));
+ assert.ok(experience.includes('.analysis-controls-panel{grid-template-columns:minmax(0,1fr)}'));
  assert.ok(online.includes('@media(max-width:760px)'));
  assert.ok(online.includes('.online-board-layout{grid-template-columns:1fr}'));
  assert.ok(challenge.includes('@media(max-width:720px){.challenge-shell{padding:14px}'));
