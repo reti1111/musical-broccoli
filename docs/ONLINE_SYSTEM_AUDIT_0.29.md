@@ -63,3 +63,6 @@ PR #17 remains **open, draft, and unmerged**. CI passing does not replace migrat
 - The browser subscribes to game inserts/updates for near-immediate match notification and keeps a 2.5-second, visibility-aware database resync as a fallback when Realtime disconnects.
 - These SQL migrations were applied to the linked Supabase project and the live function definition was read back for verification.
 - A real two-independent-browser match, network-loss recovery, and sustained concurrency/load test are still required before claiming production acceptance. The current deployment does not prove zero downtime or unlimited scale.
+
+- Presence lease: waiting clients renew `last_seen_at` every 20 seconds; entries without a heartbeat for 90 seconds are removed before matchmaking, preventing abandoned tabs from being paired. Returning clients automatically rejoin if their lease expired and they do not already have an active game.
+- Added partial indexes for active white/black player lookups and a queue lease index. The Edge Function is deployed as version **44**; the heartbeat RPC was verified to be callable only by `service_role`.
