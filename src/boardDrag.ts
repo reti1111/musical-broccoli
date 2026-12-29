@@ -28,11 +28,29 @@ export function useBoardDrag<T extends string | number>(
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       if (event.pointerType === 'touch' && enabled && canStart(square)) {
         touchFrom.current = square;
+        try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* Browser may not expose pointer capture. */ }
       }
-    }
+    },
+    onPointerUp: (event: PointerEvent<HTMLElement>) => {
+      if (event.pointerType !== 'touch' || touchFrom.current === null) return;
+      const from = touchFrom.current;
+      touchFrom.current = null;
+      const target = event.currentTarget.ownerDocument
+        .elementFromPoint(event.clientX, event.clientY)
+        ?.closest<HTMLElement>('[data-board-square]');
+      const raw = target?.dataset.boardSquare;
+      if (raw === undefined) return;
+      const to = (typeof square === 'number' ? Number(raw) : raw) as T;
+      if (from !== to) {
+        suppressClick.current = true;
+        onMove(from, to);
+      }
+    },
+    onPointerCancel: () => { touchFrom.current = null; }
   });
 
   const squareProps = (square: T) => ({
+    'data-board-square': String(square),
     onDragOver: (event: DragEvent<HTMLElement>) => {
       if (dragFrom.current !== null) {
         event.preventDefault();
