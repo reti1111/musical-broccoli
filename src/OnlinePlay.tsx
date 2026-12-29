@@ -193,16 +193,42 @@ export default function OnlinePlay(){
 
  useEffect(()=>{
    if(queueState!=='waiting'||!session)return;
-   let active=true;
-   const check=async()=>{
-     const {data,error:lookupError}=await supabase.from('games').select('*').or('white_player_id.eq.'+session.user.id+',black_player_id.eq.'+session.user.id).eq('status','in_progress').limit(1).maybeSingle();
-     if(!active)return;
-     if(lookupError){setError(lookupError.message);return;}
-     if(data){setGameRow(data as GameRow);setQueueState('matched');setNotice('Rakibin bulundu. İyi oyunlar!');}
+   let active=true,checking=false;
+   const acceptGame=(row:unknown)=>{
+     if(!active||!row||typeof row!=='object')return;
+     const game=row as GameRow;
+     if(game.status!=='in_progress'||(game.white_player_id!==session.user.id&&game.black_player_id!==session.user.id))return;
+     setGameRow(game);setQueueState('matched');setError('');setNotice('Rakibin bulundu. İyi oyunlar!');
    };
+   const check=async()=>{
+     if(!active||checking||!navigator.onLine)return;
+     checking=true;
+     try{
+       const {data,error:lookupError}=await supabase.from('games').select('*').or('white_player_id.eq.'+session.user.id+',black_player_id.eq.'+session.user.id).eq('status','in_progress').order('started_at',{ascending:false}).limit(1).maybeSingle();
+       if(!active)return;
+       if(lookupError){setNotice('Eşleşme bağlantısı yenileniyor; kuyrukta kalmaya devam ediyorsun.');return;}
+       if(data)acceptGame(data);
+     }catch{
+       if(active)setNotice('Bağlantı geçici olarak kesildi. Eşleşme kuyruğu korunuyor; yeniden bağlanınca kontrol edilecek.');
+     }finally{checking=false;}
+   };
+   const channel=supabase.channel('veyra-matchmaking-'+session.user.id)
+     .on('postgres_changes',{event:'INSERT',schema:'public',table:'games'},payload=>acceptGame(payload.new))
+     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'games'},payload=>acceptGame(payload.new))
+     .subscribe(status=>{
+       if(status==='SUBSCRIBED')void check();
+       else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')setNotice('Canlı eşleşme bildirimi yeniden bağlanıyor; güvenli yedek kontrol aktif.');
+     });
    void check();
-   const timer=window.setInterval(()=>void check(),2500);
-   return()=>{active=false;window.clearInterval(timer);};
+   const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void check();},2500);
+   const onOnline=()=>void check();
+   const onVisible=()=>{if(document.visibilityState==='visible')void check();};
+   window.addEventListener('online',onOnline);
+   document.addEventListener('visibilitychange',onVisible);
+   return()=>{
+     active=false;window.clearInterval(timer);window.removeEventListener('online',onOnline);document.removeEventListener('visibilitychange',onVisible);
+     void supabase.removeChannel(channel);
+   };
  },[queueState,session]);
 
  async function joinQueue(custom=false){
