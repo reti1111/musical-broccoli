@@ -42,3 +42,37 @@ test('mobile touch drag moves a piece to the destination square', async ({ page,
   await expect(page.locator('.analysis-square[aria-label="c4 w p"]')).toBeVisible();
   await session.detach();
 });
+
+
+test('live game board supports desktop drag-and-drop', async ({ page }) => {
+  await page.goto('/#/play');
+  const from = page.locator('.square[aria-label^="e2"] .piece');
+  const to = page.locator('.square[aria-label^="e4"]');
+  await expect(from).toBeVisible();
+  await from.dragTo(to);
+  await expect(page.locator('.square[aria-label^="e4"] .piece')).toBeVisible();
+});
+
+test('live game board supports mobile touch drag-and-drop', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/play');
+  const from = page.locator('.square[aria-label^="e2"] .piece');
+  const to = page.locator('.square[aria-label^="e4"]');
+  await from.scrollIntoViewIfNeeded();
+  const fromBox = await from.boundingBox();
+  const toBox = await to.boundingBox();
+  expect(fromBox).not.toBeNull();
+  expect(toBox).not.toBeNull();
+  const session = await context.newCDPSession(page);
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: fromBox!.x + fromBox!.width / 2, y: fromBox!.y + fromBox!.height / 2, id: 2 }],
+  });
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: toBox!.x + toBox!.width / 2, y: toBox!.y + toBox!.height / 2, id: 2 }],
+  });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(page.locator('.square[aria-label^="e4"] .piece')).toBeVisible();
+  await session.detach();
+});
