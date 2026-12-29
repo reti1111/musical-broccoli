@@ -1,0 +1,30 @@
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/#/analysis');
+  await expect(page.getByRole('heading', { name: /Konumunu incele/i })).toBeVisible();
+  await expect(page.getByRole('grid', { name: 'Analiz tahtası' })).toBeVisible();
+});
+
+test('analysis board accepts a legal move by square taps', async ({ page }) => {
+  await page.locator('.analysis-square[aria-label^="e2"]').click();
+  await page.locator('.analysis-square[aria-label^="e4"]').click();
+  await expect(page.locator('.analysis-square[aria-label="e4 w p"]')).toBeVisible();
+  await expect(page.locator('.analysis-square[aria-label="e2"]')).toBeVisible();
+});
+
+test('analysis board accepts a desktop drag-and-drop move', async ({ page }) => {
+  const pawn = page.locator('.analysis-square[aria-label^="d2"] .analysis-piece');
+  const destination = page.locator('.analysis-square[aria-label^="d4"]');
+  await pawn.dragTo(destination);
+  await expect(page.locator('.analysis-square[aria-label="d4 w p"]')).toBeVisible();
+});
+
+test('analysis board fits a compact desktop viewport without horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  const board = page.getByRole('grid', { name: 'Analiz tahtası' });
+  const box = await board.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.width).toBeLessThanOrEqual(900);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+});
