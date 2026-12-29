@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useState} from 'react';
 import {Chess,type Square} from 'chess.js';
+import { useBoardDrag } from './boardDrag';
 import {TACTICS_PUZZLES,tacticsPuzzleStart,type TacticsPuzzle} from './GambitTacticsArena';
 import {DAILY_PUZZLES} from './dailyPuzzleBank';
 import './challenge-modes.css';
@@ -23,9 +24,20 @@ export default function PuzzleRushCenter(){
  const start=()=>{const q=RUSH_PUZZLES.map((_,i)=>i);for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}setQueue(q);setQueueIndex(0);setFen(tacticsPuzzleStart(RUSH_PUZZLES[q[0]]));setStepIndex(0);setSelected(null);setSeconds(180);setScore(0);setLives(3);setFinished(false);setNotice('Başladı! Zorlayıcı hamleleri sırayla hesapla.');setRunning(true);};
  const wrong=()=>{const left=lives-1;setLives(left);if(left<=0){setRunning(false);setFinished(true);setNotice('Üç canını da kullandın. Tur tamamlandı.');}else next('Yanlış hamle. Bir can kaybettin; yeni konuma geç.');};
  const click=(sq:Square)=>{if(!running||finished)return;if(selected&&legal.includes(sq)){const expected=step?.by==='player'?game.moves({verbose:true}).find(m=>m.san===step.san):undefined,actual=game.moves({verbose:true}).find(m=>m.from===selected&&m.to===sq);if(!actual){setSelected(null);return;}if(!expected||actual.from!==expected.from||actual.to!==expected.to||actual.promotion!==expected.promotion){wrong();return;}const nextGame=new Chess(fen);nextGame.move(actual);let cursor=stepIndex+1;while(cursor<puzzle.steps.length&&puzzle.steps[cursor].by==='reply'){try{nextGame.move(puzzle.steps[cursor].san);cursor++;}catch{break;}}if(cursor>=puzzle.steps.length){setScore(v=>v+1);next('Doğru! +1 puan. Sıradaki taktik.');}else{setFen(nextGame.fen());setStepIndex(cursor);setSelected(null);setNotice('Güzel hamle. Rakibin cevabını hesapla ve devam et.');}return;}const piece=game.get(sq);setSelected(piece&&piece.color===game.turn()?sq:null);};
+ const boardDrag=useBoardDrag<Square>((from,to)=>{
+  if(!running||finished)return;
+  const expected=step?.by==='player'?game.moves({verbose:true}).find(m=>m.san===step.san):undefined;
+  const actual=game.moves({verbose:true}).find(m=>m.from===from&&m.to===to);
+  if(!actual)return;
+  if(!expected||actual.from!==expected.from||actual.to!==expected.to||actual.promotion!==expected.promotion){wrong();return;}
+  const nextGame=new Chess(fen);nextGame.move(actual);let cursor=stepIndex+1;
+  while(cursor<puzzle.steps.length&&puzzle.steps[cursor].by==='reply'){try{nextGame.move(puzzle.steps[cursor].san);cursor++;}catch{break;}}
+  if(cursor>=puzzle.steps.length){setScore(v=>v+1);next('Doğru! +1 puan. Sıradaki taktik.');}
+  else{setFen(nextGame.fen());setStepIndex(cursor);setSelected(null);setNotice('Güzel hamle. Rakibin cevabını hesapla ve devam et.');}
+ },from=>{const piece=game.get(from);return Boolean(piece&&piece.color===game.turn()&&running&&!finished&&step?.by==='player');});
  return <section className="challenge-shell"><header className="challenge-head"><div><span>VEYRA CHESS · ZAMANLI TAKTİK</span><h2>Puzzle Rush</h2><p>3 dakikada mümkün olduğunca çok taktiği çöz. Yanlış cevaplar can götürür.</p></div><strong>♟</strong></header>
  <div className="rush-stats"><article><small>SÜRE</small><b className={seconds<=30?'urgent':''}>{formatTime(seconds)}</b></article><article><small>PUAN</small><b>{score}</b></article><article><small>CAN</small><b>{'♥ '.repeat(lives)||'—'}</b></article><article><small>REKOR</small><b>{best.score}</b></article></div>
- <div className="rush-layout"><div className="rush-board" role="grid" aria-label="Puzzle Rush tahtası">{squares.map((sq,i)=>{const p=game.get(sq),r=Math.floor(i/8),f=i%8;return <button type="button" key={sq} aria-label={sq} className={((r+f)%2?'dark':'light')+(selected===sq?' selected':'')+(selected&&legal.includes(sq)?' target':'')} onClick={()=>click(sq)}>{f===0&&<small>{8-r}</small>}{r===7&&<small>{FILES[f]}</small>}{p&&<span className={p.color==='w'?'white-piece':'black-piece'}>{GLYPHS[p.color+p.type]}</span>}</button>;})}</div>
+ <div className="rush-layout"><div className="rush-board" role="grid" aria-label="Puzzle Rush tahtası">{squares.map((sq,i)=>{const p=game.get(sq),r=Math.floor(i/8),f=i%8;return <button type="button" key={sq} aria-label={sq} className={((r+f)%2?'dark':'light')+(selected===sq?' selected':'')+(selected&&legal.includes(sq)?' target':'')} {...boardDrag.squareProps(sq)} onClick={()=>{if(boardDrag.shouldIgnoreClick())return;click(sq);}}>{f===0&&<small>{8-r}</small>}{r===7&&<small>{FILES[f]}</small>}{p&&<span {...boardDrag.pieceProps(sq,p.color===game.turn()&&running&&!finished&&step?.by==='player')} className={p.color==='w'?'white-piece':'black-piece'}>{GLYPHS[p.color+p.type]}</span>}</button>;})}</div>
  <aside className="rush-info"><span className="challenge-tag">{puzzle.level} · {puzzle.theme}</span><h3>{puzzle.title}</h3><p>{notice}</p><small>Görev {queueIndex+1} · {RUSH_PUZZLES.length} doğrulanmış konum</small>{!running&&!finished&&<button className="challenge-primary" onClick={start}>3 dakikalık turu başlat</button>}{finished&&<><div className="rush-result"><b>Tur sonucu: {score} puan</b><span>{score>best.score?'Yeni rekor!':'En iyi skor: '+best.score}</span></div><button className="challenge-primary" onClick={start}>Tekrar oyna</button></>}{running&&<button className="challenge-secondary" onClick={()=>{setRunning(false);setFinished(true);setNotice('Turu erken bitirdin.');}}>Turu bitir</button>}</aside></div>
  <p className="challenge-footnote">İlk Rush sürümü Taktik Arenası'nın çok hamleli taktiklerine ek olarak, günlük bulmaca bankasındaki 730 benzersiz ve otomatik doğrulanmış mat konumunu kullanır. Toplam 736 görev bulunur.</p></section>;
 }
