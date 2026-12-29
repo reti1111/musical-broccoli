@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
+import { useBoardDrag } from './boardDrag';
 import { loadSettings, saveSettings, type AppSettings } from './settingsStore';
 import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache';
 import { parseUciInfoLine, scoreToWhitePerspective, mateToWhitePerspective } from './moveFeedback.mjs';
@@ -144,6 +145,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
   const next=new Chess(game.fen());
   try{next.move({from,to});updateGame(next);}catch{setNotice('Sürüklenen hamle uygulanamadı.');}
  };
+ const boardDrag=useBoardDrag<Square>(handleDrop,from=>{const piece=game.get(from);return Boolean(piece&&piece.color===game.turn()&&!editMode&&!activeVariation&&historyPreviewPly===null&&!promotion);});
  const handleSquare=(square:Square)=>{
   if(editMode){
    const boardCopy=[...editorPieces],index=(8-Number(square[1]))*8+FILES.indexOf(square[0]);
@@ -424,10 +426,10 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
        const engineTo=uiSettings.showEngineArrows&&showBestMoveArrow&&historyPreviewPly===null&&bestUci.slice(2,4)===square;
        const threatened=threatenedSquares.includes(square);
        const circled=annotations.some(mark=>mark.kind==='circle'&&mark.from===square);
-       return <button key={square} type="button" draggable={!!actualPiece&&actualPiece.color===board.turn()&&!editMode&&!activeVariation&&historyPreviewPly===null} onDragStart={event=>{if(!actualPiece)return;event.dataTransfer.setData('text/plain',square);event.dataTransfer.effectAllowed='move';}} onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();const from=event.dataTransfer.getData('text/plain') as Square;if(from)handleDrop(from,square);}} className={'analysis-square '+(light?'light':'dark')+(chosen?' selected':'')+(last?' last':'')+(engineFrom?' engine-from':'')+(engineTo?' engine-to':'')+(threatened?' threatened':'')+(circled?' annotated-circle':'')} aria-label={square+(editMode?'':actualPiece?' '+actualPiece.color+' '+actualPiece.type:'')} onClick={event=>{if(event.shiftKey){setAnnotations(current=>current.some(mark=>mark.kind==='circle'&&mark.from===square)?current.filter(mark=>!(mark.kind==='circle'&&mark.from===square)):[...current,{kind:'circle',from:square,color:'#e8b35b'}]);return;}handleSquare(square);}} onContextMenu={event=>{event.preventDefault();if(annotationStart&&annotationStart!==square){setAnnotations(current=>[...current,{kind:'arrow',from:annotationStart,to:square,color:'#e8b35b'}]);setAnnotationStart(null);setNotice(annotationStart+' → '+square+' oku eklendi.');}else if(annotationStart===square){setAnnotationStart(null);}else{setAnnotationStart(square);setNotice('Ok çizmek için hedef kareye sağ tıkla.');}}}>
+       return <button key={square} type="button" {...boardDrag.squareProps(square)} className={'analysis-square '+(light?'light':'dark')+(chosen?' selected':'')+(last?' last':'')+(engineFrom?' engine-from':'')+(engineTo?' engine-to':'')+(threatened?' threatened':'')+(circled?' annotated-circle':'')} aria-label={square+(editMode?'':actualPiece?' '+actualPiece.color+' '+actualPiece.type:'')} onClick={event=>{if(boardDrag.shouldIgnoreClick())return;if(event.shiftKey){setAnnotations(current=>current.some(mark=>mark.kind==='circle'&&mark.from===square)?current.filter(mark=>!(mark.kind==='circle'&&mark.from===square)):[...current,{kind:'circle',from:square,color:'#e8b35b'}]);return;}handleSquare(square);}} onContextMenu={event=>{event.preventDefault();if(annotationStart&&annotationStart!==square){setAnnotations(current=>[...current,{kind:'arrow',from:annotationStart,to:square,color:'#e8b35b'}]);setAnnotationStart(null);setNotice(annotationStart+' → '+square+' oku eklendi.');}else if(annotationStart===square){setAnnotationStart(null);}else{setAnnotationStart(square);setNotice('Ok çizmek için hedef kareye sağ tıkla.');}}}>
         {(flipped?file===7:file===0)&&<small className="analysis-coordinate rank">{square[1]}</small>}
         {(flipped?row===0:row===7)&&<small className="analysis-coordinate file">{square[0]}</small>}
-        {glyph&&<span className={'analysis-piece '+(editMode?(piece===piece.toUpperCase()?'white':'black'):(actualPiece?.color==='w'?'white':'black'))}>{glyph}</span>}
+        {glyph&&<span {...boardDrag.pieceProps(square,!!actualPiece&&actualPiece.color===board.turn()&&!editMode&&!activeVariation&&historyPreviewPly===null&&!promotion)} className={'analysis-piece '+(editMode?(piece===piece.toUpperCase()?'white':'black'):(actualPiece?.color==='w'?'white':'black'))}>{glyph}</span>}
         {!editMode&&targets.includes(square)&&<i className={actualPiece?'capture':'dot'}/>}
        </button>;
       })}
