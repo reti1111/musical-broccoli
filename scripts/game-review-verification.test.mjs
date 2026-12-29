@@ -21,7 +21,7 @@ test('Game Review uses the shared Stockfish Dev-to-Lite worker instead of bypass
   assert.ok(source.includes("new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'})"));
   assert.ok(source.includes("worker.postMessage('veyra-engine auto');worker.postMessage('uci')"));
   assert.ok(!source.includes("new Worker(ENGINE_URL)"));
-  assert.match(source, /Stockfish 20 Dev, gerekirse Stockfish 19 Lite/);
+  assert.match(source, /Stockfish Dev (geliştirme derlemesi), gerekirse Stockfish 19 Lite/);
 });
 
 
@@ -36,7 +36,7 @@ test('Game Review supports three or five same-depth Stockfish candidate lines', 
   assert.ok(source.includes('candidateRecords:MoveCandidate[]'));
   assert.ok(source.includes('Motor varyantları · MultiPV {multiPv}'));
   assert.ok(source.includes('En iyi adaya farkı:'));
-  assert.ok(source.includes('game-review-multipv-v3'));
+  assert.ok(source.includes('game-review-multipv-v4'));
   assert.ok(source.includes('{multiPv} aday aynı konumda aynı arama derinliğinde karşılaştırılır'));
   assert.ok(helper.includes('export function parseUciInfoLine(line)'));
 });
@@ -93,4 +93,18 @@ test('Game Review retry supports all four promotion choices for both tap and dra
   assert.ok(source.includes("setRetryPromotion({from,to})"));
   assert.ok(source.includes("commitRetryMove(retryPromotion.from,retryPromotion.to,choice.key)"));
   for (const choice of ["key:'q'","key:'r'","key:'b'","key:'n'"]) assert.ok(source.includes(choice));
+});
+
+
+test('Game Review retains mate distance for move and candidate scores', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../src/GameReview.tsx', import.meta.url), 'utf8');
+  assert.ok(source.includes('evalMateIn?:number|null'));
+  assert.ok(source.includes('evalWhiteMateIn?:number|null'));
+  assert.ok(source.includes('mateIn:candidate.mateIn'));
+  assert.ok(source.includes('evalMateIn:lastMateIn===null?null:-lastMateIn'));
+  assert.ok(source.includes('scoreText(selectedEntry.evalCp,selectedEntry.evalMateIn)'));
+  assert.ok(source.includes('scoreText(candidate.scoreCp,candidate.mateIn)'));
+  assert.ok(source.includes('Mat varyantı'));
+  assert.ok(!source.includes('Stockfish 20 Dev'));
 });
