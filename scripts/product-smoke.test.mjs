@@ -187,6 +187,10 @@ test('matchmaking widens rating tolerance, excludes already-playing users, and s
   assert.ok(migration.includes("and not exists (\n      select 1 from public.games g"));
   assert.ok(migration.includes("grant execute on function public.veyra_join_matchmaking"));
   const leaseMigration = read('supabase/migrations/20261229183000_matchmaking_presence_lease.sql');
+  const instantUnrated = read('supabase/migrations/20261229184000_instant_unrated_cross_rating_matchmaking.sql');
+  assert.ok(instantUnrated.includes("not p_rated"));
+  assert.ok(instantUnrated.includes("q.time_control_seconds = p_time_control_seconds"));
+  assert.ok(instantUnrated.includes("q.increment_seconds = p_increment_seconds"));
   const edge = read('supabase/functions/veyra-game-api/index.ts');
   assert.ok(leaseMigration.includes("last_seen_at < pg_catalog.now() - interval '90 seconds'"));
   assert.ok(leaseMigration.includes("create or replace function public.veyra_heartbeat_matchmaking"));
