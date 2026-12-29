@@ -238,13 +238,14 @@ export default function OnlinePlay(){
        else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')setNotice('Canlı eşleşme bildirimi yeniden bağlanıyor; güvenli yedek kontrol aktif.');
      });
    void check();void heartbeat();
-   const timer=window.setInterval(()=>{if(document.visibilityState==='visible'){void check();void heartbeat();}},2500);
+   const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void check();},2500);
+   const heartbeatTimer=window.setInterval(()=>void heartbeat(),20000);
    const onOnline=()=>{void check();void heartbeat();};
    const onVisible=()=>{if(document.visibilityState==='visible'){void check();void heartbeat();}};
    window.addEventListener('online',onOnline);
    document.addEventListener('visibilitychange',onVisible);
    return()=>{
-     active=false;window.clearInterval(timer);window.removeEventListener('online',onOnline);document.removeEventListener('visibilitychange',onVisible);
+     active=false;window.clearInterval(timer);window.clearInterval(heartbeatTimer);window.removeEventListener('online',onOnline);document.removeEventListener('visibilitychange',onVisible);
      void supabase.removeChannel(channel);
    };
  },[queueState,session,customSettings,customSeconds,customIncrement,timeIndex,ratingRange]);
