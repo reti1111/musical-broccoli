@@ -38,3 +38,12 @@ test('analysis board supports arrow-key navigation between squares', async ({ pa
   await page.keyboard.press('ArrowUp');
   await expect(next).toBeFocused();
 });
+
+test('live game board supports desktop drag-and-drop', async ({ page }) => {
+  await page.goto('/#/play');
+  const from = page.locator('.square[aria-label^="e2"] .piece');
+  const to = page.locator('.square[aria-label^="e4"]');
+  await expect(from).toBeVisible();
+  await from.dragTo(to);
+  await expect(page.locator('.square[aria-label^="e4"] .piece')).toBeVisible();
+});
