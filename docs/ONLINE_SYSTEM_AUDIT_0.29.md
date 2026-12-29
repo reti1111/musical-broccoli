@@ -66,3 +66,5 @@ PR #17 remains **open, draft, and unmerged**. CI passing does not replace migrat
 
 - Presence lease: waiting clients renew `last_seen_at` every 20 seconds; entries without a heartbeat for 90 seconds are removed before matchmaking, preventing abandoned tabs from being paired. Returning clients automatically rejoin if their lease expired and they do not already have an active game.
 - Added partial indexes for active white/black player lookups and a queue lease index. The Edge Function is deployed as version **44**; the heartbeat RPC was verified to be callable only by `service_role`.
+
+- Match mode: permanent Veyra accounts default to rated quick matches and can explicitly switch to unrated. Anonymous Guest sessions are always forced unrated by the Edge Function. Unrated matching ignores rating gaps; rated matching uses the widening rating window.
