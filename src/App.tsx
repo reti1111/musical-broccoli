@@ -204,8 +204,16 @@ export default function App(){
  const [evalBarPaid,setEvalBarPaid]=useState(()=>{try{return localStorage.getItem('veyra-eval-bar-paid-v1')==='true';}catch{return false;}});
  const evalAnalyzedFenRef=useRef('');
  const [activePage,setActivePage]=useState<AppPage>(()=>getPageFromLocation());
+ const [pendingAnalysisBotFen,setPendingAnalysisBotFen]=useState<string|null>(null);
  const navigateToPage=(page:AppPage)=>{if(page!=='online'&&page!=='accounts'&&localStorage.getItem('veyra-lichess-live-game-id')){window.alert('Lichess maçın devam ediyor. Fair Play için maç bitmeden Veyra analiz ve yardım ekranlarına geçiş kapalı. Önce Lichess maçını tamamla veya terk et.');if(window.location.hash!=='#/online')window.history.pushState({page:'online'},'','#/online');setActivePage('online');return;}if(page!=='play')setActiveVariant(null);if(window.location.hash!==`#/${page}`)window.history.pushState({page},'',`#/${page}`);setActivePage(page);window.scrollTo({top:0,left:0,behavior:'auto'});};
  const navigateToQuickMatch=()=>{window.history.pushState({page:'online',quick:true},'','#/online?quick=1');setActivePage('online');window.scrollTo({top:0,left:0,behavior:'auto'});};
+ useEffect(()=>{
+  if(activePage!=='play'||!pendingAnalysisBotFen)return;
+  try{
+   const position=new Chess(pendingAnalysisBotFen),side=position.turn(),minutes=presets[timePreset]?.minutes??0;
+   cancelAnalysisWorkers();stopLiveFeedback();setGame(position);setHistory([]);setVsComputer(true);setCoachMode(false);setHumanColor(side);setOrientation(side);setActiveVariant(null);setSelected(null);setTargets([]);setLastMove(null);setPromotion(null);setPremove(null);setThinking(false);setPaused(false);setFlagged(null);setReviewPly(null);setReviewMoves([]);setReviewBaseFen('');setReviewReport(null);setAnalysis(null);setAnalyzing(false);setLiveFeedback(null);setBoardArrows([]);setClocks({w:minutes*60000,b:minutes*60000});setNotice('Analiz konumu bot maçına aktarıldı. '+(side==='w'?'Beyaz':'Siyah')+' olarak sen başlıyorsun.');setPendingAnalysisBotFen(null);
+  }catch(error){setNotice('Analiz konumu bot maçına aktarılamadı: '+String(error));setPendingAnalysisBotFen(null);}
+ },[activePage,pendingAnalysisBotFen,timePreset]);
  const [hinting,setHinting]=useState(false),[hintSquares,setHintSquares]=useState<Square[]>([]);
  const [analysis,setAnalysis]=useState<{engine:'stockfish';depth:number;nodes:number;score:number;mate?:number;candidates:{from:Square;to:Square;promotion?:string;san:string;score:number;pv:string[]}[]} | null>(null),[analyzing,setAnalyzing]=useState(false);
   type LiveFeedbackState={status:'waiting'|'analyzing'|'ready'|'provisional'|'error';san:string;bestSan:string;label:string;summary:string;lossCp:number|null;depth:number;from?:Square;to?:Square;};
@@ -583,7 +591,7 @@ export default function App(){
  if(activePage==='academy')return <Suspense fallback={pageFallback}><>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="paths"/></></Suspense>;
  if(activePage==='openings')return <Suspense fallback={pageFallback}><>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="openings"/></></Suspense>;
  if(activePage==='coach')return <Suspense fallback={pageFallback}><>{pageTabs}<VeyraCoach archive={archive} onBack={()=>navigateToPage('home')} onOpenReview={()=>navigateToPage('game-review')}/></></Suspense>;
- if(activePage==='analysis')return <Suspense fallback={pageFallback}><>{pageTabs}<AnalysisStudio onBack={()=>navigateToPage('home')}/></></Suspense>;
+ if(activePage==='analysis')return <Suspense fallback={pageFallback}><>{pageTabs}<AnalysisStudio onBack={()=>navigateToPage('home')} onPlayPosition={(fen)=>{setPendingAnalysisBotFen(fen);navigateToPage('play');}}/></></Suspense>;
  if(activePage==='online')return <Suspense fallback={pageFallback}><>{pageTabs}<OnlinePlay/></></Suspense>;
  if(activePage==='accounts')return <Suspense fallback={pageFallback}><>{pageTabs}<AccountsCenter onBack={()=>navigateToPage('home')} onImportGames={importExternalGames}/></></Suspense>;
  if(activePage==='tournaments')return <Suspense fallback={pageFallback}><>{pageTabs}<TournamentCenter/></></Suspense>;
