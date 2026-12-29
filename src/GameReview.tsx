@@ -85,7 +85,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
  const opening=useMemo(()=>getOpening(verbose.map(move=>move.san)),[verbose]);
  const repertoireSummary=useMemo(()=>analyzeOpeningRepertoire(archive,openings),[archive]);
  const board=retryGame??currentPosition;
- const canResume=report.length>0&&report.length<verbose.length&&reportSourceRef.current===pgn&&reportDepthRef.current===depth;
+ const canResume=report.length>0&&report.length<verbose.length&&reportSourceRef.current===pgn&&reportDepthRef.current===depth&&reportMultiPvRef.current===multiPv;
  const retryTargets=useMemo(()=>retryFrom&&retryGame?retryGame.moves({square:retryFrom,verbose:true}).map(move=>move.to as Square):[],[retryFrom,retryGame]);
  const counts=report.reduce<Record<string,number>>((acc,item)=>{acc[item.label]=(acc[item.label]||0)+1;return acc;},{});
  const sideStats=(color:'w'|'b')=>{const list=report.filter(item=>item.color===color);return {count:list.length,acpl:list.length?Math.round(list.reduce((sum,item)=>sum+item.loss,0)/list.length):0,inaccuracies:list.filter(item=>item.loss>60&&item.loss<=110).length,mistakes:list.filter(item=>item.loss>110&&item.loss<=300).length,blunders:list.filter(item=>item.loss>300).length};};
