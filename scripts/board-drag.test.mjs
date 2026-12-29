@@ -105,3 +105,13 @@ test('main game clones the complete move tree instead of resetting history from 
   assert.ok(app.includes("next.setHeader('FEN',source)"));
   assert.ok(!app.includes('new Chess(game.fen())'), 'move/undo paths must not discard earlier plies');
 });
+
+
+test('local move feedback yields briefly to rapid board input before starting Stockfish', () => {
+  const app = read('src/App.tsx');
+  assert.ok(app.includes('liveFeedbackStartTimerRef'));
+  assert.ok(app.includes('scheduleLiveMoveAnalysis'));
+  assert.ok(app.includes('},350);'));
+  assert.ok(app.includes('liveFeedbackStartTimerRef.current!==null){window.clearTimeout(liveFeedbackStartTimerRef.current)'));
+  assert.ok(app.includes('else if(!vsComputer)scheduleLiveMoveAnalysis'));
+});
