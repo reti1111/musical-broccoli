@@ -84,3 +84,13 @@ test('Game Review provides guided autoplay with pause, restart and selectable pl
   assert.ok(source.includes('<option value={1200}>Normal</option>'));
   assert.ok(source.includes('<option value={2000}>Yavaş</option>'));
 });
+
+test('Game Review retry supports all four promotion choices for both tap and drag input', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../src/GameReview.tsx', import.meta.url), 'utf8');
+  assert.ok(source.includes("const [retryPromotion,setRetryPromotion]=useState<{from:Square;to:Square}|null>(null)"));
+  assert.ok(source.includes("setRetryPromotion({from:retryFrom,to:square})"));
+  assert.ok(source.includes("setRetryPromotion({from,to})"));
+  assert.ok(source.includes("commitRetryMove(retryPromotion.from,retryPromotion.to,choice.key)"));
+  for (const choice of ["key:'q'","key:'r'","key:'b'","key:'n'"]) assert.ok(source.includes(choice));
+});
