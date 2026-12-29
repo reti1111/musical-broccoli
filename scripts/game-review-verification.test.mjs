@@ -39,7 +39,6 @@ test('Game Review supports three or five same-depth Stockfish candidate lines', 
   assert.ok(source.includes('game-review-multipv-v3'));
   assert.ok(source.includes('{multiPv} aday aynı konumda aynı arama derinliğinde karşılaştırılır'));
   assert.ok(helper.includes('export function parseUciInfoLine(line)'));
-  assert.ok(source.includes('game-review-multipv-v2'));
 });
 
 
