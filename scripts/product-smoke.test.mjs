@@ -314,7 +314,7 @@ test('online matchmaking uses automatic Guest sessions without account registrat
   assert.ok(online.includes("rated:!isGuest&&rated,rating_range:ratingRange"));
   assert.ok(online.includes("if(isGuest)setRated(false);else if(session)setRated(true)"));
   assert.ok(online.includes("Dereceli maç · Veyra puanım etkilensin"));
-  assert.ok(online.includes("derecesiz maçlar puan farkına bakmadan eşleşir"));
+  assert.ok(online.includes("Derecesiz maçlar puan farkına bakmadan eşleşir"));
   assert.ok(online.includes('GEÇİCİ MİSAFİR OTURUMU'));
   assert.ok(!online.includes('Veyra hesabı hazır'));
   assert.ok(!online.includes('Hızlı eşleştir · Dereceli'));
