@@ -934,7 +934,8 @@ const authenticatedHandler = withSupabase(
       if (action === "join_queue") {
         const timeControl = Number(body.time_control_seconds);
         const increment = Number(body.increment_seconds ?? 0);
-        const rated = body.rated !== false;
+        // Anonymous Guest sessions must never enter rated matchmaking, even if a client tampers with the request.
+        const rated = isAnonymousUser ? false : body.rated !== false;
         const ratingRange = Number(body.rating_range ?? 500);
         if (!Number.isInteger(ratingRange) || ratingRange < 100 || ratingRange > 2000) return json({ error: "Invalid rating range." }, 400);
 
