@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
+import { useBoardDrag } from './boardDrag';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 
@@ -53,6 +54,11 @@ export default function TacticalDuelCenter(){
   if(piece&&piece.color===game.turn()){setSelected(square);setTargets(game.moves({square,verbose:true}).map(m=>m.to as Square));}
   else{setSelected(null);setTargets([]);}
  };
+ const boardDrag=useBoardDrag<Square>((from,to)=>{
+  if(!game||busy||!active)return;
+  const probe=new Chess(game.fen());
+  try{const move=probe.move({from,to,promotion:'q'});if(move){setSelected(null);setTargets([]);void act('solve_tactics_duel',{duel_id:active.id,uci:move.from+move.to+(move.promotion??'')});}}catch{/* Ignore illegal drag moves. */}
+ },from=>{const piece=game?.get(from);return Boolean(game&&piece&&piece.color===game.turn()&&!busy&&!!active);});
  if(loading)return <section className="tactics-duels"><p>Hesap kontrol ediliyor…</p></section>;
  if(!session)return <section className="tactics-duels"><div className="tactics-duel-hero"><small>VEYRA · ARKADAŞ DÜELLOLARI</small><h2>Arkadaşınla taktik kapışması</h2><p>Arkadaşlık hesabınla giriş yaparak özel düello gönderebilirsin.</p><a href="#/online">Veyra hesabına giriş yap →</a></div></section>;
  return <section className="tactics-duels">
@@ -84,7 +90,7 @@ export default function TacticalDuelCenter(){
    </article>
   </div>
   {active&&active.puzzle&&<article className="tactics-duel-live"><div className="tactics-duel-heading"><div><small>CANLI DÜELLO</small><h3>{playerName(active.challenger_id===me?active.opponent_id:active.challenger_id)} ile karşılaşma</h3><p>{active.puzzle.title} · {active.puzzle.goal}</p></div><span className="tactics-duel-status live">AKTİF</span></div>
-   <div className="tactics-duel-board-wrap"><div className="tactics-duel-board">{squares.map((square,index)=>{const piece=game?.get(square);return <button type="button" key={square} aria-label={square} className={`tactics-square ${(Math.floor(index/8)+index%8)%2?'dark':'light'} ${selected===square?'selected':''} ${targets.includes(square)?'target':''}`} onClick={()=>clickSquare(square)}><span>{piece?PIECES[piece.color+piece.type]:''}</span></button>;})}</div><div className="tactics-duel-instructions"><b>Hamle sende!</b><p>Tahtada doğru mat hamlesini bul. Hamlen sunucuda doğrulanır; ilk doğru cevap kazanır.</p><p className="tactics-duel-feedback" aria-live="polite">{attemptMessage||'Bir taş seç, ardından hedef kareye dokun.'}</p><button className="secondary" disabled={busy} onClick={()=>{setSelected(null);setTargets([]);setAttemptMessage('');}}>Seçimi temizle</button></div></div>
+   <div className="tactics-duel-board-wrap"><div className="tactics-duel-board">{squares.map((square,index)=>{const piece=game?.get(square);return <button type="button" key={square} aria-label={square} className={`tactics-square ${(Math.floor(index/8)+index%8)%2?'dark':'light'} ${selected===square?'selected':''} ${targets.includes(square)?'target':''}`} {...boardDrag.squareProps(square)} onClick={()=>{if(boardDrag.shouldIgnoreClick())return;clickSquare(square);}}><span {...(piece?boardDrag.pieceProps(square,piece.color===game?.turn()&&!busy):{})}>{piece?PIECES[piece.color+piece.type]:''}</span></button>;})}</div><div className="tactics-duel-instructions"><b>Hamle sende!</b><p>Tahtada doğru mat hamlesini bul. Hamlen sunucuda doğrulanır; ilk doğru cevap kazanır.</p><p className="tactics-duel-feedback" aria-live="polite">{attemptMessage||'Bir taş seç, ardından hedef kareye dokun.'}</p><button className="secondary" disabled={busy} onClick={()=>{setSelected(null);setTargets([]);setAttemptMessage('');}}>Seçimi temizle</button></div></div>
   </article>}
   {finished.length>0&&<article className="tactics-duel-panel"><div className="tactics-duel-heading"><div><small>SONUÇLAR</small><h3>Son düellolar</h3></div></div>{finished.map(d=><div className="tactics-duel-row" key={d.id}><div><b>@{playerName(d.challenger_id===me?d.opponent_id:d.challenger_id)}</b><small>{d.status==='completed'?(d.winner_id===me?'Kazandın':'Rakibin kazandı'):d.status==='declined'?'Davet reddedildi':'Süresi doldu'}</small></div><span className="tactics-duel-status">{d.status==='completed'?(d.winner_id===me?'Galibiyet':'Mağlubiyet'):d.status==='declined'?'Reddedildi':'Sona erdi'}</span></div>)}</article>}
   <p className="tactics-duel-footnote">Haftalık puanlar pazartesi 00.00 UTC'de yenilenir. Galibiyet +3 puan, mağlubiyet 0 puan. Seri galibiyetler ve başarımlar hesabında saklanır. Aynı anda tek aktif düello oynanabilir.</p>
