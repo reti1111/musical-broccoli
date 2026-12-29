@@ -1145,17 +1145,24 @@ const authenticatedHandler = withSupabase(
         if (game.status !== "in_progress") return json({ error: "Game is not active." }, 409);
 
         const chess = new Chess();
+        const { data: historyRows, error: historyError } = await admin.from("game_moves")
+          .select("uci").eq("game_id", gameId).order("ply", { ascending: true });
+        if (historyError) return json({ error: "Game history could not be loaded; move rejected." }, 503);
         try {
-          if (typeof game.pgn === "string" && game.pgn.trim()) {
-            chess.loadPgn(game.pgn);
-          } else {
-            chess.load(game.current_fen);
+          for (const row of historyRows ?? []) {
+            const recordedUci = String(row.uci ?? "");
+            if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(recordedUci)) throw new Error("Invalid stored UCI");
+            chess.move({
+              from: recordedUci.slice(0, 2),
+              to: recordedUci.slice(2, 4),
+              ...(recordedUci[4] ? { promotion: recordedUci[4] } : {})
+            });
           }
         } catch {
-          return json({ error: "Stored game history is invalid; move rejected to protect the game record." }, 409);
+          return json({ error: "Stored move history is invalid; move rejected to protect the game record." }, 409);
         }
         if (chess.fen() !== game.current_fen) {
-          return json({ error: "Stored PGN and current position do not match; move rejected to protect the game record." }, 409);
+          return json({ error: "Stored move history and current position do not match; move rejected." }, 409);
         }
         const side = chess.turn();
         const isWhite = game.white_player_id === userId;
