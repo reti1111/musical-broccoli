@@ -10,7 +10,7 @@ const promotionPgn = `[Event "Veyra browser promotion test"]
 test('Game Review 2.0 imports a PGN and exposes all promotion choices in retry mode', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('/#/game-review');
-  await expect(page.getByRole('heading', { name: /Game Review 5\.0/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Game Review 2\.0/i })).toBeVisible();
 
   await page.getByLabel('PGN içeriği').fill(promotionPgn);
   await page.getByRole('button', { name: /İncelemeyi başlat/i }).click();
