@@ -3,6 +3,7 @@ type BoardRuntimeMetrics = {
   boardSizes: number[];
   longTasks: number[];
   lastInputAt: number | null;
+  dispose?: () => void;
 };
 
 declare global {
@@ -91,6 +92,7 @@ export function installBoardRuntime(): () => void {
     document.removeEventListener('pointerdown', captureTouch, true);
     boards.clear();
   };
-  window.__veyraBoardRuntime = { ...metrics, dispose };
+  metrics.dispose = dispose;
+  window.__veyraBoardRuntime = metrics;
   return dispose;
 }
