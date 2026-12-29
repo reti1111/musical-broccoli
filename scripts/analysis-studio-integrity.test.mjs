@@ -71,3 +71,9 @@ test('Analysis position can be handed to the bot arena without resetting the sel
   assert.ok(app.includes('new Chess(pendingAnalysisBotFen)'));
   assert.ok(app.includes('setHumanColor(side);setOrientation(side)'));
 });
+
+test('Cloud Eval responses are discarded after cancellation and must match the requested FEN', () => {
+  const analysis = read('src/AnalysisStudio.tsx');
+  assert.ok(analysis.includes('if(controller.signal.aborted)return;\n   if(result.fen!==positionFen)'));
+  assert.ok(analysis.includes("Bulut değerlendirmesi yanıtı seçili konumla eşleşmiyor"));
+});
