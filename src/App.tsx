@@ -515,9 +515,13 @@ export default function App(){
       if(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(bestUci)){try{const bestGame=new Chess(beforeFen);const result=bestGame.move({from:bestUci.slice(0,2) as Square,to:bestUci.slice(2,4) as Square,...(bestUci[4]?{promotion:bestUci[4]}:{})});if(result)bestSan=result.san;}catch{/* Ignore malformed engine output. */}}
       search(afterFen,'after');return;
      }
+     const beforeValue=beforeScore,afterValue=afterScore;if(beforeValue===null||afterValue===null||beforeDepth<searchDepth||afterDepth<searchDepth){completed=true;finish();setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Her iki konumda da istenen derinlikte değerlendirme alınamadı. Güvenilir olmayan bir hamle etiketi gösterilmiyor.',lossCp:null,depth:Math.min(beforeDepth,afterDepth),...feedbackMove});return;}
+     const loss=calculateMoveLoss(beforeValue,-afterValue);if(loss===null){completed=true;finish();setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Motor değerlendirmeleri geçerli bir kayıp hesabı üretmedi.',lossCp:null,depth:Math.min(beforeDepth,afterDepth),...feedbackMove});return;}
+     // Keep the worker alive for the verification pass. Previously the worker was
+     // terminated and marked complete before this branch, so every >=80cp move
+     // could never finish its deeper re-check.
+     if(!verification&&loss>=80){verification=true;searchDepth=15;setLiveFeedback({status:'analyzing',san,bestSan,label:'Derin doğrulama',summary:'Önemli değerlendirme farkı daha yüksek derinlikte tekrar kontrol ediliyor…',lossCp:null,depth:Math.min(beforeDepth,afterDepth),...feedbackMove});search(beforeFen,'before');return;}
      completed=true;finish();
-     const beforeValue=beforeScore,afterValue=afterScore;if(beforeValue===null||afterValue===null||beforeDepth<searchDepth||afterDepth<searchDepth){setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Her iki konumda da istenen derinlikte değerlendirme alınamadı. Güvenilir olmayan bir hamle etiketi gösterilmiyor.',lossCp:null,depth:Math.min(beforeDepth,afterDepth),...feedbackMove});return;}
-     const loss=calculateMoveLoss(beforeValue,-afterValue);if(loss===null){setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Motor değerlendirmeleri geçerli bir kayıp hesabı üretmedi.',lossCp:null,depth:Math.min(beforeDepth,afterDepth),...feedbackMove});return;}if(!verification&&loss>=80){verification=true;searchDepth=15;setLiveFeedback({status:'analyzing',san,bestSan,label:'Derin doğrulama',summary:'Önemli değerlendirme farkı daha yüksek derinlikte tekrar kontrol ediliyor…',lossCp:null,depth:Math.min(beforeDepth,afterDepth),...feedbackMove});search(beforeFen,'before');return;}
      const brilliant=isBrilliantSacrifice({fen:beforeFen,playedUci,bestUci,lossCp:loss,replyUci:replyPv||token});
      const label=classifyMoveLoss(loss,{brilliant});
      setLiveFeedback({status:'ready',san,bestSan,label,summary:moveFeedbackSummary(loss,bestSan,san,{brilliant}),lossCp:loss,depth:Math.min(beforeDepth,afterDepth),...feedbackMove});
