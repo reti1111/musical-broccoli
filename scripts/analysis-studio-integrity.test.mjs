@@ -51,3 +51,22 @@ test('Game Review tactical board targets are included in the TypeScript contract
   assert.ok(review.includes('tacticalInsight?.targets'));
   assert.ok(review.includes('Motor gücü · Stockfish 20 Dev → 19 Lite yedek'));
 });
+
+
+test('Analysis Studio imports recursive standard RAV trees and replaces stale study branches', () => {
+  const analysis = read('src/AnalysisStudio.tsx');
+  const importer = read('src/studyPgnExport.mjs');
+  assert.ok(analysis.includes('parseStandardPgnVariations(pgnInput.trim())'));
+  assert.ok(analysis.includes('setVariations(importedBranches)'));
+  assert.ok(importer.includes('export function parseStandardPgnVariations(pgn)'));
+  assert.ok(importer.includes('parentId:current.variation.id,branchPly:current.lastMoveIndex'));
+});
+
+test('Analysis position can be handed to the bot arena without resetting the selected FEN', () => {
+  const analysis = read('src/AnalysisStudio.tsx');
+  const app = read('src/App.tsx');
+  assert.ok(analysis.includes('onPlayPosition?.(positionFen)'));
+  assert.ok(app.includes('onPlayPosition={(fen)=>{setPendingAnalysisBotFen(fen);navigateToPage(\\'play\\');}}'));
+  assert.ok(app.includes('new Chess(pendingAnalysisBotFen)'));
+  assert.ok(app.includes('setHumanColor(side);setOrientation(side)'));
+});
