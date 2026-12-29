@@ -39,7 +39,7 @@ export function parseStandardPgnVariations(pgn){
  const headers=mainline.getHeaders(),startFen=headers.FEN||new Chess().fen();
  const movetext=source.replace(/^\s*\[[^\]]*\]\s*$/gm,' ');
  const tokens=movetext.match(/\{[^}]*\}|;[^\r\n]*|\(|\)|\$[0-9]+|\d+\.(?:\.\.)?|1-0|0-1|1\/2-1\/2|\*|[^\s(){};]+/g)??[];
- const root={game:new Chess(startFen),variation:null,lastMoveBeforeFen:null,lastMoveIndex:-1};
+ const root={game:new Chess(startFen),variation:null,lastMoveBeforeFen:null,lastMoveIndex:-1,moveIndex:0};
  let current=root,counter=0;const stack=[],variations=[];
  for(const raw of tokens){
   if(raw.startsWith('{')||raw.startsWith(';')||/^\d+\.(?:\.\.)?$/.test(raw)||/^\$/.test(raw)||/^(1-0|0-1|1\/2-1\/2|\*)$/.test(raw)||raw==='e.p.')continue;
@@ -55,9 +55,9 @@ export function parseStandardPgnVariations(pgn){
   }
   const san=raw.replace(/[!?]+$/,'');
   if(!san||/^\$\d+$/.test(san))continue;
-  const before=current.game.fen(),index=current.variation?current.variation.san.length:current.game.history().length;
+  const before=current.game.fen(),index=current.variation?current.variation.san.length:current.moveIndex;
   let move;try{move=current.game.move(san);}catch{throw new Error('PGN içinde yasal olmayan hamle veya tanınmayan SAN: '+raw);}
-  if(current.variation)current.variation.san.push(move.san);
+  if(current.variation)current.variation.san.push(move.san);else current.moveIndex++;
   current.lastMoveBeforeFen=before;current.lastMoveIndex=index;
  }
  if(stack.length)throw new Error('PGN varyant parantezi kapatılmamış.');
