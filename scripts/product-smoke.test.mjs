@@ -448,7 +448,7 @@ test('Veyra Game Review uses the shared managed Stockfish worker and MultiPV can
   assert.ok(review.includes("new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'})"));
   assert.ok(review.includes("worker.postMessage('veyra-engine auto')"));
   assert.ok(review.includes("worker.postMessage('uci')"));
-  assert.ok(review.includes("setoption name MultiPV value 3"));
+  assert.ok(review.includes("setoption name MultiPV value '+multiPv"));
   assert.ok(review.includes('candidateLines'));
   assert.ok(review.includes("worker.postMessage('go depth '+searchDepth)"));
   assert.ok(review.includes("verificationDepthForLoss(loss,runDepth)"));
@@ -516,7 +516,7 @@ test('Game Review teaches missed moves with real Stockfish principal variations 
   assert.ok(helper.includes('const pvMatch = line.match(/\\bpv (.+)$/)'));
   assert.ok(review.includes('pvToSan(positions[index],bestPv)'));
   assert.ok(review.includes('pvToSan(after.fen(),replyPv)'));
-  assert.ok(review.includes('Aday hamle karşılaştırması · MultiPV 3'));
+  assert.ok(review.includes('Motor varyantları · MultiPV {multiPv}'));
   assert.ok(review.includes('Partideki hamleye karşı en güçlü cevap'));
   assert.ok(review.includes('Doğru hamleyi kendin bul'));
   assert.ok(review.includes('İpucu 1:'));
@@ -1432,4 +1432,14 @@ test('Analysis Studio and Game Review expose bounded mobile-friendly engine work
  assert.ok(analysis.includes("return 64;"));
  assert.ok(review.includes('disabled={running} onChange={e=>{const next=Number(e.target.value);setMultiPv(next);setReport([])'));
  assert.ok(review.includes('5 varyant daha fazla işlem gücü ve süre kullanır.'));
+});
+
+test('guest online API validates Bearer JWT and reconstructs full PGN from the authoritative move log', () => {
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  assert.ok(api.includes('authorization.match(/^Bearer\\\\s+(.+)$/i)'));
+  assert.ok(api.includes('authenticatedUser.is_anonymous === true'));
+  assert.ok(api.includes("'join_queue','leave_queue','submit_move'"));
+  assert.ok(api.includes('select("uci").eq("game_id", gameId).order("ply", { ascending: true })'));
+  assert.ok(api.includes('chess.fen() !== game.current_fen'));
+  assert.ok(api.includes('p_pgn: chess.pgn()'));
 });
