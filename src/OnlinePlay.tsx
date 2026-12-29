@@ -26,8 +26,9 @@ export default function OnlinePlay(){
  const quickLaunchRequested=new URLSearchParams(window.location.hash.split('?')[1]??'').get('quick')==='1';
  const quickLaunchStarted=useRef(false);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const [timeIndex,setTimeIndex]=useState(1),[queueState,setQueueState]=useState<'idle'|'waiting'|'matched'>('idle');
+ const [timeIndex,setTimeIndex]=useState(1),[queueState,setQueueState]=useState<'idle'|'waiting'|'matched'>('idle'),[rated,setRated]=useState(true);
  const [customSettings,setCustomSettings]=useState(false),[ratingRange,setRatingRange]=useState(500),[customSeconds,setCustomSeconds]=useState(300),[customIncrement,setCustomIncrement]=useState(2);
+ useEffect(()=>{if(isGuest)setRated(false);else if(session)setRated(true);},[isGuest,session?.user.id]);
  const [gameRow,setGameRow]=useState<GameRow|null>(null),[selected,setSelected]=useState<Square|null>(null),[targets,setTargets]=useState<Square[]>([]);
  const [opponentProfile,setOpponentProfile]=useState<Pick<Profile,'username'|'display_name'>|null>(null);
  const [now,setNow]=useState(Date.now()),[flipping,setFlipping]=useState(false);
@@ -255,7 +256,7 @@ export default function OnlinePlay(){
    setBusy(true);setError('');setNotice('');
    try{
      const selectedTime=custom?{seconds:customSeconds,increment:customIncrement}:TIMES[timeIndex];
-     const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'join_queue',time_control_seconds:selectedTime.seconds,increment_seconds:selectedTime.increment,rated:false,rating_range:ratingRange}});
+     const {data,error:invokeError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'join_queue',time_control_seconds:selectedTime.seconds,increment_seconds:selectedTime.increment,rated:!isGuest&&rated,rating_range:ratingRange}});
      if(invokeError)throw invokeError;
      const result=data as QueueResult;
      if(result.status==='matched'||result.status==='already_playing'){
@@ -400,19 +401,20 @@ export default function OnlinePlay(){
   {error&&<div className="online-alert error" role="alert">{error}</div>}
   {notice&&<div className="online-alert" role="status">{notice}</div>}
   {!session?<section className="online-auth-card"><div className="online-card-heading"><span>♟</span><div><h2>Misafir oturumu hazırlanıyor</h2><p>Çevrim içi oyun için gereken teknik oturum arka planda oluşturuluyor. Hesap veya parola gerekmiyor.</p></div></div><p className="online-footnote">{error||'Bağlantı kurulunca rakip arama ekranı açılacak.'}</p>{error&&<button className="online-secondary" type="button" onClick={()=>window.location.reload()}>Yeniden dene</button>}</section>:<section className="online-content">
-   <div className="online-profile-bar"><div><small>{isGuest?'GEÇİCİ MİSAFİR OTURUMU':'VEYRA HESABI'}</small><b>{profile?.display_name??'Guest oyuncusu'}</b><span>{isGuest?'Bu cihazda otomatik oluşturuldu · Maçlar derecesiz':'Bağlı Veyra hesabı · Maçlar derecesiz'}</span></div><span className="online-verified-badge">{isGuest?'♟ Guest':'✓ Veyra hesabı'}</span></div>
+   <div className="online-profile-bar"><div><small>{isGuest?'GEÇİCİ MİSAFİR OTURUMU':'VEYRA HESABI'}</small><b>{profile?.display_name??'Guest oyuncusu'}</b><span>{isGuest?'Bu cihazda otomatik oluşturuldu · Maçlar derecesiz':`Bağlı Veyra hesabı · Varsayılan: ${rated?'dereceli':'derecesiz'}`}</span></div><span className="online-verified-badge">{isGuest?'♟ Guest':'✓ Veyra hesabı'}</span></div>
    {!gameRow?<>{!isGuest&&<><PrivateRoomPanel session={session} onGameStarted={async(gameId,message)=>{await refreshGame(gameId);setQueueState('matched');setNotice(message);}}/><OnlineHistoryPanel session={session} onOpenGame={async(gameId)=>{await refreshGame(gameId);setQueueState('matched');setNotice('Geçmiş maçın açıldı.');}}/></>}<div className="online-match-card">
-    <div><p className="online-kicker">HIZLI EŞLEŞTİRME · DERECESİZ</p><h2>Rakibini bul</h2><p>{isGuest?'Guest oturumunla aynı süre kontrolünü seçen başka bir misafirle derecesiz eşleş.':'Veyra hesabınla aynı süre kontrolünü seçen bir oyuncuyla derecesiz eşleş.'}</p></div>
+    <div><p className="online-kicker">HIZLI EŞLEŞTİRME · {isGuest||!rated?'DERECESİZ':'DERECELİ'}</p><h2>Rakibini bul</h2><p>{isGuest?'Guest oturumunla aynı süre kontrolünü seçen herhangi bir oyuncuyla derecesiz eşleş.':`Veyra hesabınla aynı süre kontrolünü seçen bir oyuncuyla ${rated?'dereceli':'derecesiz'} eşleş.`}</p></div>
     <div className="online-verified-badge">{isGuest?'♟ Guest · Geçici oturum':'✓ Veyra hesabı'}</div>
     <label>Süre kontrolü<select value={timeIndex} onChange={e=>setTimeIndex(Number(e.target.value))} disabled={queueState==='waiting'}>{TIMES.map((t,i)=><option key={t.label} value={i}>{t.label}</option>)}</select></label>
-    {queueState==='waiting'?<button className="online-secondary" onClick={()=>void leaveQueue()} disabled={busy}>Kuyruktan ayrıl</button>:<button className="online-primary" onClick={()=>void joinQueue(false)} disabled={busy||!profile}>{busy?'Bağlanıyor…':'⚡ Hızlı eşleştir · Derecesiz'}</button>}
+    {!isGuest&&<label className="online-rated-toggle"><input type="checkbox" checked={rated} onChange={e=>setRated(e.target.checked)} disabled={queueState==='waiting'}/> Dereceli maç · Veyra puanım etkilensin</label>}
+    {queueState==='waiting'?<button className="online-secondary" onClick={()=>void leaveQueue()} disabled={busy}>Kuyruktan ayrıl</button>:<button className="online-primary" onClick={()=>void joinQueue(false)} disabled={busy||!profile}>{busy?'Bağlanıyor…':`⚡ Hızlı eşleştir · ${isGuest||!rated?'Derecesiz':'Dereceli'}`}</button>}
     <button className="online-text-button" onClick={()=>setCustomSettings(v=>!v)}>{customSettings?'Özel ayarları kapat':'⚙ Özel eşleştirme ayarları'}</button>
     {customSettings&&<div className="online-custom-settings">
-      <p>Özel maç aralığını belirle. Bu maç derecesizdir.</p>
+      <p>Özel süre kontrolünü belirle. {isGuest||!rated?'Derecesiz maçlar puan farkına bakmadan eşleşir.':'Dereceli maçlarda puan aralığı bekleme süresince genişler.'}</p>
       <label>Başlangıç süresi (saniye)<input type="number" min="10" max="86400" value={customSeconds} onChange={e=>setCustomSeconds(Math.max(10,Math.min(86400,Number(e.target.value))))} disabled={queueState==='waiting'}/></label>
       <label>Hamle artışı (saniye)<input type="number" min="0" max="120" value={customIncrement} onChange={e=>setCustomIncrement(Math.max(0,Math.min(120,Number(e.target.value))))} disabled={queueState==='waiting'}/></label>
-      <label>Puan aralığı · ±{ratingRange}<input type="range" min="100" max="2000" step="50" value={ratingRange} onChange={e=>setRatingRange(Number(e.target.value))} disabled={queueState==='waiting'}/></label>
-      {queueState!=='waiting'&&<button className="online-secondary" onClick={()=>void joinQueue(true)} disabled={busy||!profile}>{busy?'Bağlanıyor…':'Özel ayarlarla derecesiz eşleştir'}</button>}
+      {!isGuest&&rated&&<label>Puan aralığı · ±{ratingRange}<input type="range" min="100" max="2000" step="50" value={ratingRange} onChange={e=>setRatingRange(Number(e.target.value))} disabled={queueState==='waiting'}/></label>}
+      {queueState!=='waiting'&&<button className="online-secondary" onClick={()=>void joinQueue(true)} disabled={busy||!profile}>{busy?'Bağlanıyor…':`Özel ayarlarla ${isGuest||!rated?'derecesiz':'dereceli'} eşleştir`}</button>}
     </div>}
    </div></>:gameRow.status==='in_progress'?<div className="online-game-card">
     <div className="online-game-top"><div><p className="online-kicker">CANLI MAÇ</p><h2>{statusLabel}</h2><small>{TIMES.find(t=>t.seconds===gameRow.time_control_seconds)?.label??gameRow.time_control_seconds+' sn'} · {gameRow.rated?'Dereceli':'Derecesiz'}</small></div><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');}}>Maçı gizle</button></div>
