@@ -173,3 +173,13 @@
 
 - Expanded the bot roster to 50 distinct profiles with additional style labels; style-aware candidate selection now includes specialized cues such as fianchetto, knight outposts, pawn storms, rook activity, queen exchanges and long castling. All profiles still share one Stockfish engine and their displayed ratings are not measured Elo.
 - Added an absolute-pin queen-winning tactic (Rxe7+ followed by Kd8) to the multi-move Tactics Arena pool, with a legal-line regression test.
+
+
+## 0.29.0 development — Analysis Studio safeguards and Game Review 5.0
+
+- Harden shared touch drag input so a missing synthetic click after a drag cannot suppress the next touch gesture, including a tap on an empty square.
+- Analysis Studio now discards a Cloud Eval response if its request was aborted after the response body arrived, and rejects a result whose FEN does not match the requested position.
+- Game Review retry mode now asks the user to choose queen, rook, bishop or knight when a pawn reaches the last rank. The same promotion flow is supported by tap and drag input instead of silently forcing a queen.
+- Added regression checks for stale Cloud Eval responses, touch click-suppression recovery and all four retry promotion choices.
+- Latest verified CI for implementation commit `f31ecd81cd1f4752f8e5a07cc1c3b3781178bb4c`: **253/253 tests passed and the production build succeeded**.
+- Physical Android/iOS testing, two-profile online acceptance, OAuth, live Lichess Board API and deployed Stockfish Dev/NNUE verification remain open; the acceptance plan documents a 30-minute device run.
