@@ -62,6 +62,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
  const autoStarted=useRef(false);
  const reportSourceRef=useRef('');
  const reportDepthRef=useRef(0);
+ const reportMultiPvRef=useRef(3);
  const [running,setRunning]=useState(false);
  const [progress,setProgress]=useState(0);
  const [report,setReport]=useState<MoveRecord[]>([]);
@@ -102,17 +103,17 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
   const moves=game.history({verbose:true});if(!moves.length){setNotice('Bu PGN içinde analiz edilecek hamle bulunamadı.');return;}
   const headers=game.getHeaders();const startFen=headers.FEN||new Chess().fen();const moveList=moves.map(m=>({from:m.from as Square,to:m.to as Square,...(m.promotion?{promotion:m.promotion}:{})}));
   const positions:string[]=[];const replay=new Chess(startFen);try{for(const move of moveList){positions.push(replay.fen());replay.move(move);}}catch(error){setNotice('PGN hamleleri doğrulanamadı: '+String(error));return;}
-  const canResume=resume&&reportSourceRef.current===sourcePgn&&reportDepthRef.current===runDepth&&report.length>0&&report.length<moves.length;
+  const canResume=resume&&reportSourceRef.current===sourcePgn&&reportDepthRef.current===runDepth&&reportMultiPvRef.current===multiPv&&report.length>0&&report.length<moves.length;
   const cacheKey='game-review-multipv-v3|'+sourcePgn.trim().length+'|'+hashPgn(sourcePgn.trim())+'|'+runDepth+'|'+multiPv;
   if(!canResume&&!onEngineGuardReport){
    const cached=readEngineAnalysisCache<MoveRecord[]>(cacheKey);
    if(cached?.length===moves.length&&cached.every((entry,index)=>entry.ply===index+1&&entry.fen===positions[index])){
-    reportSourceRef.current=sourcePgn;reportDepthRef.current=runDepth;setReport(cached);setProgress(100);setActivePly(1);setRetryGame(null);setRunning(false);setNotice('Tamamlanmış Stockfish incelemesi bu cihazın önbelleğinden yüklendi. Motoru yeniden çalıştırmaya gerek yok.');return;
+    reportSourceRef.current=sourcePgn;reportDepthRef.current=runDepth;reportMultiPvRef.current=multiPv;setReport(cached);setProgress(100);setActivePly(1);setRetryGame(null);setRunning(false);setNotice('Tamamlanmış Stockfish incelemesi bu cihazın önbelleğinden yüklendi. Motoru yeniden çalıştırmaya gerek yok.');return;
    }
   }
   const seedEntries:MoveRecord[]=canResume?[...report]:[];
   workerRef.current?.terminate();if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);cancelRef.current=false;setReport(seedEntries);setProgress(Math.round(seedEntries.length/moves.length*100));setActivePly(Math.min(moves.length,seedEntries.length+1));setRetryGame(null);setRunning(true);setNotice(canResume?'Stockfish incelemesi kaldığı hamleden sürdürülüyor…':'Otomatik motor hazırlanıyor: Stockfish 20 Dev, gerekirse Stockfish 19 Lite…');
-  if(!canResume){reportSourceRef.current=sourcePgn;reportDepthRef.current=runDepth;}
+  if(!canResume){reportSourceRef.current=sourcePgn;reportDepthRef.current=runDepth;reportMultiPvRef.current=multiPv;}
   let worker:Worker;try{worker=new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'});}catch(error){setRunning(false);setNotice('Stockfish worker açılamadı: '+String(error));return;}workerRef.current=worker;
   let stage:'before'|'after'='before',index=seedEntries.length,bestMove='',beforeCp:number|null=null,lastCp:number|null=null,lastScoreDepth=0,bestPv='',replyPv='',candidateMoves:string[]=[],candidateDepth=0;const candidateInfo=new Map<number,{depth:number;uci:string;scoreCp:number;pv:string}>();let searchDepth=runDepth,verification=false;const entries:MoveRecord[]=[...seedEntries];
   const finish=(message:string)=>{if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}if(workerRef.current===worker)workerRef.current=null;worker.terminate();setRunning(false);setNotice(message);};
@@ -180,7 +181,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
    <div><h3 style={{margin:'0 0 8px'}}>Motor gücü · Stockfish 20 Dev → 19 Lite yedek</h3><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button onClick={()=>chooseStrength('quick')} aria-pressed={strengthPreset==='quick'}>Hızlı · 8</button><button onClick={()=>chooseStrength('standard')} aria-pressed={strengthPreset==='standard'}>Standart · 12</button><button onClick={()=>chooseStrength('deep')} aria-pressed={strengthPreset==='deep'}>Derin · 15</button></div><small>Derin analiz daha uzun sürer; hesaplama bu cihazda Stockfish WASM ile yapılır.</small></div>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:12}}>
     <label style={{display:'grid',gap:6}}>Değerlendirme çubuğu<select value={evalBarPosition} onChange={e=>setEvalBarPosition(e.target.value as 'left'|'right'|'hidden')}><option value="left">Tahtanın solunda</option><option value="right">Tahtanın sağında</option><option value="hidden">Gizle</option></select></label>
-    <label style={{display:'grid',gap:6}}>Özel derinlik<select value={depth} onChange={e=>{setDepth(Number(e.target.value));setStrengthPreset(Number(e.target.value)<=8?'quick':Number(e.target.value)<=12?'standard':'deep');}}><option value={8}>8 · Hızlı</option><option value={10}>10 · Dengeli</option><option value={12}>12 · Standart</option><option value={15}>15 · Derin</option></select></label><label style={{display:'grid',gap:6}}>Motor varyant sayısı<select value={multiPv} onChange={e=>setMultiPv(Number(e.target.value))}><option value={3}>3 · Dengeli</option><option value={5}>5 · Kapsamlı</option></select><small>5 varyant daha fazla işlem gücü ve süre kullanır.</small></label>
+    <label style={{display:'grid',gap:6}}>Özel derinlik<select value={depth} onChange={e=>{setDepth(Number(e.target.value));setStrengthPreset(Number(e.target.value)<=8?'quick':Number(e.target.value)<=12?'standard':'deep');}}><option value={8}>8 · Hızlı</option><option value={10}>10 · Dengeli</option><option value={12}>12 · Standart</option><option value={15}>15 · Derin</option></select></label><label style={{display:'grid',gap:6}}>Motor varyant sayısı<select value={multiPv} disabled={running} onChange={e=>setMultiPv(Number(e.target.value))}><option value={3}>3 · Dengeli</option><option value={5}>5 · Kapsamlı</option></select><small>5 varyant daha fazla işlem gücü ve süre kullanır.</small></label>
    </div>
    <div style={{display:'flex',gap:16,flexWrap:'wrap'}}><label><input type="checkbox" checked={showBestMove} onChange={e=>setShowBestMove(e.target.checked)}/> En iyi hamleyi tahtada vurgula</label><label><input type="checkbox" checked={showMoveFeedback} onChange={e=>setShowMoveFeedback(e.target.checked)}/> Koç geri bildirimini göster</label><label><input type="checkbox" checked={showMoveLabels} onChange={e=>setShowMoveLabels(e.target.checked)}/> Hamle sınıflandırmalarını göster</label><label><input type="checkbox" checked={showEvalGraph} onChange={e=>setShowEvalGraph(e.target.checked)}/> Değerlendirme grafiğini göster</label></div>
    <div style={{display:'flex',justifyContent:'flex-end'}}><button onClick={()=>setSettingsOpen(false)}>Tamam</button></div>
