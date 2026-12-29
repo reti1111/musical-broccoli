@@ -78,3 +78,11 @@ test('rejects malformed or illegal RAV instead of silently discarding it',()=>{
  assert.throws(()=>parseStandardPgnVariations('1. e4 e5 (1... Qh9) *'),/yasal olmayan hamle/);
  assert.throws(()=>parseStandardPgnVariations('1. e4 e5 (1... c5 *'),/kapatılmamış/);
 });
+
+
+test('header text containing parentheses is not mistaken for a RAV branch',()=>{
+ const imported=parseStandardPgnVariations('[Event "Club (Training)"]\n\n1. e4 e5 (1... c5) *');
+ const main=new Chess();main.loadPgn(imported.mainlinePgn);
+ assert.equal(main.getHeaders().Event,'Club (Training)');
+ assert.equal(imported.variations.length,1);
+});
