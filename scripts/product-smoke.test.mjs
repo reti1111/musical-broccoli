@@ -1406,3 +1406,29 @@ test('daily puzzle client uses the scheduled Supabase puzzle metadata for the cu
   assert.ok(daily.includes("DAILY_PUZZLES.find(item=>item.id===cloudPuzzle.id)"));
   assert.ok(daily.includes("selectedDay===today&&cloudPuzzle"));
 });
+
+
+test('desktop and mobile chess layouts retain responsive boards and native touch gestures',()=>{
+ const styles=read('src/style.css');
+ const experience=read('src/experience.css');
+ const online=read('src/online.css');
+ const challenge=read('src/challenge-modes.css');
+ const app=read('src/App.tsx');
+ assert.ok(styles.includes('@media(max-width:800px){.app-shell{padding:0 17px}.game-layout{grid-template-columns:1fr;max-width:620px'));
+ assert.ok(styles.includes('.board{touch-action:none;}'));
+ assert.ok(experience.includes('@media(max-width:640px){.analysis-controls-panel{grid-template-columns:minmax(0,1fr)}'));
+ assert.ok(online.includes('@media(max-width:760px)'));
+ assert.ok(online.includes('.online-board-layout{grid-template-columns:1fr}'));
+ assert.ok(challenge.includes('@media(max-width:720px){.challenge-shell{padding:14px}'));
+ assert.ok(app.includes('onPointerDown='));
+ assert.ok(app.includes('onPointerUp='));
+});
+
+test('Analysis Studio and Game Review expose bounded mobile-friendly engine workloads',()=>{
+ const analysis=read('src/AnalysisStudio.tsx');
+ const review=read('src/GameReview.tsx');
+ assert.ok(analysis.includes('Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1,4))'));
+ assert.ok(analysis.includes("return 64;"));
+ assert.ok(review.includes('disabled={running} onChange={e=>setMultiPv(Number(e.target.value))}'));
+ assert.ok(review.includes('5 varyant daha fazla işlem gücü ve süre kullanır.'));
+});
