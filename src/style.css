@@ -545,3 +545,30 @@ html[data-background-theme="sandstone"] body{background:radial-gradient(ellipse 
 .board-feedback-toast.analyzing,.board-feedback-toast.waiting,.board-feedback-toast.provisional{border-color:#d5b866aa}.board-feedback-toast.analyzing .board-feedback-heading b,.board-feedback-toast.waiting .board-feedback-heading b,.board-feedback-toast.provisional .board-feedback-heading b{color:#e8d18b}.board-feedback-toast.error{border-color:#e87970aa}.board-feedback-toast.error .board-feedback-heading b{color:#f0a39c}
 .live-feedback-panel.feedback-setting{padding:10px 12px}.live-feedback-panel.feedback-setting>small{font-size:10px}
 @media(max-width:640px){.board-feedback-toast{left:10px;right:10px;bottom:10px;padding:9px 11px}.board-feedback-toast p{font-size:10px;line-height:1.35}.board-feedback-heading b{font-size:12px}.board-feedback-heading span{font-size:10px}}
+
+
+/* Shared board interaction and rendering safeguards.
+   Keep gesture handling on the 8x8 surface only; the surrounding page remains scrollable. */
+.board,.analysis-board,.variant-board,.online-board,.lichess-live-board,
+.gambit-board,.tactics-board,.daily-puzzle-board,.endgame-board{
+  contain:layout paint;
+  isolation:isolate;
+}
+.square,.analysis-square,.variant-square,.online-square,.lichess-live-square,
+.gambit-square,.tactics-square,.daily-puzzle-board>button,.endgame-board>button{
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.piece,.analysis-piece,.variant-piece,.white-piece,.black-piece{
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-user-drag:element;
+}
+@media(prefers-reduced-motion:reduce){
+  .square,.analysis-square,.variant-square,.online-square,.lichess-live-square,
+  .gambit-square,.tactics-square,.daily-puzzle-board>button,.endgame-board>button{
+    scroll-behavior:auto;
+  }
+}
