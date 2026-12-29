@@ -87,7 +87,7 @@ export default function OnlinePlay(){
    });
    return()=>{alive=false;subscription.unsubscribe();};
   },[refreshProfile,serverChoice]);
- useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),250);return()=>window.clearInterval(timer);},[]);
+ useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),1000);return()=>window.clearInterval(timer);},[]);
  useEffect(()=>{
    if(!gameRow||!session){setOpponentProfile(null);return;}
    const opponentId=gameRow.white_player_id===session.user.id?gameRow.black_player_id:gameRow.white_player_id;
