@@ -94,9 +94,10 @@ test('engine depth, time, MultiPV, eval bar and arrows are controlled inside Ana
 
 test('analysis board supports legal native drag-and-drop moves and promotion selection', () => {
   const studio = read('src/AnalysisStudio.tsx');
-  assert.ok(studio.includes('onDragStart='));
-  assert.ok(studio.includes('onDragOver='));
-  assert.ok(studio.includes('onDrop='));
+  assert.ok(studio.includes("from './boardDrag'"));
+  assert.ok(studio.includes('boardDrag.pieceProps'));
+  assert.ok(studio.includes('boardDrag.squareProps'));
+  assert.ok(studio.includes('shouldIgnoreClick'));
   assert.ok(studio.includes('const handleDrop='));
   assert.ok(studio.includes('setPromotion({from,to,color:piece.color})'));
 });
