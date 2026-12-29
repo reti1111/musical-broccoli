@@ -86,3 +86,50 @@ test('training hub reveals daily puzzle hints progressively', async ({ page }) =
   await page.getByRole('button', { name: /Hedefi göster/i }).click();
   await expect(page.locator('.daily-puzzle-board .hint-to')).toHaveCount(1);
 });
+
+
+test('mobile live board stays responsive under 4x CPU throttling', async ({ page, context }) => {
+  const session = await context.newCDPSession(page);
+  await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.addInitScript(() => {
+    (window as any).__veyraLongTasks = [];
+    try {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          (window as any).__veyraLongTasks.push(entry.duration);
+        }
+      }).observe({ type: 'longtask', buffered: true });
+    } catch { /* Long Task API is optional on some mobile engines. */ }
+  });
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const started = Date.now();
+    await page.goto('/#/play');
+    await expect(page.locator('.board')).toBeVisible();
+    await expect(page.locator('.square[aria-label^="e2"] .piece')).toBeVisible();
+    const readyMs = Date.now() - started;
+    expect(readyMs, 'mobile board should become interactive within 6 seconds on a 4x-throttled CI device').toBeLessThan(6000);
+
+    const moveStarted = Date.now();
+    await page.locator('.square[aria-label^="e2"]').tap();
+    await page.locator('.square[aria-label^="e4"]').tap();
+    await expect(page.locator('.square[aria-label^="e4"] .piece')).toBeVisible();
+    const moveMs = Date.now() - moveStarted;
+    expect(moveMs, 'a tap-to-move interaction should complete within 900ms on a 4x-throttled CI device').toBeLessThan(900);
+
+    const metrics = await page.evaluate(() => ({
+      longTasks: (window as any).__veyraLongTasks as number[],
+      viewportWidth: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      boardWidth: document.querySelector('.board')?.getBoundingClientRect().width ?? 0,
+    }));
+    expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    expect(metrics.boardWidth).toBeGreaterThan(250);
+    expect(metrics.longTasks.filter((duration) => duration > 250).length,
+      'the initial board experience should not contain repeated >250ms main-thread stalls').toBeLessThanOrEqual(2);
+    console.log('Mobile performance sample:', JSON.stringify({ readyMs, moveMs, ...metrics }));
+  } finally {
+    await session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await session.detach();
+  }
+});
