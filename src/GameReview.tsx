@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
+import { useBoardDrag } from './boardDrag';
 import studyData from './studyData.json';
 import { saveAnalyzedMistakes } from './mistakeInsights';
 import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache';
@@ -158,6 +159,18 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
  const moveRetry=(square:Square)=>{if(!retryGame||!selectedEntry)return;if(!retryFrom){const piece=retryGame.get(square);if(piece&&piece.color===retryGame.turn()){setRetryFrom(square);setRetryMessage('Hedef kareyi seç.');}return;}if(retryTargets.includes(square)){const next=new Chess(retryGame.fen());try{const move=next.move({from:retryFrom,to:square,promotion:'q'});const correct=uciKey(move)===selectedEntry.bestUci;setRetryGame(next);setRetryFrom(null);setHintLevel(0);setRetryMessage(correct?'Doğru! Stockfish’in en iyi hamlesini buldun. Şimdi devam varyantını incele.':`Bu hamle yasal, ancak motorun en iyi tercihi değil. ${selectedEntry.loss} cp kaybın nedenini aşağıdaki rakip cevabıyla karşılaştır.`);}catch{setRetryFrom(null);}}else{const piece=retryGame.get(square);setRetryFrom(piece?.color===retryGame.turn()?square:null);}};
  const beginRetry=()=>{if(!selectedEntry)return;setIsPlaying(false);setRetryGame(new Chess(selectedEntry.fen));setRetryFrom(null);setHintLevel(0);setRetryMessage('Tahtada bir taş seç, sonra hedef kareyi seçerek hamleni dene.');};
  const resetRetry=()=>{if(selectedEntry)setRetryGame(new Chess(selectedEntry.fen));setRetryFrom(null);setHintLevel(0);setRetryMessage('Tekrar denemeye hazır.');};
+  const reviewBoardDrag=useBoardDrag<Square>((from,to)=>{
+   if(!retryGame||!selectedEntry)return;
+   const piece=retryGame.get(from);
+   if(!piece||piece.color!==retryGame.turn())return;
+   const next=new Chess(retryGame.fen());
+   try{
+    const move=next.move({from,to,promotion:'q'});
+    const correct=uciKey(move)===selectedEntry.bestUci;
+    setRetryGame(next);setRetryFrom(null);setHintLevel(0);
+    setRetryMessage(correct?'Doğru! Stockfish’in en iyi hamlesini buldun. Şimdi devam varyantını incele.':`Bu hamle yasal, ancak motorun en iyi tercihi değil. ${selectedEntry.loss} cp kaybın nedenini aşağıdaki rakip cevabıyla karşılaştır.`);
+   }catch{/* Ignore illegal drag moves. */}
+  },from=>{const piece=retryGame?.get(from);return Boolean(retryGame&&selectedEntry&&piece&&piece.color===retryGame.turn());});
   const renderBoard=(position:Chess,interactive=false)=>{
    const selectedSquares=retryFrom?retryTargets:[];
    const bestUci=!interactive&&showBestMove&&selectedEntry?.bestUci&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(selectedEntry.bestUci)?selectedEntry.bestUci:'';
@@ -167,13 +180,13 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
    const bestArrow=bestUci?coords(bestUci):null;
    const playedArrow=playedUci&&playedUci!==bestUci?coords(playedUci):null;
    const targets=!interactive?(tacticalInsight?.targets??[]):[];
-   return <div style={{position:'relative',width:'100%',maxWidth:440,aspectRatio:'1',border:'5px solid #263a30',borderRadius:8,overflow:'hidden'}}>
+   return <div className="game-review-board" style={{position:'relative',width:'100%',maxWidth:440,aspectRatio:'1',border:'5px solid #263a30',borderRadius:8,overflow:'hidden'}}>
     <div style={{display:'grid',gridTemplateColumns:'repeat(8,minmax(0,1fr))',width:'100%',height:'100%'}}>
      {position.board().flatMap((rank,row)=>rank.map((piece,col)=>{
       const square=(files[col]+(8-row)) as Square,dark=(row+col)%2===1,isSelected=retryFrom===square,legal=selectedSquares.includes(square);
       const bestSquare=!!bestUci&&(square===bestUci.slice(0,2)||square===bestUci.slice(2,4));
       const targetSquare=targets.includes(square);
-      return <button key={square} onClick={()=>interactive&&moveRetry(square)} disabled={!interactive} aria-label={square+(piece?' '+piece.color+' '+piece.type:'')} style={{position:'relative',border:0,padding:0,aspectRatio:'1',background:isSelected?'#b7c96b':legal?'#93b86d':targetSquare?'#d7a45c':bestSquare?'#c7b968':dark?'#77956f':'#e8e8d7',boxShadow:bestSquare?'inset 0 0 0 3px #d9b95d':targetSquare?'inset 0 0 0 3px #d98255':'none',color:piece?.color==='w'?'#fff':'#18251e',textShadow:piece?.color==='w'?'0 1px 3px #222,1px 1px 2px #222':'0 1px 1px #ddd',fontSize:'clamp(22px,5vw,42px)',lineHeight:1,cursor:interactive?'pointer':'default'}}>
+      return <button key={square} {...reviewBoardDrag.squareProps(square)} {...reviewBoardDrag.pieceProps(square,interactive&&!!piece&&piece.color===position.turn())} onClick={()=>{if(interactive&&reviewBoardDrag.shouldIgnoreClick())return;if(interactive)moveRetry(square);}} disabled={!interactive} aria-label={square+(piece?' '+piece.color+' '+piece.type:'')} style={{position:'relative',border:0,padding:0,aspectRatio:'1',background:isSelected?'#b7c96b':legal?'#93b86d':targetSquare?'#d7a45c':bestSquare?'#c7b968':dark?'#77956f':'#e8e8d7',boxShadow:bestSquare?'inset 0 0 0 3px #d9b95d':targetSquare?'inset 0 0 0 3px #d98255':'none',color:piece?.color==='w'?'#fff':'#18251e',textShadow:piece?.color==='w'?'0 1px 3px #222,1px 1px 2px #222':'0 1px 1px #ddd',fontSize:'clamp(22px,5vw,42px)',lineHeight:1,cursor:interactive?'pointer':'default'}}>
        {piece?GLYPHS[piece.color==='w'?piece.type.toUpperCase():piece.type]:''}
        {legal&&!piece?<span style={{position:'absolute',width:'28%',height:'28%',borderRadius:'50%',background:'#263a3066',left:'36%',top:'36%'}}/>:null}
       </button>;
