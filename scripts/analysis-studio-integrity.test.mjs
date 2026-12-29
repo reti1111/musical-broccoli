@@ -66,7 +66,8 @@ test('Analysis position can be handed to the bot arena without resetting the sel
   const analysis = read('src/AnalysisStudio.tsx');
   const app = read('src/App.tsx');
   assert.ok(analysis.includes('onPlayPosition?.(positionFen)'));
-  assert.ok(app.includes('onPlayPosition={(fen)=>{setPendingAnalysisBotFen(fen);navigateToPage(\\'play\\');}}'));
+  assert.ok(app.includes('onPlayPosition={(fen)=>{if(localStorage.getItem(\\'veyra-lichess-live-game-id\\'))'));
+  assert.ok(app.includes('setPendingAnalysisBotFen(fen);navigateToPage(\\'play\\');'));
   assert.ok(app.includes('new Chess(pendingAnalysisBotFen)'));
   assert.ok(app.includes('setHumanColor(side);setOrientation(side)'));
 });
