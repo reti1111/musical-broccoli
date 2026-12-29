@@ -68,3 +68,18 @@ test('changing Game Review MultiPV clears stale candidate reports before reanaly
   assert.ok(source.includes('setMultiPv(next);setReport([]);setProgress(0);setActivePly(null)'));
   assert.ok(source.includes('Tutarlı bir rapor için yeniden analiz başlat.'));
 });
+
+test('Game Review provides guided autoplay with pause, restart and selectable playback speed', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../src/GameReview.tsx', import.meta.url), 'utf8');
+  assert.ok(source.includes('const [isPlaying,setIsPlaying]=useState(false)'));
+  assert.ok(source.includes('const [playbackDelay,setPlaybackDelay]=useState(1200)'));
+  assert.ok(source.includes('if(!isPlaying||!report.length)return'));
+  assert.ok(source.includes('return()=>window.clearTimeout(timer)'));
+  assert.ok(source.includes("isPlaying?'Ⅱ Duraklat':'▶ Otomatik oynat'"));
+  assert.ok(source.includes('if(isPlaying){setIsPlaying(false);return;}'));
+  assert.ok(source.includes("setIsPlaying(false);setActivePly(1);"));
+  assert.ok(source.includes('<option value={600}>Hızlı</option>'));
+  assert.ok(source.includes('<option value={1200}>Normal</option>'));
+  assert.ok(source.includes('<option value={2000}>Yavaş</option>'));
+});
