@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {Chess,type Square} from 'chess.js';
+import { useBoardDrag } from './boardDrag';
 import {supabase} from './supabase';
 import {DAILY_END,DAILY_START,DAILY_PUZZLES,dailyPuzzleFor,localPuzzleDay,type DailyPuzzle} from './dailyPuzzleBank';
 import './daily-puzzle.css';
