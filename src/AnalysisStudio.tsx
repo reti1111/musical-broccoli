@@ -5,6 +5,7 @@ import { loadSettings, saveSettings, type AppSettings } from './settingsStore';
 import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache';
 import { parseUciInfoLine, scoreToWhitePerspective, mateToWhitePerspective } from './moveFeedback.mjs';
 import { buildStudyPgn, parseStandardPgnVariations } from './studyPgnExport.mjs';
+import { getBoardNavigationTarget } from './analysisBoardNavigation.mjs';
 
 type Candidate={rank:number;depth:number;score:number;mate?:number;pv:string[];uci:string[]};
 type Variation={id:string;name:string;fen:string;san:string[];createdAt:string;parentId?:string;branchPly?:number};
@@ -414,7 +415,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
    <div className="analysis-board-column">
     <div className="analysis-turn-label">{activeVariation?'VARYANT ÖNİZLEMESİ':(editMode?'POZİSYON DÜZENLEME':(board.turn()==='w'?'BEYAZ OYNAR':'SİYAH OYNAR'))}</div>
     <div className="analysis-board-with-eval"><div className="analysis-vertical-eval" style={{visibility:uiSettings.showEvaluationBar?'visible':'hidden'}} role="img" aria-label={'Beyaz değerlendirme çubuğu '+(candidates[0]?scoreText(candidates[0]):'henüz hesaplanmadı')}><span className="black" style={{height:(100-evaluationWhitePercent)+'%'}}/><span className="white" style={{height:evaluationWhitePercent+'%'}}/><b>{candidates[0]?scoreText(candidates[0]):'—'}</b></div><div className="analysis-board-wrap">
-     <div className="analysis-board" role="grid" aria-label="Analiz tahtası" onWheel={event=>{if(Math.abs(event.deltaY)<2)return;event.preventDefault();if(activeVariation)setPreviewPly(value=>Math.max(0,Math.min(activeVariation.san.length,value+(event.deltaY>0?1:-1))));else showHistoryPosition(Math.max(0,Math.min(moves.length,(historyPreviewPly??moves.length)+(event.deltaY>0?1:-1))));}}>
+     <div className="analysis-board" role="grid" aria-label="Analiz tahtası" onKeyDown={event=>{const current=(event.target as HTMLElement).closest<HTMLElement>('[data-board-square]')?.dataset.boardSquare;if(!current)return;const next=getBoardNavigationTarget(current,event.key,flipped);if(!next)return;event.preventDefault();event.currentTarget.querySelector<HTMLButtonElement>('[data-board-square="'+next+'"]')?.focus();}} onWheel={event=>{if(Math.abs(event.deltaY)<2)return;event.preventDefault();if(activeVariation)setPreviewPly(value=>Math.max(0,Math.min(activeVariation.san.length,value+(event.deltaY>0?1:-1))));else showHistoryPosition(Math.max(0,Math.min(moves.length,(historyPreviewPly??moves.length)+(event.deltaY>0?1:-1))));}}>
       {Array.from({length:64},(_,index)=>{
        const square=parseSquare(flipped?63-index:index),boardIndex=(8-Number(square[1]))*8+FILES.indexOf(square[0]),piece=editMode?editorPieces[boardIndex]:(board.get(square)?(board.get(square)!.color==='w'?'':''):'');
        const actualPiece=editMode?null:board.get(square);
