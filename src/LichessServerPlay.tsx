@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
+import { useBoardDrag } from './boardDrag';
 import './lichess-play.css';
 
 const TOKEN_KEY = 'checkmate-arena-lichess-session-token-v1';
@@ -328,6 +329,13 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
     } else if (piece?.color === game.myColor) setSelected(square);
     else setSelected(null);
   };
+  const boardDrag = useBoardDrag<Square>((from, to) => {
+    if (!game || !myTurn || busy || promotionPending) return;
+    const legal = position.moves({ square: from, verbose: true }).find(move => move.to === to);
+    if (!legal) return;
+    if (legal.promotion) setPromotionPending({ from, to });
+    else void sendMove(from, to);
+  }, from => { const piece = position.get(from); return Boolean(game && piece?.color === game.myColor && myTurn && !busy && !promotionPending); });
 
   const resign = async () => {
     if (!game || !token || !window.confirm('Lichess maçını terk etmek istiyor musun?')) return;
@@ -378,8 +386,8 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
             const light = ('abcdefgh'.indexOf(square[0]) + Number(square[1])) % 2 === 0;
             const chosen = selected === square;
             const target = legalTargets.includes(square);
-            return <button type="button" key={square} className={'lichess-live-square ' + (light ? 'light' : 'dark') + (chosen ? ' selected' : '') + (target ? ' target' : '')} onClick={() => clickSquare(square)} aria-label={square}>
-              {piece && <span className={piece.color === 'w' ? 'white-piece' : 'black-piece'}>{({wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'} as Record<string,string>)[piece.color + piece.type]}</span>}
+            return <button type="button" key={square} className={'lichess-live-square ' + (light ? 'light' : 'dark') + (chosen ? ' selected' : '') + (target ? ' target' : '')} {...boardDrag.squareProps(square)} onClick={() => { if (boardDrag.shouldIgnoreClick()) return; clickSquare(square); }} aria-label={square}>
+              {piece && <span {...boardDrag.pieceProps(square, piece.color === game?.myColor && myTurn && !busy && !promotionPending)} className={piece.color === 'w' ? 'white-piece' : 'black-piece'}>{({wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'} as Record<string,string>)[piece.color + piece.type]}</span>}
             </button>;
           })}</div>
           <div className="lichess-player-row"><span>{game.myColor === 'w' ? game.whiteName : game.blackName} · Sen</span><b>{formatClock(game.myColor === 'w' ? whiteClock : blackClock)}</b></div>
