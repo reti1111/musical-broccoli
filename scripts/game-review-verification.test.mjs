@@ -21,7 +21,7 @@ test('Game Review uses the shared Stockfish Dev-to-Lite worker instead of bypass
   assert.ok(source.includes("new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'})"));
   assert.ok(source.includes("worker.postMessage('veyra-engine auto');worker.postMessage('uci')"));
   assert.ok(!source.includes("new Worker(ENGINE_URL)"));
-  assert.match(source, /Stockfish Dev (geliştirme derlemesi), gerekirse Stockfish 19 Lite/);
+  assert.ok(source.includes('Stockfish Dev (geliştirme derlemesi), gerekirse Stockfish 19 Lite'));
 });
 
 
