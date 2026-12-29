@@ -142,7 +142,7 @@ test('mobile live board stays responsive under 4x CPU throttling', async ({ page
     expect(moveMs, 'board input-to-render latency should stay below 900ms on a 4x-throttled CI device').toBeLessThan(900);
 
     const metrics = await page.evaluate(() => ({
-      longTasks: (window as any).__veyraLongTasks as number[],
+      longTasks: window.__veyraBoardRuntime?.longTasks ?? [],
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
       boardWidth: document.querySelector('.board')?.getBoundingClientRect().width ?? 0,
