@@ -191,3 +191,13 @@ The uploaded archive was reviewed as a reference, not transplanted wholesale. It
 - Game Review retry mode supports all four promotion pieces for both tap and drag.
 - Regression suite on implementation commit `f31ecd81cd1f4752f8e5a07cc1c3b3781178bb4c`: **253 tests passed, zero failed**. TypeScript and production build passed in GitHub Actions run [52559086729](https://github.com/reti1111/musical-broccoli/actions/runs/52559086729).
 - Remaining release gates: real physical-device interaction/performance; browser acceptance for Analysis Studio and Game Review; two-independent-profile Guest online match and reconnect; live Lichess Board API; Vercel preview; and Supabase migration-history reproducibility.
+
+
+## 11. Training and study expansion (2026-12-29)
+
+- Added a dedicated Tactics Lab separate from the daily mate-in-one calendar. It currently contains three legal multi-ply examples: a knight fork, an absolute pin and a rook-file tactic. The curated lines are checked with chess.js regression tests; this is a small high-quality starter set, not yet a large daily tactical bank.
+- Added an interactive master-game study library with Morphy's Opera Game and Anderssen's Immortal Game. Each record includes replayable PGN, annotated checkpoints, local bookmark/note storage and PGN export. Game legality and final checkmate are covered by automated tests.
+- Player Center now shows White/Black outcome splits and common opening tags/prefixes derived from the local PGN archive. It explicitly avoids inferring missing player color, outcome, engine accuracy or Elo.
+- Added a separate king-and-pawn activity lesson to Endgame Lab. Existing KBNK sparring still depends on the external Syzygy tablebase; the new lesson is an introductory local exercise.
+- Existing Opening Explorer coverage is retained: the Study Center's 25-line repertoire and Analysis Studio's live Masters/Lichess explorer. A broader statistics-rich opening explorer and larger annotated study catalog remain future work.
+- Validation gate: the new tactical and master PGNs, TypeScript build, full regression suite and Playwright checks must all pass on the updated PR head. No physical-device or live external API acceptance is implied by source tests.
