@@ -311,7 +311,10 @@ test('online matchmaking uses automatic Guest sessions without account registrat
   assert.ok(friends.includes("'send_challenge'"));
   assert.ok(!friends.includes('Doğrulanmış hesap gerekli'));
   assert.ok(!online.includes('online-verified-gate'));
-  assert.ok(online.includes("rated:false,rating_range:ratingRange"));
+  assert.ok(online.includes("rated:!isGuest&&rated,rating_range:ratingRange"));
+  assert.ok(online.includes("if(isGuest)setRated(false);else if(session)setRated(true)"));
+  assert.ok(online.includes("Dereceli maç · Veyra puanım etkilensin"));
+  assert.ok(online.includes("derecesiz maçlar puan farkına bakmadan eşleşir"));
   assert.ok(online.includes('GEÇİCİ MİSAFİR OTURUMU'));
   assert.ok(!online.includes('Veyra hesabı hazır'));
   assert.ok(!online.includes('Hızlı eşleştir · Dereceli'));
@@ -1320,7 +1323,7 @@ test('anonymous Guest players receive a random six-digit display name and are al
   const online = read('src/OnlinePlay.tsx');
   assert.ok(online.includes('supabase.auth.signInAnonymously'));
   assert.ok(online.includes("const guestName='Guest'+String((random[0]??0)%900000+100000)"));
-  assert.ok(online.includes("rated:false,rating_range:ratingRange"));
+  assert.ok(online.includes("rated:!isGuest&&rated,rating_range:ratingRange"));
   assert.ok(online.includes('Hesap veya parola gerekmiyor'));
   assert.ok(online.includes('Çevrim içi maçların derecesizdir'));
   assert.ok(online.includes("opponentProfile?.display_name"));
