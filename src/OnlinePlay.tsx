@@ -200,17 +200,35 @@ export default function OnlinePlay(){
      if(game.status!=='in_progress'||(game.white_player_id!==session.user.id&&game.black_player_id!==session.user.id))return;
      setGameRow(game);setQueueState('matched');setError('');setNotice('Rakibin bulundu. İyi oyunlar!');
    };
-   const check=async()=>{
-     if(!active||checking||!navigator.onLine)return;
+   const check=async():Promise<boolean>=>{
+     if(!active||checking||!navigator.onLine)return false;
      checking=true;
      try{
        const {data,error:lookupError}=await supabase.from('games').select('*').or('white_player_id.eq.'+session.user.id+',black_player_id.eq.'+session.user.id).eq('status','in_progress').order('started_at',{ascending:false}).limit(1).maybeSingle();
-       if(!active)return;
-       if(lookupError){setNotice('Eşleşme bağlantısı yenileniyor; kuyrukta kalmaya devam ediyorsun.');return;}
-       if(data)acceptGame(data);
+       if(!active)return false;
+       if(lookupError){setNotice('Eşleşme bağlantısı yenileniyor; kuyrukta kalmaya devam ediyorsun.');return false;}
+       if(data){acceptGame(data);return true;}
+       return false;
      }catch{
        if(active)setNotice('Bağlantı geçici olarak kesildi. Eşleşme kuyruğu korunuyor; yeniden bağlanınca kontrol edilecek.');
+       return false;
      }finally{checking=false;}
+   };
+   const heartbeat=async()=>{
+     if(!active||!navigator.onLine)return;
+     try{
+       const {data,error:heartbeatError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'heartbeat_queue'}});
+       if(heartbeatError)throw heartbeatError;
+       if(data?.status==='not_waiting'&&active){
+         const found=await check();
+         if(!found&&active){
+           setNotice('Eşleşme bağlantısı yenilendi. Kuyruğa otomatik olarak yeniden katılıyorsun…');
+           await joinQueue(customSettings);
+         }
+       }
+     }catch{
+       if(active)setNotice('Kuyruk bağlantısı yenileniyor. Bağlantı geri geldiğinde otomatik toparlanacak.');
+     }
    };
    const channel=supabase.channel('veyra-matchmaking-'+session.user.id)
      .on('postgres_changes',{event:'INSERT',schema:'public',table:'games'},payload=>acceptGame(payload.new))
@@ -219,17 +237,17 @@ export default function OnlinePlay(){
        if(status==='SUBSCRIBED')void check();
        else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')setNotice('Canlı eşleşme bildirimi yeniden bağlanıyor; güvenli yedek kontrol aktif.');
      });
-   void check();
-   const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void check();},2500);
-   const onOnline=()=>void check();
-   const onVisible=()=>{if(document.visibilityState==='visible')void check();};
+   void check();void heartbeat();
+   const timer=window.setInterval(()=>{if(document.visibilityState==='visible'){void check();void heartbeat();}},2500);
+   const onOnline=()=>{void check();void heartbeat();};
+   const onVisible=()=>{if(document.visibilityState==='visible'){void check();void heartbeat();}};
    window.addEventListener('online',onOnline);
    document.addEventListener('visibilitychange',onVisible);
    return()=>{
      active=false;window.clearInterval(timer);window.removeEventListener('online',onOnline);document.removeEventListener('visibilitychange',onVisible);
      void supabase.removeChannel(channel);
    };
- },[queueState,session]);
+ },[queueState,session,customSettings,customSeconds,customIncrement,timeIndex,ratingRange]);
 
  async function joinQueue(custom=false){
    if(!session||!profile)return;
