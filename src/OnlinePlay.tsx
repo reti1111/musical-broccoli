@@ -249,7 +249,7 @@ export default function OnlinePlay(){
      active=false;window.clearInterval(timer);window.clearInterval(heartbeatTimer);window.removeEventListener('online',onOnline);document.removeEventListener('visibilitychange',onVisible);
      void supabase.removeChannel(channel);
    };
- },[queueState,session,customSettings,customSeconds,customIncrement,timeIndex,ratingRange]);
+ },[queueState,session,customSettings,customSeconds,customIncrement,timeIndex,ratingRange,rated,isGuest]);
 
  async function joinQueue(custom=false){
    if(!session||!profile)return;
