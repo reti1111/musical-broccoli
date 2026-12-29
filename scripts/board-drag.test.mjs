@@ -24,7 +24,8 @@ test('all interactive board surfaces expose drag/drop handlers', () => {
     'src/StudyCenter.tsx',
     'src/TrainingHub.tsx',
     'src/PuzzleRushCenter.tsx',
-    'src/TacticalDuelCenter.tsx'
+    'src/TacticalDuelCenter.tsx',
+    'src/GameReview.tsx'
   ];
   for (const path of files) {
     const source = read(path);
@@ -43,4 +44,12 @@ test('main game keeps drag and touch input while board surfaces are isolated', (
   assert.ok(app.includes('onPointerUp'));
   assert.ok(css.includes('contain:layout paint'));
   assert.ok(css.includes('touch-action:none'));
+});
+
+test('board clock refreshes do not force four React renders per second', () => {
+  for (const path of ['src/App.tsx', 'src/OnlinePlay.tsx', 'src/LichessServerPlay.tsx', 'src/FriendSpectator.tsx']) {
+    const source = read(path);
+    assert.ok(source.includes('1000'), path + ' should use a one-second display tick');
+    assert.ok(!/setInterval[^\\n]*250\\)/.test(source), path + ' should not tick board clocks four times per second');
+  }
 });
