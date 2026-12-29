@@ -177,3 +177,39 @@
 .tactics-duel-score-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tactics-duel-rank-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #304237}.tactics-duel-rank-row>b{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#263b2b;color:#d2e3c5;font-size:11px}.tactics-duel-rank-row>div{display:grid;gap:3px;min-width:0;flex:1}.tactics-duel-rank-row strong{overflow:hidden;color:#e3eee4;font-size:10px;text-overflow:ellipsis}.tactics-duel-rank-row small{color:#93a895;font-size:9px}.tactics-duel-rank-row>span{color:#d4e6b8;font-size:10px;font-weight:900}.tactics-duel-rank-row.mine{margin-inline:-6px;padding-inline:6px;border-radius:7px;background:#263a29}
 .tactics-duel-award{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #304237}.tactics-duel-award>span{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid #5d7551;border-radius:10px;background:#2a3b29;font-size:18px}.tactics-duel-award>div{display:grid;gap:3px}.tactics-duel-award strong{color:#e3eee4;font-size:10px}.tactics-duel-award small{color:#9cad9c;font-size:9px;line-height:1.45}
 @media(max-width:700px){.tactics-duel-score-columns{grid-template-columns:1fr}.tactics-duel-stats{gap:6px}.tactics-duel-stats article{padding:9px}.tactics-duel-stats b{font-size:19px}.tactics-duel-score-head h3{font-size:18px}}
+
+/* Veyra 0.29 training and master-game expansion */
+.tactical-curriculum,.master-games-center{display:grid;gap:16px;padding:clamp(14px,2.4vw,24px);border:1px solid #344b3a;border-radius:16px;background:linear-gradient(145deg,#18251d,#111a15);color:#e8f0e7}
+.tactical-curriculum>header,.master-games-center>header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.tactical-curriculum>header span,.master-games-center>header span{color:#b9d69f;font-size:9px;font-weight:900;letter-spacing:.14em}
+.tactical-curriculum>header h2,.master-games-center>header h2{margin:5px 0;font-size:clamp(20px,3vw,28px)}
+.tactical-curriculum>header p,.master-games-center>header p{margin:0;color:#a6b7a8;font-size:11px;line-height:1.6}
+.tactical-curriculum>header>b,.master-games-center>header>b{padding:8px 11px;border:1px solid #536e4b;border-radius:9px;background:#203326;color:#d8e8c8;font-size:12px}
+.tactical-curriculum-layout,.master-games-layout{display:grid;grid-template-columns:minmax(190px,.7fr) minmax(0,1.5fr);gap:14px}
+.tactical-curriculum-layout>nav,.master-games-layout>nav{display:grid;align-content:start;gap:7px}
+.tactical-curriculum-layout>nav button,.master-games-layout>nav button{display:grid;gap:4px;padding:11px;text-align:left;border:1px solid #344b3a;border-radius:9px;background:#17231b;color:#e0eadf;cursor:pointer}
+.tactical-curriculum-layout>nav button.active,.master-games-layout>nav button.active{border-color:#89ae70;background:#263b2b}
+.tactical-curriculum-layout>nav small,.master-games-layout>nav small,.tactical-curriculum-layout>nav span,.master-games-layout>nav span{color:#9eb19e;font-size:9px}
+.tactical-curriculum-layout>nav b,.master-games-layout>nav b{font-size:11px}
+.tactical-curriculum-main{display:grid;grid-template-columns:minmax(240px,1fr) minmax(180px,.8fr);align-items:start;gap:15px}
+.tactical-curriculum-board,.master-game-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;overflow:hidden;border:5px solid #101812;border-radius:9px}
+.tactical-curriculum-board>button,.master-game-board>div{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1;border:0;font-size:clamp(18px,3.1vw,36px)}
+.tactical-curriculum-board>button{cursor:pointer}
+.tactical-curriculum-board .light,.master-game-board .light{background:#e5dcc2}.tactical-curriculum-board .dark,.master-game-board .dark{background:#718e77}
+.tactical-curriculum-board .selected{box-shadow:inset 0 0 0 3px #e9ce83}.tactical-curriculum-board .target:after{width:20%;height:20%;border-radius:50%;background:#1b2d21;content:"";opacity:.7}
+.tactical-curriculum-board>button>small{position:absolute;left:3px;top:2px;color:#536d58;font-size:7px}
+.tactical-curriculum-board .white-piece,.master-game-board .white-piece{color:#fff;text-shadow:0 1px 2px #253126,0 0 2px #253126}.tactical-curriculum-board .black-piece,.master-game-board .black-piece{color:#18231b;text-shadow:0 1px 1px #e2eadb}
+.tactical-curriculum-main aside{display:grid;gap:9px;align-content:start}.tactical-curriculum-main aside>span,.master-game-meta>span{color:#b9d69f;font-size:9px;font-weight:900;letter-spacing:.08em}
+.tactical-curriculum-main aside h3{margin:0;font-size:17px}.tactical-curriculum-main aside p,.tactical-curriculum-main aside [role=status]{margin:0;color:#b3c1b3;font-size:11px;line-height:1.7}
+.tactical-curriculum-main aside [role=status]{padding:10px;border:1px solid #475d43;border-radius:8px;background:#1b2b20}.tactical-curriculum-main aside [role=status].solved{border-color:#79a36a;color:#e0f0d2}
+.tactical-curriculum-progress{height:6px;overflow:hidden;border-radius:99px;background:#2a3a2e}.tactical-curriculum-progress i{display:block;height:100%;background:#a7ca82}
+.tactical-curriculum-main aside small{color:#91a394;font-size:9px}.tactical-curriculum-main aside>div:last-child{display:flex;flex-wrap:wrap;gap:7px}.tactical-curriculum-main aside button,.master-game-controls button,.master-game-library button{padding:8px 10px;border:1px solid #52694e;border-radius:7px;background:#243a29;color:#e4efdf;font-size:10px;font-weight:800;cursor:pointer}
+.master-game-view{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,1fr);gap:12px;align-items:start}
+.master-game-meta,.master-game-annotation,.master-game-library{display:grid;gap:6px;padding:11px;border:1px solid #354b3b;border-radius:9px;background:#17231b}
+.master-game-meta{grid-column:1/-1}.master-game-meta b{font-size:12px}.master-game-meta small,.master-game-library small{color:#94a795;font-size:9px}
+.master-game-controls{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}.master-game-controls span{color:#a7b8a8;font-size:9px}
+.master-game-moves{display:flex;align-content:start;gap:5px;flex-wrap:wrap;max-height:220px;overflow:auto;padding:8px;border:1px solid #354b3b;border-radius:8px;background:#131e17}
+.master-game-moves button{padding:5px 7px;border:1px solid transparent;border-radius:5px;background:#202f24;color:#d7e4d4;font-size:9px;cursor:pointer}.master-game-moves button.active{border-color:#b2c98e;background:#33482f}
+.master-game-annotation{grid-column:1/-1}.master-game-annotation small{color:#b9d69f;font-size:8px;font-weight:900}.master-game-annotation b{font-size:12px}.master-game-annotation p{margin:0;color:#b0bfb0;font-size:10px;line-height:1.6}
+.master-game-library{grid-column:1/-1}.master-game-library label{display:grid;gap:5px;color:#d8e5d5;font-size:10px;font-weight:800}.master-game-library textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid #435846;border-radius:7px;background:#101a14;color:#edf4ee;font:inherit;font-size:11px}
+@media(max-width:760px){.tactical-curriculum-layout,.master-games-layout,.tactical-curriculum-main,.master-game-view{grid-template-columns:1fr}.master-game-meta,.master-game-annotation,.master-game-library{grid-column:auto}.tactical-curriculum-board,.master-game-board{width:min(100%,460px);margin-inline:auto}.master-game-controls{justify-content:center}}
