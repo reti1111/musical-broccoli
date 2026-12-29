@@ -199,6 +199,14 @@ test('matchmaking retries preserve original queue age unless the player changes 
   assert.ok(migration.includes('delete from public.matchmaking_queue q where q.user_id in (p_user_id,v_opponent_id)'));
 });
 
+
+test('active-game restore and duplicate-match checks have dedicated partial indexes', () => {
+  const migration = read('supabase/migrations/20261229182000_index_active_matchmaking_games.sql');
+  assert.ok(migration.includes('games_white_active_started_idx'));
+  assert.ok(migration.includes('games_black_active_started_idx'));
+  assert.equal((migration.match(/where status = 'in_progress'/g) ?? []).length, 2);
+});
+
 test('online timeout claims respect the authoritative server clock and are throttled under clock drift', () => {
   const online = read('src/OnlinePlay.tsx');
   assert.ok(online.includes('timeoutRetryAfter=useRef(0)'));
