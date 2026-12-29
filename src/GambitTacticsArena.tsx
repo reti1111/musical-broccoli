@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { Chess, type Square } from 'chess.js';
+import { useBoardDrag } from './boardDrag';
 
 type Step={by:'player'|'reply';san:string};
 type Puzzle={id:string;title:string;theme:string;level:'Başlangıç'|'Orta'|'İleri';side:'w'|'b';setup?:string[];fen?:string;steps:Step[];concept:string;hint:string;explain:string;};
@@ -57,6 +58,18 @@ export default function GambitTacticsArena(){
   if(piece&&piece.color===game.turn()){setSelected(square);return;}
   setSelected(null);
  };
+ const boardDrag=useBoardDrag<Square>((from,to)=>{
+  if(solved||!step||step.by!=='player')return;
+  const next=new Chess(fen);
+  try{
+   const move=next.move({from,to,promotion:'q'});
+   if(move.san!==step.san){const updated={...progress,attempts:progress.attempts+1,streak:0};persist(updated);setNotice('Bu hamle konumda yasal ama taktiğin çözümü değil. Rakibin en güçlü cevabını yeniden hesapla.');setSelected(null);return;}
+   const updated={...progress,attempts:progress.attempts+1,correct:progress.correct+1};let cursor=stepIndex+1;
+   while(cursor<puzzle.steps.length&&puzzle.steps[cursor].by==='reply'){next.move(puzzle.steps[cursor].san);cursor++;}
+   if(cursor>=puzzle.steps.length){const date=todayKey();const done={...updated,solved:[...new Set([...updated.solved,puzzle.id])],streak:updated.streak+1,dailySolvedDates:dailyMode?[...new Set([...updated.dailySolvedDates,date])]:updated.dailySolvedDates};persist(done);setSolved(true);setStepIndex(cursor);setFen(next.fen());setSelected(null);setNotice('Mükemmel! Varyantı doğru tamamladın. '+puzzle.explain);return;}
+   persist(updated);setStepIndex(cursor);setFen(next.fen());setSelected(null);setNotice(move.san+' doğru. Rakibin cevabı otomatik oynandı; sıradaki kritik hamleyi bul.');
+  }catch{setNotice('Hamle doğrulanamadı. Baştan deneyebilirsin.');}
+ },from=>{const piece=game.get(from);return Boolean(piece&&piece.color===game.turn()&&!solved&&step?.by==='player');});
  const showHint=()=>{const next=Math.min(2,hintLevel+1);setHintLevel(next);setNotice(next===1?puzzle.hint:expected?'İpucu 2: '+expected.from.toUpperCase()+' → '+expected.to.toUpperCase()+' karesini dene.':'Bu konumun çözüm hamlesi tamamlandı.');};
  const analyzeWithStockfish=()=>{
   stopEngine();setEngineState('loading');setEngineResult('Stockfish 19 Lite konumu inceliyor…');
@@ -81,7 +94,7 @@ export default function GambitTacticsArena(){
    <aside className="tactics-puzzle-list">{filtered.map(({item,i})=><button type="button" key={item.id} className={index===i?'active':''} onClick={()=>loadPuzzle(i)}><span>{progress.solved.includes(item.id)?'✓':String(i+1).padStart(2,'0')}</span><b>{item.title}</b><small>{item.theme} · {item.level}</small></button>)}</aside>
    <div className="tactics-board-panel">
     <div className="tactics-board-meta"><div><small>{dailyMode?'GÜNÜN GÖREVİ':'GÖREV '+(index+1)+'/'+PUZZLES.length}</small><b>{puzzle.title}</b></div><span>{solved?'Tamamlandı':step?.by==='player'?'Senin hamlen':'Varyant'}</span></div>
-    <div className="tactics-board" role="grid" aria-label={puzzle.title+' taktik tahtası'}>{squares.map((square,index)=>{const piece=game.get(square),row=Math.floor(index/8),file=index%8;return <button type="button" role="gridcell" key={square} aria-label={square+(piece?' '+(piece.color==='w'?'beyaz':'siyah')+' '+piece.type:'')} className={'tactics-square '+((row+file)%2===0?'light':'dark')+(selected===square?' selected':'')+(hintLevel===2&&expected&&(square===expected.from||square===expected.to)?' hint-square':'')} onClick={()=>chooseSquare(square)}>{file===0&&<small>{puzzle.side==='w'?8-row:row+1}</small>}{piece&&<span className={piece.color==='w'?'white':'black'}>{GLYPHS[(piece.color==='w'?'w':'b')+piece.type]}</span>}{legal.includes(square)&&<i className={piece?'capture':'dot'}/>}</button>;})}</div>
+    <div className="tactics-board" role="grid" aria-label={puzzle.title+' taktik tahtası'}>{squares.map((square,index)=>{const piece=game.get(square),row=Math.floor(index/8),file=index%8;return <button type="button" role="gridcell" key={square} aria-label={square+(piece?' '+(piece.color==='w'?'beyaz':'siyah')+' '+piece.type:'')} className={'tactics-square '+((row+file)%2===0?'light':'dark')+(selected===square?' selected':'')+(hintLevel===2&&expected&&(square===expected.from||square===expected.to)?' hint-square':'')} {...boardDrag.squareProps(square)} onClick={()=>{if(boardDrag.shouldIgnoreClick())return;chooseSquare(square);}}>{file===0&&<small>{puzzle.side==='w'?8-row:row+1}</small>}{piece&&<span {...boardDrag.pieceProps(square,piece.color===game.turn()&&!solved&&step?.by==='player')} className={piece.color==='w'?'white':'black'}>{GLYPHS[(piece.color==='w'?'w':'b')+piece.type]}</span>}{legal.includes(square)&&<i className={piece?'capture':'dot'}/>}</button>;})}</div>
     <div className="tactics-controls"><button type="button" onClick={()=>loadPuzzle(index,dailyMode)}>Yeniden başlat</button><button type="button" onClick={showHint} disabled={solved||hintLevel>=2}>İpucu {hintLevel}/2</button><button type="button" onClick={analyzeWithStockfish} disabled={engineState==='loading'}>♟ Stockfish analizi</button><button type="button" className="primary" onClick={()=>loadPuzzle((index+1)%PUZZLES.length)}>Sonraki taktik →</button></div>
     {engineResult&&<p className="tactics-engine-result" aria-live="polite">{engineResult}</p>}
     <p className="tactics-notice" aria-live="polite">{notice}</p>
