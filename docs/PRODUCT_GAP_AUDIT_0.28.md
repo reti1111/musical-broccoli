@@ -37,8 +37,8 @@ The main quality risks are now engine-result correctness, gaps between the UI cl
 6. Switching the Explorer source aborts the previous request. A missing Lichess token is reported as an Explorer-specific failure while the independent tablebase request can still complete.
 
 ### Remaining Analysis Studio gaps
-- PGN export now serializes saved branches as standard RAV alternatives when their starting FEN can be anchored to the mainline or a parent branch. Veyra metadata directives remain for round-tripping; arbitrary external RAV-tree import and NAG export remain open.
-- No dedicated "continue this position against a bot" workflow is surfaced from the analysis board.
+- PGN export serializes saved branches as standard RAV alternatives when their starting FEN can be anchored to the mainline or a parent branch. The importer now parses recursive external RAV alternatives, attaches nested branches to their parent move, validates SAN legality and preserves the mainline PGN/comments. Imported branch comments/NAG metadata are not yet represented as editable per-move study annotations.
+- Analysis Studio now offers a direct handoff from the displayed position (including a historical position or variation preview) to a bot game. The full FEN and side to move are retained; the game history/repetition record is intentionally restarted from that FEN. Terminal positions are disabled, and the active Lichess live-game guard is respected.
 - The graph samples up to about 80 positions with a short per-position search; it is a trend view, not a full-depth review of every ply.
 - Cloud Eval and Opening Explorer require network access and are subject to upstream cache, rate-limit and availability behavior.
 - Syzygy is standard-chess only and only covers positions within the tablebase piece limit.
@@ -63,10 +63,10 @@ The main quality risks are now engine-result correctness, gaps between the UI cl
 - Added the missing TypeScript declaration for tactical target squares.
 
 ### Remaining Game Review gaps
-- Coach explanations remain rule-based and should not be presented as a full strategic natural-language explanation.
+- Coach explanations remain rule-based and should not be presented as a full strategic natural-language explanation. The review now exposes same-depth MultiPV candidate lines (3 by default, optional 5), full returned candidate continuations, the strongest reply line and each alternative's centipawn difference from the top candidate.
 - Phase classification is approximate and should remain labelled as such.
 - ACPL is transparent and reproducible, but it is not a proprietary accuracy formula or a playing-strength rating.
-- A richer "show the full best line" autoplay controller and move-by-move PGN annotations are still useful follow-ups.
+- A guided autoplay controller, per-move NAG/comment import, and a stronger engine-backed strategic explanation layer remain useful follow-ups. Changing MultiPV invalidates partial-resume compatibility so reports cannot mix candidate counts.
 
 ## 3. Play and online audit
 
@@ -158,3 +158,20 @@ The uploaded archive was reviewed as a reference, not transplanted wholesale. It
 
 - The bot roster now contains 50 uniquely identified profiles. They share the same Stockfish engine; a bounded MultiPV selector adds modest style cues for a subset of profiles. Displayed ratings are catalogue difficulty labels, not independently measured Elo.
 - Tactics Arena now includes multi-move fork and absolute-pin exercises plus a rook-file pin sequence, alongside the existing Legal trap and Opera Game sequences. Puzzle Rush consumes this expanded arena automatically. This is a small curated supplement, not yet the broad licensed multi-theme daily puzzle curriculum.
+
+
+## 10. Latest implementation and validation gates (2026-12-29)
+
+- Fixed the malformed readVeyraPgnVariations loop that caused the latest CI failure.
+- Added recursive standard RAV import for external PGN files. Mainline SAN is validated with chess.js; top-level alternatives are stored against their starting FEN; nested alternatives retain parent branch IDs and parent move indices. Malformed parentheses and illegal SAN are rejected rather than silently discarded.
+- Added Analysis Studio → bot arena handoff. The currently displayed FEN and side to move are transferred; terminal positions are disabled and the active Lichess live-game guard remains authoritative.
+- Game Review now allows MultiPV 3 or 5. Each candidate's SAN continuation and centipawn difference from the best candidate are displayed. The MultiPV setting is part of the analysis cache key and partial reports cannot resume across different candidate counts.
+- Added source-level responsive checks for mobile board layouts, touch input, analysis layout and engine workload controls. These checks are not physical Android acceptance tests.
+- Added docs/BROWSER_ACCEPTANCE_0.28.md with two-profile Arena/Clubs/Lichess scenarios and Android viewport/performance checks.
+
+### Still blocked / not claimed as passed
+
+- Current Vercel team has no Git-linked project for this repository and there is no feature-branch preview deployment. Real Arena/Clubs/Lichess two-browser testing therefore remains blocked.
+- The connected browser extension is unavailable in the current session. Two independent authenticated browser profiles and two independently authorized Lichess accounts are also required for full live acceptance.
+- Physical Android interaction, memory, long-task and Stockfish fallback measurements have not been run.
+- The first CI attempt on head f6666b1 failed because of the PGN helper syntax error; the fix and new regression tests are now committed. Wait for the workflow associated with the latest branch head before treating automated checks as green.
