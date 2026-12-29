@@ -1430,6 +1430,6 @@ test('Analysis Studio and Game Review expose bounded mobile-friendly engine work
  const review=read('src/GameReview.tsx');
  assert.ok(analysis.includes('Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1,4))'));
  assert.ok(analysis.includes("return 64;"));
- assert.ok(review.includes('disabled={running} onChange={e=>setMultiPv(Number(e.target.value))}'));
+ assert.ok(review.includes('disabled={running} onChange={e=>{const next=Number(e.target.value);setMultiPv(next);setReport([])'));
  assert.ok(review.includes('5 varyant daha fazla işlem gücü ve süre kullanır.'));
 });
