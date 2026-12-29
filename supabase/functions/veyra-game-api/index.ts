@@ -1137,7 +1137,7 @@ const authenticatedHandler = withSupabase(
 
         const { data: game, error: gameError } = await admin
           .from("games")
-          .select("id,white_player_id,black_player_id,status,current_fen,pgn,increment_seconds,white_clock_ms,black_clock_ms,started_at,last_move_at")
+          .select("id,white_player_id,black_player_id,status,current_fen,pgn,time_control_seconds,increment_seconds,white_clock_ms,black_clock_ms,started_at,last_move_at")
           .eq("id", gameId)
           .maybeSingle();
 
