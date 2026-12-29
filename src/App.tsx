@@ -541,7 +541,9 @@ export default function App(){
    }
    setGame(next);setHistory(next.history());setLastMove(move??null);setHintSquares([]);setSelected(null);setTargets([]);setPromotion(null);if(mover&&preset.minutes)setClocks(c=>({...c,[mover]:c[mover]+preset.increment*1000}));if(coachMode&&mover===humanColor&&last){const message=last.san.includes('#')?'Harika! Bu hamleyle mat ettin.':last.san.includes('+')?'Şah tehdidi oluşturdun. Rakibin şahının kaçış karelerini ve olası savunmalarını hesapla.':last.san==='O-O'||last.san==='O-O-O'?'Rok yaparak şahını güvene aldın ve kaleni oyuna yaklaştırdın.':last.captured?'Taş kazandın. Şimdi rakibinin karşı tehdidi var mı ve aldığın taş korunuyor mu kontrol et.':last.piece==='n'||last.piece==='b'?'Taş gelişimi yaptın. Bu taşın merkez karelerine etkisini ve sonraki gelişim hamleni düşün.':'Hamleni yaptın. Rakibin en güçlü cevabını, şah güvenliğini ve taşlarının korunmasını kontrol et.';setCoachFeedback(message);}setNotice(next.isCheckmate()?'Şah mat! Oyun tamamlandı.':next.isCheck()?'Şah! Şahı güvene al.':'Hamle tamamlandı.');}
  function cloneCurrentGame():Chess {
-  const clone=new Chess(gameStartFenRef.current);
+  const startFen=gameStartFenRef.current;
+  const clone=new Chess(startFen);
+  if(startFen!==new Chess().fen()){clone.setHeader('SetUp','1');clone.setHeader('FEN',startFen);}
   for(const move of game.history({verbose:true}))clone.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});
   return clone;
  }
