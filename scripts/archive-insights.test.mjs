@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
-import { deriveArchiveStats, buildPersonalExplorerMoves } from '../src/archiveInsights.mjs';
+import { deriveArchiveStats, buildPersonalExplorerMoves, deriveAdvancedArchiveStats } from '../src/archiveInsights.mjs';
 import { compactArchive, readArchive, writeArchive } from '../src/archiveStorage.mjs';
 
 const pgn = (moves, result) => '[Event "Veyra archive test"]\n[Result "' + result + '"]\n\n' + moves + ' ' + result;
@@ -93,3 +93,18 @@ test('archive storage falls back to a smaller safe snapshot after a quota failur
   assert.equal(JSON.parse(values.get('archive')).length, 350);
 });
 
+
+
+test('advanced archive analytics separate White and Black results and rank opening labels', () => {
+  const entries = [
+    { color: 'w', outcome: 'win', pgn: '[Event "test"]\n[Opening "Italian Game"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0' },
+    { color: 'w', outcome: 'loss', pgn: '[Event "test"]\n[Opening "Italian Game"]\n[Result "0-1"]\n\n1. e4 c5 2. Nf3 d6 0-1' },
+    { color: 'b', outcome: 'draw', pgn: '[Event "test"]\n[ECO "D00"]\n[Result "1/2-1/2"]\n\n1. d4 d5 2. c4 e6 1/2-1/2' },
+  ];
+  const result = deriveAdvancedArchiveStats(entries);
+  assert.equal(result.parsedGames, 3);
+  assert.deepEqual(result.colors.white, { games: 2, wins: 1, losses: 1, draws: 0, decisiveWinRate: 50 });
+  assert.equal(result.colors.black.draws, 1);
+  assert.equal(result.openings[0].name, 'Italian Game');
+  assert.equal(result.openings[0].games, 2);
+});
