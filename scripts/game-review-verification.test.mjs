@@ -61,3 +61,11 @@ test('Game Review resume state cannot mix candidate counts from different MultiP
   assert.ok(source.includes('reportMultiPvRef.current===multiPv'));
   assert.ok(source.includes('reportMultiPvRef.current=multiPv'));
 });
+
+
+test('changing Game Review MultiPV clears stale candidate reports before reanalysis', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../src/GameReview.tsx', import.meta.url), 'utf8');
+  assert.ok(source.includes('setMultiPv(next);setReport([]);setProgress(0);setActivePly(null)'));
+  assert.ok(source.includes('Tutarlı bir rapor için yeniden analiz başlat.'));
+});
