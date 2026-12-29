@@ -579,3 +579,92 @@ html[data-background-theme="sandstone"] body{background:radial-gradient(ellipse 
     scroll-behavior:auto;
   }
 }
+
+
+/* Apply the selected piece treatment consistently to every board surface.
+   Use native symbol fallbacks so missing fonts never turn pieces into blank boxes. */
+html[data-piece-style] .analysis-piece,
+html[data-piece-style] .variant-piece,
+html[data-piece-style] .online-piece,
+html[data-piece-style] .lichess-live-piece,
+html[data-piece-style] .gambit-piece,
+html[data-piece-style] .tactics-piece,
+html[data-piece-style] .daily-puzzle-piece,
+html[data-piece-style] .endgame-piece,
+html[data-piece-style] .study-piece,
+html[data-piece-style] .rush-piece,
+html[data-piece-style] .tactics-duel-piece,
+html[data-piece-style] .training-piece,
+html[data-piece-style] .game-review-piece,
+html[data-piece-style] .white-piece,
+html[data-piece-style] .black-piece{
+  font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans","Arial Unicode MS",serif;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+html[data-piece-style="minimal"] .analysis-piece.white,
+html[data-piece-style="minimal"] .white-piece,
+html[data-piece-style="minimal"] .variant-square[aria-label*="white"] .variant-piece{
+  color:#fffdf5;
+  -webkit-text-stroke:1.35px #263a2c;
+  text-shadow:0 1px 2px #1119;
+  filter:drop-shadow(0 1px 1px #0007);
+}
+html[data-piece-style="minimal"] .analysis-piece.black,
+html[data-piece-style="minimal"] .black-piece,
+html[data-piece-style="minimal"] .variant-square[aria-label*="black"] .variant-piece{
+  color:#172019;
+  -webkit-text-stroke:1px #f0f1e8;
+  text-shadow:0 1px 1px #0007;
+  filter:drop-shadow(0 1px 1px #0007);
+}
+html[data-piece-style="neo"] .analysis-piece,
+html[data-piece-style="neo"] .variant-piece,
+html[data-piece-style="neo"] .online-piece,
+html[data-piece-style="neo"] .white-piece,
+html[data-piece-style="neo"] .black-piece{
+  filter:drop-shadow(0 2px 2px #0008);
+  -webkit-text-stroke:.65px currentColor;
+}
+html[data-piece-style="merida"] .analysis-piece,
+html[data-piece-style="merida"] .variant-piece,
+html[data-piece-style="merida"] .online-piece,
+html[data-piece-style="merida"] .white-piece,
+html[data-piece-style="merida"] .black-piece{
+  font-family:"Noto Serif Symbols 2","DejaVu Serif","Segoe UI Symbol",serif;
+  font-weight:700;
+}
+html[data-piece-style="pixel"] .analysis-piece,
+html[data-piece-style="pixel"] .variant-piece,
+html[data-piece-style="pixel"] .online-piece,
+html[data-piece-style="pixel"] .white-piece,
+html[data-piece-style="pixel"] .black-piece{
+  font-family:"Segoe UI Symbol","Noto Sans Symbols 2",monospace;
+  font-weight:900;
+  -webkit-text-stroke:1px currentColor;
+}
+html[data-piece-style="alpha"] .analysis-piece,
+html[data-piece-style="alpha"] .variant-piece,
+html[data-piece-style="alpha"] .online-piece,
+html[data-piece-style="alpha"] .white-piece,
+html[data-piece-style="alpha"] .black-piece{
+  font-weight:900;
+  -webkit-text-stroke:1.2px currentColor;
+  filter:drop-shadow(0 2px 2px #0009);
+}
+
+/* Keep square painting local; a clock tick or panel update should not repaint
+   the entire surrounding page. */
+.board>.square,
+.analysis-board>.analysis-square,
+.variant-board>.variant-square,
+.online-board>.online-square,
+.daily-puzzle-board>button,
+.endgame-board>button,
+.study-board>.study-square,
+.rush-board>button,
+.tactics-duel-board>button,
+.game-review-board>button{
+  contain:layout paint;
+}
