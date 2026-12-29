@@ -16,6 +16,9 @@ test('Game Review 5.0 imports a PGN and exposes all promotion choices in retry m
   await page.getByRole('button', { name: /İncelemeyi başlat/i }).click();
 
   await expect(page.getByText('Beyaz ve Siyah raporu')).toBeVisible({ timeout: 100_000 });
+  await expect(page.getByText('Hamle öncesi en iyi oyun değerlendirmesi (oynayan taraf)')).toBeVisible();
+  await expect(page.getByText('Oynanan hamle sonrası değerlendirme (aynı tarafın bakış açısından)')).toBeVisible();
+  await expect(page.getByText('İki konum arasındaki motor farkı')).toBeVisible();
 
   await page.getByRole('button', { name: /Doğru hamleyi kendin bul/i }).click();
   const retryBoard = page.locator('.game-review-board').last();
