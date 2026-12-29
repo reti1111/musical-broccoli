@@ -32,7 +32,7 @@ test('analysis board fits a compact desktop viewport without horizontal overflow
 
 
 test('analysis board supports arrow-key navigation between squares', async ({ page }) => {
-  const current = page.locator('.analysis-square[aria-label="e2"]');
+  const current = page.locator('.analysis-square[aria-label^="e2"]');
   const next = page.locator('.analysis-square[aria-label="e3"]');
   await current.focus();
   await page.keyboard.press('ArrowUp');
