@@ -4,6 +4,7 @@ import { useBoardDrag } from './boardDrag';
 import studyJson from './studyData.json';
 import { loadSettings } from './settingsStore';
 import AcademyLibrary from './AcademyLibrary';
+import MasterGamesCenter from './MasterGamesCenter';
 
 type Lesson={id:string;title:string;category:string;minutes:number;summary:string;content:string;task:string};
 type Track={id:string;level:string;label:string;description:string;lessons:Lesson[]};
@@ -18,7 +19,7 @@ const OPENING_FAVORITES_KEY='veyra:academy:opening-favorites:v1';
 const OPENING_NOTES_KEY='veyra:academy:opening-notes:v1';
 function readStringList(key:string):string[]{try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value.filter((item):item is string=>typeof item==='string'):[];}catch{return [];}}
 function readStringMap(key:string):Record<string,string>{try{const value=JSON.parse(localStorage.getItem(key)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).filter((entry):entry is [string,string]=>typeof entry[1]==='string')):{};}catch{return {};}}
-type Tab='paths'|'library'|'openings'|'coach'|'gambits';
+type Tab='paths'|'library'|'openings'|'coach'|'gambits'|'masters';
 type Props={onBack:()=>void;initialTab?:Tab};
 
 function Board({game,onSquare,onMove,selected,targets}:{
@@ -149,9 +150,10 @@ export default function StudyCenter({onBack,initialTab='paths'}:Props){
    <div className="study-progress-card"><strong>{doneCount}/{totalLessons}</strong><span>Tamamlanan ders</span><div className="study-progress"><i style={{width:(doneCount/Math.max(1,totalLessons)*100)+'%'}}/></div></div>
   </section>
   <nav className="study-tabs" aria-label="Akademi bölümleri">
-   {([{id:'paths',label:'Öğrenme yolu',icon:'◈'},{id:'library',label:'Ders kütüphanesi',icon:'▤'},{id:'openings',label:'25 önemli açılış',icon:'♞'},{id:'gambits',label:'Gambitler & tuzaklar',icon:'♜'},...(studySettings.coachEnabled?[{id:'coach' as Tab,label:'Eğitmen',icon:'✦'}]:[])] as {id:Tab;label:string;icon:string}[]).map(item=><button key={item.id} className={tab===item.id?'active':''} onClick={()=>switchTab(item.id)}><span>{item.icon}</span>{item.label}</button>)}
+   {([{id:'paths',label:'Öğrenme yolu',icon:'◈'},{id:'library',label:'Ders kütüphanesi',icon:'▤'},{id:'openings',label:'25 önemli açılış',icon:'♞'},{id:'gambits',label:'Gambitler & tuzaklar',icon:'♜'},{id:'masters',label:'Büyükusta oyunları',icon:'♛'},...(studySettings.coachEnabled?[{id:'coach' as Tab,label:'Eğitmen',icon:'✦'}]:[])] as {id:Tab;label:string;icon:string}[]).map(item=><button key={item.id} className={tab===item.id?'active':''} onClick={()=>switchTab(item.id)}><span>{item.icon}</span>{item.label}</button>)}
   </nav>
   {tab==='gambits'&&<section className="study-content"><AcademyLibrary/></section>}
+  {tab==='masters'&&<section className="study-content"><MasterGamesCenter/></section>}
   {tab==='paths'&&<section className="study-content">
    <div className="study-section-heading"><div><p className="eyebrow">DÖRT KADEMELİ MÜFREDAT</p><h2>Öğrenme yolun</h2><p>Her seviye bir öncekini geliştirir. İstediğin derse doğrudan geçebilirsin.</p></div><span className="study-count">{doneCount} ders tamamlandı</span></div>
    <div className="study-layout">
