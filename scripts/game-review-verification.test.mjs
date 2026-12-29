@@ -36,7 +36,7 @@ test('Game Review supports three or five same-depth Stockfish candidate lines', 
   assert.ok(source.includes('candidateRecords:MoveCandidate[]'));
   assert.ok(source.includes('Motor varyantları · MultiPV {multiPv}'));
   assert.ok(source.includes('En iyi adaya farkı:'));
-  assert.ok(source.includes('game-review-multipv-v4'));
+  assert.ok(source.includes('game-review-multipv-v5'));
   assert.ok(source.includes('{multiPv} aday aynı konumda aynı arama derinliğinde karşılaştırılır'));
   assert.ok(helper.includes('export function parseUciInfoLine(line)'));
 });
@@ -107,4 +107,20 @@ test('Game Review retains mate distance for move and candidate scores', async ()
   assert.ok(source.includes('scoreText(candidate.scoreCp,candidate.mateIn)'));
   assert.ok(source.includes('Mat varyantı'));
   assert.ok(!source.includes('Stockfish 20 Dev'));
+});
+
+
+test('Game Review cache and partial resume are bound to the actual engine identity', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../src/GameReview.tsx', import.meta.url), 'utf8');
+  const ready = source.indexOf("if(line==='readyok')");
+  const cacheRead = source.indexOf('readEngineAnalysisCache<MoveRecord[]>');
+  assert.ok(source.includes("reportEngineRef=useRef('')"));
+  assert.ok(source.includes("status.includes('Stockfish Dev')?'sf-dev-20261121-1c6f497a'"));
+  assert.ok(source.includes("status.includes('Lite')?'sf19-lite-19.0.2'"));
+  assert.ok(ready >= 0 && cacheRead > ready);
+  assert.ok(source.includes('reportEngineRef.current!==engineIdentity'));
+  assert.ok(source.includes('entries.splice(0,entries.length);index=0'));
+  assert.ok(source.includes('writeEngineAnalysisCache(cacheKeyFor(engineIdentity),entries)'));
+  assert.ok(source.includes('game-review-multipv-v5|'));
 });
