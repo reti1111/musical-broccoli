@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
+import { useBoardDrag } from './boardDrag';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import GameReview from './GameReview';
@@ -337,6 +338,7 @@ export default function OnlinePlay(){
    if(piece&&piece.color===myColor){setSelected(square);setTargets(chess.moves({square,verbose:true}).map(m=>m.to));}
    else{setSelected(null);setTargets([]);}
  }
+ const boardDrag=useBoardDrag<Square>((from,to)=>{void playMove(from,to);},from=>{const piece=chess.get(from);return Boolean(piece&&piece.color===myColor&&myTurn&&!busy);});
   const boardSquares=Array.from({length:8},(_,row)=>files.map(file=>file+(8-row) as Square)).flat();
  const orderedSquares=flipping?boardSquares.slice().reverse():boardSquares;
  const opponentColor=myColor==='w'?'b':'w';
