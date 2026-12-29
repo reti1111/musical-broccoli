@@ -49,7 +49,7 @@ test('Game Review tactical board targets are included in the TypeScript contract
   assert.ok(declaration.includes('targets?: string[]'));
   const review = read('src/GameReview.tsx');
   assert.ok(review.includes('tacticalInsight?.targets'));
-  assert.ok(review.includes('Motor gücü · Stockfish 20 Dev → 19 Lite yedek'));
+  assert.ok(review.includes('Motor gücü · Stockfish Dev → 19 Lite yedek'));
 });
 
 
