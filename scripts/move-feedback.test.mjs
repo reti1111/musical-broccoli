@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyMoveLoss, moveFeedbackSummary, isBrilliantSacrifice, compareSideToMoveScores, parseUciInfoLine } from '../src/moveFeedback.mjs';
+import { classifyMoveLoss, moveFeedbackSummary, isBrilliantSacrifice, compareSideToMoveScores, parseUciInfoLine, formatEngineScore } from '../src/moveFeedback.mjs';
 
 test('a verified sound major-piece sacrifice can be Brilliant', () => {
   const input={fen:'q3k3/8/8/8/8/8/8/R3K3 w - - 0 1',playedUci:'a1a7',bestUci:'a1a7',lossCp:4,replyUci:'a8a7'};
@@ -63,13 +63,23 @@ test('move-loss comparison clamps extreme mate-scale swings and rejects invalid 
 
 test('Stockfish MultiPV parser preserves rank, depth, score perspective and candidate move', () => {
   assert.deepEqual(parseUciInfoLine('info depth 14 seldepth 20 multipv 2 score cp -35 nodes 1000 pv d2d4 d7d5'), {
-    depth: 14, rank: 2, scoreCp: -35, pv: 'd2d4 d7d5', firstMove: 'd2d4'
+    depth: 14, rank: 2, scoreCp: -35, scoreType: 'cp', mateIn: null, pv: 'd2d4 d7d5', firstMove: 'd2d4'
   });
   assert.deepEqual(parseUciInfoLine('info depth 9 score mate 3 pv f7f8q'), {
-    depth: 9, rank: 1, scoreCp: 30000, pv: 'f7f8q', firstMove: 'f7f8q'
+    depth: 9, rank: 1, scoreCp: 30000, scoreType: 'mate', mateIn: 3, pv: 'f7f8q', firstMove: 'f7f8q'
   });
   assert.equal(parseUciInfoLine('info depth 12 multipv 3 score cp 20 pv invalid'), null);
   assert.equal(parseUciInfoLine('bestmove e2e4'), null);
   assert.equal(parseUciInfoLine('info depth 12 multipv 1 score cp 40 lowerbound pv e2e4'), null);
   assert.equal(parseUciInfoLine('info depth 12 multipv 2 score cp -10 upperbound pv d2d4'), null);
+});
+
+
+test('mate scores retain their distance and render as mate rather than fictitious centipawns', () => {
+  assert.equal(formatEngineScore(30000, 3), '+#3');
+  assert.equal(formatEngineScore(-30000, -5), '−#5');
+  assert.equal(formatEngineScore(30000, 0), '#0');
+  assert.equal(formatEngineScore(125), '+1.25');
+  assert.equal(formatEngineScore(-75), '-0.75');
+  assert.equal(formatEngineScore(Number.NaN), '—');
 });
