@@ -220,7 +220,7 @@ export default function App(){
   type LiveFeedbackState={status:'waiting'|'analyzing'|'ready'|'provisional'|'error';san:string;bestSan:string;label:string;summary:string;lossCp:number|null;depth:number;from?:Square;to?:Square;};
   const [liveFeedbackEnabled,setLiveFeedbackEnabled]=useState(()=>{try{return localStorage.getItem('veyra-live-move-feedback-v1')!=='false';}catch{return true;}});
   const [liveFeedback,setLiveFeedback]=useState<LiveFeedbackState|null>(null);
-  const liveFeedbackWorkerRef=useRef<Worker|null>(null),liveFeedbackTimeoutRef=useRef<number|null>(null);
+  const liveFeedbackWorkerRef=useRef<Worker|null>(null),liveFeedbackTimeoutRef=useRef<number|null>(null),liveFeedbackStartTimerRef=useRef<number|null>(null);
   const pendingLiveFeedbackRef=useRef<{beforeFen:string;afterFen:string;mover:Color;san:string;playedUci:string}|null>(null);
   useEffect(()=>{if(vsComputer&&liveFeedbackEnabled){setLiveFeedbackEnabled(false);try{localStorage.setItem('veyra-live-move-feedback-v1','false');}catch{}stopLiveFeedback();pendingLiveFeedbackRef.current=null;setLiveFeedback(null);}},[vsComputer,liveFeedbackEnabled]);
  const [reviewReport,setReviewReport]=useState<{entries:{ply:number;san:string;color:Color;bestSan:string;loss:number;evalWhite:number;accuracy:number;label:string;phase:'Açılış'|'Oyun ortası'|'Oyun sonu'}[];nodes:number}|null>(null),[reviewProgress,setReviewProgress]=useState(0),[reviewRunning,setReviewRunning]=useState(false);
@@ -487,7 +487,7 @@ export default function App(){
  useEffect(()=>{const fen=game.fen();if((!evalBarEnabled&&!(vsComputer&&userSettings.showEngineArrows))||!vsComputer||game.turn()!==humanColor||thinking||finished||promotion||puzzleMode||reviewPly!==null||evalAnalyzedFenRef.current===fen)return;evalAnalyzedFenRef.current=fen;analyzePosition();},[evalBarEnabled,userSettings.showEngineArrows,vsComputer,humanColor,thinking,finished,promotion,puzzleMode,reviewPly,game]);
  async function toggleFullscreen(){const target=gameLayoutRef.current;if(!target)return;if(document.fullscreenElement){try{await document.exitFullscreen();}catch{setFullscreen(false);}return;}if(fullscreen){target.classList.remove('is-fullscreen');document.body.classList.remove('game-fallback-fullscreen');setFullscreen(false);return;}try{if(target.requestFullscreen){await target.requestFullscreen();}else{target.classList.add('is-fullscreen');document.body.classList.add('game-fallback-fullscreen');setFullscreen(true);}}catch{target.classList.add('is-fullscreen');setFullscreen(true);}}
  function fmt(ms:number){const t=Math.ceil(ms/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
- function stopLiveFeedback(){if(liveFeedbackTimeoutRef.current!==null){window.clearTimeout(liveFeedbackTimeoutRef.current);liveFeedbackTimeoutRef.current=null;}liveFeedbackWorkerRef.current?.terminate();liveFeedbackWorkerRef.current=null;}
+ function stopLiveFeedback(){if(liveFeedbackStartTimerRef.current!==null){window.clearTimeout(liveFeedbackStartTimerRef.current);liveFeedbackStartTimerRef.current=null;}if(liveFeedbackTimeoutRef.current!==null){window.clearTimeout(liveFeedbackTimeoutRef.current);liveFeedbackTimeoutRef.current=null;}liveFeedbackWorkerRef.current?.terminate();liveFeedbackWorkerRef.current=null;}
   function resetLiveFeedback(){stopLiveFeedback();pendingLiveFeedbackRef.current=null;setLiveFeedback(null);}
   function analyzeLiveMove(beforeFen:string,afterFen:string,mover:Color,san:string,playedUci:string){
    stopLiveFeedback();const feedbackMove={from:playedUci.slice(0,2) as Square,to:playedUci.slice(2,4) as Square};setLiveFeedback({status:'analyzing',san,bestSan:'—',label:'Analiz ediliyor',summary:'Stockfish 19 Lite iki konumu aynı derinlikte karşılaştırıyor…',lossCp:null,depth:0,...feedbackMove});
@@ -530,6 +530,15 @@ export default function App(){
    };
    try{worker.postMessage('uci');}catch(error){fail('Stockfish başlatılamadı: '+String(error));}
   }
+  function scheduleLiveMoveAnalysis(beforeFen:string,afterFen:string,mover:Color,san:string,playedUci:string){
+   stopLiveFeedback();
+   const from=playedUci.slice(0,2) as Square,to=playedUci.slice(2,4) as Square;
+   setLiveFeedback({status:'waiting',san,bestSan:'—',label:'Analiz sırada',summary:'Tahta girişine öncelik veriliyor; motor geri bildirimi kısa bir beklemeden sonra başlayacak.',lossCp:null,depth:0,from,to});
+   liveFeedbackStartTimerRef.current=window.setTimeout(()=>{
+    liveFeedbackStartTimerRef.current=null;
+    analyzeLiveMove(beforeFen,afterFen,mover,san,playedUci);
+   },350);
+  }
   useEffect(()=>()=>stopLiveFeedback(),[]);
   function refresh(next:Chess,move?:{from:Square;to:Square},mover?:Color){setResultDismissed(false);setBoardArrows([]);setArrowGesture(null);if(mover===humanColor)setPremove(null);cancelAnalysisWorkers();setReviewReport(null);setReviewRunning(false);setReviewPly(null);const last=next.history({verbose:true}).at(-1);playMoveSound(Boolean(last?.captured));setAnalysis(null);setAnalyzing(false);
    if(liveFeedbackEnabled&&!vsComputer&&move&&mover&&!puzzleMode){
@@ -537,7 +546,7 @@ export default function App(){
     const playedUci=last?last.from+last.to+(last.promotion??''):move?move.from+move.to:'';
     if(vsComputer&&mover===humanColor&&!next.isGameOver()){pendingLiveFeedbackRef.current={beforeFen:game.fen(),afterFen:next.fen(),mover,san,playedUci};setLiveFeedback({status:'waiting',san,bestSan:'—',label:'Sırada',summary:'Bilgisayarın cevabından sonra motor analizi başlayacak; oyun saati bundan etkilenmez.',lossCp:null,depth:0,from:playedUci.slice(0,2) as Square,to:playedUci.slice(2,4) as Square});}else if(vsComputer&&mover===humanColor)analyzeLiveMove(game.fen(),next.fen(),mover,san,playedUci);
     else if(vsComputer&&mover!==humanColor&&pendingLiveFeedbackRef.current){const pending=pendingLiveFeedbackRef.current;pendingLiveFeedbackRef.current=null;analyzeLiveMove(pending.beforeFen,pending.afterFen,pending.mover,pending.san,pending.playedUci);}
-    else if(!vsComputer)analyzeLiveMove(game.fen(),next.fen(),mover,san,playedUci);
+    else if(!vsComputer)scheduleLiveMoveAnalysis(game.fen(),next.fen(),mover,san,playedUci);
    }
    setGame(next);setHistory(next.history());setLastMove(move??null);setHintSquares([]);setSelected(null);setTargets([]);setPromotion(null);if(mover&&preset.minutes)setClocks(c=>({...c,[mover]:c[mover]+preset.increment*1000}));if(coachMode&&mover===humanColor&&last){const message=last.san.includes('#')?'Harika! Bu hamleyle mat ettin.':last.san.includes('+')?'Şah tehdidi oluşturdun. Rakibin şahının kaçış karelerini ve olası savunmalarını hesapla.':last.san==='O-O'||last.san==='O-O-O'?'Rok yaparak şahını güvene aldın ve kaleni oyuna yaklaştırdın.':last.captured?'Taş kazandın. Şimdi rakibinin karşı tehdidi var mı ve aldığın taş korunuyor mu kontrol et.':last.piece==='n'||last.piece==='b'?'Taş gelişimi yaptın. Bu taşın merkez karelerine etkisini ve sonraki gelişim hamleni düşün.':'Hamleni yaptın. Rakibin en güçlü cevabını, şah güvenliğini ve taşlarının korunmasını kontrol et.';setCoachFeedback(message);}setNotice(next.isCheckmate()?'Şah mat! Oyun tamamlandı.':next.isCheck()?'Şah! Şahı güvene al.':'Hamle tamamlandı.');}
  function cloneCurrentGame():Chess {
