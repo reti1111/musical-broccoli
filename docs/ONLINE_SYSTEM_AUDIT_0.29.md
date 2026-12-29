@@ -56,7 +56,7 @@ PR #17 remains **open, draft, and unmerged**. CI passing does not replace migrat
 
 ## Matchmaking hardening — 2026-12-29
 
-- Rating tolerance now expands by 100 points every 15 seconds after the configured starting range, up to 2,000 points. The time control, increment, and rated/unrated mode must still match exactly.
+- Unrated matchmaking pairs players immediately regardless of rating gap, provided the exact time control and increment match. Rated matchmaking widens its rating tolerance by 100 points every 15 seconds, up to 2,000 points; time control, increment, and rated/unrated mode must still match exactly.
 - Queue cleanup now removes expired entries and entries belonging to players who already have an active game.
 - Queue retries are idempotent: a transient network retry does not reset the player's original queue timestamp. Changing time control or rated mode starts a fresh wait window.
 - The matchmaking RPC remains transaction-locked to prevent duplicate pairing, and it only grants execution to `service_role`.
