@@ -28,3 +28,12 @@ test('analysis board fits a compact desktop viewport without horizontal overflow
   expect(box!.width).toBeLessThanOrEqual(900);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
 });
+
+
+test('analysis board supports arrow-key navigation between squares', async ({ page }) => {
+  const current = page.locator('.analysis-square[aria-label="e2"]');
+  const next = page.locator('.analysis-square[aria-label="e3"]');
+  await current.focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(next).toBeFocused();
+});
