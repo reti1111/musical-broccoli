@@ -28,3 +28,13 @@ test('all 730 daily puzzle FENs and one-move mate solutions are legal and consis
     assert.ok(game.isCheckmate(),'Puzzle '+puzzle.id+' must end in checkmate');
   }
 });
+const puzzleUi=readFileSync(new URL('../src/DailyPuzzleCenter.tsx',import.meta.url),'utf8');
+
+test('daily puzzle offers progressive source-square and destination-square hints',()=>{
+  assert.ok(puzzleUi.includes('hintLevel>=1'));
+  assert.ok(puzzleUi.includes('hintLevel>=2'));
+  assert.ok(puzzleUi.includes('hint-from'));
+  assert.ok(puzzleUi.includes('hint-to'));
+  assert.ok(puzzleUi.includes('setHintLevel(0)'), 'hints must reset when the selected day changes');
+  assert.ok(puzzleUi.includes('Hedefi göster'), 'the second hint should reveal the destination square');
+});
