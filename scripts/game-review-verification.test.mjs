@@ -36,7 +36,7 @@ test('Game Review supports three or five same-depth Stockfish candidate lines', 
   assert.ok(source.includes('candidateRecords:MoveCandidate[]'));
   assert.ok(source.includes('Motor varyantları · MultiPV {multiPv}'));
   assert.ok(source.includes('En iyi adaya farkı:'));
-  assert.ok(source.includes('game-review-multipv-v5'));
+  assert.ok(source.includes('game-review-multipv-v6'));
   assert.ok(source.includes('{multiPv} aday aynı konumda aynı arama derinliğinde karşılaştırılır'));
   assert.ok(helper.includes('export function parseUciInfoLine(line)'));
 });
@@ -122,7 +122,7 @@ test('Game Review cache and partial resume are bound to the actual engine identi
   assert.ok(source.includes('reportEngineRef.current!==engineIdentity'));
   assert.ok(source.includes('entries.splice(0,entries.length);index=0'));
   assert.ok(source.includes('writeEngineAnalysisCache(cacheKeyFor(engineIdentity),entries)'));
-  assert.ok(source.includes('game-review-multipv-v5|'));
+  assert.ok(source.includes('game-review-multipv-v6|'));
 });
 
 
