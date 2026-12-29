@@ -343,6 +343,8 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
    if(response.status===404)throw new Error('Bu konum Lichess bulut değerlendirme önbelleğinde yok. Yerel Stockfish analiziyle inceleyebilirsin.');
    if(!response.ok)throw new Error('Bulut değerlendirmesi alınamadı (HTTP '+response.status+').');
    const result=await response.json() as CloudEvalResult;
+   if(controller.signal.aborted)return;
+   if(result.fen!==positionFen)throw new Error('Bulut değerlendirmesi yanıtı seçili konumla eşleşmiyor; yeniden dene.');
    if(!Array.isArray(result.pvs)||!result.pvs.length)throw new Error('Lichess bu konum için kullanılabilir varyant döndürmedi.');
    setCloudEvalResult(result);
   }catch(error){if(!controller.signal.aborted)setCloudEvalError(error instanceof Error?error.message:'Bulut değerlendirmesi alınamadı.');}
