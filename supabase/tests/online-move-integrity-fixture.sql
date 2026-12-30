@@ -159,6 +159,45 @@ $function$;
 revoke all on function public.veyra_test_timeout_attempt(uuid,uuid,text,text) from public,anon,authenticated;
 grant execute on function public.veyra_test_timeout_attempt(uuid,uuid,text,text) to service_role;
 
+-- Delayed test-only entry points let two independent pgbench sessions
+-- reach the same conditional game-row update at nearly the same time.
+create or replace function public.veyra_test_terminal_move_race(
+  p_game_id uuid,p_player_id uuid,p_expected_fen text,p_new_fen text,
+  p_san text,p_uci text,p_pgn text,p_clock_ms bigint,p_result text,p_termination text
+)
+returns boolean language plpgsql set search_path to ''
+as $function$
+begin
+  perform pg_catalog.pg_sleep(0.2);
+  perform public.veyra_commit_move(p_game_id,p_player_id,p_expected_fen,p_new_fen,p_san,p_uci,p_pgn,p_clock_ms,p_result,p_termination);
+  insert into public.terminal_commit_attempts(game_id,action,accepted) values(p_game_id,'move',true);
+  return true;
+exception when others then
+  insert into public.terminal_commit_attempts(game_id,action,accepted) values(p_game_id,'move',false);
+  return false;
+end;
+$function$;
+revoke all on function public.veyra_test_terminal_move_race(uuid,uuid,text,text,text,text,text,bigint,text,text) from public,anon,authenticated;
+grant execute on function public.veyra_test_terminal_move_race(uuid,uuid,text,text,text,text,text,bigint,text,text) to service_role;
+
+create or replace function public.veyra_test_timeout_race(
+  p_game_id uuid,p_player_id uuid,p_expected_fen text,p_result text
+)
+returns boolean language plpgsql set search_path to ''
+as $function$
+begin
+  perform pg_catalog.pg_sleep(0.2);
+  perform public.veyra_flag_timeout_v2(p_game_id,p_player_id,p_expected_fen,p_result);
+  insert into public.terminal_commit_attempts(game_id,action,accepted) values(p_game_id,'timeout',true);
+  return true;
+exception when others then
+  insert into public.terminal_commit_attempts(game_id,action,accepted) values(p_game_id,'timeout',false);
+  return false;
+end;
+$function$;
+revoke all on function public.veyra_test_timeout_race(uuid,uuid,text,text) from public,anon,authenticated;
+grant execute on function public.veyra_test_timeout_race(uuid,uuid,text,text) to service_role;
+
 insert into public.games(
  id,white_player_id,black_player_id,status,time_control_seconds,increment_seconds,rated,
  current_fen,pgn,white_clock_ms,black_clock_ms,started_at,last_move_at
@@ -199,3 +238,20 @@ insert into public.game_moves(game_id,ply,player_id,san,uci,fen_after,clock_ms) 
 ('20000000-0000-4000-8000-000000000003',1,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','f3','f2f3','rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1',179000),
 ('20000000-0000-4000-8000-000000000003',2,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','e5','e7e5','rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2',178000),
 ('20000000-0000-4000-8000-000000000003',3,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','g4','g2g4','rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq g3 0 2',177000);
+
+-- Dedicated rated game for the genuinely concurrent move-vs-timeout test.
+insert into public.games(
+ id,white_player_id,black_player_id,status,time_control_seconds,increment_seconds,rated,
+ current_fen,pgn,white_clock_ms,black_clock_ms,started_at,last_move_at
+) values(
+ '20000000-0000-4000-8000-000000000004',
+ 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+ 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+ 'in_progress',180,2,true,
+ 'rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq g3 0 2',
+ '1. f3 e5 2. g4 *',178000,178000,now(),now()
+);
+insert into public.game_moves(game_id,ply,player_id,san,uci,fen_after,clock_ms) values
+('20000000-0000-4000-8000-000000000004',1,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','f3','f2f3','rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1',179000),
+('20000000-0000-4000-8000-000000000004',2,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','e5','e7e5','rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2',178000),
+('20000000-0000-4000-8000-000000000004',3,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','g4','g2g4','rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq g3 0 2',177000);
