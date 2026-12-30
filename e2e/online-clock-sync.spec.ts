@@ -273,6 +273,52 @@ test('online move count and last move use the authoritative move log and survive
   }
 });
 
+test('live Guest move history falls back to matching authoritative PGN when RLS returns no move rows', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const twoPlyGame = {
+    ...activeGame(),
+    current_fen: afterBothMovesFen,
+    pgn: '[Event "Veyra QA"]\\n[Site "Veyra"]\\n[Result "*"]\\n\\n1. e4 e5 *',
+  };
+  try {
+    await seedGuest(context, whiteId, 0);
+    await mockLiveGame(context, whiteId, () => twoPlyGame);
+    // Simulate the production symptom: the player can read the game row but
+    // the RLS-filtered move-log query returns an empty array without an error.
+    await context.route('**/rest/v1/game_moves?**', async route => {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    });
+    await context.route('**/functions/v1/veyra-game-api', async route => {
+      const body = route.request().postDataJSON() as { action?: string };
+      if (body.action === 'clock_sync') {
+        const serverNow = Date.now();
+        await route.fulfill({
+          status: 200, contentType: 'application/json',
+          body: JSON.stringify({ server_now_ms: serverNow, server_time: new Date(serverNow).toISOString() }),
+        });
+        return;
+      }
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok' }) });
+    });
+
+    const page = await context.newPage();
+    await page.goto('/#/online');
+    const moveInfo = page.locator('.online-game-info');
+    await expect(page.locator('.online-square[aria-label="e4"] .white-piece')).toBeVisible();
+    await expect(page.locator('.online-square[aria-label="e5"] .black-piece')).toBeVisible();
+    await expect(moveInfo.locator('div').nth(1).locator('b')).toHaveText('2');
+    await expect(moveInfo.locator('div').nth(2).locator('b')).toHaveText('e5');
+
+    await page.reload();
+    await expect(page.locator('.online-square[aria-label="e4"] .white-piece')).toBeVisible();
+    await expect(page.locator('.online-square[aria-label="e5"] .black-piece')).toBeVisible();
+    await expect(moveInfo.locator('div').nth(1).locator('b')).toHaveText('2');
+    await expect(moveInfo.locator('div').nth(2).locator('b')).toHaveText('e5');
+  } finally {
+    await context.close();
+  }
+});
+
 test('two Guests can offer and decline a draw, then resign with the result shown', async ({ browser }) => {
   const whiteContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const blackContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
