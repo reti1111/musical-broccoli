@@ -8,6 +8,14 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('grid', { name: 'Analiz tahtası' })).toHaveAttribute('data-board-model', '2');
 });
 
+test('analysis engine completes a real UCI search through the automatic Lite fallback', async ({ page }) => {
+  await page.locator('label').filter({ hasText: 'Motor modeli' }).locator('select').selectOption('auto');
+  await page.locator('label').filter({ hasText: 'Süre' }).locator('select').selectOption('2');
+  await page.getByRole('button', { name: 'Analizi başlat' }).click();
+  await expect(page.locator('.analysis-status')).toContainText('Analiz tamamlandı.', { timeout: 40_000 });
+  await expect(page.locator('.analysis-candidate').first()).toBeVisible();
+});
+
 test('analysis board accepts a legal move by square taps', async ({ page }) => {
   await page.locator('.analysis-square[aria-label^="e2"]').click();
   await page.locator('.analysis-square[aria-label^="e4"]').click();
