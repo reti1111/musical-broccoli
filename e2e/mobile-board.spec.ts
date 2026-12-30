@@ -236,3 +236,51 @@ test('long imported games keep the board usable and move list paint-contained', 
   const containment = await page.locator('.moves-list tr').first().evaluate(row => getComputedStyle(row).contentVisibility);
   expect(containment).toBe('auto');
 });
+
+
+test('repeated long-game imports do not cause unbounded browser heap growth', async ({ page, context }) => {
+  const { Chess } = await import('chess.js');
+  const game = new Chess();
+  let seed = 0x73b9;
+  for (let ply = 0; ply < 150 && !game.isGameOver(); ply += 1) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const legal = game.moves();
+    if (!legal.length) break;
+    game.move(legal[seed % legal.length]);
+  }
+  expect(game.history().length).toBeGreaterThan(60);
+
+  await page.goto('/#/play');
+  const session = await context.newCDPSession(page);
+  const heap = async () => {
+    await session.send('HeapProfiler.collectGarbage');
+    const usage = await session.send('Runtime.getHeapUsage');
+    return usage.usedSize as number;
+  };
+  try {
+    const before = await heap();
+    for (let iteration = 0; iteration < 8; iteration += 1) {
+      await page.getByRole('button', { name: /PGN içe aktar/i }).click();
+      await page.locator('#pgn-input').fill(game.pgn());
+      await page.getByRole('button', { name: /Oyunu yükle/i }).click();
+      await expect(page.locator('.board .square')).toHaveCount(64);
+      await expect(page.locator('.moves-list tr').first()).toBeVisible();
+    }
+    const after = await heap();
+    const retainedGrowth = after - before;
+    // Allow normal React/Vite/browser caches, but catch retained game trees,
+    // duplicate listeners and per-import allocations that grow without bound.
+    expect(retainedGrowth, 'eight long-game imports should not retain more than 20 MiB after forced GC')
+      .toBeLessThan(20 * 1024 * 1024);
+    expect(await page.locator('.board .square').count()).toBe(64);
+    console.log('Long-game retained heap sample:', JSON.stringify({
+      beforeBytes: before,
+      afterBytes: after,
+      retainedGrowthBytes: retainedGrowth,
+      importedPlies: game.history().length,
+      imports: 8,
+    }));
+  } finally {
+    await session.detach();
+  }
+});
