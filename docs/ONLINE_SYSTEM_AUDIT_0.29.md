@@ -68,3 +68,22 @@ PR #17 remains **open, draft, and unmerged**. CI passing does not replace migrat
 - Added partial indexes for active white/black player lookups and a queue lease index. The Edge Function is deployed as version **44**; the heartbeat RPC was verified to be callable only by `service_role`.
 
 - Match mode: permanent Veyra accounts default to rated quick matches and can explicitly switch to unrated. Anonymous Guest sessions are always forced unrated by the Edge Function. Unrated matching ignores rating gaps; rated matching uses the widening rating window.
+
+
+## Live deployment reconciliation — 2026-12-30
+
+The repository branch and the linked production Supabase project are not yet at the same revision. This was checked read-only; no production schema or function changes were made.
+
+- Production Edge Function `veyra-game-api` is version **44**. Its deployed Guest allowlist does not include `social_snapshot`, although the feature branch now includes that action. Anonymous-session requests to this action are present as HTTP **403** in the live function-edge logs. This explains the Messages/Friends snapshot failure seen on the deployed backend.
+- The feature branch includes `social_snapshot` in `guestAllowedActions`; a product regression test now asserts this action remains permitted for Guest sessions.
+- Production migration history currently ends at `20261230152042`. Branch migrations `20261230170000_veyra_client_table_least_privilege.sql` and `20261230190000_matchmaking_partitioned_advisory_locks.sql` are not recorded as applied in production.
+- The production ACL inspection still reports broad table privileges on `messages` and `support_tickets` for `anon` and `authenticated`. Existing RLS policies constrain rows, but the branch's least-privilege migration has not yet been applied. Do not treat the branch migration as deployed.
+- The production Edge Function and migration updates require a separately approved deployment. Until then, the branch fixes are tested in CI but the live Messages issue may persist.
+
+## Latest verification boundary — 2026-12-30
+
+- GitHub Actions run `52824640369`: regression tests, production build, and desktop/mobile Playwright browser acceptance all completed successfully.
+- GitHub Actions run `52824640512`: isolated Guest RLS, message/support grants, matchmaking concurrency, duplicate move race, and move-versus-timeout race all completed successfully.
+- The current branch additionally rotates the service-worker shell cache with the app version and corrects the Settings explanation of rated Veyra accounts versus unrated Guest sessions. Regression checks were added for both.
+- Physical-device acceptance is still not executed. GitHub Pages remains an older deployment; TinyFish checks against it cannot certify this unmerged feature branch.
+- PR #17 remains draft and unmerged. No public deployment or production Supabase write was performed.
