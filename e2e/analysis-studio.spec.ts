@@ -21,6 +21,54 @@ test('analysis board accepts a desktop drag-and-drop move', async ({ page }) => 
   await expect(page.locator('.analysis-square[aria-label="d4 w p"]')).toBeVisible();
 });
 
+test('analysis board accepts a touch drag on a mobile-sized viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const from = page.locator('.analysis-square[aria-label^="e2"] .analysis-piece');
+  const to = page.locator('.analysis-square[aria-label^="e4"]');
+  const fromBox = await from.boundingBox();
+  const toBox = await to.boundingBox();
+  expect(fromBox).not.toBeNull();
+  expect(toBox).not.toBeNull();
+  await from.dispatchEvent('pointerdown', {
+    pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0,
+    clientX: fromBox!.x + fromBox!.width / 2, clientY: fromBox!.y + fromBox!.height / 2
+  });
+  await to.dispatchEvent('pointerup', {
+    pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0,
+    clientX: toBox!.x + toBox!.width / 2, clientY: toBox!.y + toBox!.height / 2
+  });
+  await expect(page.locator('.analysis-square[aria-label="e4 w p"]')).toBeVisible();
+});
+
+test('analysis board supports castling, en passant and promotion from FEN positions', async ({ page }) => {
+  const loadFen = async (fen: string) => {
+    await page.locator('textarea[aria-label="FEN kodu"]').fill(fen);
+    await page.getByRole('button', { name: 'FEN yükle' }).click();
+  };
+  const tap = async (from: string, to: string) => {
+    await page.locator('.analysis-square[aria-label^="' + from + '"]').click();
+    await page.locator('.analysis-square[aria-label^="' + to + '"]').click();
+  };
+
+  await loadFen('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');
+  await tap('e1', 'g1');
+  await expect(page.locator('.analysis-square[aria-label="g1 w k"]')).toBeVisible();
+  await expect(page.locator('.analysis-square[aria-label="f1 w r"]')).toBeVisible();
+  await expect(page.locator('.analysis-move-tree')).toContainText('O-O');
+
+  await loadFen('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1');
+  await tap('e5', 'd6');
+  await expect(page.locator('.analysis-square[aria-label="d6 w p"]')).toBeVisible();
+  await expect(page.locator('.analysis-square[aria-label="d5 b p"]')).toHaveCount(0);
+
+  await loadFen('4k3/P7/8/8/8/8/8/4K3 w - - 0 1');
+  await tap('a7', 'a8');
+  await expect(page.locator('.analysis-promotion')).toBeVisible();
+  await page.locator('.analysis-promotion button').first().click();
+  await expect(page.locator('.analysis-square[aria-label="a8 w q"]')).toBeVisible();
+  await expect(page.locator('.analysis-move-tree')).toContainText('a8=Q');
+});
+
 test('analysis board fits a compact desktop viewport without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 700 });
   const board = page.getByRole('grid', { name: 'Analiz tahtası' });
