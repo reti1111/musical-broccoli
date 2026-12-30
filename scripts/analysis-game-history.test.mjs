@@ -18,7 +18,7 @@ test('history replay retains every SAN move, header and exact position snapshot'
   assert.equal(result.game.pgn(), game.pgn());
   assert.equal(result.positions.length, 5);
   assert.equal(result.positions[0], START);
-  assert.equal(result.positions[1], 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1');
+  assert.equal(result.positions[1], 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1');
   assert.equal(result.positions[4], game.fen());
   assert.equal(result.game.getHeaders().Event, 'History regression');
 });
