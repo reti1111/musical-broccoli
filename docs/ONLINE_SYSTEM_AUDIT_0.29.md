@@ -101,3 +101,45 @@ Observed on the deployed 0.26.0 site:
 - Messages rendered an expected Guest-session gate; the read-only run did not start a Guest session or submit any data.
 
 These findings are recorded against the old public deployment only. They do not establish a regression in the current branch, whose Playwright desktop/mobile acceptance suite passes. A fresh TinyFish run against a deployed build of the current branch is still required after a release deployment.
+
+## Production reconciliation and TinyFish defect follow-up — 2026-12-30
+
+### Approved Supabase deployment completed
+
+The user explicitly approved deploying the two pending database migrations and the veyra-game-api correction to the linked production project.
+
+- Applied migration 20261230195955_veyra_client_table_least_privilege.
+- Applied migration 20261230200012_matchmaking_partitioned_advisory_locks.
+- Confirmed both exact versions appear in production migration history.
+- Verified production grants after the first migration:
+  - messages: authenticated has SELECT/INSERT; anon has no table privileges.
+  - support_tickets: authenticated has INSERT only; anon has no table privileges.
+  - profiles: anon and authenticated can SELECT; authenticated can UPDATE subject to existing owner RLS.
+- Verified the matchmaking RPC remains SECURITY INVOKER, has an empty search_path, and EXECUTE is restricted to service_role.
+- Deployed veyra-game-api Edge Function version 45 from the feature branch. The deployed source explicitly validates the bearer JWT with admin.auth.getUser(accessToken) and includes social_snapshot in the Guest action allowlist. JWT gateway verification remains disabled because the function performs explicit user-token verification itself.
+- No game, message, profile, or support-ticket rows were modified by the migration work.
+
+### Migration history and CI repair
+
+- The two new migration files now use their exact production versions.
+- Five prior matchmaking migration filenames and the online-performance migration filename were also reconciled to the already-applied production versions. This prevents the checked-in migration history from proposing those same schema changes a second time.
+- Updated .github/workflows/database-isolation.yml to reference the reconciled migration filenames.
+- The PR remains draft and unmerged. The repository still has a separate baseline-reproducibility gap for foundational online migrations noted in the earlier audit; this work did not invent or replay those historical migrations.
+
+### TinyFish findings and regression coverage
+
+TinyFish's read-only test against GitHub Pages observed version 0.26.0, not the current feature branch. It reported:
+- after e4 e5, the visible move list retained only e5;
+- Undo and New Game appeared not to update the board;
+- the opponent-mode selector did not appear to commit the selected value;
+- the PGN import panel and Analysis Studio rendered, and Messages showed the expected Guest-session gate.
+
+The feature branch's current App.tsx already uses append-only move history for each accepted move, resets the board/history in newGame(), and updates vsComputer/coachMode from the #opponent-mode select. Added e2e/local-play-regression.spec.ts to exercise the exact e4 e5 → history → undo → new game → PGN import → computer/coach/local mode sequence. This test is now part of the PR's Playwright suite.
+
+- The live TinyFish result is a finding against the old 0.26.0 deployment; it is not evidence that the current unmerged branch still has the same defect.
+- A fresh TinyFish run against a deployment of the current branch is not yet possible while GitHub Pages remains tied to main. No PR merge or public site deployment was performed.
+
+### Validation in progress
+
+- GitHub Actions runs for current head 99b8f6bc3a185e041541bd1cb00653c40af4f9f2 were started after adding the exact regression test and correcting the database workflow paths. Their final results must be recorded after completion.
+- Supabase advisor warnings about Guest-accessible RLS policies are expected for the product's anonymous Auth session model and should not be removed by disabling Guest access. Leaked-password protection remains a separate Auth setting warning and was not changed.
