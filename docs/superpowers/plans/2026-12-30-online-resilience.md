@@ -36,8 +36,8 @@
 
 - [ ] Add a rated pre-mate fixture game and two test-only race wrappers.
 - [ ] Add separate pgbench scripts for checkmate and timeout.
-- [ ] Launch both pgbench clients concurrently; fail on either process error.
-- [ ] Assert exactly one accepted terminal transition, one rating side effect, consistent result/termination, and correct move-log count.
+- [ ] Launch four move and four timeout pgbench clients concurrently; fail on either process error.
+- [ ] Assert exactly one accepted request among eight concurrent terminal attempts, one rating side effect, consistent result/termination, and correct move-log count.
 - [ ] Run isolated database workflow and inspect logs.
 
 ### Task 2: Offline guard and reconnect resynchronization
