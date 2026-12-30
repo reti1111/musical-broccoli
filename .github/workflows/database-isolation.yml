@@ -3,6 +3,8 @@ name: Veyra isolated database tests
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main, feature/lichess-board-play-and-board-themes]
   workflow_dispatch:
 
 permissions:
