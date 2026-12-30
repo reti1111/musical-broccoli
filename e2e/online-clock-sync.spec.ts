@@ -103,8 +103,8 @@ test('two independent clients measure RTT and correct opposite device-clock drif
 
     const whiteOffsetText = await whitePage.getByTestId('clock-offset').textContent();
     const blackOffsetText = await blackPage.getByTestId('clock-offset').textContent();
-    const whiteOffset = Number(whiteOffsetText?.match(/[+-]?\\d+/)?.[0]);
-    const blackOffset = Number(blackOffsetText?.match(/[+-]?\\d+/)?.[0]);
+    const whiteOffset = Number(whiteOffsetText?.match(/[+-]?\d+/)?.[0]);
+    const blackOffset = Number(blackOffsetText?.match(/[+-]?\d+/)?.[0]);
     expect(whiteOffset).toBeLessThan(-110_000);
     expect(whiteOffset).toBeGreaterThan(-130_000);
     expect(blackOffset).toBeGreaterThan(80_000);
