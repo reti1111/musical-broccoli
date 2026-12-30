@@ -87,3 +87,17 @@ The repository branch and the linked production Supabase project are not yet at 
 - The current branch additionally rotates the service-worker shell cache with the app version and corrects the Settings explanation of rated Veyra accounts versus unrated Guest sessions. Regression checks were added for both.
 - Physical-device acceptance is still not executed. GitHub Pages remains an older deployment; TinyFish checks against it cannot certify this unmerged feature branch.
 - PR #17 remains draft and unmerged. No public deployment or production Supabase write was performed.
+
+
+## TinyFish deployed-site smoke check — 2026-12-30
+
+A read-only TinyFish browser run was completed against the public GitHub Pages URL. The deployed footer reports **0.26.0**, while the current development branch is **0.28.0**; this is an older release, not the current PR branch.
+
+Observed on the deployed 0.26.0 site:
+- Navigation, local `e4` and `e5`, PGN import panel and Analysis Studio rendered.
+- The move history incorrectly showed only one half-move (`e5`) after `e4 e5`.
+- Undo and New Game did not change the visible board or history.
+- The computer-mode selector displayed its options but did not change selection.
+- Messages rendered an expected Guest-session gate; the read-only run did not start a Guest session or submit any data.
+
+These findings are recorded against the old public deployment only. They do not establish a regression in the current branch, whose Playwright desktop/mobile acceptance suite passes. A fresh TinyFish run against a deployed build of the current branch is still required after a release deployment.
