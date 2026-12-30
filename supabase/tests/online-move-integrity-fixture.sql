@@ -11,6 +11,7 @@ create table public.rating_application_attempts (
 );
 grant all on public.rating_application_attempts to service_role;
 grant usage, select on sequence public.rating_application_attempts_id_seq to service_role;
+revoke all on public.rating_application_attempts from public,anon,authenticated;
 
 create or replace function public.veyra_apply_game_rating(p_game public.games)
 returns void language plpgsql set search_path to ''
@@ -20,6 +21,8 @@ begin
   insert into public.rating_application_attempts(game_id) values(p_game.id);
 end;
 $function$;
+revoke all on function public.veyra_apply_game_rating(public.games) from public,anon,authenticated;
+grant execute on function public.veyra_apply_game_rating(public.games) to service_role;
 
 create or replace function public.veyra_commit_move(
   p_game_id uuid,p_player_id uuid,p_expected_fen text,p_new_fen text,
@@ -118,6 +121,7 @@ create table public.terminal_commit_attempts (
 );
 grant all on public.terminal_commit_attempts to service_role;
 grant usage, select on sequence public.terminal_commit_attempts_id_seq to service_role;
+revoke all on public.terminal_commit_attempts from public,anon,authenticated;
 grant usage, select on sequence public.terminal_commit_attempts_id_seq to service_role;
 
 create or replace function public.veyra_test_terminal_move(
