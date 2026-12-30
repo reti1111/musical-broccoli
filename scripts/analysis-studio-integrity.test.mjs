@@ -109,3 +109,10 @@ test('anonymous sessions are allowed to load the read-only social snapshot for M
   assert.ok(start >= 0 && end > start, 'guest action allowlist exists');
   assert.ok(api.slice(start, end).includes("'social_snapshot'"));
 });
+
+test('responsive grouped navigation scrolls at intrinsic width instead of clipping labels', () => {
+  const styles = read('src/experience.css');
+  assert.ok(styles.includes('.app-page-tabs-group{flex:0 0 auto;min-width:max-content}'));
+  assert.ok(styles.includes('.app-page-tabs-list{flex:1 1 auto;min-width:0;overflow-x:auto;'));
+  assert.ok(styles.includes('.app-page-tabs-list::-webkit-scrollbar-thumb'));
+});
