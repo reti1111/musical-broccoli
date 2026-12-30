@@ -1334,7 +1334,8 @@ test('settings copy accurately separates cloud accounts and online matches from 
   const settings = read('src/SettingsCenter.tsx');
   assert.ok(settings.includes('Çevrim içi profiller ve tamamlanan çevrim içi maç kayıtları Supabase üzerinde tutulur'));
   assert.ok(settings.includes('Çevrim içi eşleştirme otomatik misafir oturumuyla kullanılabilir'));
-  assert.ok(settings.includes('Tüm maçlar derecesizdir'));
+  assert.ok(settings.includes('Guest oturumlarıyla çevrim içi maçlar sunucu tarafından her zaman derecesiz tutulur.'));
+  assert.ok(settings.includes('Kayıtlı Veyra hesaplarında hızlı maç varsayılan olarak derecelidir'));
   assert.ok(!settings.includes('Bu sürümde VEYRA CHESS bulut hesabı'));
 });
 
@@ -1346,7 +1347,7 @@ test('Guest access verifies the Supabase Auth JWT explicitly and is server-limit
   assert.ok(api.includes('authenticatedUser.is_anonymous === true'));
   assert.ok(!api.includes('ctx.userClaims'));
   assert.ok(api.includes('guestAllowedActions'));
-  for (const action of ['join_queue','leave_queue','submit_move','claim_timeout','resign_game','offer_draw','respond_draw','game_social_snapshot','send_game_chat','send_game_reaction']) {
+  for (const action of ['join_queue','leave_queue','heartbeat_queue','submit_move','claim_timeout','resign_game','offer_draw','respond_draw','game_social_snapshot','send_game_chat','send_game_reaction','social_snapshot']) {
     assert.ok(api.includes("'" + action + "'"), 'Guest whitelist should include ' + action);
   }
   assert.ok(api.includes('Guest oturumu yalnızca çevrim içi maç özelliklerini kullanabilir'));
