@@ -106,6 +106,21 @@ grant usage on schema public to authenticated, service_role;
 alter default privileges for role postgres in schema public
   grant all on tables to anon, authenticated;
 
+create table public.profiles (
+  id uuid primary key,
+  username text not null,
+  display_name text not null,
+  bio text not null default ''
+);
+alter table public.profiles enable row level security;
+grant all on public.profiles to anon, authenticated;
+create policy "CI public profiles are readable"
+on public.profiles for select to anon, authenticated using (true);
+create policy "CI owners can update profiles"
+on public.profiles for update to authenticated
+using ((select auth.uid())=id)
+with check ((select auth.uid())=id);
+
 -- Minimal social/support fixtures for least-privilege grant regression tests.
 create table public.messages (
   id uuid primary key default gen_random_uuid(),
