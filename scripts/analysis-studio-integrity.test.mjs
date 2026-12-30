@@ -104,7 +104,8 @@ test('Analysis Studio toolbar arrow controls are not blocked by the global arrow
 
 test('anonymous sessions are allowed to load the read-only social snapshot for Messages', () => {
   const api = read('supabase/functions/veyra-game-api/index.ts');
-  const allowlist = api.match(/const guestAllowedActions = new Set\\(\\[([\\s\\S]*?)\\]\\);/);
-  assert.ok(allowlist, 'guest action allowlist exists');
-  assert.match(allowlist[1], /'social_snapshot'/);
+  const start = api.indexOf('const guestAllowedActions = new Set([');
+  const end = api.indexOf(']);', start);
+  assert.ok(start >= 0 && end > start, 'guest action allowlist exists');
+  assert.ok(api.slice(start, end).includes("'social_snapshot'"));
 });
