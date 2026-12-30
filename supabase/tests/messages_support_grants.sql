@@ -1,6 +1,6 @@
 -- Runs only in the disposable PostgreSQL CI database.
 -- Fixture starts with broad client grants to reproduce the current hosted defaults.
-do $
+do $grant_check$
 begin
   if exists (
     select 1
@@ -35,7 +35,7 @@ begin
   if has_table_privilege('authenticated','public.support_tickets','SELECT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') then
     raise exception 'authenticated has unnecessary privileges on support_tickets';
   end if;
-end $$;
+end $grant_check$;
 
 insert into public.friendships(requester_id,addressee_id,status)
 values
