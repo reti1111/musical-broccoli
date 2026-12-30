@@ -32,8 +32,16 @@ export default function OnlinePlay(){
  const [gameRow,setGameRow]=useState<GameRow|null>(null),[selected,setSelected]=useState<Square|null>(null),[targets,setTargets]=useState<Square[]>([]);
  const [opponentProfile,setOpponentProfile]=useState<Pick<Profile,'username'|'display_name'>|null>(null);
  const [now,setNow]=useState(Date.now()),[flipping,setFlipping]=useState(false);
+ const [isOnline,setIsOnline]=useState(()=>typeof navigator==='undefined'?true:navigator.onLine);
  const [reporting,setReporting]=useState(false),[auditing,setAuditing]=useState(false);
  const [reviewMode,setReviewMode]=useState<'quick'|'full'|'guard'|null>(null);
+ useEffect(()=>{
+   const onOffline=()=>{setIsOnline(false);setNotice('İnternet bağlantısı kesildi. Tahta korunuyor; çevrim dışıyken hamle gönderemezsin.');};
+   const onOnline=()=>{setIsOnline(true);setNotice('İnternet bağlantısı geri geldi. Maçın sunucudaki son durumu eşitleniyor…');};
+   window.addEventListener('offline',onOffline);
+   window.addEventListener('online',onOnline);
+   return()=>{window.removeEventListener('offline',onOffline);window.removeEventListener('online',onOnline);};
+ },[]);
  const timeoutClaimed=useRef<string|null>(null);
  const timeoutRetryAfter=useRef(0);
  const timeoutRetryGameId=useRef<string|null>(null);
@@ -189,7 +197,7 @@ export default function OnlinePlay(){
      else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){setNotice('Canlı maç bağlantısı yenileniyor. Otomatik durum kontrolü devrede.');}
    });
    const poll=window.setInterval(()=>{if(document.visibilityState==='visible')void syncLatest();},5000);
-   const onOnline=()=>{setNotice('İnternet bağlantısı geri geldi. Maç durumu eşitleniyor…');void syncLatest();};
+   const onOnline=()=>{setIsOnline(true);setNotice('İnternet bağlantısı geri geldi. Maç durumu eşitleniyor…');void syncLatest();};
    const onVisible=()=>{if(document.visibilityState==='visible')void syncLatest();};
    window.addEventListener('online',onOnline);
    document.addEventListener('visibilitychange',onVisible);
@@ -373,6 +381,7 @@ export default function OnlinePlay(){
  }
  async function playMove(from:Square,to:Square){
    if(!gameRow||!myTurn)return;
+   if(!isOnline||!navigator.onLine){setNotice('İnternet bağlantısı yok. Hamlen sunucuya gönderilmedi; yeniden bağlanınca tekrar deneyebilirsin.');return;}
    const trial=new Chess(gameRow.current_fen);
    let move;
    try{move=trial.move({from,to,promotion:'q'});}catch{return;}
@@ -385,13 +394,13 @@ export default function OnlinePlay(){
    }catch(e){setError(messageOf(e));await refreshGame(gameRow.id).catch(()=>undefined);}finally{setBusy(false);}
  }
  function clickSquare(square:Square){
-   if(!myTurn||busy)return;
+   if(!myTurn||busy||!isOnline)return;
    const piece=chess.get(square);
    if(selected&&targets.includes(square)){void playMove(selected,square);return;}
    if(piece&&piece.color===myColor){setSelected(square);setTargets(chess.moves({square,verbose:true}).map(m=>m.to));}
    else{setSelected(null);setTargets([]);}
  }
- const boardDrag=useBoardDrag<Square>((from,to)=>{void playMove(from,to);},from=>{const piece=chess.get(from);return Boolean(piece&&piece.color===myColor&&myTurn&&!busy);});
+ const boardDrag=useBoardDrag<Square>((from,to)=>{void playMove(from,to);},from=>{const piece=chess.get(from);return Boolean(piece&&piece.color===myColor&&myTurn&&isOnline&&!busy);});
   const boardSquares=Array.from({length:8},(_,row)=>files.map(file=>file+(8-row) as Square)).flat();
  const orderedSquares=flipping?boardSquares.slice().reverse():boardSquares;
  const opponentColor=myColor==='w'?'b':'w';
@@ -427,7 +436,7 @@ export default function OnlinePlay(){
     <div className="online-game-top"><div><p className="online-kicker">CANLI MAÇ</p><h2>{statusLabel}</h2><small>{TIMES.find(t=>t.seconds===gameRow.time_control_seconds)?.label??gameRow.time_control_seconds+' sn'} · {gameRow.rated?'Dereceli':'Derecesiz'}</small></div><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');}}>Maçı gizle</button></div>
     <div className="online-board-layout"><div className="online-board-column">
       <div className="online-player"><span>{opponentProfile?.display_name??'Rakip'} · {opponentColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===opponentColor?'clock-active':''}>{formatClock(topClock)}</b></div>
-      <div className="online-board">{orderedSquares.map(square=>{const piece=chess.get(square);const isLight=(files.indexOf(square[0])+Number(square[1]))%2===1;return <button key={square} className={'online-square '+(isLight?'light':'dark')+(selected===square?' selected':'')+(targets.includes(square)?' target':'')} {...boardDrag.squareProps(square)} onClick={()=>{if(boardDrag.shouldIgnoreClick())return;clickSquare(square);}} aria-label={square}>{piece&&<span {...boardDrag.pieceProps(square,piece.color===myColor&&myTurn&&!busy)} className={piece.color==='w'?'white-piece':'black-piece'}>{PIECES[piece.color+piece.type]}</span>}</button>;})}</div>
+      <div className="online-board">{orderedSquares.map(square=>{const piece=chess.get(square);const isLight=(files.indexOf(square[0])+Number(square[1]))%2===1;return <button key={square} className={'online-square '+(isLight?'light':'dark')+(selected===square?' selected':'')+(targets.includes(square)?' target':'')} disabled={!myTurn||!isOnline||busy} {...boardDrag.squareProps(square)} onClick={()=>{if(boardDrag.shouldIgnoreClick())return;clickSquare(square);}} aria-label={square}>{piece&&<span {...boardDrag.pieceProps(square,piece.color===myColor&&myTurn&&!busy)} className={piece.color==='w'?'white-piece':'black-piece'}>{PIECES[piece.color+piece.type]}</span>}</button>;})}</div>
       <div className="online-player"><span>{profile?.display_name??'Sen'} · {myColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===myColor?'clock-active':''}>{formatClock(bottomClock)}</b></div>
     </div><aside className="online-game-info"><div><small>OYUN DURUMU</small><b>{statusLabel}</b></div><div><small>HAMLE SAYISI</small><b>{moveHistory.length}</b></div><div><small>SON HAMLE</small><b>{moveHistory.slice(-1)[0]??'—'}</b></div>{gameRow.draw_offer_by===session?.user.id?<div className="online-draw-pending">Beraberlik teklifin rakibin yanıtını bekliyor.</div>:gameRow.draw_offer_by?<div className="online-draw-response"><b>Rakibin beraberlik teklif etti.</b><button className="online-primary" onClick={()=>void respondDraw(true)} disabled={busy}>Kabul et</button><button className="online-secondary" onClick={()=>void respondDraw(false)} disabled={busy}>Reddet</button></div>:<button className="online-secondary" onClick={()=>void offerDraw()} disabled={busy}>Beraberlik teklif et</button>}<button className="online-secondary" onClick={()=>void resignGame()} disabled={busy}>Maçı terk et</button><button className="online-secondary" onClick={()=>void reportOpponent()} disabled={busy||reporting}>{reporting?'Gönderiliyor…':'⚑ Rakibi Fair Play’e bildir'}</button><button className="online-secondary" onClick={()=>setFlipping(v=>!v)}>Tahtayı çevir</button></aside></div>
     <LiveGameSocial gameId={gameRow.id}/>
