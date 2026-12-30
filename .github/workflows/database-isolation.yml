@@ -60,7 +60,8 @@ jobs:
             supabase/migrations/20261229181000_idempotent_matchmaking_queue_retries.sql \
             supabase/migrations/20261229182000_index_active_matchmaking_games.sql \
             supabase/migrations/20261229183000_matchmaking_presence_lease.sql \
-            supabase/migrations/20261229184000_instant_unrated_cross_rating_matchmaking.sql
+            supabase/migrations/20261229184000_instant_unrated_cross_rating_matchmaking.sql \
+            supabase/migrations/20261230190000_matchmaking_partitioned_advisory_locks.sql
           do
             echo "Applying $migration"
             psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f "$migration"
@@ -87,7 +88,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p test-results
-          for clients in 1 2 4 8 16; do
+          for clients in 1 2 4 8 16 32 64 128; do
             echo "===== concurrent_pair_clients=$clients =====" | tee -a test-results/matchmaking-load.txt
             psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -c "truncate public.game_moves, public.matchmaking_queue, public.games;"
             pgbench -h localhost -U postgres -d veyra_test \
@@ -104,6 +105,18 @@ jobs:
             duplicate_players=$(psql -h localhost -U postgres -d veyra_test -Atc "select count(*) from (select player_id from (select white_player_id as player_id from public.games where status='in_progress' union all select black_player_id from public.games where status='in_progress') p group by player_id having count(*) > 1) d;")
             test "$duplicate_players" -eq 0
           done
+
+      - name: Verify one identity cannot queue in multiple pools concurrently
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -c "truncate public.game_moves, public.matchmaking_queue, public.games;"
+          pgbench -h localhost -U postgres -d veyra_test -n -c 16 -j 8 -t 1 -r -f supabase/tests/matchmaking-same-player-race.sql
+          queue_rows=$(psql -h localhost -U postgres -d veyra_test -Atc "select count(*) from public.matchmaking_queue;")
+          active_games=$(psql -h localhost -U postgres -d veyra_test -Atc "select count(*) from public.games where status='in_progress';")
+          test "$queue_rows" -eq 1
+          test "$active_games" -eq 0
 
       - name: Upload database test report
         if: always()
