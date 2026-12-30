@@ -222,7 +222,7 @@ const authenticatedHandler = withSupabase(
       const body = await req.json();
       const action = body?.action;
       const guestAllowedActions = new Set([
-        'join_queue','leave_queue','heartbeat_queue','submit_move','claim_timeout','resign_game','offer_draw','respond_draw',
+        'join_queue','leave_queue','heartbeat_queue','submit_move','claim_timeout','resign_game','offer_draw','respond_draw','clock_sync',
         'audit_completed_game','engine_guard_submit','report_player','game_social_snapshot','send_game_chat','send_game_reaction',
         'tournament_public_snapshot','spectator_snapshot'
       ]);
@@ -1086,6 +1086,10 @@ const authenticatedHandler = withSupabase(
         });
         if (error) return json({ error: "Could not respond to draw offer.", detail: error.message }, 409);
         return json(data);
+      }
+
+      if (action === "clock_sync") {
+        return json({ server_now_ms: Date.now(), server_time: new Date().toISOString() });
       }
 
       if (action === "claim_timeout") {
