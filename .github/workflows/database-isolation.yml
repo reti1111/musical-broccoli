@@ -140,9 +140,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p test-results
-          pgbench -h localhost -U postgres -d veyra_test -n -c 1 -j 1 -t 1 -r -f supabase/tests/online-terminal-move-race.sql > test-results/terminal-move-race.txt 2>&1 &
+          pgbench -h localhost -U postgres -d veyra_test -n -c 4 -j 2 -t 1 -r -f supabase/tests/online-terminal-move-race.sql > test-results/terminal-move-race.txt 2>&1 &
           move_pid=$!
-          pgbench -h localhost -U postgres -d veyra_test -n -c 1 -j 1 -t 1 -r -f supabase/tests/online-terminal-timeout-race.sql > test-results/terminal-timeout-race.txt 2>&1 &
+          pgbench -h localhost -U postgres -d veyra_test -n -c 4 -j 2 -t 1 -r -f supabase/tests/online-terminal-timeout-race.sql > test-results/terminal-timeout-race.txt 2>&1 &
           timeout_pid=$!
           wait "$move_pid"
           wait "$timeout_pid"
