@@ -65,6 +65,7 @@ create table public.game_moves (
 alter table public.games enable row level security;
 alter table public.game_moves enable row level security;
 grant select on public.games, public.game_moves to authenticated;
+grant all on public.games, public.matchmaking_queue to service_role;
 
 create policy "Players and accepted friends can read games"
 on public.games for select to authenticated
@@ -99,4 +100,3 @@ using (
 );
 
 grant usage on schema public to authenticated, service_role;
-grant select on public.matchmaking_queue to authenticated;
