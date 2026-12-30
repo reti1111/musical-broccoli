@@ -36,7 +36,7 @@ jobs:
           --health-retries 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install PostgreSQL client and benchmark tools
         run: |
@@ -133,7 +133,7 @@ jobs:
           set -euo pipefail
           mkdir -p test-results
           pgbench -h localhost -U postgres -d veyra_test -n -c 16 -j 8 -t 1 -r -f supabase/tests/online-move-race.sql 2>&1 | tee test-results/online-move-race.txt
-          
+
       - name: Race a terminal move against a timeout claim
         env:
           PGPASSWORD: postgres
@@ -154,7 +154,7 @@ jobs:
 
       - name: Upload database test report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: veyra-isolated-database-report
           path: test-results/
