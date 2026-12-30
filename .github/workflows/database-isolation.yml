@@ -79,7 +79,7 @@ jobs:
           mkdir -p test-results
           for clients in 1 2 4 8 16; do
             echo "===== clients=$clients transactions_per_client=100 =====" | tee -a test-results/matchmaking-load.txt
-            psql -h localhost -U postgres -d veyra_test -c "truncate public.matchmaking_queue, public.games;"
+            psql -h localhost -U postgres -d veyra_test -c "truncate public.game_moves, public.matchmaking_queue, public.games;"
             pgbench -h localhost -U postgres -d veyra_test \
               -n -c "$clients" -j "$clients" -t 100 -r \
               -f supabase/tests/matchmaking-load.sql \
