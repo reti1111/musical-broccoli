@@ -77,3 +77,34 @@ test('Cloud Eval responses are discarded after cancellation and must match the r
   assert.ok(analysis.includes('if(controller.signal.aborted)return;\n   if(result.fen!==positionFen)'));
   assert.ok(analysis.includes("Bulut değerlendirmesi yanıtı seçili konumla eşleşmiyor"));
 });
+
+test('local play commits moves on a cloned Chess instance instead of mutating React state', () => {
+  const app = read('src/App.tsx');
+  const attemptMove = app.slice(app.indexOf('function attemptMove('), app.indexOf('function queuePremove('));
+  assert.ok(attemptMove.includes('const next=cloneCurrentGame();'));
+  assert.ok(attemptMove.includes('const played=next.move('));
+  assert.ok(attemptMove.includes('refresh(next,{from,to},piece.color,previousFen,played)'));
+  assert.ok(!attemptMove.includes('const played=game.move('));
+});
+
+test('analysis undo reconstructs the game history before removing the last ply', () => {
+  const analysis = read('src/AnalysisStudio.tsx');
+  assert.ok(analysis.includes('for(const move of game.history({verbose:true}))next.move('));
+  assert.ok(analysis.includes('if(!next.undo())throw new Error'));
+  assert.ok(analysis.includes('Hamle ağacı korundu.'));
+});
+
+test('Analysis Studio toolbar arrow controls are not blocked by the global arrow preference', () => {
+  const analysis = read('src/AnalysisStudio.tsx');
+  assert.ok(analysis.includes('const engineFrom=showBestMoveArrow&&'));
+  assert.ok(analysis.includes('const engineTo=showBestMoveArrow&&'));
+  assert.ok(analysis.includes('{arrowLines.map(line=>'));
+  assert.ok(!analysis.includes('{uiSettings.showEngineArrows&&arrowLines.map(line=>'));
+});
+
+test('anonymous sessions are allowed to load the read-only social snapshot for Messages', () => {
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const allowlist = api.match(/const guestAllowedActions = new Set\\(\\[([\\s\\S]*?)\\]\\);/);
+  assert.ok(allowlist, 'guest action allowlist exists');
+  assert.match(allowlist[1], /'social_snapshot'/);
+});
