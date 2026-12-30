@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseUciInfoLine, scoreToWhitePerspective, mateToWhitePerspective } from '../src/moveFeedback.mjs';
+import { parseUciInfoLine, scoreToWhitePerspective, mateToWhitePerspective, normalizeMoveLossForBestMove } from '../src/moveFeedback.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -115,4 +115,14 @@ test('responsive grouped navigation scrolls at intrinsic width instead of clippi
   assert.ok(styles.includes('.app-page-tabs-group{flex:0 0 auto;min-width:max-content}'));
   assert.ok(styles.includes('.app-page-tabs-list{flex:1 1 auto;min-width:0;overflow-x:auto;'));
   assert.ok(styles.includes('.app-page-tabs-list::-webkit-scrollbar-thumb'));
+});
+
+test('the engine best move never receives artificial centipawn loss from search-depth drift', () => {
+  assert.equal(normalizeMoveLossForBestMove(3, 'e2e4', 'e2e4'), 0);
+  assert.equal(normalizeMoveLossForBestMove(18, 'e2e4', 'd2d4'), 18);
+  assert.equal(normalizeMoveLossForBestMove(Number.NaN, 'e2e4', 'e2e4'), null);
+  const review = read('src/GameReview.tsx');
+  const app = read('src/App.tsx');
+  assert.ok(review.includes('normalizeMoveLossForBestMove(scoreComparison.lossCp,uciKey(moveList[index]),bestMove)'));
+  assert.ok(app.includes('normalizeMoveLossForBestMove(rawLoss,playedUci,bestUci)'));
 });
