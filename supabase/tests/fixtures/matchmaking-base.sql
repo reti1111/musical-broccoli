@@ -1,0 +1,102 @@
+-- Isolated CI-only schema fixture. Never run against a hosted database.
+create role anon nologin;
+create role authenticated nologin;
+create role service_role nologin bypassrls;
+
+create schema auth;
+create or replace function auth.uid()
+returns uuid
+language sql stable
+as $$
+  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+$$;
+
+create table public.games (
+  id uuid primary key default gen_random_uuid(),
+  white_player_id uuid not null,
+  black_player_id uuid not null,
+  status text not null default 'in_progress',
+  time_control_seconds integer not null,
+  increment_seconds integer not null default 0,
+  rated boolean not null default true,
+  initial_fen text not null default 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+  current_fen text not null default 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+  pgn text,
+  result text,
+  termination text,
+  white_clock_ms bigint,
+  black_clock_ms bigint,
+  started_at timestamptz not null default now(),
+  finished_at timestamptz,
+  last_move_at timestamptz,
+  created_at timestamptz not null default now(),
+  draw_offer_by uuid
+);
+
+create table public.matchmaking_queue (
+  user_id uuid primary key,
+  time_control_seconds integer not null,
+  increment_seconds integer not null default 0,
+  rated boolean not null default true,
+  rating_snapshot integer not null,
+  queued_at timestamptz not null default now(),
+  rating_range integer not null default 500
+);
+
+create table public.friendships (
+  id uuid primary key default gen_random_uuid(),
+  requester_id uuid not null,
+  addressee_id uuid not null,
+  status text not null
+);
+
+create table public.game_moves (
+  id uuid primary key default gen_random_uuid(),
+  game_id uuid not null references public.games(id) on delete cascade,
+  ply integer not null,
+  player_id uuid not null,
+  san text not null,
+  uci text not null,
+  fen_after text not null,
+  clock_ms bigint,
+  created_at timestamptz not null default now()
+);
+
+alter table public.games enable row level security;
+alter table public.game_moves enable row level security;
+grant select on public.games, public.game_moves to authenticated;
+
+create policy "Players and accepted friends can read games"
+on public.games for select to authenticated
+using (
+  (select auth.uid()) = white_player_id
+  or (select auth.uid()) = black_player_id
+  or (
+    status = 'in_progress'
+    and exists (
+      select 1 from public.friendships f
+      where f.status = 'accepted'
+        and (
+          (f.requester_id = (select auth.uid()) and f.addressee_id = any(array[games.white_player_id,games.black_player_id]))
+          or
+          (f.addressee_id = (select auth.uid()) and f.requester_id = any(array[games.white_player_id,games.black_player_id]))
+        )
+    )
+  )
+);
+
+create policy "Players can read moves from their own games"
+on public.game_moves for select to authenticated
+using (
+  exists (
+    select 1 from public.games g
+    where g.id = game_moves.game_id
+      and (
+        (select auth.uid()) = g.white_player_id
+        or (select auth.uid()) = g.black_player_id
+      )
+  )
+);
+
+grant usage on schema public to authenticated, service_role;
+grant select on public.matchmaking_queue to authenticated;
