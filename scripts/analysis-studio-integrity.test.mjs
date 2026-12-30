@@ -87,14 +87,25 @@ test('local play commits moves on a cloned Chess instance instead of mutating Re
   assert.ok(!attemptMove.includes('const played=game.move('));
 });
 
-test('analysis moves preserve the full game history and undo the last ply', () => {
-  const analysis = read('src/AnalysisStudio.tsx');
-  assert.ok(analysis.includes('const cloneGameWithHistory=()=>'));
-  assert.ok(analysis.includes('for(const move of game.history({verbose:true}))next.move('));
-  assert.ok(analysis.includes('const next=cloneGameWithHistory();'));
-  assert.ok(analysis.includes('if(!next.undo())throw new Error'));
-  assert.ok(analysis.includes('hamle geçmişi korundu.'));
-  assert.ok(!analysis.includes('new Chess(game.fen())'), 'live moves must not clone from FEN alone');
+test('analysis moves derive the complete game history from one canonical Chess state', () => {
+ const analysis = read('src/AnalysisStudio.tsx');
+ const history = read('src/analysisGameHistory.mjs');
+ assert.ok(analysis.includes("import { replayGameWithHistory } from './analysisGameHistory.mjs'"));
+ assert.ok(analysis.includes('const historyState=useMemo(()=>replayGameWithHistory(game,INITIAL_FEN),[game]);'));
+ assert.ok(analysis.includes('historyState.positions'));
+ assert.ok(analysis.includes('const cloneGameWithHistory=()=>replayGameWithHistory(game,INITIAL_FEN).game;'));
+ assert.ok(analysis.includes('const next=cloneGameWithHistory();'));
+ assert.ok(analysis.includes('if(!next.undo())throw new Error'));
+ assert.ok(analysis.includes('hamle geçmişi korundu.'));
+ assert.ok(!analysis.includes('const [past,setPast]'), 'the duplicate FEN-only history state must be removed');
+ assert.ok(!analysis.includes('new Chess(game.fen())'), 'live moves must not clone from FEN alone');
+ assert.ok(history.includes('game.history({ verbose: true })'));
+ assert.ok(history.includes('positions.push(replay.fen())'));
+});
+test('analysis global shortcuts ignore editable controls, links and modifier-key combinations', () => {
+ const analysis = read('src/AnalysisStudio.tsx');
+ assert.ok(analysis.includes('event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey'));
+ assert.ok(analysis.includes("target.closest('button,a,[role=\"button\"],[role=\"link\"],[data-board-square],.analysis-board')"));
 });
 
 test('Analysis Studio toolbar arrow controls are not blocked by the global arrow preference', () => {
