@@ -14,6 +14,18 @@ begin
   ) then
     raise exception 'future public tables still inherit broad client grants';
   end if;
+  if not has_table_privilege('anon','public.profiles','SELECT') then
+    raise exception 'anon must retain public profile SELECT';
+  end if;
+  if has_table_privilege('anon','public.profiles','INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') then
+    raise exception 'anon has unnecessary profile privileges';
+  end if;
+  if not has_table_privilege('authenticated','public.profiles','SELECT,UPDATE') then
+    raise exception 'authenticated must retain profile SELECT and UPDATE';
+  end if;
+  if has_table_privilege('authenticated','public.profiles','INSERT,DELETE,TRUNCATE,REFERENCES,TRIGGER') then
+    raise exception 'authenticated has unnecessary profile privileges';
+  end if;
   if has_table_privilege('anon','public.messages','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') then
     raise exception 'anon still has privileges on messages';
   end if;
@@ -36,6 +48,31 @@ begin
     raise exception 'authenticated has unnecessary privileges on support_tickets';
   end if;
 end $grant_check$;
+
+insert into public.profiles(id,username,display_name,bio)
+values
+ ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','guest_a','Guest A',''),
+ ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','guest_b','Guest B','');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
+update public.profiles set display_name='Guest A Updated' where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+do $profile_owner$
+begin
+  if (select display_name from public.profiles where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 'Guest A Updated' then
+    raise exception 'profile owner must be able to update own profile';
+  end if;
+end $profile_owner$;
+
+select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false);
+update public.profiles set display_name='Unauthorized' where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+do $profile_stranger$
+begin
+  if (select display_name from public.profiles where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> 'Guest A Updated' then
+    raise exception 'another Guest changed someone else profile';
+  end if;
+end $profile_stranger$;
+reset role;
 
 insert into public.friendships(requester_id,addressee_id,status)
 values
