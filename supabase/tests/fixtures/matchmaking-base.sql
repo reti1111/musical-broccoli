@@ -100,3 +100,48 @@ using (
 );
 
 grant usage on schema public to authenticated, service_role;
+
+-- Minimal social/support fixtures for least-privilege grant regression tests.
+create table public.messages (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null,
+  recipient_id uuid not null,
+  body text not null,
+  created_at timestamptz not null default now()
+);
+create table public.support_tickets (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null,
+  category text not null,
+  subject text not null,
+  body text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.messages enable row level security;
+alter table public.support_tickets enable row level security;
+grant all on public.messages, public.support_tickets to anon, authenticated;
+create policy "CI friends can read their direct messages"
+on public.messages for select to authenticated
+using (
+  ((select auth.uid()) = sender_id or (select auth.uid()) = recipient_id)
+  and exists (
+    select 1 from public.friendships f
+    where f.status='accepted'
+      and ((f.requester_id=messages.sender_id and f.addressee_id=messages.recipient_id)
+        or (f.requester_id=messages.recipient_id and f.addressee_id=messages.sender_id))
+  )
+);
+create policy "CI friends can send direct messages"
+on public.messages for insert to authenticated
+with check (
+  (select auth.uid()) = sender_id
+  and exists (
+    select 1 from public.friendships f
+    where f.status='accepted'
+      and ((f.requester_id=messages.sender_id and f.addressee_id=messages.recipient_id)
+        or (f.requester_id=messages.recipient_id and f.addressee_id=messages.sender_id))
+  )
+);
+create policy "CI users can submit their own support tickets"
+on public.support_tickets for insert to authenticated
+with check ((select auth.uid())=user_id);
