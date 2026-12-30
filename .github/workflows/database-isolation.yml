@@ -121,6 +121,20 @@ jobs:
           test "$queue_rows" -eq 1
           test "$active_games" -eq 0
 
+      - name: Prepare isolated authoritative move RPC fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/tests/online-move-integrity-fixture.sql
+
+      - name: Race-test duplicate authoritative move submissions
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          pgbench -h localhost -U postgres -d veyra_test -n -c 16 -j 8 -t 1 -r -f supabase/tests/online-move-race.sql 2>&1 | tee test-results/online-move-race.txt
+          psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/tests/online-move-integrity-checks.sql | tee test-results/online-move-integrity.txt
+
       - name: Upload database test report
         if: always()
         uses: actions/upload-artifact@v4
