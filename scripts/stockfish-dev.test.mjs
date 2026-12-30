@@ -29,6 +29,20 @@ test('Stockfish Dev only starts after its exact matching NNUE is fetched and che
   assert.ok(worker.includes('engine.getRecommendedNnue(0)'));
 });
 
+test('Stockfish Dev is not marked ready until both UCI handshake responses arrive', () => {
+  const worker = read('src/stockfish-engine.worker.ts');
+  assert.ok(worker.includes("devHandshakeStep = 'uci'"));
+  assert.ok(worker.includes("engine.uci('uci')"));
+  assert.ok(worker.includes("response === 'uciok'"));
+  assert.ok(worker.includes("devHandshakeStep = 'ready'"));
+  assert.ok(worker.includes("devEngine?.uci('isready')"));
+  assert.ok(worker.includes("response === 'readyok'"));
+  assert.ok(worker.includes("devReady = true;"));
+  assert.ok(worker.includes("Stockfish Dev UCI el sıkışması zaman aşımı"));
+  assert.ok(worker.includes("uciok/readyok alınamadı"));
+  assert.ok(worker.indexOf("response === 'readyok'") < worker.indexOf("devReady = true;"));
+});
+
 test('Stockfish Dev initialization failures fall back to the existing Stockfish 19 Lite worker', () => {
   const worker = read('src/stockfish-engine.worker.ts');
   assert.ok(worker.includes('startLiteFallback'));
