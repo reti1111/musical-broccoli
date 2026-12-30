@@ -1,7 +1,19 @@
 -- Runs only in the disposable PostgreSQL CI database.
 -- Fixture starts with broad client grants to reproduce the current hosted defaults.
-do $$
+do $
 begin
+  if exists (
+    select 1
+    from pg_default_acl d
+    join pg_namespace n on n.oid=d.defaclnamespace
+    cross join lateral aclexplode(d.defaclacl) a
+    where d.defaclrole='postgres'::regrole
+      and d.defaclobjtype='r'
+      and n.nspname='public'
+      and a.grantee in ('anon'::regrole,'authenticated'::regrole)
+  ) then
+    raise exception 'future public tables still inherit broad client grants';
+  end if;
   if has_table_privilege('anon','public.messages','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') then
     raise exception 'anon still has privileges on messages';
   end if;
