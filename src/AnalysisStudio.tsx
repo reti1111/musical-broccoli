@@ -6,6 +6,7 @@ import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnaly
 import { parseUciInfoLine, scoreToWhitePerspective, mateToWhitePerspective } from './moveFeedback.mjs';
 import { buildStudyPgn, parseStandardPgnVariations } from './studyPgnExport.mjs';
 import { getBoardNavigationTarget } from './analysisBoardNavigation.mjs';
+import { replayGameWithHistory } from './analysisGameHistory.mjs';
 
 type Candidate={rank:number;depth:number;score:number;mate?:number;pv:string[];uci:string[]};
 type Variation={id:string;name:string;fen:string;san:string[];createdAt:string;parentId?:string;branchPly?:number};
@@ -38,7 +39,6 @@ function makeWorker(){return new Worker(new URL('./stockfish-engine.worker.ts',i
 
 export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  const [game,setGame]=useState(()=>new Chess());
- const [past,setPast]=useState<string[]>([]);
  const [selected,setSelected]=useState<Square|null>(null);
  const [flipped,setFlipped]=useState(false);
  const [annotations,setAnnotations]=useState<Array<{kind:'arrow'|'circle';from:Square;to?:Square;color:string}>>([]);
@@ -113,16 +113,9 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  const moves=game.history();
  // Rebuild the live game from its true starting position and full move stack.
  // FEN snapshots alone do not retain SAN/PGN history.
- const cloneGameWithHistory=()=>{
-  const headers=game.getHeaders();
-  const startFen=past[0]??headers.FEN??(game.history().length?INITIAL_FEN:game.fen());
-  const next=new Chess(startFen);
-  if(startFen!==INITIAL_FEN){next.setHeader('SetUp','1');next.setHeader('FEN',startFen);}
-  for(const [key,value] of Object.entries(headers)){if(key!=='FEN'&&key!=='SetUp')next.setHeader(key,value);}
-  for(const move of game.history({verbose:true}))next.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});
-  return next;
- };
- const board=useMemo(()=>{if(activeVariation){const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;}if(historyPreviewPly!==null){const positionFen=historyPreviewPly===moves.length?game.fen():historyPreviewPly===0?(past[0]??game.fen()):(past[historyPreviewPly]??game.fen());return new Chess(positionFen);}return game;},[activeVariation,previewPly,historyPreviewPly,moves.length,past,game]);
+ const historyState=useMemo(()=>replayGameWithHistory(game,INITIAL_FEN),[game]);
+ const cloneGameWithHistory=()=>replayGameWithHistory(game,INITIAL_FEN).game;
+ const board=useMemo(()=>{if(activeVariation){const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;}if(historyPreviewPly!==null){return new Chess(historyState.positions[historyPreviewPly]??game.fen());}return game;},[activeVariation,previewPly,historyPreviewPly,historyState,game]);
  const positionFen=board.fen();
  const positionTurn=board.turn();
  const legalTargets=useMemo(()=>selected&&!activeVariation?game.moves({square:selected,verbose:true}).map(move=>move.to as Square):[],[game,selected,activeVariation]);
@@ -145,7 +138,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
   return()=>window.clearTimeout(timer);
  },[autoAnalysis,positionFen,depth,seconds,multiPv,engineMode,threads,hashSize,editMode,activeVariation,promotion]);
  const updateGame=(next:Chess)=>{
-  stopAnalysis();setGameGraph([]);setGraphStatus('Konum değişti. Parti grafiğini yeniden hesapla.');setHistoryPreviewPly(null);setPast(history=>[...history,game.fen()]);setGame(next);setFenInput(next.fen());setCandidates([]);setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setPromotion(null);setAnalysisStatus('Konum değişti. Yeni analiz başlatabilirsin.');
+  stopAnalysis();setGameGraph([]);setGraphStatus('Konum değişti. Parti grafiğini yeniden hesapla.');setHistoryPreviewPly(null);setGame(next);setFenInput(next.fen());setCandidates([]);setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setPromotion(null);setAnalysisStatus('Konum değişti. Yeni analiz başlatabilirsin.');
  };
  const handleDrop=(from:Square,to:Square)=>{
   if(editMode||activeVariation||historyPreviewPly!==null||promotion)return;
@@ -181,10 +174,10 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
   try{next.move({...promotion,promotion:promotionPiece});updateGame(next);}catch{setNotice('Terfi hamlesi uygulanamadı.');}
   setPromotion(null);
  };
- const undo=()=>{if(!past.length||activeVariation)return;setHistoryPreviewPly(null);stopAnalysis();setGameGraph([]);setGraphStatus('Hamle geri alındı. Grafiği yeniden hesapla.');try{const next=cloneGameWithHistory();if(!next.undo())throw new Error('Geri alınacak hamle bulunamadı.');setGame(next);setFenInput(next.fen());setPast(list=>list.slice(0,-1));setCandidates([]);setSelected(null);setTargets([]);setPromotion(null);setNotice('Önceki konuma dönüldü; hamle geçmişi korundu.');}catch(error){setNotice('Önceki konum geri yüklenemedi: '+String(error));}};
- const reset=()=>{setHistoryPreviewPly(null);stopAnalysis();setGameGraph([]);setGraphStatus('Yeni konum yüklendi. Grafiği yeniden hesapla.');setGame(new Chess());setFenInput(INITIAL_FEN);setPast([]);setCandidates([]);setSelected(null);setTargets([]);setActiveVariation(null);setBranchOrigin(null);setEditMode(false);setNotice('Standart başlangıç konumu yüklendi.');};
+ const undo=()=>{if(!moves.length||activeVariation)return;setHistoryPreviewPly(null);stopAnalysis();setGameGraph([]);setGraphStatus('Hamle geri alındı. Grafiği yeniden hesapla.');try{const next=cloneGameWithHistory();if(!next.undo())throw new Error('Geri alınacak hamle bulunamadı.');setGame(next);setFenInput(next.fen());setCandidates([]);setSelected(null);setTargets([]);setPromotion(null);setNotice('Önceki konuma dönüldü; hamle geçmişi korundu.');}catch(error){setNotice('Önceki konum geri yüklenemedi: '+String(error));}};
+ const reset=()=>{setHistoryPreviewPly(null);stopAnalysis();setGameGraph([]);setGraphStatus('Yeni konum yüklendi. Grafiği yeniden hesapla.');setGame(new Chess());setFenInput(INITIAL_FEN);setCandidates([]);setSelected(null);setTargets([]);setActiveVariation(null);setBranchOrigin(null);setEditMode(false);setNotice('Standart başlangıç konumu yüklendi.');};
  const loadFen=()=>{
-  try{const next=new Chess(fenInput.trim());next.setHeader('SetUp','1');next.setHeader('FEN',next.fen());setHistoryPreviewPly(null);stopAnalysis();setGameGraph([]);setGraphStatus('FEN konumu yüklendi. Grafiği yeniden hesapla.');setGame(next);setPast([]);setCandidates([]);setActiveVariation(null);setBranchOrigin(null);setSelected(null);setTargets([]);setNotice('FEN konumu yasal olarak yüklendi.');}
+  try{const next=new Chess(fenInput.trim());next.setHeader('SetUp','1');next.setHeader('FEN',next.fen());setHistoryPreviewPly(null);stopAnalysis();setGameGraph([]);setGraphStatus('FEN konumu yüklendi. Grafiği yeniden hesapla.');setGame(next);setCandidates([]);setActiveVariation(null);setBranchOrigin(null);setSelected(null);setTargets([]);setNotice('FEN konumu yasal olarak yüklendi.');}
   catch(error){setNotice('FEN yüklenemedi: '+String(error));}
  };
  const beginEdit=()=>{
@@ -196,7 +189,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  const commitEditor=()=>{
   const castling=['K','Q','k','q'].filter(right=>editorCastling.includes(right)).join('')||'-';
   const fenValue=boardFen(editorPieces)+' '+editorTurn+' '+castling+' '+(editorEp.trim()||'-')+' 0 1';
-  try{const next=new Chess(fenValue);next.setHeader('SetUp','1');next.setHeader('FEN',next.fen());setHistoryPreviewPly(null);setGameGraph([]);setGraphStatus('Düzenlenmiş konum yüklendi. Grafiği yeniden hesapla.');setGame(next);setFenInput(next.fen());setPast([]);setCandidates([]);setEditMode(false);setActiveVariation(null);setBranchOrigin(null);setNotice('Düzenlenmiş pozisyon yasal FEN olarak yüklendi.');}
+  try{const next=new Chess(fenValue);next.setHeader('SetUp','1');next.setHeader('FEN',next.fen());setHistoryPreviewPly(null);setGameGraph([]);setGraphStatus('Düzenlenmiş konum yüklendi. Grafiği yeniden hesapla.');setGame(next);setFenInput(next.fen());setCandidates([]);setEditMode(false);setActiveVariation(null);setBranchOrigin(null);setNotice('Düzenlenmiş pozisyon yasal FEN olarak yüklendi.');}
   catch(error){setNotice('Pozisyon geçersiz: '+String(error));}
  };
  const clearEditor=()=>setEditorPieces(Array(64).fill('.'));
@@ -256,7 +249,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
   const startGameGraph=()=>{
    if(editMode||activeVariation||historyPreviewPly!==null){setGraphStatus('Grafik için canlı ana konuma dön.');return;}
    stopAnalysis();
-   const allPositions=[...past,game.fen()];
+   const allPositions=historyState.positions;
    const step=Math.max(1,Math.ceil((allPositions.length-1)/80));
    const positions=allPositions.map((position,ply)=>({fen:position,ply})).filter((item,index)=>index===0||index===allPositions.length-1||index%step===0);
    setGameGraph([]);setGraphProgress({done:0,total:positions.length});setGraphLoading(true);setGraphStatus('Stockfish her konumu sırayla değerlendiriyor…');
@@ -296,7 +289,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
   setVariations(list=>[item,...list].slice(0,40));setVariationName('');setNotice('Varyant yerel çalışma listene kaydedildi.');
  };
  const previewVariation=(variation:Variation)=>{stopAnalysis();setHistoryPreviewPly(null);setActiveVariation(variation);setPreviewPly(0);setSelected(null);setTargets([]);setNotice(variation.name+' varyantı gösteriliyor.');};
- const branchFromPreview=()=>{if(!activeVariation)return;const parent=activeVariation,next=new Chess(board.fen());next.setHeader('SetUp','1');next.setHeader('FEN',next.fen());stopAnalysis();setHistoryPreviewPly(null);setGame(next);setFenInput(next.fen());setPast([]);setCandidates([]);setBranchOrigin({parentId:parent.id,ply:previewPly,parentName:parent.name});setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setNotice(parent.name+' varyasyonunun '+previewPly+'. hamlesinden yeni dal açıldı. Hamle yapıp analiz ederek bu dalı kaydedebilirsin.');};
+ const branchFromPreview=()=>{if(!activeVariation)return;const parent=activeVariation,next=new Chess(board.fen());next.setHeader('SetUp','1');next.setHeader('FEN',next.fen());stopAnalysis();setHistoryPreviewPly(null);setGame(next);setFenInput(next.fen());setCandidates([]);setBranchOrigin({parentId:parent.id,ply:previewPly,parentName:parent.name});setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setNotice(parent.name+' varyasyonunun '+previewPly+'. hamlesinden yeni dal açıldı. Hamle yapıp analiz ederek bu dalı kaydedebilirsin.');};
  const removeVariation=(id:string)=>{const removed=new Set([id]);let changed=true;while(changed){changed=false;for(const item of variations){if(item.parentId&&removed.has(item.parentId)&&!removed.has(item.id)){removed.add(item.id);changed=true;}}}setVariations(current=>current.filter(item=>!removed.has(item.id)));if(activeVariation&&removed.has(activeVariation.id)){setActiveVariation(null);setPreviewPly(0);}if(branchOrigin&&removed.has(branchOrigin.parentId))setBranchOrigin(null);};
  const loadPgn=()=>{
   try{
@@ -306,7 +299,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
    for(const move of next.history({verbose:true})){replay.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});positions.push(replay.fen());}
    const importedBranches=imported.variations.map((variation,index)=>({...variation,createdAt:new Date().toLocaleDateString('tr-TR'),name:variation.name||('Harici varyant '+(index+1))}));
    stopAnalysis();setGameGraph([]);setGraphStatus('PGN ve standart RAV varyantları içe aktarıldı. Grafiği yeniden hesapla.');
-   setGame(next);setFenInput(next.fen());setPast(positions.slice(0,-1));setVariations(importedBranches);setHistoryPreviewPly(null);setCandidates([]);setActiveVariation(null);setBranchOrigin(null);setSelected(null);setTargets([]);setEditMode(false);setNotice('PGN içe aktarıldı · '+next.history().length+' ana çizgi hamlesi · '+importedBranches.length+' RAV varyantı ('+importedBranches.filter(item=>item.parentId).length+' iç içe dal).');
+   setGame(next);setFenInput(next.fen());setVariations(importedBranches);setHistoryPreviewPly(null);setCandidates([]);setActiveVariation(null);setBranchOrigin(null);setSelected(null);setTargets([]);setEditMode(false);setNotice('PGN içe aktarıldı · '+next.history().length+' ana çizgi hamlesi · '+importedBranches.length+' RAV varyantı ('+importedBranches.filter(item=>item.parentId).length+' iç içe dal).');
   }catch(error){setNotice('PGN yüklenemedi: '+String(error));}
  };
  const exportPgn=()=>{
@@ -394,9 +387,9 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  const threatenedSquares=showThreats?Array.from({length:64},(_,index)=>parseSquare(index)).filter(square=>board.isAttacked(square,board.turn()==='w'?'b':'w')):[];
  useEffect(()=>{
   const onKeyDown=(event:KeyboardEvent)=>{
-   if(event.defaultPrevented)return;
+   if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey)return;
    const target=event.target as HTMLElement|null;
-   if(target&&(['INPUT','TEXTAREA','SELECT'].includes(target.tagName)||target.isContentEditable||target.closest('button,[role="button"],[data-board-square],.analysis-board')))return;
+   if(target&&(['INPUT','TEXTAREA','SELECT'].includes(target.tagName)||target.isContentEditable||target.closest('button,a,[role="button"],[role="link"],[data-board-square],.analysis-board')))return;
    const key=event.key.toLowerCase();
    if((key==='arrowleft'||key==='j')&&event.shiftKey){event.preventDefault();setSelectedCandidateRank(value=>Math.max(1,value-1));}
    else if((key==='arrowright'||key==='k')&&event.shiftKey){event.preventDefault();setSelectedCandidateRank(value=>Math.min(multiPv,value+1));}
@@ -422,7 +415,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  return <main className="app-shell analysis-shell">
   <header className="study-topbar"><button className="study-back" onClick={onBack}>← Ana sayfa</button><a className="brand" href="#analysis" onClick={event=>event.preventDefault()}><span className="brand-mark">♞</span><span>VEYRA<span className="brand-accent"> ANALYSIS</span></span></a><span className="study-version">STOCKFISH DEV · 19 LITE FALLBACK · WASM</span></header>
   <section className="study-hero"><div><p className="eyebrow">ANALİZ TAHTASI 2.1</p><h1>Konumunu <em>incele.</em></h1><p>Lichess tarzı analiz alanı: sürükle-bırak hamle, motor çizgileri, pozisyon gezgini ve analiz ekranına özel ayarlar.</p></div><div className="analysis-engine-status"><i className={analyzing?'busy':''}/><span>{analyzing?'Motor çalışıyor':engineStatus}</span></div></section>
-  <div className="analysis-toolbar"><button className={!editMode?'active':''} onClick={()=>{setActiveVariation(null);setEditMode(false);}}>Tahta</button><button className={editMode?'active':''} onClick={beginEdit}>Pozisyon düzenle</button><button onClick={()=>setFlipped(value=>!value)} aria-pressed={flipped}>Tahtayı çevir</button><button onClick={reset}>Başlangıç konumu</button><button onClick={undo} disabled={!past.length||!!activeVariation||editMode}>↶ Geri al</button><button onClick={copyFen}>FEN kopyala</button><button onClick={()=>setShowThreats(value=>!value)} aria-pressed={showThreats}>Rakip saldırı alanı</button><button onClick={()=>setShowBestMoveArrow(value=>!value)} aria-pressed={showBestMoveArrow}>En iyi hamle oku</button><button onClick={()=>setShowAllCandidateArrows(value=>!value)} aria-pressed={showAllCandidateArrows}>Tüm aday okları</button><button onClick={startGameGraph} disabled={graphLoading||editMode||!!activeVariation||historyPreviewPly!==null}>{graphLoading?'Grafik hesaplanıyor…':'Parti grafiği'}</button><button onClick={()=>setAnnotations([])} disabled={!annotations.length}>İşaretleri temizle</button><button onClick={()=>setShowShortcutHelp(true)}>Kısayollar ?</button><button onClick={exportPgn} disabled={!moves.length}>PGN dışa aktar</button><button className="study-primary" onClick={()=>onPlayPosition?.(positionFen)} disabled={!onPlayPosition||editMode||board.isGameOver()}>Bu konumdan botla oyna</button></div>
+  <div className="analysis-toolbar"><button className={!editMode?'active':''} onClick={()=>{setActiveVariation(null);setEditMode(false);}}>Tahta</button><button className={editMode?'active':''} onClick={beginEdit}>Pozisyon düzenle</button><button onClick={()=>setFlipped(value=>!value)} aria-pressed={flipped}>Tahtayı çevir</button><button onClick={reset}>Başlangıç konumu</button><button onClick={undo} disabled={!moves.length||!!activeVariation||editMode}>↶ Geri al</button><button onClick={copyFen}>FEN kopyala</button><button onClick={()=>setShowThreats(value=>!value)} aria-pressed={showThreats}>Rakip saldırı alanı</button><button onClick={()=>setShowBestMoveArrow(value=>!value)} aria-pressed={showBestMoveArrow}>En iyi hamle oku</button><button onClick={()=>setShowAllCandidateArrows(value=>!value)} aria-pressed={showAllCandidateArrows}>Tüm aday okları</button><button onClick={startGameGraph} disabled={graphLoading||editMode||!!activeVariation||historyPreviewPly!==null}>{graphLoading?'Grafik hesaplanıyor…':'Parti grafiği'}</button><button onClick={()=>setAnnotations([])} disabled={!annotations.length}>İşaretleri temizle</button><button onClick={()=>setShowShortcutHelp(true)}>Kısayollar ?</button><button onClick={exportPgn} disabled={!moves.length}>PGN dışa aktar</button><button className="study-primary" onClick={()=>onPlayPosition?.(positionFen)} disabled={!onPlayPosition||editMode||board.isGameOver()}>Bu konumdan botla oyna</button></div>
   <section className="analysis-studio-grid">
    <div className="analysis-board-column">
     <div className="analysis-turn-label">{activeVariation?'VARYANT ÖNİZLEMESİ':(editMode?'POZİSYON DÜZENLEME':(board.turn()==='w'?'BEYAZ OYNAR':'SİYAH OYNAR'))}</div>
