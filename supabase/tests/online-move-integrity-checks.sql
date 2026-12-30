@@ -65,5 +65,77 @@ begin
  end if;
 end
 $move_final_check$;
+
+-- Terminal-state races: a final checkmating move and a timeout claim must
+-- compete for the same active-game row, and rating application must happen once.
+select public.veyra_test_terminal_move(
+ '20000000-0000-4000-8000-000000000002'::uuid,
+ 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid,
+ 'rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq g3 0 2',
+ 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3',
+ 'Qh4#','d8h4','1. f3 e5 2. g4 Qh4# 0-1',177000,'0-1','checkmate'
+);
+select public.veyra_test_timeout_attempt(
+ '20000000-0000-4000-8000-000000000002'::uuid,
+ 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid,
+ 'rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq g3 0 2',
+ '1-0'
+);
+
+select public.veyra_test_timeout_attempt(
+ '20000000-0000-4000-8000-000000000003'::uuid,
+ 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid,
+ 'rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq g3 0 2',
+ '1-0'
+);
+select public.veyra_test_terminal_move(
+ '20000000-0000-4000-8000-000000000003'::uuid,
+ 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid,
+ 'rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq g3 0 2',
+ 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3',
+ 'Qh4#','d8h4','1. f3 e5 2. g4 Qh4# 0-1',177000,'0-1','checkmate'
+);
+
+do $terminal_race_check$
+declare accepted_count integer; total_count integer; rating_count integer;
+  move_first_count integer; timeout_first_count integer;
+  game2_status text; game2_result text; game2_termination text;
+  game3_status text; game3_result text; game3_termination text;
+begin
+  select count(*) filter(where accepted),count(*) into accepted_count,total_count
+  from public.terminal_commit_attempts;
+  if accepted_count<>2 or total_count<>4 then
+    raise exception 'Terminal race acceptance mismatch: accepted %, attempts %',accepted_count,total_count;
+  end if;
+
+  select count(*) into rating_count from public.rating_application_attempts;
+  if rating_count<>2 then
+    raise exception 'Terminal rating side effect must run exactly twice (once per game), got %',rating_count;
+  end if;
+  select count(*) into move_first_count from public.rating_application_attempts
+    where game_id='20000000-0000-4000-8000-000000000002';
+  select count(*) into timeout_first_count from public.rating_application_attempts
+    where game_id='20000000-0000-4000-8000-000000000003';
+  if move_first_count<>1 or timeout_first_count<>1 then
+    raise exception 'Rating side effect was not exactly-once per terminal game';
+  end if;
+
+  select status,result,termination into game2_status,game2_result,game2_termination
+  from public.games where id='20000000-0000-4000-8000-000000000002';
+  select status,result,termination into game3_status,game3_result,game3_termination
+  from public.games where id='20000000-0000-4000-8000-000000000003';
+  if game2_status<>'completed' or game2_result<>'0-1' or game2_termination<>'checkmate' then
+    raise exception 'Checkmate-first terminal result was overwritten: %, %, %',game2_status,game2_result,game2_termination;
+  end if;
+  if game3_status<>'completed' or game3_result<>'1-0' or game3_termination<>'timeout' then
+    raise exception 'Timeout-first terminal result was overwritten: %, %, %',game3_status,game3_result,game3_termination;
+  end if;
+  if (select count(*) from public.game_moves where game_id='20000000-0000-4000-8000-000000000002')<>4
+    or (select count(*) from public.game_moves where game_id='20000000-0000-4000-8000-000000000003')<>3 then
+    raise exception 'Terminal transition move-log row counts are incorrect';
+  end if;
+end
+$terminal_race_check$;
+
 reset role;
 select 'Online move integrity: PASS' as result;
