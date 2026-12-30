@@ -113,12 +113,14 @@ declare accepted_count integer; total_count integer; rating_count integer;
   game3_status text; game3_result text; game3_termination text;
 begin
   select count(*) filter(where accepted),count(*) into accepted_count,total_count
-  from public.terminal_commit_attempts;
+  from public.terminal_commit_attempts
+  where game_id in ('20000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000003');
   if accepted_count<>2 or total_count<>4 then
     raise exception 'Terminal race acceptance mismatch: accepted %, attempts %',accepted_count,total_count;
   end if;
 
-  select count(*) into rating_count from public.rating_application_attempts;
+  select count(*) into rating_count from public.rating_application_attempts
+  where game_id in ('20000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000003');
   if rating_count<>2 then
     raise exception 'Terminal rating side effect must run exactly twice (once per game), got %',rating_count;
   end if;
