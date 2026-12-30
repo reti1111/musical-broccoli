@@ -1,0 +1,92 @@
+name: Veyra isolated database tests
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veyra-db-isolation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  isolated-postgres:
+    name: Guest RLS and matchmaking concurrency
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: veyra_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d veyra_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Initialize isolated test schema
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/tests/fixtures/matchmaking-base.sql
+
+      - name: Apply matchmaking migrations in timestamp order
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          for migration in \
+            supabase/migrations/20261229180000_improve_matchmaking_tolerance_and_cleanup.sql \
+            supabase/migrations/20261229181000_idempotent_matchmaking_queue_retries.sql \
+            supabase/migrations/20261229182000_index_active_matchmaking_games.sql \
+            supabase/migrations/20261229183000_matchmaking_presence_lease.sql \
+            supabase/migrations/20261229184000_instant_unrated_cross_rating_matchmaking.sql
+          do
+            echo "Applying $migration"
+            psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
+
+      - name: Verify Guest RLS positive and negative access
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/tests/rls_guest_isolation.sql
+
+      - name: Run stepped matchmaking concurrency benchmark
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          for clients in 1 2 4 8 16; do
+            echo "===== clients=$clients transactions_per_client=100 =====" | tee -a test-results/matchmaking-load.txt
+            psql -h localhost -U postgres -d veyra_test -c "truncate public.matchmaking_queue, public.games;"
+            pgbench -h localhost -U postgres -d veyra_test \
+              -n -c "$clients" -j "$clients" -t 100 -r \
+              -f supabase/tests/matchmaking-load.sql \
+              2>&1 | tee -a test-results/matchmaking-load.txt
+          done
+
+      - name: Upload database test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: veyra-isolated-database-report
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 14
