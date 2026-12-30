@@ -36,7 +36,7 @@ export function compareSideToMoveScores(beforeCp, afterCp) {
   };
 }
 
-export function classifyMoveLoss(lossCp, options = {}) {
+export function normalizeMoveLossForBestMove(lossCp, playedUci, bestUci) {\n  if (!Number.isFinite(lossCp)) return null;\n  if (typeof playedUci === 'string' && playedUci && playedUci === bestUci) return 0;\n  return Math.max(0, Math.min(5000, lossCp));\n}\n\nexport function classifyMoveLoss(lossCp, options = {}) {
   if (!Number.isFinite(lossCp)) return 'Analiz yok';
   if (options.brilliant === true) return 'Brilliant';
   const loss = Math.max(0, lossCp);
