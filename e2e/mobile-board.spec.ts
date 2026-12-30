@@ -102,6 +102,8 @@ test('mobile live board stays responsive under 4x CPU throttling', async ({ page
     } catch { /* Long Task API is optional on some mobile engines. */ }
   });
   try {
+    // beforeEach visits Analysis Studio; clear that page so this budget measures only the live-board startup.
+    await page.goto('about:blank');
     await page.setViewportSize({ width: 390, height: 844 });
     const started = Date.now();
     await page.goto('/#/play');
