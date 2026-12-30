@@ -11,3 +11,8 @@ grant select, insert on table public.messages to authenticated;
 
 revoke all privileges on table public.support_tickets from anon, authenticated;
 grant insert on table public.support_tickets to authenticated;
+
+-- Public profiles are readable, but only their owner can update them.
+revoke all privileges on table public.profiles from anon, authenticated;
+grant select on table public.profiles to anon, authenticated;
+grant update on table public.profiles to authenticated;
