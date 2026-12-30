@@ -295,8 +295,6 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
   try{
    const imported=parseStandardPgnVariations(pgnInput.trim());
    const next=new Chess();next.loadPgn(imported.mainlinePgn);
-   const headers=next.getHeaders(),replay=new Chess(headers.FEN||undefined),positions=[replay.fen()];
-   for(const move of next.history({verbose:true})){replay.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});positions.push(replay.fen());}
    const importedBranches=imported.variations.map((variation,index)=>({...variation,createdAt:new Date().toLocaleDateString('tr-TR'),name:variation.name||('Harici varyant '+(index+1))}));
    stopAnalysis();setGameGraph([]);setGraphStatus('PGN ve standart RAV varyantları içe aktarıldı. Grafiği yeniden hesapla.');
    setGame(next);setFenInput(next.fen());setVariations(importedBranches);setHistoryPreviewPly(null);setCandidates([]);setActiveVariation(null);setBranchOrigin(null);setSelected(null);setTargets([]);setEditMode(false);setNotice('PGN içe aktarıldı · '+next.history().length+' ana çizgi hamlesi · '+importedBranches.length+' RAV varyantı ('+importedBranches.filter(item=>item.parentId).length+' iç içe dal).');
