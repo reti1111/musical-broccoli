@@ -87,11 +87,14 @@ test('local play commits moves on a cloned Chess instance instead of mutating Re
   assert.ok(!attemptMove.includes('const played=game.move('));
 });
 
-test('analysis undo reconstructs the game history before removing the last ply', () => {
+test('analysis moves preserve the full game history and undo the last ply', () => {
   const analysis = read('src/AnalysisStudio.tsx');
+  assert.ok(analysis.includes('const cloneGameWithHistory=()=>'));
   assert.ok(analysis.includes('for(const move of game.history({verbose:true}))next.move('));
+  assert.ok(analysis.includes('const next=cloneGameWithHistory();'));
   assert.ok(analysis.includes('if(!next.undo())throw new Error'));
-  assert.ok(analysis.includes('hamle ağacı korundu.'));
+  assert.ok(analysis.includes('hamle geçmişi korundu.'));
+  assert.ok(!analysis.includes('new Chess(game.fen())'), 'live moves must not clone from FEN alone');
 });
 
 test('Analysis Studio toolbar arrow controls are not blocked by the global arrow preference', () => {
