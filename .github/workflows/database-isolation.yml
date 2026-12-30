@@ -91,6 +91,8 @@ jobs:
           for clients in 1 2 4 8 16 32 64 128; do
             echo "===== concurrent_pair_clients=$clients =====" | tee -a test-results/matchmaking-load.txt
             psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -c "truncate public.game_moves, public.matchmaking_queue, public.games;"
+            jobs="$clients"
+            if [ "$jobs" -gt 8 ]; then jobs=8; fi
             pgbench -h localhost -U postgres -d veyra_test \
               -n -c "$clients" -j "$clients" -t 1 -D run_id="$clients" -r \
               -f supabase/tests/matchmaking-load.sql \
