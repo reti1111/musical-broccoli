@@ -149,3 +149,59 @@ $terminal_race_check$;
 
 reset role;
 select 'Online move integrity: PASS' as result;
+
+-- The move and timeout RPCs were invoked from two separate pgbench sessions.
+do $concurrent_terminal_race_check$
+declare
+  accepted_count integer;
+  total_count integer;
+  rating_count integer;
+  move_count integer;
+  final_status text;
+  final_result text;
+  final_termination text;
+begin
+  select count(*) filter(where accepted),count(*)
+    into accepted_count,total_count
+  from public.terminal_commit_attempts
+  where game_id='20000000-0000-4000-8000-000000000004';
+  if accepted_count<>1 or total_count<>2 then
+    raise exception 'Concurrent move-timeout race must accept exactly one of two requests; accepted %, attempts %',
+      accepted_count,total_count;
+  end if;
+
+  select status,result,termination into final_status,final_result,final_termination
+  from public.games where id='20000000-0000-4000-8000-000000000004';
+  if final_status<>'completed' or not (
+    (final_termination='checkmate' and final_result='0-1')
+    or (final_termination='timeout' and final_result='1-0')
+  ) then
+    raise exception 'Concurrent terminal result is inconsistent: status %, result %, termination %',
+      final_status,final_result,final_termination;
+  end if;
+
+  select count(*) into rating_count from public.rating_application_attempts
+  where game_id='20000000-0000-4000-8000-000000000004';
+  if rating_count<>1 then
+    raise exception 'Concurrent terminal race must apply rating exactly once, got %',rating_count;
+  end if;
+
+  select count(*) into move_count from public.game_moves
+  where game_id='20000000-0000-4000-8000-000000000004';
+  if final_termination='checkmate' and move_count<>4 then
+    raise exception 'Checkmate winner must append exactly one final move, got % rows',move_count;
+  end if;
+  if final_termination='timeout' and move_count<>3 then
+    raise exception 'Timeout winner must not append the rejected mate move, got % rows',move_count;
+  end if;
+
+  if not exists(select 1 from public.terminal_commit_attempts
+    where game_id='20000000-0000-4000-8000-000000000004' and action='move')
+    or not exists(select 1 from public.terminal_commit_attempts
+    where game_id='20000000-0000-4000-8000-000000000004' and action='timeout') then
+    raise exception 'Both concurrent request types must be represented in the race log';
+  end if;
+end
+$concurrent_terminal_race_check$;
+
+select 'Concurrent move-vs-timeout race: PASS' as result;
