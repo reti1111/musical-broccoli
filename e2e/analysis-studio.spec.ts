@@ -79,7 +79,7 @@ test('local board keeps its state through two moves, undo, restart and PGN impor
   await expect(page.locator('.square[aria-label^="e2"] .piece')).toBeVisible();
 
   await page.getByRole('button', { name: /PGN içe aktar/ }).click();
-  await page.locator('#pgn-input').fill('[Event "Veyra regression"]\\n\\n1. e4 e5 2. Nf3 Nc6 *');
+  await page.locator('#pgn-input').fill('[Event "Veyra regression"]\n\n1. e4 e5 2. Nf3 Nc6 *');
   await page.getByRole('button', { name: /Oyunu yükle/ }).click();
   await expect(moveCount).toHaveText('4 yarım hamle');
   await expect(page.locator('.square[aria-label^="c6"] .piece')).toBeVisible();
