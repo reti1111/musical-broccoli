@@ -183,15 +183,24 @@ export default function OnlinePlay(){
      const {data,error:historyError}=await supabase.from('game_moves')
        .select('ply,san').eq('game_id',gameId).order('ply',{ascending:true});
      if(!active)return;
-     if(!historyError&&data){
-       setMoveHistory(data.map(row=>String(row.san??'')).filter(Boolean));
-       return;
-     }
-     // Fall back to the server-authored PGN if the move-log read is temporarily unavailable.
+     const loggedMoves=!historyError&&data
+       ?data.map(row=>String(row.san??'')).filter(Boolean)
+       :[];
+     // Guest RLS can return an empty move-log result without an error. Prefer a
+     // server-authored PGN only when it replays to the authoritative current FEN;
+     // this prevents a temporarily empty/lagging move log from showing 0 moves.
      if(gameRow?.pgn){
-       try{const replay=new Chess();replay.loadPgn(gameRow.pgn);setMoveHistory(replay.history());}
-       catch{setMoveHistory([]);}
-     }else setMoveHistory([]);
+       try{
+         const replay=new Chess();
+         replay.loadPgn(gameRow.pgn);
+         const pgnMoves=replay.history();
+         if(replay.fen()===gameRow.current_fen&&pgnMoves.length>=loggedMoves.length){
+           setMoveHistory(pgnMoves);
+           return;
+         }
+       }catch{/* Keep the validated move-log rows below. */}
+     }
+     setMoveHistory(loggedMoves);
    };
    void loadMoveHistory();
    return()=>{active=false;};
