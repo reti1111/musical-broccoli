@@ -1,3 +1,4 @@
+import { createUciHandshake } from './stockfish-uci-handshake.mjs';
 /// <reference types="vite/client" />
 type DevEngine = {
   uci(command: string): void;
@@ -22,21 +23,16 @@ let fallbackStarted = false;
 let devStartRequested = false;
 let initTimer: ReturnType<typeof setTimeout> | null = null;
 let handshakeTimer: ReturnType<typeof setTimeout> | null = null;
-let devHandshakeStep: 'idle' | 'uci' | 'ready' | 'done' = 'idle';
+const devHandshake = createUciHandshake();
 function sendStatus(message: string) { scope.postMessage('info string Veyra engine: ' + message); }
 function flushPendingToDev() {
   if (!devEngine || !devReady) return;
   for (const command of pending.splice(0)) devEngine.uci(command);
 }
 function handleDevHandshakeLine(line: string) {
-  const response = String(line).trim();
-  if (devHandshakeStep === 'uci' && response === 'uciok') {
-    devHandshakeStep = 'ready';
-    devEngine?.uci('isready');
-    return;
-  }
-  if (devHandshakeStep === 'ready' && response === 'readyok') {
-    devHandshakeStep = 'done';
+  const transition = devHandshake.accept(line);
+  if (transition?.command) devEngine?.uci(transition.command);
+  if (transition?.ready) {
     devReady = true;
     if (handshakeTimer) clearTimeout(handshakeTimer);
     handshakeTimer = null;
@@ -58,7 +54,7 @@ function startPackagedEngine(engine: PackagedEngine, reason: string) {
   initTimer = null;
   if (handshakeTimer) clearTimeout(handshakeTimer);
   handshakeTimer = null;
-  devHandshakeStep = 'idle';
+  devHandshake.reset();
   const filename = engine === 'lite-mt' ? 'stockfish-19-lite.js'
     : engine === 'asm' ? 'stockfish-19-asm.js' : 'stockfish-19-lite-single.js';
   try {
@@ -108,7 +104,7 @@ async function startDev() {
     engine.setNnueBuffer(new Uint8Array(network), 0);
     if (fallbackStarted) return;
     devEngine = engine;
-    devHandshakeStep = 'uci';
+    devHandshake.start();
     handshakeTimer = setTimeout(() => startLiteFallback('Stockfish Dev UCI el sıkışması zaman aşımı (uciok/readyok alınamadı).'), 12000);
     sendStatus('NNUE doğrulandı; Stockfish Dev UCI el sıkışması başlatılıyor.');
     engine.uci('uci');
