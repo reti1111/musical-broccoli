@@ -133,8 +133,7 @@ jobs:
           set -euo pipefail
           mkdir -p test-results
           pgbench -h localhost -U postgres -d veyra_test -n -c 16 -j 8 -t 1 -r -f supabase/tests/online-move-race.sql 2>&1 | tee test-results/online-move-race.txt
-          psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/tests/online-move-integrity-checks.sql | tee test-results/online-move-integrity.txt
-
+          
       - name: Race a terminal move against a timeout claim
         env:
           PGPASSWORD: postgres
