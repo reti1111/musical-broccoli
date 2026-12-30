@@ -93,7 +93,7 @@ test('computer and coach modes expose their opponent selectors', async ({ page }
   await expect(page.locator('#coach-profile')).toBeVisible();
 });
 
-test('analysis move tree survives preview navigation and undo', async ({ page }) => {
+test('analysis move history remains complete after four moves, preview navigation and undo', async ({ page }) => {
   await page.goto('/#/analysis');
   const tap = async (from: string, to: string) => {
     await page.locator('.analysis-square[aria-label^="' + from + '"]').click();
@@ -101,15 +101,42 @@ test('analysis move tree survives preview navigation and undo', async ({ page })
   };
   await tap('e2', 'e4');
   await tap('e7', 'e5');
+  await tap('g1', 'f3');
+  await tap('b8', 'c6');
+
   const tree = page.locator('.analysis-move-tree');
   await expect(tree).toBeVisible();
-  await tree.locator('.analysis-move-pair button').first().click();
-  await expect(page.locator('.analysis-move-strip')).toContainText('1. yarım hamle');
-  await expect(page.locator('.analysis-square[aria-label="e4 w p"]')).toBeVisible();
+  await expect(page.locator('.analysis-move-strip')).toContainText('4 yarım hamle');
+  await expect(tree).toContainText('e4');
+  await expect(tree).toContainText('e5');
+  await expect(tree).toContainText('Nf3');
+  await expect(tree).toContainText('Nc6');
+  await expect(tree.locator('.analysis-move-pair')).toHaveCount(2);
+
+  await tree.locator('.analysis-move-pair').nth(1).getByRole('button', { name: 'Nf3' }).click();
+  await expect(page.locator('.analysis-move-strip')).toContainText('3. yarım hamle');
+  await expect(page.locator('.analysis-square[aria-label="f3 w n"]')).toBeVisible();
+  await expect(page.locator('.analysis-square[aria-label="c6 b n"]')).toHaveCount(0);
+
   await tree.getByRole('button', { name: 'Canlı konum' }).click();
   await page.getByRole('button', { name: '↶ Geri al' }).first().click();
-  await expect(page.locator('.analysis-move-tree .analysis-move-pair')).toHaveCount(1);
-  await expect(page.locator('.analysis-move-strip')).toContainText('1 yarım hamle');
+  await expect(page.locator('.analysis-move-strip')).toContainText('3 yarım hamle');
+  await expect(tree).toContainText('e4');
+  await expect(tree).toContainText('e5');
+  await expect(tree).toContainText('Nf3');
+  await expect(tree).not.toContainText('Nc6');
+  await expect(page.locator('.analysis-square[aria-label="c6"]')).toBeVisible();
+  await expect(page.locator('.analysis-square[aria-label="b8 b n"]')).toBeVisible();
+  await expect(page.locator('.analysis-square[aria-label="f3 w n"]')).toBeVisible();
+});
+
+test('analysis board arrow-key navigation does not move the game-history cursor', async ({ page }) => {
+  const current = page.locator('.analysis-square[aria-label^="e2"]');
+  await current.focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.locator('.analysis-square[aria-label="e3"]')).toBeFocused();
+  await expect(page.locator('.analysis-move-strip')).toContainText('Canlı konum');
+  await expect(page.locator('.analysis-move-strip')).toContainText('0 yarım hamle');
 });
 
 test('analysis board draws a manual arrow between two squares with right-click', async ({ page }) => {
