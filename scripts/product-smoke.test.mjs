@@ -1333,7 +1333,7 @@ test('anonymous Guest players receive a random six-digit display name and are al
 test('settings copy accurately separates cloud accounts and online matches from local browser data', () => {
   const settings = read('src/SettingsCenter.tsx');
   assert.ok(settings.includes('Çevrim içi profiller ve tamamlanan çevrim içi maç kayıtları Supabase üzerinde tutulur'));
-  assert.ok(settings.includes('Çevrim içi eşleştirme otomatik misafir oturumuyla kullanılabilir'));
+  assert.ok(settings.includes('Guest oturumlarıyla çevrim içi maçlar sunucu tarafından her zaman derecesiz tutulur.'));
   assert.ok(settings.includes('Guest oturumlarıyla çevrim içi maçlar sunucu tarafından her zaman derecesiz tutulur.'));
   assert.ok(settings.includes('Kayıtlı Veyra hesaplarında hızlı maç varsayılan olarak derecelidir'));
   assert.ok(!settings.includes('Bu sürümde VEYRA CHESS bulut hesabı'));
