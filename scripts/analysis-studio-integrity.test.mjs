@@ -91,7 +91,7 @@ test('analysis undo reconstructs the game history before removing the last ply',
   const analysis = read('src/AnalysisStudio.tsx');
   assert.ok(analysis.includes('for(const move of game.history({verbose:true}))next.move('));
   assert.ok(analysis.includes('if(!next.undo())throw new Error'));
-  assert.ok(analysis.includes('Hamle ağacı korundu.'));
+  assert.ok(analysis.includes('hamle ağacı korundu.'));
 });
 
 test('Analysis Studio toolbar arrow controls are not blocked by the global arrow preference', () => {
