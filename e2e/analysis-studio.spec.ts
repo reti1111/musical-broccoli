@@ -131,7 +131,7 @@ test('analysis position notes persist and reload with their exact FEN position',
   await page.locator('.analysis-square[aria-label^="e4"]').click();
   await expect(note).toHaveValue('');
 
-  await page.getByRole('button', { name: 'Başlangıç konumu' }).click();
+  await page.getByRole('button', { name: 'Başlangıç konumu' }).first().click();
   await expect(note).toHaveValue('Bu konumda merkez kontrolünü koru.');
 
   await page.reload();
