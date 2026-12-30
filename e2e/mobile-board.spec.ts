@@ -262,8 +262,15 @@ test('repeated long-game imports do not cause unbounded browser heap growth', as
   };
   try {
     const before = await heap();
+    // Replacing an already imported game opens the app's confirmation dialog.
+    // Accept it so the next iteration can continue exercising the import flow.
+    page.on('dialog', async dialog => {
+      if (dialog.type() === 'confirm') await dialog.accept();
+      else await dialog.dismiss();
+    });
     for (let iteration = 0; iteration < 8; iteration += 1) {
       await page.getByRole('button', { name: /PGN içe aktar/i }).click();
+      await expect(page.locator('#pgn-input')).toBeVisible();
       await page.locator('#pgn-input').fill(game.pgn());
       await page.getByRole('button', { name: /Oyunu yükle/i }).click();
       await expect(page.locator('.board .square')).toHaveCount(64);
