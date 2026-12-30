@@ -46,12 +46,11 @@ test('main game keeps drag and touch input while board surfaces are isolated', (
   assert.ok(css.includes('touch-action:none'));
 });
 
-test('board clock display ticks once per second', () => {
+test('live game clocks use server-adjusted sub-second display ticks', () => {
   const app = read('src/App.tsx');
   assert.ok(app.includes("setClocks(c=>({...c,[game.turn()]:Math.max(0,c[game.turn()]-elapsed)}));},1000)"));
-  for (const path of ['src/OnlinePlay.tsx', 'src/FriendSpectator.tsx']) {
-    assert.ok(read(path).includes('setNow(Date.now()),1000'), path + ' should use a one-second display tick');
-  }
+  assert.ok(read('src/OnlinePlay.tsx').includes('setNow(Date.now()+serverClockOffsetRef.current),250'), 'OnlinePlay should use the measured server offset and a responsive display tick');
+  assert.ok(read('src/FriendSpectator.tsx').includes('setNow(Date.now()),1000'), 'FriendSpectator should keep its one-second display tick');
   assert.ok(read('src/LichessServerPlay.tsx').includes('setNow(Date.now()), 1000'));
 });
 
