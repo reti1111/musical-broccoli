@@ -103,7 +103,7 @@ test('analysis move tree survives preview navigation and undo', async ({ page })
   await tap('e7', 'e5');
   const tree = page.locator('.analysis-move-tree');
   await expect(tree).toBeVisible();
-  await tree.getByRole('button', { name: 'e4' }).click();
+  await tree.locator('.analysis-move-pair button').first().click();
   await expect(page.locator('.analysis-move-strip')).toContainText('1. yarım hamle');
   await expect(page.locator('.analysis-square[aria-label="e4 w p"]')).toBeVisible();
   await tree.getByRole('button', { name: 'Canlı konum' }).click();
