@@ -76,8 +76,8 @@ async function startDev() {
     const network = await response.arrayBuffer();
     if (fallbackStarted) return;
     const digest = await crypto.subtle.digest('SHA-256', network);
-    const checksum = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('').slice(0, 12);
-    if (checksum !== 'bddd9d57eb87') throw new Error('NNUE SHA-256 doğrulaması başarısız.');
+    const checksum = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    if (checksum !== 'bddd9d57eb87bf09a6c4e1a3b3f1cc18855c83ee45fdbe18018ac3763b56b38e') throw new Error('NNUE tam SHA-256 doğrulaması başarısız.');
     if (fallbackStarted) return;
     engine.setNnueBuffer(new Uint8Array(network), 0);
     if (fallbackStarted) return;
