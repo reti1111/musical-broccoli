@@ -57,12 +57,12 @@ jobs:
         run: |
           set -euo pipefail
           for migration in \
-            supabase/migrations/20261229180000_improve_matchmaking_tolerance_and_cleanup.sql \
-            supabase/migrations/20261229181000_idempotent_matchmaking_queue_retries.sql \
-            supabase/migrations/20261229182000_index_active_matchmaking_games.sql \
-            supabase/migrations/20261229183000_matchmaking_presence_lease.sql \
-            supabase/migrations/20261229184000_instant_unrated_cross_rating_matchmaking.sql \
-            supabase/migrations/20261230190000_matchmaking_partitioned_advisory_locks.sql
+            supabase/migrations/20261229170521_improve_matchmaking_tolerance_and_cleanup.sql \
+            supabase/migrations/20261229170711_idempotent_matchmaking_queue_retries.sql \
+            supabase/migrations/20261229170820_index_active_matchmaking_games.sql \
+            supabase/migrations/20261229171004_matchmaking_presence_lease.sql \
+            supabase/migrations/20261229171324_instant_unrated_cross_rating_matchmaking.sql \
+            supabase/migrations/20261230200012_matchmaking_partitioned_advisory_locks.sql
           do
             echo "Applying $migration"
             psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f "$migration"
@@ -76,7 +76,7 @@ jobs:
       - name: Apply least-privilege client grants
         env:
           PGPASSWORD: postgres
-        run: psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261230170000_veyra_client_table_least_privilege.sql
+        run: psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261230195955_veyra_client_table_least_privilege.sql
 
       - name: Verify message and support ticket grants
         env:
