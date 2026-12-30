@@ -82,12 +82,13 @@ async function startDev() {
     const engine = await module.default();
     if (fallbackStarted) return;
     engine.listen = line => {
-      scope.postMessage(line);
-      handleDevHandshakeLine(line);
+      const response = String(line).trim();
+      const internalHandshakeResponse = !devReady && (response === 'uciok' || response === 'readyok');
+      handleDevHandshakeLine(response);
+      if (!internalHandshakeResponse) scope.postMessage(line);
     };
     engine.onError = message => {
-      if (!devReady) startLiteFallback('Stockfish Dev yükleme hatası: ' + message);
-      else sendStatus('Stockfish Dev bildirdi: ' + message);
+      startLiteFallback('Stockfish Dev çalışma hatası: ' + message);
     };
     const nnueFilename = engine.getRecommendedNnue(0);
     if (nnueFilename !== 'nn-bddd9d57eb87.nnue') throw new Error('Beklenmeyen NNUE eşleşmesi: ' + String(nnueFilename));
