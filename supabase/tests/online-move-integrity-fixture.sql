@@ -118,6 +118,7 @@ create table public.terminal_commit_attempts (
 );
 grant all on public.terminal_commit_attempts to service_role;
 grant usage, select on sequence public.terminal_commit_attempts_id_seq to service_role;
+grant usage, select on sequence public.terminal_commit_attempts_id_seq to service_role;
 
 create or replace function public.veyra_test_terminal_move(
   p_game_id uuid,p_player_id uuid,p_expected_fen text,p_new_fen text,
