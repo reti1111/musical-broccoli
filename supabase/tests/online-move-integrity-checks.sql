@@ -167,9 +167,15 @@ begin
     into accepted_count,total_count
   from public.terminal_commit_attempts
   where game_id='20000000-0000-4000-8000-000000000004';
-  if accepted_count<>1 or total_count<>2 then
-    raise exception 'Concurrent move-timeout race must accept exactly one of two requests; accepted %, attempts %',
+  if accepted_count<>1 or total_count<>8 then
+    raise exception 'Concurrent move-timeout race must accept exactly one of eight requests; accepted %, attempts %',
       accepted_count,total_count;
+  end if;
+  if (select count(*) from public.terminal_commit_attempts
+      where game_id='20000000-0000-4000-8000-000000000004' and action='move')<>4
+    or (select count(*) from public.terminal_commit_attempts
+      where game_id='20000000-0000-4000-8000-000000000004' and action='timeout')<>4 then
+    raise exception 'Expected four concurrent move requests and four concurrent timeout requests';
   end if;
 
   select status,result,termination into final_status,final_result,final_termination
