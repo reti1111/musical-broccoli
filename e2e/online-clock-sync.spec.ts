@@ -177,15 +177,16 @@ test('a near-zero clock asks the server to decide timeout instead of ending loca
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   let timeoutClaims = 0;
   let finished = false;
-  const lastMoveAt = Date.now();
+  let lastMoveAt = Date.now();
   try {
     await seedGuest(context, whiteId, 0);
+    lastMoveAt = Date.now();
     await mockLiveGame(context, whiteId, () => ({
-      ...activeGame(250, 300_000),
+      ...activeGame(2_000, 300_000),
       status: finished ? 'completed' : 'in_progress',
       result: finished ? '0-1' : null,
       termination: finished ? 'timeout' : null,
-      white_clock_ms: 250,
+      white_clock_ms: 2_000,
       last_move_at: new Date(lastMoveAt).toISOString(),
     }));
     await context.route('**/functions/v1/veyra-game-api', async route => {
@@ -197,7 +198,7 @@ test('a near-zero clock asks the server to decide timeout instead of ending loca
       }
       if (body.action === 'claim_timeout') {
         timeoutClaims += 1;
-        const remaining = 250 - (Date.now() - lastMoveAt);
+        const remaining = 2_000 - (Date.now() - lastMoveAt);
         if (remaining > 0) {
           await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'active', remaining_ms: remaining }) });
         } else {
