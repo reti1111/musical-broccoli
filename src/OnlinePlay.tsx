@@ -174,11 +174,28 @@ export default function OnlinePlay(){
  const chess=useMemo(()=>{try{return new Chess(gameRow?.current_fen);}catch{return new Chess();}},[gameRow?.current_fen]);
  // A FEN restores the current position but deliberately contains no move history.
  // Use the server-authored PGN for the move counter and last-move panel.
- const moveHistory=useMemo(()=>{
-   if(!gameRow?.pgn)return [] as string[];
-   try{const replay=new Chess();replay.loadPgn(gameRow.pgn);return replay.history();}
-   catch{return [] as string[];}
- },[gameRow?.pgn]);
+ const [moveHistory,setMoveHistory]=useState<string[]>([]);
+ useEffect(()=>{
+   const gameId=gameRow?.id;
+   if(!gameId){setMoveHistory([]);return;}
+   let active=true;
+   const loadMoveHistory=async()=>{
+     const {data,error:historyError}=await supabase.from('game_moves')
+       .select('ply,san').eq('game_id',gameId).order('ply',{ascending:true});
+     if(!active)return;
+     if(!historyError&&data){
+       setMoveHistory(data.map(row=>String(row.san??'')).filter(Boolean));
+       return;
+     }
+     // Fall back to the server-authored PGN if the move-log read is temporarily unavailable.
+     if(gameRow?.pgn){
+       try{const replay=new Chess();replay.loadPgn(gameRow.pgn);setMoveHistory(replay.history());}
+       catch{setMoveHistory([]);}
+     }else setMoveHistory([]);
+   };
+   void loadMoveHistory();
+   return()=>{active=false;};
+ },[gameRow?.id,gameRow?.pgn]);
  const myColor=gameRow&&session?(gameRow.white_player_id===session.user.id?'w':'b'):null;
  const myTurn=!!gameRow&&!!myColor&&chess.turn()===myColor&&gameRow.status==='in_progress';
  const whiteClock=gameRow?Math.max(0,(gameRow.white_clock_ms??gameRow.time_control_seconds*1000)-(chess.turn()==='w'&&gameRow.status==='in_progress'?now-new Date(gameRow.last_move_at??gameRow.started_at).getTime():0)):0;
