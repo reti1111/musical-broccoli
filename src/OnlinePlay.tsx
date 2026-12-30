@@ -36,7 +36,7 @@ export default function OnlinePlay(){
  const [reporting,setReporting]=useState(false),[auditing,setAuditing]=useState(false);
  const [reviewMode,setReviewMode]=useState<'quick'|'full'|'guard'|null>(null);
  useEffect(()=>{
-   const onOffline=()=>{setIsOnline(false);setNotice('İnternet bağlantısı kesildi. Tahta korunuyor; çevrim dışıyken hamle gönderemezsin.');};
+   const onOffline=()=>{reconnectPendingRef.current=true;setIsOnline(false);setNotice('İnternet bağlantısı kesildi. Tahta korunuyor; çevrim dışıyken hamle gönderemezsin.');};
    const onOnline=()=>{setIsOnline(true);setNotice('İnternet bağlantısı geri geldi. Maçın sunucudaki son durumu eşitleniyor…');};
    window.addEventListener('offline',onOffline);
    window.addEventListener('online',onOnline);
@@ -46,6 +46,7 @@ export default function OnlinePlay(){
  const timeoutRetryAfter=useRef(0);
  const timeoutRetryGameId=useRef<string|null>(null);
  const previousFenRef=useRef<{id:string;fen:string}|null>(null);
+ const reconnectPendingRef=useRef(false);
 
  const refreshProfile=useCallback(async(userId:string)=>{
    const {data,error:profileError}=await supabase.from('profiles').select('*').eq('id',userId).maybeSingle();
@@ -171,7 +172,13 @@ export default function OnlinePlay(){
    const syncLatest=async()=>{
      if(!active||syncing||!navigator.onLine)return;
      syncing=true;
-     try{await refreshGame(gameRow.id);}
+     try{
+       await refreshGame(gameRow.id);
+       if(active&&reconnectPendingRef.current&&navigator.onLine){
+         reconnectPendingRef.current=false;
+         setNotice('Bağlantı kuruldu. Maçın güncel durumu eşitlendi.');
+       }
+     }
      catch(e){if(active)setNotice('Canlı bağlantı yenileniyor. Son maç durumu güvenli aralıklarla tekrar eşitlenecek.');}
      finally{syncing=false;}
    };
