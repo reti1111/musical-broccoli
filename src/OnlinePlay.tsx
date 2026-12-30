@@ -47,6 +47,8 @@ export default function OnlinePlay(){
  const timeoutRetryGameId=useRef<string|null>(null);
  const previousFenRef=useRef<{id:string;fen:string}|null>(null);
  const reconnectPendingRef=useRef(false);
+ const queueHeartbeatInFlightRef=useRef(false);
+ const queueJoinInFlightRef=useRef(false);
 
  const refreshProfile=useCallback(async(userId:string)=>{
    const {data,error:profileError}=await supabase.from('profiles').select('*').eq('id',userId).maybeSingle();
@@ -238,7 +240,8 @@ export default function OnlinePlay(){
      }finally{checking=false;}
    };
    const heartbeat=async()=>{
-     if(!active||!navigator.onLine)return;
+     if(!active||!navigator.onLine||queueHeartbeatInFlightRef.current)return;
+     queueHeartbeatInFlightRef.current=true;
      try{
        const {data,error:heartbeatError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'heartbeat_queue'}});
        if(heartbeatError)throw heartbeatError;
@@ -251,6 +254,8 @@ export default function OnlinePlay(){
        }
      }catch{
        if(active)setNotice('Kuyruk bağlantısı yenileniyor. Bağlantı geri geldiğinde otomatik toparlanacak.');
+     }finally{
+       queueHeartbeatInFlightRef.current=false;
      }
    };
    const channel=supabase.channel('veyra-matchmaking-'+session.user.id)
@@ -274,7 +279,8 @@ export default function OnlinePlay(){
  },[queueState,session,customSettings,customSeconds,customIncrement,timeIndex,ratingRange,rated,isGuest]);
 
  async function joinQueue(custom=false){
-   if(!session||!profile)return;
+   if(!session||!profile||queueJoinInFlightRef.current)return;
+   queueJoinInFlightRef.current=true;
    setBusy(true);setError('');setNotice('');
    try{
      const selectedTime=custom?{seconds:customSeconds,increment:customIncrement}:TIMES[timeIndex];
@@ -285,7 +291,7 @@ export default function OnlinePlay(){
        if(!result.game_id)throw new Error('Sunucu maç kimliği döndürmedi.');
        await refreshGame(result.game_id);setQueueState('matched');setNotice('Rakibin bulundu. Maç başladı!');
      }else{setQueueState('waiting');setNotice('Rakip aranıyor. Bu ekranı açık tut; eşleşme otomatik kontrol ediliyor.');}
-   }catch(e){setError(messageOf(e));}finally{setBusy(false);}
+   }catch(e){setError(messageOf(e));}finally{setBusy(false);queueJoinInFlightRef.current=false;}
  }
  useEffect(()=>{
    if(serverChoice!=='veyra'||!quickLaunchRequested||quickLaunchStarted.current||!session||!profile||queueState!=='idle')return;
