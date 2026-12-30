@@ -146,6 +146,10 @@ jobs:
           timeout_pid=$!
           wait "$move_pid"
           wait "$timeout_pid"
+          echo "===== terminal move client ====="
+          cat test-results/terminal-move-race.txt
+          echo "===== timeout client ====="
+          cat test-results/terminal-timeout-race.txt
           psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/tests/online-move-integrity-checks.sql | tee test-results/online-move-integrity.txt
 
       - name: Upload database test report
