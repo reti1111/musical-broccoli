@@ -278,7 +278,7 @@ test('live Guest move history falls back to matching authoritative PGN when RLS 
   const twoPlyGame = {
     ...activeGame(),
     current_fen: afterBothMovesFen,
-    pgn: '[Event "Veyra QA"]\\n[Site "Veyra"]\\n[Result "*"]\\n\\n1. e4 e5 *',
+    pgn: '[Event "Veyra QA"]\n[Site "Veyra"]\n[Result "*"]\n\n1. e4 e5 *',
   };
   try {
     await seedGuest(context, whiteId, 0);
