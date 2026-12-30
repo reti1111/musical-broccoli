@@ -21,7 +21,10 @@ test('Stockfish 20 Dev is clearly identified in Analysis Studio and isolated in 
 test('Stockfish Dev only starts after its exact matching NNUE is fetched and checksum-verified', () => {
   const worker = read('src/stockfish-engine.worker.ts');
   assert.ok(worker.includes("nn-bddd9d57eb87.nnue"));
-  assert.ok(worker.includes("checksum !== 'bddd9d57eb87'"));
+  assert.ok(worker.includes("checksum !== 'bddd9d57eb87bf09a6c4e1a3b3f1cc18855c83ee45fdbe18018ac3763b56b38e'"));
+  assert.ok(worker.includes("join('');"));
+  assert.ok(!worker.includes(".slice(0, 12)"));
+  assert.equal('bddd9d57eb87bf09a6c4e1a3b3f1cc18855c83ee45fdbe18018ac3763b56b38e'.length, 64);
   assert.ok(worker.includes('engine.setNnueBuffer(new Uint8Array(network), 0)'));
   assert.ok(worker.includes('engine.getRecommendedNnue(0)'));
 });
