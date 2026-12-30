@@ -96,6 +96,27 @@ test('live game board supports desktop drag-and-drop', async ({ page }) => {
   await expect(page.locator('.square[aria-label^="e4"] .piece')).toBeVisible();
 });
 
+test('live game board accepts a touch drag on a mobile-sized viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/play');
+  const board = page.locator('.board');
+  const from = page.locator('.square[aria-label^="e2"] .piece');
+  const to = page.locator('.square[aria-label^="e4"]');
+  const fromBox = await from.boundingBox();
+  const toBox = await to.boundingBox();
+  expect(fromBox).not.toBeNull();
+  expect(toBox).not.toBeNull();
+  await from.dispatchEvent('pointerdown', {
+    pointerId: 9, pointerType: 'touch', isPrimary: true, button: 0,
+    clientX: fromBox!.x + fromBox!.width / 2, clientY: fromBox!.y + fromBox!.height / 2
+  });
+  await board.dispatchEvent('pointerup', {
+    pointerId: 9, pointerType: 'touch', isPrimary: true, button: 0,
+    clientX: toBox!.x + toBox!.width / 2, clientY: toBox!.y + toBox!.height / 2
+  });
+  await expect(page.locator('.square[aria-label^="e4"] .piece')).toBeVisible();
+});
+
 test('local game displays move feedback after a legal move on desktop', async ({ page }) => {
   await page.goto('/#/play');
   await page.locator('.square[aria-label^="e2"]').click();
