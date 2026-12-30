@@ -29,7 +29,7 @@ export default defineConfig({
     },
     {
       name: 'chromium-mobile',
-      testMatch: ['mobile-board.spec.ts', 'training-study.spec.ts', 'online-reconnect.spec.ts', 'online-queue-reconnect.spec.ts'],
+      testMatch: ['mobile-board.spec.ts', 'training-study.spec.ts', 'online-reconnect.spec.ts', 'online-queue-reconnect.spec.ts', 'online-clock-sync.spec.ts'],
       use: { ...devices['Pixel 7'] },
     },
   ],
