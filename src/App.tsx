@@ -22,7 +22,7 @@ const OpponentCompanion=lazy(()=>import('./OpponentCompanion'));
 const VeyraCoach=lazy(()=>import('./VeyraCoach'));
 import { applySettings, loadSettings, saveSettings, type AppSettings } from './settingsStore';
 import { playChessSound } from './chessAudio';
-import { classifyMoveLoss, moveFeedbackSummary, isBrilliantSacrifice } from './moveFeedback.mjs';
+import { classifyMoveLoss, moveFeedbackSummary, isBrilliantSacrifice, normalizeMoveLossForBestMove } from './moveFeedback.mjs';
 import { calculateMoveLoss, scoreToCentipawns } from './liveMoveFeedback.mjs';
 import { chooseBotStyleMove } from './botStyleSelection.mjs';
 import GameEndOverlay from './GameEndOverlay';
@@ -517,7 +517,7 @@ export default function App(){
       search(afterFen,'after');return;
      }
      const beforeValue=beforeScore,afterValue=afterScore;if(beforeValue===null||afterValue===null||beforeDepth<searchDepth||afterDepth<searchDepth){completed=true;finish();setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Her iki konumda da istenen derinlikte değerlendirme alınamadı. Güvenilir olmayan bir hamle etiketi gösterilmiyor.',lossCp:null,depth:Math.min(beforeDepth,afterDepth),...feedbackMove});return;}
-     const loss=calculateMoveLoss(beforeValue,-afterValue);if(loss===null){completed=true;finish();setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Motor değerlendirmeleri geçerli bir kayıp hesabı üretmedi.',lossCp:null,depth:Math.min(beforeDepth,afterDepth),...feedbackMove});return;}
+     const rawLoss=calculateMoveLoss(beforeValue,-afterValue);const loss=normalizeMoveLossForBestMove(rawLoss,playedUci,bestUci);if(loss===null){completed=true;finish();setLiveFeedback({status:'provisional',san,bestSan,label:'Kesin sınıflandırma yok',summary:'Motor değerlendirmeleri geçerli bir kayıp hesabı üretmedi.',lossCp:null,depth:Math.min(beforeDepth,afterDepth),...feedbackMove});return;}
      // Keep the worker alive for the verification pass. Previously the worker was
      // terminated and marked complete before this branch, so every >=80cp move
      // could never finish its deeper re-check.
