@@ -54,3 +54,67 @@ test('local game displays move feedback after a legal move on desktop', async ({
   await page.locator('.square[aria-label^="e4"]').click();
   await expect(page.locator('.board-feedback-toast')).toBeVisible();
 });
+
+test('local board keeps its state through two moves, undo, restart and PGN import', async ({ page }) => {
+  page.on('dialog', dialog => dialog.accept());
+  await page.goto('/#/play');
+
+  const play = async (from: string, to: string) => {
+    await page.locator('.square[aria-label^="' + from + '"]').click();
+    await page.locator('.square[aria-label^="' + to + '"]').click();
+  };
+
+  await play('e2', 'e4');
+  await play('e7', 'e5');
+  const moveCount = page.locator('.moves-section .section-title span');
+  await expect(moveCount).toHaveText('2 yarım hamle');
+  await expect(page.locator('.square[aria-label^="e5"] .piece')).toBeVisible();
+
+  await page.getByRole('button', { name: /Geri al/ }).first().click();
+  await expect(moveCount).toHaveText('1 yarım hamle');
+  await expect(page.locator('.square[aria-label^="e5"] .piece')).toHaveCount(0);
+
+  await page.getByRole('button', { name: /Yeni oyun/ }).click();
+  await expect(moveCount).toHaveText('0 yarım hamle');
+  await expect(page.locator('.square[aria-label^="e2"] .piece')).toBeVisible();
+
+  await page.getByRole('button', { name: /PGN içe aktar/ }).click();
+  await page.locator('#pgn-input').fill('[Event "Veyra regression"]\\n\\n1. e4 e5 2. Nf3 Nc6 *');
+  await page.getByRole('button', { name: /Oyunu yükle/ }).click();
+  await expect(moveCount).toHaveText('4 yarım hamle');
+  await expect(page.locator('.square[aria-label^="c6"] .piece')).toBeVisible();
+});
+
+test('computer and coach modes expose their opponent selectors', async ({ page }) => {
+  await page.goto('/#/play');
+  await page.locator('#opponent-mode').selectOption('computer');
+  await expect(page.locator('#bot-profile')).toBeVisible();
+  await page.locator('#opponent-mode').selectOption('coach');
+  await expect(page.locator('#coach-profile')).toBeVisible();
+});
+
+test('analysis move tree survives preview navigation and undo', async ({ page }) => {
+  await page.goto('/#/analysis');
+  const tap = async (from: string, to: string) => {
+    await page.locator('.analysis-square[aria-label^="' + from + '"]').click();
+    await page.locator('.analysis-square[aria-label^="' + to + '"]').click();
+  };
+  await tap('e2', 'e4');
+  await tap('e7', 'e5');
+  const tree = page.locator('.analysis-move-tree');
+  await expect(tree).toBeVisible();
+  await tree.getByRole('button', { name: 'e4' }).click();
+  await expect(page.locator('.analysis-move-strip')).toContainText('1. yarım hamle');
+  await expect(page.locator('.analysis-square[aria-label="e4 w p"]')).toBeVisible();
+  await tree.getByRole('button', { name: 'Canlı konum' }).click();
+  await page.getByRole('button', { name: '↶ Geri al' }).first().click();
+  await expect(page.locator('.analysis-move-tree .analysis-move-pair')).toHaveCount(1);
+  await expect(page.locator('.analysis-move-strip')).toContainText('1 yarım hamle');
+});
+
+test('analysis board draws a manual arrow between two squares with right-click', async ({ page }) => {
+  await page.goto('/#/analysis');
+  await page.locator('.analysis-square[aria-label^="e2"]').click({ button: 'right' });
+  await page.locator('.analysis-square[aria-label^="e4"]').click({ button: 'right' });
+  await expect(page.locator('.analysis-engine-arrow line')).toHaveCount(1);
+});
