@@ -118,6 +118,11 @@ test('two independent clients measure RTT and correct opposite device-clock drif
     await expect(whitePage.getByRole('button', { name: 'Maçı terk et' })).toBeVisible();
     await whitePage.getByTestId('focus-mode-toggle').click();
     await expect(whitePage.locator('.online-content')).not.toHaveClass(/online-focus-mode/);
+
+    await whitePage.getByTestId('fullscreen-toggle').click();
+    await expect.poll(() => whitePage.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
+    await whitePage.evaluate(() => document.exitFullscreen());
+    await expect.poll(() => whitePage.evaluate(() => Boolean(document.fullscreenElement))).toBe(false);
   } finally {
     await whiteContext.close();
     await blackContext.close();
@@ -265,5 +270,89 @@ test('online move count and last move use the authoritative move log and survive
     await expect(moveInfo.locator('div').nth(2).locator('b')).toHaveText('e5');
   } finally {
     await context.close();
+  }
+});
+
+test('two Guests can offer and decline a draw, then resign with the result shown', async ({ browser }) => {
+  const whiteContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const blackContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  let game = activeGame();
+  let drawOffers = 0;
+  let drawResponses = 0;
+  let resignations = 0;
+  try {
+    await seedGuest(whiteContext, whiteId, 0);
+    await seedGuest(blackContext, blackId, 0);
+    await mockLiveGame(whiteContext, whiteId, () => game);
+    await mockLiveGame(blackContext, blackId, () => game);
+
+    const installGameApi = async (context: BrowserContext, userId: string) => {
+      await context.route('**/rest/v1/game_moves?**', async route => {
+        await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+      });
+      await context.route('**/functions/v1/veyra-game-api', async route => {
+        const body = route.request().postDataJSON() as { action?: string; accept?: boolean };
+        if (body.action === 'clock_sync') {
+          const serverNow = Date.now();
+          await route.fulfill({
+            status: 200, contentType: 'application/json',
+            body: JSON.stringify({ server_now_ms: serverNow, server_time: new Date(serverNow).toISOString() }),
+          });
+          return;
+        }
+        if (body.action === 'offer_draw') {
+          drawOffers += 1;
+          game = { ...game, draw_offer_by: userId };
+          await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ offered: true }) });
+          return;
+        }
+        if (body.action === 'respond_draw') {
+          drawResponses += 1;
+          game = { ...game, draw_offer_by: null };
+          await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ updated: true, accepted: body.accept === true }) });
+          return;
+        }
+        if (body.action === 'resign_game') {
+          resignations += 1;
+          game = {
+            ...game, status: 'completed', result: userId === whiteId ? '0-1' : '1-0',
+            termination: 'resignation',
+          };
+          await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ completed: true }) });
+          return;
+        }
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok' }) });
+      });
+    };
+    await Promise.all([
+      installGameApi(whiteContext, whiteId),
+      installGameApi(blackContext, blackId),
+    ]);
+
+    const whitePage = await whiteContext.newPage();
+    const blackPage = await blackContext.newPage();
+    await Promise.all([whitePage.goto('/#/online'), blackPage.goto('/#/online')]);
+    await expect(whitePage.locator('.online-board')).toBeVisible();
+    await expect(blackPage.locator('.online-board')).toBeVisible();
+
+    await whitePage.getByRole('button', { name: 'Beraberlik teklif et' }).click();
+    await expect(whitePage.locator('.online-draw-pending')).toContainText('yanıtını bekliyor');
+    expect(drawOffers).toBe(1);
+
+    await blackPage.reload();
+    await expect(blackPage.locator('.online-draw-response')).toBeVisible();
+    await blackPage.getByRole('button', { name: 'Reddet' }).click();
+    await expect(blackPage.getByRole('status')).toContainText('Beraberlik teklifi reddedildi');
+    expect(drawResponses).toBe(1);
+
+    blackPage.on('dialog', dialog => dialog.accept());
+    await blackPage.getByRole('button', { name: 'Maçı terk et' }).click();
+    await expect(blackPage.getByRole('heading', { name: 'Beyaz kazandı' })).toBeVisible();
+    expect(resignations).toBe(1);
+    expect(game.status).toBe('completed');
+    expect(game.result).toBe('1-0');
+  } finally {
+    await whiteContext.close();
+    await blackContext.close();
   }
 });
