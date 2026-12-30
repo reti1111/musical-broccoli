@@ -118,3 +118,23 @@ test('analysis board draws a manual arrow between two squares with right-click',
   await page.locator('.analysis-square[aria-label^="e4"]').click({ button: 'right' });
   await expect(page.locator('.analysis-engine-arrow line')).toHaveCount(1);
 });
+
+test('analysis position notes persist and reload with their exact FEN position', async ({ page }) => {
+  await page.goto('/#/analysis');
+  const noteCard = page.locator('.analysis-card').filter({ hasText: 'Kendi yorumun' });
+  const note = noteCard.locator('textarea');
+  await note.fill('Bu konumda merkez kontrolünü koru.');
+  await noteCard.getByRole('button', { name: 'Notu kaydet' }).click();
+  await expect(page.getByText('Bu pozisyonun notu yerel olarak kaydedildi.')).toBeVisible();
+
+  await page.locator('.analysis-square[aria-label^="e2"]').click();
+  await page.locator('.analysis-square[aria-label^="e4"]').click();
+  await expect(note).toHaveValue('');
+
+  await page.getByRole('button', { name: 'Başlangıç konumu' }).click();
+  await expect(note).toHaveValue('Bu konumda merkez kontrolünü koru.');
+
+  await page.reload();
+  const reloadedNote = page.locator('.analysis-card').filter({ hasText: 'Kendi yorumun' }).locator('textarea');
+  await expect(reloadedNote).toHaveValue('Bu konumda merkez kontrolünü koru.');
+});
