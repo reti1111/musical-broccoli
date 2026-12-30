@@ -21,10 +21,30 @@ let devReady = false;
 let fallbackStarted = false;
 let devStartRequested = false;
 let initTimer: ReturnType<typeof setTimeout> | null = null;
+let handshakeTimer: ReturnType<typeof setTimeout> | null = null;
+let devHandshakeStep: 'idle' | 'uci' | 'ready' | 'done' = 'idle';
 function sendStatus(message: string) { scope.postMessage('info string Veyra engine: ' + message); }
 function flushPendingToDev() {
   if (!devEngine || !devReady) return;
   for (const command of pending.splice(0)) devEngine.uci(command);
+}
+function handleDevHandshakeLine(line: string) {
+  const response = String(line).trim();
+  if (devHandshakeStep === 'uci' && response === 'uciok') {
+    devHandshakeStep = 'ready';
+    devEngine?.uci('isready');
+    return;
+  }
+  if (devHandshakeStep === 'ready' && response === 'readyok') {
+    devHandshakeStep = 'done';
+    devReady = true;
+    if (handshakeTimer) clearTimeout(handshakeTimer);
+    handshakeTimer = null;
+    if (initTimer) clearTimeout(initTimer);
+    initTimer = null;
+    sendStatus('Stockfish Dev dev-20261121-1c6f497a UCI ve NNUE hazır; uciok/readyok alındı.');
+    flushPendingToDev();
+  }
 }
 function startPackagedEngine(engine: PackagedEngine, reason: string) {
   if (fallbackStarted || packagedWorker) return;
@@ -36,6 +56,9 @@ function startPackagedEngine(engine: PackagedEngine, reason: string) {
   devEngine = null;
   if (initTimer) clearTimeout(initTimer);
   initTimer = null;
+  if (handshakeTimer) clearTimeout(handshakeTimer);
+  handshakeTimer = null;
+  devHandshakeStep = 'idle';
   const filename = engine === 'lite-mt' ? 'stockfish-19-lite.js'
     : engine === 'asm' ? 'stockfish-19-asm.js' : 'stockfish-19-lite-single.js';
   try {
@@ -62,7 +85,10 @@ async function startDev() {
     const module = await import(/* @vite-ignore */ moduleUrl.href) as { default: (options?: unknown) => Promise<DevEngine> };
     const engine = await module.default();
     if (fallbackStarted) return;
-    engine.listen = line => scope.postMessage(line);
+    engine.listen = line => {
+      scope.postMessage(line);
+      handleDevHandshakeLine(line);
+    };
     engine.onError = message => {
       if (!devReady) startLiteFallback('Stockfish Dev yükleme hatası: ' + message);
       else sendStatus('Stockfish Dev bildirdi: ' + message);
@@ -82,11 +108,10 @@ async function startDev() {
     engine.setNnueBuffer(new Uint8Array(network), 0);
     if (fallbackStarted) return;
     devEngine = engine;
-    devReady = true;
-    if (initTimer) clearTimeout(initTimer);
-    initTimer = null;
-    sendStatus('Stockfish Dev dev-20261121-1c6f497a hazır; eşleşen NNUE doğrulandı.');
-    flushPendingToDev();
+    devHandshakeStep = 'uci';
+    handshakeTimer = setTimeout(() => startLiteFallback('Stockfish Dev UCI el sıkışması zaman aşımı (uciok/readyok alınamadı).'), 12000);
+    sendStatus('NNUE doğrulandı; Stockfish Dev UCI el sıkışması başlatılıyor.');
+    engine.uci('uci');
   } catch (error) { startLiteFallback(error instanceof Error ? error.message : String(error)); }
 }
 scope.onmessage = event => {
