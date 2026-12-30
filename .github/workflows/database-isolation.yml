@@ -35,10 +35,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install PostgreSQL client
+      - name: Install PostgreSQL client and benchmark tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y postgresql-client
+          sudo apt-get install -y postgresql-client postgresql-contrib
+          psql --version
+          pgbench --version
 
       - name: Initialize isolated test schema
         env:
