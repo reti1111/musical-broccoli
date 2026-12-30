@@ -64,7 +64,7 @@ create table public.game_moves (
 
 alter table public.games enable row level security;
 alter table public.game_moves enable row level security;
-grant select on public.games, public.game_moves to authenticated;
+grant select on public.games, public.game_moves, public.friendships to authenticated;
 grant all on public.games, public.matchmaking_queue to service_role;
 
 create policy "Players and accepted friends can read games"
