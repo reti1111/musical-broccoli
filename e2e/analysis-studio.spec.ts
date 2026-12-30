@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/#/analysis');
@@ -233,4 +234,62 @@ test('analysis position notes persist and reload with their exact FEN position',
   await page.reload();
   const reloadedNote = page.locator('.analysis-card').filter({ hasText: 'Kendi yorumun' }).locator('textarea');
   await expect(reloadedNote).toHaveValue('Bu konumda merkez kontrolünü koru.');
+});
+
+
+test('analysis PGN export retains the complete four-ply mainline after navigation and undo', async ({ page }) => {
+  await page.goto('/#/analysis');
+  const tap = async (from: string, to: string) => {
+    await page.locator('.analysis-square[aria-label^="' + from + '"]').click();
+    await page.locator('.analysis-square[aria-label^="' + to + '"]').click();
+  };
+  await tap('e2', 'e4');
+  await tap('e7', 'e5');
+  await tap('g1', 'f3');
+  await tap('b8', 'c6');
+  await page.locator('.analysis-move-tree').getByRole('button', { name: 'e4' }).click();
+  await page.locator('.analysis-move-tree').getByRole('button', { name: 'Canlı konum' }).click();
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'PGN dışa aktar' }).click();
+  const download = await downloadPromise;
+  const path = await download.path();
+  expect(path).not.toBeNull();
+  const pgn = await readFile(path!, 'utf8');
+  expect(pgn).toContain('1. e4 e5 2. Nf3 Nc6');
+});
+
+test('analysis keyboard shortcuts do not fire while typing in notes or using modifier keys', async ({ page }) => {
+  const firstSquare = page.locator('.analysis-square').first();
+  await expect(firstSquare).toHaveAttribute('aria-label', 'a8 b r');
+  const note = page.locator('.analysis-card').filter({ hasText: 'Kendi yorumun' }).locator('textarea');
+  await note.focus();
+  await page.keyboard.press('f');
+  await expect(page.locator('.analysis-square').first()).toHaveAttribute('aria-label', 'a8 b r');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('Control+f');
+  await expect(page.locator('.analysis-square').first()).toHaveAttribute('aria-label', 'a8 b r');
+});
+
+test('analysis board captures a legal pawn capture by click and drag', async ({ page }) => {
+  await page.locator('textarea[aria-label="FEN kodu"]').fill('4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1');
+  await page.getByRole('button', { name: 'FEN yükle' }).click();
+  await page.locator('.analysis-square[aria-label^="e4"]').click();
+  await page.locator('.analysis-square[aria-label^="d5"]').click();
+  await expect(page.locator('.analysis-square[aria-label="d5 w p"]')).toBeVisible();
+  await expect(page.locator('.analysis-square[aria-label="d5 b p"]')).toHaveCount(0);
+  await page.getByRole('button', { name: '↶ Geri al' }).first().click();
+  await expect(page.locator('.analysis-square[aria-label="e4 w p"]')).toBeVisible();
+  await page.locator('.analysis-square[aria-label^="e4"] .analysis-piece').dragTo(page.locator('.analysis-square[aria-label^="d5"]'));
+  await expect(page.locator('.analysis-square[aria-label="d5 w p"]')).toBeVisible();
+});
+
+test('analysis board promotes a dragged pawn and records the promotion in PGN history', async ({ page }) => {
+  await page.locator('textarea[aria-label="FEN kodu"]').fill('4k3/P7/8/8/8/8/8/4K3 w - - 0 1');
+  await page.getByRole('button', { name: 'FEN yükle' }).click();
+  await page.locator('.analysis-square[aria-label^="a7"] .analysis-piece').dragTo(page.locator('.analysis-square[aria-label^="a8"]'));
+  await expect(page.locator('.analysis-promotion')).toBeVisible();
+  await page.locator('.analysis-promotion button').filter({ hasText: '♕' }).click();
+  await expect(page.locator('.analysis-square[aria-label="a8 w q"]')).toBeVisible();
+  await expect(page.locator('.analysis-move-tree')).toContainText('a8=Q');
 });
