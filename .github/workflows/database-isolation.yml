@@ -71,6 +71,16 @@ jobs:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/tests/rls_guest_isolation.sql
 
+      - name: Apply least-privilege client grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261230170000_veyra_client_table_least_privilege.sql
+
+      - name: Verify message and support ticket grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/tests/messages_support_grants.sql
+
       - name: Run stepped matchmaking concurrency benchmark
         env:
           PGPASSWORD: postgres
