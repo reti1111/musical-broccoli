@@ -4,8 +4,8 @@
 Prove that a final legal move and a timeout claim cannot both finish the same live game, then make the online board's offline/reconnect behavior explicit and safely testable. This protects fair results and prevents users from submitting moves while disconnected.
 
 ## Goals
-- Run two independent PostgreSQL clients concurrently against the same game row and expected FEN.
-- Accept exactly one terminal transition, preserve its result, write at most one terminal move, and apply rating exactly once.
+- Run four move clients and four timeout clients concurrently against the same game row and expected FEN.
+- Accept exactly one of eight terminal requests, preserve its result, write at most one terminal move, and apply rating exactly once.
 - Show an explicit offline state, block move submission while offline, and reconcile authoritative game state on reconnect.
 - Add reproducible mobile-browser acceptance coverage and a manual physical-device checklist.
 
@@ -34,7 +34,7 @@ For reconnect:
 
 ## Design
 - CI fixture adds a fourth rated game in the same pre-mate position used by the existing terminal tests.
-- Two test-only wrappers pause briefly, call the existing move/timeout RPC mirrors, and record accepted/rejected attempts. Separate pgbench processes execute one request each concurrently.
+- Two test-only wrappers pause briefly, call the existing move/timeout RPC mirrors, and record accepted/rejected attempts. Separate pgbench processes each launch four clients, for eight simultaneous requests competing on one game row.
 - A SQL assertion verifies two attempts, one accepted, a completed game with a consistent result/termination pair, one rating side effect, and a move-log count consistent with which operation won.
 - `OnlinePlay` tracks `navigator.onLine`, announces offline/online transitions, disables move input offline, and performs an immediate authoritative refresh on reconnect. No offline move is buffered.
 - A Playwright mobile-project test seeds a deterministic anonymous test session and mocks only Supabase HTTP responses; it drops and restores browser connectivity, verifies no offline move is submitted, then verifies the refreshed server position is playable.
