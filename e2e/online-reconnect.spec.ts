@@ -88,6 +88,7 @@ test('online mobile game blocks offline moves and reconciles authoritative state
   serverAdvanced = true;
   await context.setOffline(false);
   await expect(page.getByText('Rakibin beraberlik teklif etti.')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('status')).toContainText('güncel durumu eşitlendi');
   await expect.poll(() => gameReads).toBeGreaterThan(readsBeforeReconnect);
   await expect(g8).toBeEnabled();
 
