@@ -33,6 +33,11 @@ export default function OnlinePlay(){
  const [opponentProfile,setOpponentProfile]=useState<Pick<Profile,'username'|'display_name'>|null>(null);
  const [now,setNow]=useState(Date.now()),[flipping,setFlipping]=useState(false);
  const [isOnline,setIsOnline]=useState(()=>typeof navigator==='undefined'?true:navigator.onLine);
+ const [clockSync,setClockSync]=useState<{rttMs:number;offsetMs:number;sampledAt:number}|null>(null);
+ const [focusMode,setFocusMode]=useState(false);
+ const gameStageRef=useRef<HTMLElement|null>(null);
+ const serverClockOffsetRef=useRef(0);
+ const clockSyncInFlightRef=useRef(false);
  const [reporting,setReporting]=useState(false),[auditing,setAuditing]=useState(false);
  const [reviewMode,setReviewMode]=useState<'quick'|'full'|'guard'|null>(null);
  useEffect(()=>{
@@ -49,6 +54,29 @@ export default function OnlinePlay(){
  const reconnectPendingRef=useRef(false);
  const queueHeartbeatInFlightRef=useRef(false);
  const queueJoinInFlightRef=useRef(false);
+
+ const syncClock=useCallback(async()=>{
+   if(serverChoice!=='veyra'||!session||!navigator.onLine||clockSyncInFlightRef.current)return;
+   clockSyncInFlightRef.current=true;
+   const wallStart=Date.now();
+   const performanceStart=performance.now();
+   try{
+     const {data,error:syncError}=await supabase.functions.invoke('veyra-game-api',{body:{action:'clock_sync'}});
+     if(syncError)throw syncError;
+     const rttMs=Math.max(0,performance.now()-performanceStart);
+     const serverNowMs=Number(data?.server_now_ms);
+     if(!Number.isFinite(serverNowMs)||serverNowMs<=0)throw new Error('Sunucu saat bilgisi geçersiz.');
+     const clientMidpoint=wallStart+rttMs/2;
+     const offsetMs=serverNowMs-clientMidpoint;
+     serverClockOffsetRef.current=offsetMs;
+     setClockSync({rttMs:Math.round(rttMs),offsetMs:Math.round(offsetMs),sampledAt:Date.now()});
+     setNow(Date.now()+offsetMs);
+   }catch{
+     // Keep the last valid offset; server-side move and timeout decisions remain authoritative.
+   }finally{
+     clockSyncInFlightRef.current=false;
+   }
+ },[session?.user.id,serverChoice]);
 
  const refreshProfile=useCallback(async(userId:string)=>{
    const {data,error:profileError}=await supabase.from('profiles').select('*').eq('id',userId).maybeSingle();
@@ -99,7 +127,20 @@ export default function OnlinePlay(){
    });
    return()=>{alive=false;subscription.unsubscribe();};
   },[refreshProfile,serverChoice]);
- useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),1000);return()=>window.clearInterval(timer);},[]);
+ useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()+serverClockOffsetRef.current),250);return()=>window.clearInterval(timer);},[]);
+ useEffect(()=>{
+   if(!session||serverChoice!=='veyra'||!gameRow?.id||gameRow.status!=='in_progress')return;
+   void syncClock();
+   const timer=window.setInterval(()=>void syncClock(),15000);
+   const onOnline=()=>void syncClock();
+   window.addEventListener('online',onOnline);
+   return()=>{window.clearInterval(timer);window.removeEventListener('online',onOnline);};
+ },[session?.user.id,serverChoice,gameRow?.id,gameRow?.status,syncClock]);
+ useEffect(()=>{
+   const onFullscreenChange=()=>{if(!document.fullscreenElement)setFocusMode(false);};
+   document.addEventListener('fullscreenchange',onFullscreenChange);
+   return()=>document.removeEventListener('fullscreenchange',onFullscreenChange);
+ },[]);
  useEffect(()=>{
    if(!gameRow||!session){setOpponentProfile(null);return;}
    const opponentId=gameRow.white_player_id===session.user.id?gameRow.black_player_id:gameRow.white_player_id;
@@ -382,6 +423,23 @@ export default function OnlinePlay(){
    }catch(e){setError(messageOf(e));await refreshGame(gameRow.id).catch(()=>undefined);}
    finally{setBusy(false);}
  }
+ async function enterFocusMode(){
+   setFocusMode(true);
+ }
+ async function exitFocusMode(){
+   setFocusMode(false);
+   if(document.fullscreenElement){
+     try{await document.exitFullscreen();}catch{/* The focus layout still exits locally. */}
+   }
+ }
+ async function enterFullscreen(){
+   setFocusMode(true);
+   try{
+     if(gameStageRef.current?.requestFullscreen)await gameStageRef.current.requestFullscreen();
+   }catch{
+     setNotice('Tam ekran izni kullanılamadı; odak görünümü açık kaldı.');
+   }
+ }
  async function requestRematch(){
    if(!gameRow)return;
    setBusy(true);setError('');
@@ -429,7 +487,7 @@ export default function OnlinePlay(){
   {serverChoice==='lichess'?<LichessServerPlay onBack={()=>setServerChoice('veyra')} autoSeek={quickLaunchRequested}/>:<>
   {error&&<div className="online-alert error" role="alert">{error}</div>}
   {notice&&<div className="online-alert" role="status">{notice}</div>}
-  {!session?<section className="online-auth-card"><div className="online-card-heading"><span>♟</span><div><h2>Misafir oturumu hazırlanıyor</h2><p>Çevrim içi oyun için gereken teknik oturum arka planda oluşturuluyor. Hesap veya parola gerekmiyor.</p></div></div><p className="online-footnote">{error||'Bağlantı kurulunca rakip arama ekranı açılacak.'}</p>{error&&<button className="online-secondary" type="button" onClick={()=>window.location.reload()}>Yeniden dene</button>}</section>:<section className="online-content">
+  {!session?<section className="online-auth-card"><div className="online-card-heading"><span>♟</span><div><h2>Misafir oturumu hazırlanıyor</h2><p>Çevrim içi oyun için gereken teknik oturum arka planda oluşturuluyor. Hesap veya parola gerekmiyor.</p></div></div><p className="online-footnote">{error||'Bağlantı kurulunca rakip arama ekranı açılacak.'}</p>{error&&<button className="online-secondary" type="button" onClick={()=>window.location.reload()}>Yeniden dene</button>}</section>:<section ref={gameStageRef} className={"online-content"+(focusMode?" online-focus-mode":"")}>
    <div className="online-profile-bar"><div><small>{isGuest?'GEÇİCİ MİSAFİR OTURUMU':'VEYRA HESABI'}</small><b>{profile?.display_name??'Guest oyuncusu'}</b><span>{isGuest?'Bu cihazda otomatik oluşturuldu · Maçlar derecesiz':`Bağlı Veyra hesabı · Varsayılan: ${rated?'dereceli':'derecesiz'}`}</span></div><span className="online-verified-badge">{isGuest?'♟ Guest':'✓ Veyra hesabı'}</span></div>
    {!gameRow?<>{!isGuest&&<><PrivateRoomPanel session={session} onGameStarted={async(gameId,message)=>{await refreshGame(gameId);setQueueState('matched');setNotice(message);}}/><OnlineHistoryPanel session={session} onOpenGame={async(gameId)=>{await refreshGame(gameId);setQueueState('matched');setNotice('Geçmiş maçın açıldı.');}}/></>}<div className="online-match-card">
     <div><p className="online-kicker">HIZLI EŞLEŞTİRME · {isGuest||!rated?'DERECESİZ':'DERECELİ'}</p><h2>Rakibini bul</h2><p>{isGuest?'Guest oturumunla aynı süre kontrolünü seçen herhangi bir oyuncuyla derecesiz eşleş.':`Veyra hesabınla aynı süre kontrolünü seçen bir oyuncuyla ${rated?'dereceli':'derecesiz'} eşleş.`}</p></div>
@@ -446,14 +504,14 @@ export default function OnlinePlay(){
       {queueState!=='waiting'&&<button className="online-secondary" onClick={()=>void joinQueue(true)} disabled={busy||!profile}>{busy?'Bağlanıyor…':`Özel ayarlarla ${isGuest||!rated?'derecesiz':'dereceli'} eşleştir`}</button>}
     </div>}
    </div></>:gameRow.status==='in_progress'?<div className="online-game-card">
-    <div className="online-game-top"><div><p className="online-kicker">CANLI MAÇ</p><h2>{statusLabel}</h2><small>{TIMES.find(t=>t.seconds===gameRow.time_control_seconds)?.label??gameRow.time_control_seconds+' sn'} · {gameRow.rated?'Dereceli':'Derecesiz'}</small></div><button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');}}>Maçı gizle</button></div>
+    <div className="online-game-top"><div><p className="online-kicker">CANLI MAÇ</p><h2>{statusLabel}</h2><small>{TIMES.find(t=>t.seconds===gameRow.time_control_seconds)?.label??gameRow.time_control_seconds+' sn'} · {gameRow.rated?'Dereceli':'Derecesiz'}</small></div><div className="online-game-top-actions"><span className="online-connection-pill" data-testid="online-connection-health" aria-live="polite"><b>{!isOnline?'Çevrim dışı':clockSync?'Bağlı · '+clockSync.rttMs+' ms':'Bağlantı ölçülüyor…'}</b><small data-testid="clock-offset">{clockSync?'Saat farkı '+(clockSync.offsetMs>0?'+':'')+clockSync.offsetMs+' ms':'Saat farkı ölçülüyor'}</small></span><button className="online-secondary" data-testid="focus-mode-toggle" onClick={()=>focusMode?void exitFocusMode():enterFocusMode()}>{focusMode?'Odak modundan çık':'◎ Odak modu'}</button><button className="online-secondary" data-testid="fullscreen-toggle" onClick={()=>void enterFullscreen()}>⛶ Tam ekran</button><button className="online-secondary" onClick={()=>{if(focusMode)void exitFocusMode();setGameRow(null);setQueueState('idle');}}>Maçı gizle</button></div></div>
     <div className="online-board-layout"><div className="online-board-column">
       <div className="online-player"><span>{opponentProfile?.display_name??'Rakip'} · {opponentColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===opponentColor?'clock-active':''}>{formatClock(topClock)}</b></div>
       <div className="online-board">{orderedSquares.map(square=>{const piece=chess.get(square);const isLight=(files.indexOf(square[0])+Number(square[1]))%2===1;return <button key={square} className={'online-square '+(isLight?'light':'dark')+(selected===square?' selected':'')+(targets.includes(square)?' target':'')} disabled={!myTurn||!isOnline||busy} {...boardDrag.squareProps(square)} onClick={()=>{if(boardDrag.shouldIgnoreClick())return;clickSquare(square);}} aria-label={square}>{piece&&<span {...boardDrag.pieceProps(square,piece.color===myColor&&myTurn&&!busy)} className={piece.color==='w'?'white-piece':'black-piece'}>{PIECES[piece.color+piece.type]}</span>}</button>;})}</div>
       <div className="online-player"><span>{profile?.display_name??'Sen'} · {myColor==='w'?'Beyaz':'Siyah'}</span><b className={chess.turn()===myColor?'clock-active':''}>{formatClock(bottomClock)}</b></div>
-    </div><aside className="online-game-info"><div><small>OYUN DURUMU</small><b>{statusLabel}</b></div><div><small>HAMLE SAYISI</small><b>{moveHistory.length}</b></div><div><small>SON HAMLE</small><b>{moveHistory.slice(-1)[0]??'—'}</b></div>{gameRow.draw_offer_by===session?.user.id?<div className="online-draw-pending">Beraberlik teklifin rakibin yanıtını bekliyor.</div>:gameRow.draw_offer_by?<div className="online-draw-response"><b>Rakibin beraberlik teklif etti.</b><button className="online-primary" onClick={()=>void respondDraw(true)} disabled={busy}>Kabul et</button><button className="online-secondary" onClick={()=>void respondDraw(false)} disabled={busy}>Reddet</button></div>:<button className="online-secondary" onClick={()=>void offerDraw()} disabled={busy}>Beraberlik teklif et</button>}<button className="online-secondary" onClick={()=>void resignGame()} disabled={busy}>Maçı terk et</button><button className="online-secondary" onClick={()=>void reportOpponent()} disabled={busy||reporting}>{reporting?'Gönderiliyor…':'⚑ Rakibi Fair Play’e bildir'}</button><button className="online-secondary" onClick={()=>setFlipping(v=>!v)}>Tahtayı çevir</button></aside></div>
-    <LiveGameSocial gameId={gameRow.id}/>
-    <p className="online-footnote">Hamleler sunucuda chess.js ile doğrulanır. Misafir kimliği bu tarayıcıda saklanır; tarayıcı verilerini temizlersen aynı kimliğe dönemeyebilirsin.</p>
+    </div><aside className="online-game-info"><div><small>OYUN DURUMU</small><b>{statusLabel}</b></div><div><small>HAMLE SAYISI</small><b>{moveHistory.length}</b></div><div><small>SON HAMLE</small><b>{moveHistory.slice(-1)[0]??'—'}</b></div>{gameRow.draw_offer_by===session?.user.id?<div className="online-draw-pending">Beraberlik teklifin rakibin yanıtını bekliyor.</div>:gameRow.draw_offer_by?<div className="online-draw-response"><b>Rakibin beraberlik teklif etti.</b><button className="online-primary" onClick={()=>void respondDraw(true)} disabled={busy}>Kabul et</button><button className="online-secondary" onClick={()=>void respondDraw(false)} disabled={busy}>Reddet</button></div>:<button className="online-secondary" onClick={()=>void offerDraw()} disabled={busy}>Beraberlik teklif et</button>}<button className="online-secondary" onClick={()=>void resignGame()} disabled={busy}>Maçı terk et</button><button className="online-secondary online-report-button" onClick={()=>void reportOpponent()} disabled={busy||reporting}>{reporting?'Gönderiliyor…':'⚑ Rakibi Fair Play’e bildir'}</button><button className="online-secondary" onClick={()=>setFlipping(v=>!v)}>Tahtayı çevir</button></aside></div>
+    {!focusMode&&<LiveGameSocial gameId={gameRow.id}/>}
+    {!focusMode&&<p className="online-footnote">Hamleler sunucuda chess.js ile doğrulanır. Misafir kimliği bu tarayıcıda saklanır; tarayıcı verilerini temizlersen aynı kimliğe dönemeyebilirsin.</p>}
    </div>:reviewMode&&reviewPgn?<GameReview archive={[]} initialPgn={reviewPgn} autoStartDepth={reviewMode==='quick'||reviewMode==='guard'?8:12} onEngineGuardReport={reviewMode==='guard'?submitEngineGuardReport:undefined} onBack={()=>setReviewMode(null)}/>:<div className="online-match-card online-result-card">
     <div><p className="online-kicker">MAÇ TAMAMLANDI · MAÇ SONU RAPORU</p><h2>{statusLabel}</h2><p>{gameRow.termination==='resignation'?'Oyunculardan biri maçı terk etti.':gameRow.termination==='agreement'?'İki oyuncu beraberlikte anlaştı.':gameRow.termination==='timeout'?'Süre doldu.':gameRow.termination==='checkmate'?'Şah mat.':gameRow.termination==='stalemate'?'Pat: yasal hamle yok ve şah çekilmiyor.':gameRow.termination==='draw'?'Satranç kurallarına göre beraberlik.':'Maç sonucu kaydedildi.'}</p><div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:12}}><span className="online-verified-badge">♟ {finishedMoveCount} yarım hamle</span><span className="online-verified-badge">{gameRow.rated?'Dereceli maç':'Derecesiz maç'}</span><span className="online-verified-badge">{gameRow.result??'Sonuç kaydedildi'}</span></div></div>
     <div className="online-result-actions"><button className="online-primary" onClick={()=>setReviewMode('quick')} disabled={!reviewPgn}>⚡ Hızlı Analiz</button><button className="online-primary" onClick={()=>setReviewMode('full')} disabled={!reviewPgn}>♟ Oyunu Analiz Et</button><button className="online-secondary" onClick={()=>void auditGameRecord()} disabled={auditing}>{auditing?'Denetleniyor…':'⚑ Güvenlik kaydını denetle'}</button><button className="online-secondary" onClick={()=>setReviewMode('guard')} disabled={!reviewPgn}>♜ Stockfish Fair Play taraması</button>{!isGuest&&<button className="online-secondary" onClick={()=>void requestRematch()} disabled={busy}>♜ Aynı rakiple rövanş iste</button>}<button className="online-secondary" onClick={()=>{setGameRow(null);setQueueState('idle');setNotice('Yeni maç için hazırsın.');}}>Yeni rakip bul</button><button className="online-text-button" onClick={()=>setGameRow(null)}>Maç sonucunu gizle</button></div>
