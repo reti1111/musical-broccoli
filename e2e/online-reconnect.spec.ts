@@ -4,7 +4,7 @@ const userId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const opponentId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const gameId = '20000000-0000-4000-8000-000000000004';
 const initialFen = 'rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq g3 0 2';
-const afterBlackMoveFen = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+const afterBlackMoveFen = 'rnbqkb1r/pppp1ppp/5n2/4p3/6P1/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3';
 
 test('online mobile game blocks offline moves and reconciles authoritative state after reconnect', async ({ page, context }) => {
   let serverAdvanced = false;
@@ -18,7 +18,7 @@ test('online mobile game blocks offline moves and reconciles authoritative state
     black_player_id: userId,
     status: 'in_progress',
     current_fen: moveSubmitted ? afterBlackMoveFen : initialFen,
-    pgn: moveSubmitted ? '1. f3 e5 2. g4 Qh4# 0-1' : '1. f3 e5 2. g4 *',
+    pgn: moveSubmitted ? '1. f3 e5 2. g4 Nf6 *' : '1. f3 e5 2. g4 *',
     result: null,
     termination: null,
     draw_offer_by: serverAdvanced ? opponentId : null,
@@ -91,8 +91,8 @@ test('online mobile game blocks offline moves and reconciles authoritative state
   await expect.poll(() => gameReads).toBeGreaterThan(readsBeforeReconnect);
   await expect(e7).toBeEnabled();
 
-  await e7.click();
-  await page.locator('.online-square[aria-label="e5"]').click();
+  await page.locator('.online-square[aria-label="g8"]').click();
+  await page.locator('.online-square[aria-label="f6"]').click();
   await expect.poll(() => submitRequests).toBe(1);
-  await expect(page.locator('.online-square[aria-label="e5"] .black-piece')).toBeVisible();
+  await expect(page.locator('.online-square[aria-label="f6"] .black-piece')).toBeVisible();
 });
