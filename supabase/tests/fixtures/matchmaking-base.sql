@@ -3,9 +3,6 @@ create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
 
--- Reproduce the current project's broad default grants before the migration.
-alter default privileges for role postgres in schema public
-  grant all on tables to anon, authenticated;
 
 create schema auth;
 create or replace function auth.uid()
@@ -104,6 +101,10 @@ using (
 );
 
 grant usage on schema public to authenticated, service_role;
+
+-- Reproduce the current project's broad default grants before the migration.
+alter default privileges for role postgres in schema public
+  grant all on tables to anon, authenticated;
 
 -- Minimal social/support fixtures for least-privilege grant regression tests.
 create table public.messages (
