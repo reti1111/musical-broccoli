@@ -48,6 +48,16 @@ begin
  if not has_function_privilege('service_role','public.veyra_commit_move(uuid,uuid,text,text,text,text,text,bigint,text,text)','EXECUTE') then
    raise exception 'service_role must execute the authoritative move RPC';
  end if;
+ if has_function_privilege('anon','public.veyra_flag_timeout_v2(uuid,uuid,text,text)','EXECUTE')
+   or has_function_privilege('authenticated','public.veyra_flag_timeout_v2(uuid,uuid,text,text)','EXECUTE')
+   or has_function_privilege('anon','public.veyra_apply_game_rating(public.games)','EXECUTE')
+   or has_function_privilege('authenticated','public.veyra_apply_game_rating(public.games)','EXECUTE') then
+   raise exception 'Browser roles must not execute timeout or rating RPCs directly';
+ end if;
+ if not has_function_privilege('service_role','public.veyra_flag_timeout_v2(uuid,uuid,text,text)','EXECUTE')
+   or not has_function_privilege('service_role','public.veyra_apply_game_rating(public.games)','EXECUTE') then
+   raise exception 'service_role must execute timeout and rating RPCs';
+ end if;
 end
 $move_acl_check$;
 
