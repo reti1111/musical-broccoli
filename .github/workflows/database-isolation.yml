@@ -94,7 +94,7 @@ jobs:
             jobs="$clients"
             if [ "$jobs" -gt 8 ]; then jobs=8; fi
             pgbench -h localhost -U postgres -d veyra_test \
-              -n -c "$clients" -j "$clients" -t 1 -D run_id="$clients" -r \
+              -n -c "$clients" -j "$jobs" -t 1 -D run_id="$clients" -r \
               -f supabase/tests/matchmaking-load.sql \
               2>&1 | tee -a test-results/matchmaking-load.txt
             expected_games=$((clients / 2))
