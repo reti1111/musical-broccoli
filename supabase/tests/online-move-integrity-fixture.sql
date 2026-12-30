@@ -44,6 +44,7 @@ create table public.move_commit_attempts (
 );
 
 grant all on public.move_commit_attempts to service_role;
+grant usage, select on sequence public.move_commit_attempts_id_seq to service_role;
 
 create or replace function public.veyra_test_move_attempt(
   p_game_id uuid,p_player_id uuid,p_expected_fen text,p_new_fen text,
