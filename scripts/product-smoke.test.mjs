@@ -175,7 +175,7 @@ test('online arena uses Supabase Auth, matchmaking Edge Function and realtime ga
 
 test('matchmaking widens rating tolerance, excludes already-playing users, and supports realtime-first queue updates', () => {
   const online = read('src/OnlinePlay.tsx');
-  const migration = read('supabase/migrations/20261229180000_improve_matchmaking_tolerance_and_cleanup.sql');
+  const migration = read('supabase/migrations/20261229170521_improve_matchmaking_tolerance_and_cleanup.sql');
   assert.ok(online.includes("veyra-matchmaking-'+session.user.id"));
   assert.ok(online.includes("event:'INSERT',schema:'public',table:'games'"));
   assert.ok(online.includes("event:'UPDATE',schema:'public',table:'games'"));
@@ -186,8 +186,8 @@ test('matchmaking widens rating tolerance, excludes already-playing users, and s
   assert.ok(migration.includes("least(\n        2000,"));
   assert.ok(migration.includes("and not exists (\n      select 1 from public.games g"));
   assert.ok(migration.includes("grant execute on function public.veyra_join_matchmaking"));
-  const leaseMigration = read('supabase/migrations/20261229183000_matchmaking_presence_lease.sql');
-  const instantUnrated = read('supabase/migrations/20261229184000_instant_unrated_cross_rating_matchmaking.sql');
+  const leaseMigration = read('supabase/migrations/20261229171004_matchmaking_presence_lease.sql');
+  const instantUnrated = read('supabase/migrations/20261229171324_instant_unrated_cross_rating_matchmaking.sql');
   assert.ok(instantUnrated.includes("not p_rated"));
   assert.ok(instantUnrated.includes("q.time_control_seconds = p_time_control_seconds"));
   assert.ok(instantUnrated.includes("q.increment_seconds = p_increment_seconds"));
@@ -203,7 +203,7 @@ test('matchmaking widens rating tolerance, excludes already-playing users, and s
 
 
 test('matchmaking retries preserve original queue age unless the player changes mode', () => {
-  const migration = read('supabase/migrations/20261229181000_idempotent_matchmaking_queue_retries.sql');
+  const migration = read('supabase/migrations/20261229170711_idempotent_matchmaking_queue_retries.sql');
   assert.ok(migration.includes('on conflict (user_id) do update'));
   assert.ok(migration.includes('public.matchmaking_queue.queued_at'));
   assert.ok(migration.includes('is distinct from excluded.time_control_seconds'));
@@ -214,7 +214,7 @@ test('matchmaking retries preserve original queue age unless the player changes 
 
 
 test('active-game restore and duplicate-match checks have dedicated partial indexes', () => {
-  const migration = read('supabase/migrations/20261229182000_index_active_matchmaking_games.sql');
+  const migration = read('supabase/migrations/20261229170820_index_active_matchmaking_games.sql');
   assert.ok(migration.includes('games_white_active_started_idx'));
   assert.ok(migration.includes('games_black_active_started_idx'));
   assert.equal((migration.match(/where status = 'in_progress'/g) ?? []).length, 2);
