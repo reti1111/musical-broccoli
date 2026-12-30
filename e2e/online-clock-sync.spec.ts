@@ -225,7 +225,7 @@ test('online move count and last move use the authoritative move log and survive
   const twoPlyGame = {
     ...activeGame(),
     current_fen: afterBothMovesFen,
-    pgn: '[Event "Veyra QA"]\\n[Site "Veyra"]\\n[Result "*"]\\n\\n1. e4 e5 *',
+    pgn: '[Event "Veyra QA"]\n[Site "Veyra"]\n[Result "*"]\n\n1. e4 e5 *',
   };
   const moveRows = [
     { ply: 1, san: 'e4' },
