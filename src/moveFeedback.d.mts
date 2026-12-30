@@ -6,7 +6,8 @@ export function moveFeedbackSummary(lossCp: number, bestSan: string, playedSan: 
 export function evaluationToChartY(evalCp: number): number;
 export function verificationDepthForLoss(lossCp: number, requestedDepth: number): number | null;
 export type MoveScoreComparison = {afterForMoverCp:number;lossCp:number};
-export function compareSideToMoveScores(beforeCp:number, afterCp:number): MoveScoreComparison | null;\nexport function normalizeMoveLossForBestMove(lossCp:number, playedUci:string, bestUci:string):number|null;
+export function compareSideToMoveScores(beforeCp:number, afterCp:number): MoveScoreComparison | null;
+export function normalizeMoveLossForBestMove(lossCp:number, playedUci:string, bestUci:string):number|null;
 export type UciInfoLine = {depth:number;rank:number;scoreCp:number;scoreType:'cp'|'mate';mateIn:number|null;pv:string;firstMove:string};
 export function parseUciInfoLine(line:string): UciInfoLine | null;
 
