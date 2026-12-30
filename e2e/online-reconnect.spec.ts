@@ -74,13 +74,13 @@ test('online mobile game blocks offline moves and reconciles authoritative state
   await page.goto('/#/online');
   await expect(page.getByRole('heading', { name: 'Çevrim içi satranç' })).toBeVisible();
   await expect(page.locator('.online-board')).toBeVisible();
-  const e7 = page.locator('.online-square[aria-label="e7"]');
-  await expect(e7).toBeEnabled();
+  const g8 = page.locator('.online-square[aria-label="g8"]');
+  await expect(g8).toBeEnabled();
 
   await context.setOffline(true);
   await expect(page.getByRole('status')).toContainText('İnternet bağlantısı kesildi');
-  await expect(e7).toBeDisabled();
-  await e7.dispatchEvent('click');
+  await expect(g8).toBeDisabled();
+  await g8.dispatchEvent('click');
   await page.locator('.online-square[aria-label="e5"]').dispatchEvent('click');
   expect(submitRequests, 'offline board interactions must never submit a move').toBe(0);
 
@@ -89,7 +89,7 @@ test('online mobile game blocks offline moves and reconciles authoritative state
   await context.setOffline(false);
   await expect(page.getByText('Rakibin beraberlik teklif etti.')).toBeVisible({ timeout: 15_000 });
   await expect.poll(() => gameReads).toBeGreaterThan(readsBeforeReconnect);
-  await expect(e7).toBeEnabled();
+  await expect(g8).toBeEnabled();
 
   await page.locator('.online-square[aria-label="g8"]').click();
   await page.locator('.online-square[aria-label="f6"]').click();
