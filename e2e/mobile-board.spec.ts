@@ -239,6 +239,9 @@ test('long imported games keep the board usable and move list paint-contained', 
 
 
 test('repeated long-game imports do not cause unbounded browser heap growth', async ({ page, context }) => {
+  // Eight complete PGN imports exercise React state replacement and browser
+  // retention; this is intentionally slower than the interaction smoke tests.
+  test.setTimeout(90_000);
   const { Chess } = await import('chess.js');
   const game = new Chess();
   let seed = 0x73b9;
@@ -281,6 +284,8 @@ test('repeated long-game imports do not cause unbounded browser heap growth', as
       imports: 8,
     }));
   } finally {
-    await session.detach();
+    // A timed-out/closed page also closes its CDP session; don't mask the
+    // original assertion or timeout with a secondary detach exception.
+    await session.detach().catch(() => undefined);
   }
 });
