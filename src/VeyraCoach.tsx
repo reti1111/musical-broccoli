@@ -35,6 +35,7 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
  const [fen,setFen]=useState(()=>new Chess().fen());
  const [selected,setSelected]=useState<Square|null>(null);
  const [notice,setNotice]=useState('Tahtada bir konum kur veya mevcut FEN kodunu yapıştır.');
+ const [engineStatus,setEngineStatus]=useState('Motor henüz başlatılmadı.');
  const [candidates,setCandidates]=useState<Candidate[]>([]);
  const [analyzing,setAnalyzing]=useState(false);
  const [depth,setDepth]=useState(14);
@@ -48,16 +49,16 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
  const stop=()=>{if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}workerRef.current?.terminate();workerRef.current=null;setAnalyzing(false);};
  const analyze=()=>{
   try{new Chess(fen);}catch{setCandidates([]);setAnalyzing(false);setNotice('FEN geçersiz. Analizden önce FEN doğrula düğmesini kullan.');return;}
-  stop();setCandidates([]);setAnalyzing(true);setNotice('Stockfish Dev başlatılıyor; gerekirse Stockfish 19 Lite yedek kullanılacak.');
+  stop();setCandidates([]);setAnalyzing(true);setEngineStatus('Stockfish Dev başlatılıyor; NNUE ve UCI doğrulanıyor.');setNotice('Stockfish Dev başlatılıyor; gerekirse Stockfish 19 Lite yedek kullanılacak.');
   let worker:Worker;try{worker=new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'});}catch(error){setAnalyzing(false);setNotice('Motor başlatılamadı: '+String(error));return;}
   workerRef.current=worker;let bestDepth=0;const latest=new Map<number,Candidate>();
-  timeoutRef.current=window.setTimeout(()=>{if(workerRef.current===worker){stop();setNotice('Motor zaman sınırına ulaştı. Daha düşük derinlik deneyebilirsin.');}},75000);
+  timeoutRef.current=window.setTimeout(()=>{if(workerRef.current===worker){stop();setEngineStatus('Motor zaman sınırına ulaştı.');setNotice('Motor zaman sınırına ulaştı. Daha düşük derinlik deneyebilirsin.');}},75000);
   const finish=()=>{if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}if(workerRef.current===worker)workerRef.current=null;worker.terminate();setAnalyzing(false);};
-  worker.onerror=()=>{finish();setNotice('Stockfish worker hata verdi.');};
+  worker.onerror=(event)=>{finish();const detail=event.message||'ayrıntı yok';setEngineStatus('Stockfish worker hatası: '+detail);setNotice('Stockfish worker hata verdi.');};
   worker.onmessage=(event:MessageEvent<string>)=>{
    if(workerRef.current!==worker)return;
    const line=String(event.data??'').trim();
-   if(line.startsWith('info string Veyra engine:')){setNotice(line.replace('info string Veyra engine:','').trim());return;}
+   if(line.startsWith('info string Veyra engine:')){setEngineStatus(line.replace('info string Veyra engine:','').trim());return;}
    if(line==='uciok'){worker.postMessage('setoption name MultiPV value 3');worker.postMessage('isready');return;}
    if(line==='readyok'){worker.postMessage('position fen '+fen);worker.postMessage('go depth '+depth);setNotice('Üç aday varyant hesaplanıyor…');return;}
    if(line.startsWith('info ')){
@@ -71,7 +72,7 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
     if(info.depth>=bestDepth){bestDepth=info.depth;setCandidates([...latest.values()].sort((a,b)=>a.rank-b.rank));setNotice('Derinlik '+info.depth+' · '+latest.size+' varyant');}
     return;
    }
-   if(line.startsWith('bestmove ')){finish();setNotice('Analiz tamamlandı. Motor: Stockfish Dev veya otomatik Stockfish 19 Lite yedeği.');}
+   if(line.startsWith('bestmove ')){finish();setNotice('Analiz tamamlandı.');}
   };
   worker.postMessage('veyra-engine auto');worker.postMessage('uci');
  };
@@ -125,6 +126,7 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
      <label style={{display:'block',fontSize:12,fontWeight:800,marginTop:12}}>FEN KONUMU</label><textarea value={fen} onChange={e=>{setFen(e.target.value);setCandidates([]);setSelected(null);}} rows={2} style={{width:'100%',marginTop:6,padding:10,borderRadius:9,background:'#0d1713',color:'inherit',border:'1px solid #496354',resize:'vertical'}}/>
      <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:9}}><button style={button} onClick={loadFen}>FEN doğrula</button><button style={button} onClick={resetBoard}>Sıfırla</button><label style={{display:'flex',gap:6,alignItems:'center'}}>Derinlik <select value={depth} onChange={e=>setDepth(Number(e.target.value))}><option value={10}>10</option><option value={12}>12</option><option value={14}>14</option><option value={16}>16</option><option value={18}>18</option></select></label><button style={{...button,background:analyzing?'#7b463f':'#176b50'}} onClick={()=>{if(analyzing){stop();setNotice('Analiz durduruldu.');}else analyze();}}>{analyzing?'Analizi durdur':'♞ Stockfish ile analiz et'}</button></div>
      <p role="status" style={{color:'#a8d5bd',fontSize:13}}>{notice}</p>
+     <p data-testid="coach-engine-status" aria-live="polite" style={{color:'#91a69a',fontSize:12}}>{engineStatus}</p>
      {candidates.map(candidate=><div key={candidate.rank} style={{padding:12,borderRadius:10,background:'#0e1c16',marginTop:9}}><div style={{display:'flex',justifyContent:'space-between'}}><b>{candidate.rank}. {candidate.san[0]??'—'}</b><small>Derinlik {candidate.depth} · {candidate.mate!==undefined?'Mat '+candidate.mate:(candidate.score/100).toFixed(2)}</small></div><p style={{margin:'7px 0 0',color:'#c2d0c8'}}>{candidate.san.slice(0,9).join(' ')}</p></div>)}
     </article>
     <article style={card}>
