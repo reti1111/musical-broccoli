@@ -59,17 +59,17 @@ jobs:
 
       - name: Prepare empty PostgreSQL database
         run: |
-          docker run --rm --network host postgres:17-alpine \
+          docker run --rm --network host -e PGPASSWORD=postgres postgres:17-alpine \
             psql -h 127.0.0.1 -p 5432 -U postgres -d postgres \
             -v ON_ERROR_STOP=1 -c "create database veyra_clean;"
 
       - name: Restore schema into an empty database
         run: |
           set -euo pipefail
-          docker run --rm --network host -v "$PWD:/workspace" postgres:17-alpine \
+          docker run --rm --network host -e PGPASSWORD=postgres -v "$PWD:/workspace" postgres:17-alpine \
             psql -h 127.0.0.1 -p 5432 -U postgres -d veyra_clean \
             -v ON_ERROR_STOP=1 -f /workspace/supabase/tests/fixtures/supabase-auth-compat.sql
-          docker run --rm --network host -v "$PWD/recovery:/recovery" postgres:17-alpine \
+          docker run --rm --network host -e PGPASSWORD=postgres -v "$PWD/recovery:/recovery" postgres:17-alpine \
             psql -h 127.0.0.1 -p 5432 -U postgres -d veyra_clean \
             -v ON_ERROR_STOP=1 -f /recovery/current-schema.sql
           docker run --rm --network host -v "$PWD/recovery:/recovery" postgres:17-alpine \
@@ -79,7 +79,7 @@ jobs:
       - name: Verify restored schema and puzzle seed
         run: |
           set -euo pipefail
-          docker run --rm --network host postgres:17-alpine \
+          docker run --rm --network host -e PGPASSWORD=postgres postgres:17-alpine \
             psql -h 127.0.0.1 -p 5432 -U postgres -d veyra_clean -Atc \
             "select 'tables=' || count(*) from information_schema.tables where table_schema in ('public','private') and table_type='BASE TABLE';
              select 'daily_puzzle_bank=' || count(*) from public.daily_puzzle_bank;
