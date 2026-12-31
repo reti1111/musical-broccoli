@@ -57,9 +57,9 @@ test('King of the Hill ends immediately when the king reaches a central square',
 });
 
 test('Three-check awards the game when the final remaining check is delivered', () => {
-  const position = setupPosition('3check', parseFen('7k/8/8/8/8/8/8/R6K w - - 3+1 0 1').unwrap()).unwrap();
+  const position = setupPosition('3check', parseFen('7k/8/8/8/8/8/8/R6K w - - 1+3 0 1').unwrap()).unwrap();
   play(position, 'a1', 'a8');
-  assert.equal(position.remainingChecks.black, 0);
+  assert.equal(position.remainingChecks.white, 0);
   assert.deepEqual(position.outcome(), { winner: 'white' });
 });
 
