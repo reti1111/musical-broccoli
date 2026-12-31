@@ -44,7 +44,7 @@ test('back-rank queen mate leaves the king with no legal reply',()=>{
 
 
 test('daily tactical rotation adds a queen fork, bishop skewer, discovered pin and back-rank mate',()=>{
-  const fork=new Chess('2q3k1/8/2N5/8/8/8/8/K7 w - - 0 1');
+  const fork=new Chess('2q3k1/8/2N1NPP1/2B5/8/8/8/K7 w - - 0 1');
   assert.equal(fork.move('Ne7+').san,'Ne7+');
   assert.equal(fork.isCheck(),true);
   assert.equal(fork.move('Kh8').san,'Kh8');
