@@ -3,6 +3,7 @@ import { useBoardDrag } from './boardDrag';
 import { defaultPosition, setupPosition } from 'chessops/variant';
 import type { Position } from 'chessops/chess';
 import { parseFen } from 'chessops/fen';
+import { chess960Fen } from './chess960Fen.mjs';
 import { makeSanAndPlay } from 'chessops/san';
 import { makeSquare } from 'chessops/util';
 import type { Move, Role } from 'chessops/types';
@@ -21,22 +22,9 @@ const VARIANTS:Record<VariantId,{name:string;subtitle:string;rules:string;goal:s
 const GLYPHS:Record<string,string>={white_king:'♔',white_queen:'♕',white_rook:'♖',white_bishop:'♗',white_knight:'♘',white_pawn:'♙',black_king:'♚',black_queen:'♛',black_rook:'♜',black_bishop:'♝',black_knight:'♞',black_pawn:'♟'};
 const ROLE_ORDER:Role[]=['queen','rook','bishop','knight','pawn'];
 const FILES='abcdefgh';
-function chess960Position():Position{
- let n=Math.floor(Math.random()*960),rank=Array(8).fill('');
- const light=(n%4)*2+1;n=Math.floor(n/4);const dark=(n%4)*2;n=Math.floor(n/4);
- rank[light]='B';rank[dark]='B';
- const empty=()=>rank.map((v,i)=>v? -1:i).filter(i=>i>=0);
- let slots=empty();rank[slots[n%6]]='Q';n=Math.floor(n/6);
- slots=empty();const pairs=[[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]];
- const pair=pairs[n%10];rank[slots[pair[0]]]='N';rank[slots[pair[1]]]='N';
- slots=empty();rank[slots[0]]='R';rank[slots[1]]='K';rank[slots[2]]='R';
- const left=slots[0],right=slots[2];
- const rights=String.fromCharCode(65+right)+String.fromCharCode(65+left)+String.fromCharCode(97+right)+String.fromCharCode(97+left);
- const back=rank.join(''),fen=back.toLowerCase()+'/pppppppp/8/8/8/8/PPPPPPPP/'+back+' w '+rights+' - 0 1';
- return setupPosition('chess',parseFen(fen).unwrap()).unwrap();
-}
+
 function initialPosition(variant:VariantId):Position{
- if(variant==='chess960')return chess960Position();
+ if(variant==='chess960')return setupPosition('chess',parseFen(chess960Fen(Math.floor(Math.random()*960))).unwrap()).unwrap();
  return defaultPosition(variant==='3check'?'3check':variant);
 }
 function squareName(square:number){return makeSquare(square);}
