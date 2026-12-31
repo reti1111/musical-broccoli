@@ -133,7 +133,7 @@ export function formatPositionReport(fen, candidates = []) {
   const canCastle = position.turn === 'w' ? position.whiteCanCastle : position.blackCanCastle;
   lines.push('• Hamle sırasındaki tarafın rok hakkı: ' + (canCastle ? 'en az bir kanatta var; rok için yol ve şah güvenliği ayrıca kontrol edilmeli.' : 'FEN kaydında görünmüyor.') );
   const best = candidates[0];
-  if (best?.san?.length) lines.push('• Son Stockfish çizgisi: ' + best.san.slice(0, 7).join(' ') + '.');
+  if (best?.san?.length) lines.push('• Son Stockfish çizgisi: ' + best.san.slice(0, 7).join(' ') + ' (' + formatCoachScore(best.score, best.mate, position.turn) + ').');
   if (candidates.length > 1) lines.push(formatEngineCandidates(candidates.slice(1), position.turn));
   if (!position.checkmate && !position.stalemate && position.legalMoveCount > 0) {
     lines.push(position.inCheck
