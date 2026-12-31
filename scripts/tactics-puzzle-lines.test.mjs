@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 
 test('knight fork tactic is a legal three-ply forced sequence',()=>{
