@@ -20,3 +20,14 @@ test('migration history audit distinguishes exact matches, version drift and mis
   assert.equal(report.localOnly.length, 1);
   assert.equal(report.versionDrift[0].local.filename, '20260102000001_social_features.sql');
 });
+
+
+test('migration history audit does not treat same-version different-name files as matches', () => {
+  const report = auditMigrationHistory(
+    [{ version: '20260101000000', name: 'remote_name' }],
+    ['20260101000000_local_name.sql'],
+  );
+  assert.equal(report.exact.length, 0);
+  assert.equal(report.remoteOnly.length, 1);
+  assert.equal(report.localOnly.length, 1);
+});
