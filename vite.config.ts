@@ -11,7 +11,14 @@ const isolationHeaders = {
 function stockfishNnueProxy() {
   const handler = async (req: any, res: any, next: (error?: unknown) => void) => {
     const pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
-    if (pathname !== '/api/stockfish-nnue/nn-bddd9d57eb87.nnue') return next();
+    const nnuePrefix = '/api/stockfish-nnue/';
+    if (!pathname.startsWith(nnuePrefix)) return next();
+    if (pathname !== nnuePrefix + 'nn-bddd9d57eb87.nnue') {
+      res.statusCode = 404;
+      res.setHeader('Cache-Control', 'no-store');
+      res.end('NNUE model not found');
+      return;
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.statusCode = 405;
       res.setHeader('Allow', 'GET, HEAD');
@@ -20,8 +27,11 @@ function stockfishNnueProxy() {
     }
 
     try {
-      const upstream = await fetch('https://tests.stockfishchess.org/api/nn/nn-bddd9d57eb87.nnue', {
-        headers: { Accept: 'application/octet-stream' },
+      // Fetch the exact Git LFS object from the official Stockfish networks repository.
+      // Its LFS pointer pins SHA-256 bddd9d57... and 138,360,528 bytes.
+      const upstream = await fetch('https://media.githubusercontent.com/media/official-stockfish/networks/master/nn-bddd9d57eb87.nnue', {
+        headers: { Accept: 'application/octet-stream', 'Accept-Encoding': 'identity' },
+        redirect: 'follow',
         signal: AbortSignal.timeout(120_000),
       });
       if (!upstream.ok || !upstream.body) {
@@ -36,8 +46,8 @@ function stockfishNnueProxy() {
       res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
       for (const [key, value] of Object.entries(isolationHeaders)) res.setHeader(key, value);
       res.setHeader('X-Content-Type-Options', 'nosniff');
-      const contentLength = upstream.headers.get('content-length');
-      if (contentLength) res.setHeader('Content-Length', contentLength);
+      // Do not forward Content-Length: fetch may transparently decode an upstream encoding.
+      // Let Node use chunked transfer so the browser receives the complete byte stream.
       if (req.method === 'HEAD') {
         await upstream.body.cancel();
         res.end();
