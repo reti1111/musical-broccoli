@@ -9,7 +9,7 @@ test('multi-move Tactics Lab accepts the full knight-fork line', async ({ page }
   await expect(board).toBeVisible();
   await board.locator('button[aria-label^="b5"]').click();
   await board.locator('button[aria-label^="c7"]').click();
-  await expect(board.locator('button[aria-label="c7"] .white')).toBeVisible();
+  await expect(board.locator('button[aria-label^="c7"] .white')).toBeVisible();
   await board.locator('button[aria-label="c7"]').click();
   await board.locator('button[aria-label^="a8"]').click();
   await expect(page.getByRole('status')).toContainText(/Mükemmel! Varyantı doğru tamamladın/i);
