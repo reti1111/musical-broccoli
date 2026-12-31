@@ -28,7 +28,7 @@ export const TACTICAL_CURRICULUM = [
     fen: 'k7/q7/8/8/3B4/2K5/8/R7 w - - 0 1',
     line: ['Rxa7+', 'Kb8'],
     explanation: 'Birinci yataydaki kale veziri alırken şah çekiyor. Rakibin şahını güvenli kareye zorladıktan sonra kazanılan materyali kontrol et.'
-  }
+  },
   {
     id: 'bishop-skewer',
     title: 'Fil şişi: veziri kazan',
