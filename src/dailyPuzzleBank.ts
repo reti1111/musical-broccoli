@@ -7302,7 +7302,7 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "rating": 1350,
     "fen": "7k/4P3/6K1/8/8/8/8/8 w - - 0 1",
     "solution": "e7e8q",
-    "goal": "mate"
+    "goal": "tactic"
   }
 ];
 export const DAILY_START='2026-01-01';
