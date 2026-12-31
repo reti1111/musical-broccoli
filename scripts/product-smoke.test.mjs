@@ -1013,7 +1013,7 @@ test('Daily puzzle calendar covers all 730 days and every bank position has a le
       });
       assert.equal(matingMoves.length, 1, 'Puzzle must have exactly one mating solution: ' + puzzle.key);
     } else {
-      assert.ok(['Çatal','Açmaz','Şiş'].some(theme => puzzle.theme.includes(theme)), 'Tactical puzzle must name its motif: ' + puzzle.key);
+      assert.ok(['Çatal','Açmaz','Hat saldırısı','Oyunsonu'].some(theme => puzzle.theme.includes(theme)), 'Tactical puzzle must name its motif: ' + puzzle.key);
     }
   }
   const migration = read('supabase/migrations/20261220200000_daily_puzzle_calendar.sql');
