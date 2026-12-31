@@ -32,7 +32,7 @@ export default function DailyPuzzleCenter(){
  const [attempts,setAttempts]=useState(0);const [hintLevel,setHintLevel]=useState(0);const [loading,setLoading]=useState(false);
  const localPuzzle=dailyPuzzleFor(selectedDay);
  const scheduledLocal=cloudPuzzle?DAILY_PUZZLES.find(item=>item.id===cloudPuzzle.id):null;
- const puzzle=selectedDay===today&&cloudPuzzle?(scheduledLocal?{...cloudPuzzle,solution:scheduledLocal.solution}:null):localPuzzle;
+ const puzzle=selectedDay===today&&cloudPuzzle?(scheduledLocal??null):localPuzzle;
  const game=useMemo(()=>new Chess(puzzle?.fen),[puzzle?.fen]);
  const squares=useMemo(()=>Array.from({length:64},(_,i)=>(FILES[i%8]+String(8-Math.floor(i/8))) as Square),[]);
  const isToday=selectedDay===today;const canSolve=isToday&&!!puzzle&&!!puzzle.solution&&today>=DAILY_START&&today<=DAILY_END;const hintFrom=hintLevel>=1?puzzle?.solution.slice(0,2):undefined;const hintTo=hintLevel>=2?puzzle?.solution.slice(2,4):undefined;
@@ -51,7 +51,7 @@ export default function DailyPuzzleCenter(){
  useEffect(()=>{setSelected(null);setTargets([]);setSolved(local.solved.includes(selectedDay)||(cloud?.solved_dates?.includes(selectedDay)??false));setAttempts(0);setHintLevel(0);setNotice(selectedDay===today?'En iyi hamleyi hesapla ve tahtada uygula.':'Arşiv bulmacası. Seri kazanmak için günün bulmacasını çöz.');},[selectedDay,puzzle?.id,local.solved,cloud?.solved_dates]);
  const finish=useCallback(async()=>{
   if(!puzzle||!canSolve||solved)return;
-  const next=[...new Set([...local.solved,today])];writeLocal(next);setLocal({solved:next});setSolved(true);setSelected(null);setTargets([]);setNotice('Harika! Günün bulmacasını çözdün. Serin güncellendi.');
+  const next=[...new Set([...local.solved,today])];writeLocal(next);setLocal({solved:next});setSolved(true);setSelected(null);setTargets([]);setNotice(puzzle.goal==='tactic'?'Harika! Taktik hamlesini doğru buldun. Günlük ilerlemen kaydedildi.':'Harika! Günün mat bulmacasını çözdün. Serin güncellendi.');
   if(userId){
    const {data,error}=await supabase.functions.invoke('veyra-game-api',{body:{action:'daily_puzzle_solve',puzzle_date:today,puzzle_id:puzzle.id,uci:puzzle.solution}});
    if(!error&&!data?.error&&data?.stats)setCloud(data.stats as CloudStats);
@@ -64,7 +64,7 @@ export default function DailyPuzzleCenter(){
    try{
     const attemptGame=new Chess(puzzle.fen);const move=attemptGame.move({from:selected,to:square,promotion:'q'});
     const uci=move.from+move.to+(move.promotion??'');
-    if(uci===puzzle.solution&&attemptGame.isCheckmate()){void finish();return;}
+    if(uci===puzzle.solution&&(puzzle.goal==='tactic'||attemptGame.isCheckmate())){void finish();return;}
     setAttempts(v=>v+1);setNotice('Bu hamle değil. Rakibin şahının kaçış karelerini yeniden incele.');
    }catch{setAttempts(v=>v+1);setNotice('Bu hamle yasal değil. Başka bir devam yolu ara.');}
    setSelected(null);setTargets([]);return;
@@ -75,7 +75,7 @@ export default function DailyPuzzleCenter(){
  };
  const boardDrag=useBoardDrag<Square>((from,to)=>{
   if(!canSolve||solved||!puzzle)return;
-  try{const attemptGame=new Chess(puzzle.fen);const move=attemptGame.move({from,to,promotion:'q'});const uci=move.from+move.to+(move.promotion??'');if(uci===puzzle.solution&&attemptGame.isCheckmate()){void finish();return;}setAttempts(v=>v+1);setNotice('Bu hamle değil. Rakibin şahının kaçış karelerini yeniden incele.');}
+  try{const attemptGame=new Chess(puzzle.fen);const move=attemptGame.move({from,to,promotion:'q'});const uci=move.from+move.to+(move.promotion??'');if(uci===puzzle.solution&&(puzzle.goal==='tactic'||attemptGame.isCheckmate())){void finish();return;}setAttempts(v=>v+1);setNotice('Bu hamle değil. Rakibin şahının kaçış karelerini yeniden incele.');}
   catch{setAttempts(v=>v+1);setNotice('Bu hamle yasal değil. Başka bir devam yolu ara.');}
   setSelected(null);setTargets([]);
  },from=>{const piece=game.get(from);return Boolean(piece&&piece.color===game.turn()&&canSolve&&!solved&&!!puzzle);});
