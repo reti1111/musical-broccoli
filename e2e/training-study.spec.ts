@@ -4,14 +4,14 @@ test('multi-move Tactics Lab accepts the full knight-fork line', async ({ page }
   await page.goto('/#/training');
   await expect(page.getByRole('heading', { name: /Eğitim/i })).toBeVisible();
   await page.locator('.training-tabs').getByRole('button', { name: 'Taktik laboratuvarı' }).click();
-  const board = page.getByRole('grid', { name: 'At çatalı: kaleyi kazan' });
+  const board = page.getByRole('grid', { name: 'At çatalı: Şah ve kale taktik tahtası' });
   await expect(board).toBeVisible();
   await board.locator('button[aria-label="b5"]').click();
   await board.locator('button[aria-label="c7"]').click();
-  await expect(board.locator('button[aria-label="c7"] .white-piece')).toBeVisible();
+  await expect(board.locator('button[aria-label="c7"] .white')).toBeVisible();
   await board.locator('button[aria-label="c7"]').click();
   await board.locator('button[aria-label="a8"]').click();
-  await expect(page.getByRole('status')).toContainText(/Taktik tamamlandı/i);
+  await expect(page.getByRole('status')).toContainText(/Mükemmel! Varyantı doğru tamamladın/i);
 });
 
 test('master-game study supports replay, bookmarks, notes and PGN export', async ({ page }) => {
