@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Chess, type Square } from 'chess.js';
+import { Chess, type PieceSymbol, type Square } from 'chess.js';
 import { RIFT_TRIALS } from './veyrarift-data.mjs';
 import './veyrarift.css';
 
@@ -56,7 +56,7 @@ export default function VeyraRift({ onBack }: { onBack: () => void }) {
     setFeedback(progress.completed.includes(id) ? 'Bu yarığı yeniden oynuyorsun. Yeni bir yankı dene.' : 'Taşını seç, yasal kareleri gör ve zaman çizgisini değiştir.');
   }
 
-  function playMove(from: Square, to: Square, promotionPiece?: string) {
+  function playMove(from: Square, to: Square, promotionPiece?: PieceSymbol) {
     try {
       const next = new Chess(fen);
       const move = next.move({ from, to, ...(promotionPiece ? { promotion: promotionPiece } : {}) });
@@ -190,7 +190,7 @@ export default function VeyraRift({ onBack }: { onBack: () => void }) {
             <div className="rift-objective"><span>BU YARIĞIN HEDEFİ</span><b>{trial.objective}</b></div>
             <div className={'rift-feedback' + (solved ? ' success' : wrongMove ? ' warning' : '')} role="status">{solved ? '✦ ' : wrongMove ? '◌ ' : '♟ '}{feedback}</div>
             <div className="rift-echo-meter"><span>ZAMAN YANKISI</span><strong>{echoUsed ? 'KULLANILDI' : '1 HAK'}</strong><i className={echoUsed ? 'spent' : ''}><b /></i><small>{echoUsed ? 'Bu yarığın geri sarma hakkı tükendi.' : 'Yanlış bir hamleden sonra bir kez kullan.'}</small></div>
-            {promotion && <div className="rift-promotion"><b>Terfi taşını seç</b>{['q', 'r', 'b', 'n'].map(piece => <button key={piece} onClick={() => playMove(promotion.from, promotion.to, piece)}>{({ q: '♕', r: '♖', b: '♗', n: '♘' } as Record<string,string>)[piece]}</button>)}</div>}
+            {promotion && <div className="rift-promotion"><b>Terfi taşını seç</b>{(['q', 'r', 'b', 'n'] as const).map(piece => <button key={piece} onClick={() => playMove(promotion.from, promotion.to, piece)}>{({ q: '♕', r: '♖', b: '♗', n: '♘' } as Record<string,string>)[piece]}</button>)}</div>}
             <div className="rift-actions">
               {wrongMove && !echoUsed && <button className="rift-primary" onClick={useEcho}>⟲ Zamanı geri sar</button>}
               {solved && <div className="rift-reward"><b>✧ YANKI KRİSTALİ KAZANILDI</b><span>{trial.shard}</span></div>}
