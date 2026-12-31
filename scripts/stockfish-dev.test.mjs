@@ -184,8 +184,9 @@ test('Vite dev and preview servers provide COOP/COEP and a pinned NNUE streaming
   const config = read('vite.config.ts');
   assert.ok(config.includes("'Cross-Origin-Opener-Policy': 'same-origin'"));
   assert.ok(config.includes("'Cross-Origin-Embedder-Policy': 'require-corp'"));
-  assert.ok(config.includes("pathname !== '/api/stockfish-nnue/nn-bddd9d57eb87.nnue'"));
-  assert.ok(config.includes("https://tests.stockfishchess.org/api/nn/nn-bddd9d57eb87.nnue"));
+  assert.ok(config.includes("pathname.startsWith(nnuePrefix)"));
+  assert.ok(config.includes("pathname !== nnuePrefix + 'nn-bddd9d57eb87.nnue'"));
+  assert.ok(config.includes("https://media.githubusercontent.com/media/official-stockfish/networks/master/nn-bddd9d57eb87.nnue"));
   assert.ok(config.includes('configureServer(server: any)'));
   assert.ok(config.includes('configurePreviewServer(server: any)'));
   assert.ok(config.includes('Readable.fromWeb'));
