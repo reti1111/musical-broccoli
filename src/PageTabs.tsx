@@ -1,4 +1,4 @@
-export type AppPage = 'home' | 'play' | 'online' | 'variants' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'clubs' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision' | 'training' | 'game-review' | 'tournaments' | 'accounts';
+export type AppPage = 'home' | 'play' | 'online' | 'variants' | 'adventure' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'clubs' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision' | 'training' | 'game-review' | 'tournaments' | 'accounts';
 
 type PageItem = { id: AppPage; label: string; icon: string };
 const PAGE_GROUPS: { label: string; items: PageItem[] }[] = [
@@ -8,6 +8,7 @@ const PAGE_GROUPS: { label: string; items: PageItem[] }[] = [
     { id: 'online', label: 'Çevrim içi', icon: '↔' },
     { id: 'tournaments', label: 'Turnuvalar', icon: '🏆' },
     { id: 'variants', label: 'Varyantlar', icon: '♜' },
+    { id: 'adventure', label: 'Macera Kulesi', icon: '🏰' },
   ]},
   { label: 'ÖĞREN', items: [
     { id: 'training', label: 'Antrenman', icon: '✦' },
