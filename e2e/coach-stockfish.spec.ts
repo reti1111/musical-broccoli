@@ -17,13 +17,14 @@ test('Veyra Coach can cancel the real Dev NNUE startup without stale results', a
   test.setTimeout(180_000);
   await page.goto('/#/coach');
   await expect.poll(() => page.evaluate(() => crossOriginIsolated)).toBe(true);
-  const status = page.locator('p[role="status"]');
+  const engineStatus = page.getByTestId('coach-engine-status');
+  const notice = page.locator('p[role="status"]');
   await page.getByRole('button', { name: /Stockfish ile analiz et/ }).click();
-  await expect(status).toContainText(/NNUE doğrulandı|Stockfish Dev dev-20261121-1c6f497a UCI ve NNUE hazır/, { timeout: 150_000 });
+  await expect(engineStatus).toContainText('Stockfish Dev dev-20261121-1c6f497a UCI ve NNUE hazır', { timeout: 150_000 });
   await page.getByRole('button', { name: 'Analizi durdur' }).click();
-  await expect(status).toHaveText('Analiz durduruldu.');
+  await expect(notice).toHaveText('Analiz durduruldu.');
   await page.waitForTimeout(700);
-  await expect(status).toHaveText('Analiz durduruldu.');
+  await expect(notice).toHaveText('Analiz durduruldu.');
 });
 
 test('Vite NNUE proxy exposes only the pinned same-origin network with isolation headers', async ({ page, request }) => {
