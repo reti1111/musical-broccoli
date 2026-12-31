@@ -4,7 +4,7 @@ import { defaultPosition, setupPosition } from 'chessops/variant';
 import { parseFen } from 'chessops/fen';
 import { makeSanAndPlay } from 'chessops/san';
 
-const square = name => (name.charCodeAt(0) - 97) + (8 - Number(name[1])) * 8;
+const square = name => (name.charCodeAt(0) - 97) + (Number(name[1]) - 1) * 8;
 const play = (position, from, to, promotion) => {
   const move = { from: square(from), to: square(to), ...(promotion ? { promotion } : {}) };
   assert.equal(position.isLegal(move), true, position.rules + ' legal move ' + from + to);
