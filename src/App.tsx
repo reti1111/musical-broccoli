@@ -608,9 +608,9 @@ export default function App(){
   if(history.length&&!game.isGameOver()&&!flagged&&!puzzleMode&&!window.confirm('Lig maçına başlamak mevcut oyunu kapatacak. Devam edilsin mi?'))return;
   resetLiveFeedback();setResultDismissed(false);setPremove(null);autoReviewPgnRef.current='';
   setSelectedBotId(botId);setRivalLeagueMatch(true);setVsComputer(true);setCoachMode(false);
-  setAssistedGame(userSettings.showEngineArrows||userSettings.showThreatArrows);
+  setAssistedGame(userSettings.showEngineArrows||userSettings.showThreatArrows||evalBarEnabled);
   evalAnalyzedFenRef.current='';cancelAnalysisWorkers();stopLiveFeedback();
-  setReviewReport(null);setReviewRunning(false);setReviewBaseFen('');setReviewMoves([]);setReviewPly(null);setAnalysis(null);
+  setReviewReport(null);setReviewRunning(false);setReviewBaseFen('');setReviewMoves([]);setReviewPly(null);setAnalysis(null);setHintSquares([]);setBoardArrows([]);
   setPuzzleMode(false);setPuzzleSolved(false);setPromotion(null);setThinking(false);
   gameStartFenRef.current=new Chess().fen();setGame(new Chess());setHistory([]);
   setOrientation(humanColor);setSelected(null);setTargets([]);setLastMove(null);setFlagged(null);setPaused(false);
