@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } 
 import { Chess, type Square, type PieceSymbol, type Color } from 'chess.js';
 const VariantBoard=lazy(()=>import('./VariantBoard'));
 const AdventureMode=lazy(()=>import('./AdventureMode'));
+const VeyraRift=lazy(()=>import('./VeyraRift'));
 const RivalLeague=lazy(()=>import('./RivalLeague'));
 const StudyCenter=lazy(()=>import('./StudyCenter'));
 const AnalysisStudio=lazy(()=>import('./AnalysisStudio'));
@@ -36,7 +37,7 @@ function getPageFromLocation():AppPage{
  if(query.has('code')||query.has('error'))return 'accounts';
  const page=window.location.hash.replace(/^#\/?/,'').split('?')[0] as AppPage;
  if(localStorage.getItem('veyra-lichess-live-game-id')&&page!=='accounts')return 'online';
- return ['home','play','online','variants','adventure','rivals','academy','openings','coach','analysis','records','awards','friends','clubs','settings','profile','statistics','messages','support','explorer','leaderboard','tv','vision','training','game-review','tournaments','accounts'].includes(page)?page:'home';
+ return ['home','play','online','variants','adventure','rift','rivals','academy','openings','coach','analysis','records','awards','friends','clubs','settings','profile','statistics','messages','support','explorer','leaderboard','tv','vision','training','game-review','tournaments','accounts'].includes(page)?page:'home';
 }
 type Clocks={w:number;b:number};
 const glyphs:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
@@ -623,6 +624,7 @@ export default function App(){
  if(activeVariant)return <Suspense fallback={pageFallback}><>{pageTabs}<VariantBoard key={activeVariant} variant={activeVariant} onExit={()=>{setActiveVariant(null);navigateToPage('home');}} /></></Suspense>;
  if(activePage==='variants')return <Suspense fallback={pageFallback}><>{pageTabs}<VariantCenter onSelect={variant=>{setActiveVariant(variant);navigateToPage('play');}}/></></Suspense>;
  if(activePage==='adventure')return <Suspense fallback={pageFallback}><>{pageTabs}<AdventureMode onBack={()=>navigateToPage('home')}/></></Suspense>;
+ if(activePage==='rift')return <Suspense fallback={pageFallback}><>{pageTabs}<VeyraRift onBack={()=>navigateToPage('home')}/></></Suspense>;
  if(activePage==='rivals')return <Suspense fallback={pageFallback}><>{pageTabs}<RivalLeague archive={archive} onChallenge={(botId,name)=>startRivalMatch(botId,name)}/></></Suspense>;
  if(activePage==='training')return <Suspense fallback={pageFallback}><>{pageTabs}<TrainingHub archive={archive} onNavigate={navigateToPage}/></></Suspense>;
  if(activePage==='game-review')return <Suspense fallback={pageFallback}><>{pageTabs}<GameReview archive={archive} onBack={()=>navigateToPage('training')}/></></Suspense>;
