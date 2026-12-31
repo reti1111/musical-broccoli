@@ -1,4 +1,4 @@
-export type AppPage = 'home' | 'play' | 'online' | 'variants' | 'adventure' | 'rivals' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'clubs' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision' | 'training' | 'game-review' | 'tournaments' | 'accounts';
+export type AppPage = 'home' | 'play' | 'online' | 'variants' | 'adventure' | 'rift' | 'rivals' | 'academy' | 'openings' | 'coach' | 'analysis' | 'records' | 'awards' | 'friends' | 'clubs' | 'settings' | 'profile' | 'statistics' | 'messages' | 'support' | 'explorer' | 'leaderboard' | 'tv' | 'vision' | 'training' | 'game-review' | 'tournaments' | 'accounts';
 
 type PageItem = { id: AppPage; label: string; icon: string };
 const PAGE_GROUPS: { label: string; items: PageItem[] }[] = [
@@ -9,6 +9,7 @@ const PAGE_GROUPS: { label: string; items: PageItem[] }[] = [
     { id: 'tournaments', label: 'Turnuvalar', icon: '🏆' },
     { id: 'variants', label: 'Varyantlar', icon: '♜' },
     { id: 'adventure', label: 'Macera Kulesi', icon: '🏰' },
+    { id: 'rift', label: 'Zaman Yarıkları', icon: '✧' },
     { id: 'rivals', label: 'Rakipler Ligi', icon: '🏆' },
   ]},
   { label: 'ÖĞREN', items: [
