@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Chess, type Square } from 'chess.js';
-import { formatArchiveReport, formatPositionReport } from './coachIntelligence.mjs';
+import { formatArchiveReport, formatEngineCandidates, formatPositionReport } from './coachIntelligence.mjs';
 import { parseUciInfoLine } from './moveFeedback.mjs';
 
 type ArchiveGame = { id:number; pgn:string; result:string; date:string; moves:number; outcome?:'win'|'loss'|'draw'; mode?:string; color?:'w'|'b' };
@@ -48,7 +48,7 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
  const stop=()=>{if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}workerRef.current?.terminate();workerRef.current=null;setAnalyzing(false);};
  const analyze=()=>{
   try{new Chess(fen);}catch{setCandidates([]);setAnalyzing(false);setNotice('FEN geçersiz. Analizden önce FEN doğrula düğmesini kullan.');return;}
-  stop();setCandidates([]);setAnalyzing(true);setNotice('Stockfish 20 Dev başlatılıyor; gerekirse Stockfish 19 Lite yedek kullanılacak.');
+  stop();setCandidates([]);setAnalyzing(true);setNotice('Stockfish Dev başlatılıyor; gerekirse Stockfish 19 Lite yedek kullanılacak.');
   let worker:Worker;try{worker=new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'});}catch(error){setAnalyzing(false);setNotice('Motor başlatılamadı: '+String(error));return;}
   workerRef.current=worker;let bestDepth=0;const latest=new Map<number,Candidate>();
   timeoutRef.current=window.setTimeout(()=>{if(workerRef.current===worker){stop();setNotice('Motor zaman sınırına ulaştı. Daha düşük derinlik deneyebilirsin.');}},75000);
@@ -71,7 +71,7 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
     if(info.depth>=bestDepth){bestDepth=info.depth;setCandidates([...latest.values()].sort((a,b)=>a.rank-b.rank));setNotice('Derinlik '+info.depth+' · '+latest.size+' varyant');}
     return;
    }
-   if(line.startsWith('bestmove ')){finish();setNotice('Analiz tamamlandı. Motor: Stockfish 20 Dev veya otomatik Lite yedeği.');}
+   if(line.startsWith('bestmove ')){finish();setNotice('Analiz tamamlandı. Motor: Stockfish Dev veya otomatik Stockfish 19 Lite yedeği.');}
   };
   worker.postMessage('veyra-engine auto');worker.postMessage('uci');
  };
