@@ -34,7 +34,7 @@ Veyra Chess is a local-first chess application with browser-based play, computer
 - The report is engine-generated. Tactical explanations are rule-based summaries, not a claim that a generative AI coach has evaluated every strategic nuance.
 
 ### Learning and training
-- Four original Turkish learning paths, 29 lessons, 63 searchable topic themes, opening repertoire and 25 gambit studies.
+- Four original Turkish learning paths, 57 lessons, 63 searchable topic themes, opening repertoire and 25 gambit studies.
 - Daily puzzle calendar for 2026–2027: 730 legal, validated mate-in-one positions. The current bank has two main themes (queen mate and rook mate); it is not yet a broad multi-move tactical database.
 - Tactical arena with fork, pin and rook-file pin exercises, plus a separate interactive multi-move Tactics Lab with legal SAN-line validation, Puzzle Rush, weekly training and personal mistake puzzles generated from completed Game Reviews.
 - Interactive master-game study library with replay controls, annotated critical moments, local bookmarks, per-game notes and PGN export; the initial collection includes Morphy's Opera Game and Anderssen's Immortal Game.
