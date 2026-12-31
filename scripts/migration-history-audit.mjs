@@ -30,10 +30,7 @@ export function auditMigrationHistory(remoteEntries, localFilenames) {
       remoteOnly.push({ remote, possibleVersionMatch: sameVersion ?? null });
     }
   }
-  for (const item of local) if (!matchedLocal.has(item.filename)) {
-    const remote = remoteEntries.find(entry => entry.version === item.version);
-    if (!remote) localOnly.push(item);
-  }
+  for (const item of local) if (!matchedLocal.has(item.filename)) localOnly.push(item);
   return { remoteCount: remoteEntries.length, localCount: local.length, exact, versionDrift, remoteOnly, localOnly };
 }
 
