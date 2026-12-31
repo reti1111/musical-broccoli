@@ -4,6 +4,7 @@ test('multi-move Tactics Lab accepts the full knight-fork line', async ({ page }
   await page.goto('/#/training');
   await expect(page.getByRole('heading', { name: /Eğitim/i })).toBeVisible();
   await page.locator('.training-tabs').getByRole('button', { name: 'Taktik laboratuvarı' }).click();
+  await page.locator('.tactics-puzzle-list').getByRole('button', { name: /At çatalı: Şah ve kale/ }).click();
   const board = page.getByRole('grid', { name: 'At çatalı: Şah ve kale taktik tahtası' });
   await expect(board).toBeVisible();
   await board.locator('button[aria-label^="b5"]').click();
