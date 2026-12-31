@@ -38,3 +38,11 @@ test('KBNK lesson uses live Syzygy validation and an automatic best defensive re
   assert.match(endgameUi,/data\.moves\?\.\[0\]/);
   assert.match(endgameUi,/SYZYGY DOĞRULAMALI CANLI OYUNSONU/);
 });
+
+test('endgame lab exposes progressive hints without revealing the solution immediately',()=>{
+  assert.match(endgameUi,/const LESSON_HINTS/);
+  assert.match(endgameUi,/hintLevel/);
+  assert.match(endgameUi,/İpucu göster/);
+  assert.match(endgameUi,/Daha fazla ipucu/);
+  assert.match(endgameUi,/lesson\.principle/);
+});
