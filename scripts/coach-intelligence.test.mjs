@@ -47,3 +47,17 @@ test('coach archive summary calculates a rounded win percentage and labels its s
 test('coach gives a safe correction when the typed FEN is incomplete', () => {
   assert.match(formatPositionReport('not a valid fen'), /FEN geçersiz veya eksik/);
 });
+
+test('coach explains up to three ranked engine candidates with depth and score context', () => {
+  const { formatEngineCandidates } = await import('../src/coachIntelligence.mjs');
+  const report = formatEngineCandidates([
+    { rank: 1, depth: 16, score: 32, san: ['e4', 'e5'], uci: ['e2e4', 'e7e5'] },
+    { rank: 2, depth: 16, score: 18, san: ['d4', 'd5'], uci: ['d2d4', 'd7d5'] },
+    { rank: 3, depth: 15, score: 5, san: ['Nf3', 'd5'], uci: ['g1f3', 'd7d5'] },
+    { rank: 4, depth: 14, score: 0, san: ['c4'], uci: ['c2c4'] },
+  ]);
+  assert.match(report, /1\\. e4 e5/);
+  assert.match(report, /derinlik 16/);
+  assert.match(report, /ham motor puanı \\+0\\.32/);
+  assert.doesNotMatch(report, /c4/);
+});
