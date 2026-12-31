@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { Chess, type Square, type PieceSymbol, type Color } from 'chess.js';
 const VariantBoard=lazy(()=>import('./VariantBoard'));
+const AdventureMode=lazy(()=>import('./AdventureMode'));
 const StudyCenter=lazy(()=>import('./StudyCenter'));
 const AnalysisStudio=lazy(()=>import('./AnalysisStudio'));
 const SettingsCenter=lazy(()=>import('./SettingsCenter'));
@@ -34,7 +35,7 @@ function getPageFromLocation():AppPage{
  if(query.has('code')||query.has('error'))return 'accounts';
  const page=window.location.hash.replace(/^#\/?/,'').split('?')[0] as AppPage;
  if(localStorage.getItem('veyra-lichess-live-game-id')&&page!=='accounts')return 'online';
- return ['home','play','online','variants','academy','openings','coach','analysis','records','awards','friends','clubs','settings','profile','statistics','messages','support','explorer','leaderboard','tv','vision','training','game-review','tournaments','accounts'].includes(page)?page:'home';
+ return ['home','play','online','variants','adventure','academy','openings','coach','analysis','records','awards','friends','clubs','settings','profile','statistics','messages','support','explorer','leaderboard','tv','vision','training','game-review','tournaments','accounts'].includes(page)?page:'home';
 }
 type Clocks={w:number;b:number};
 const glyphs:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
@@ -604,6 +605,7 @@ export default function App(){
  const pageTabs=<PageTabs activePage={activePage} onNavigate={navigateToPage}/>;
  if(activeVariant)return <Suspense fallback={pageFallback}><>{pageTabs}<VariantBoard key={activeVariant} variant={activeVariant} onExit={()=>{setActiveVariant(null);navigateToPage('home');}} /></></Suspense>;
  if(activePage==='variants')return <Suspense fallback={pageFallback}><>{pageTabs}<VariantCenter onSelect={variant=>{setActiveVariant(variant);navigateToPage('play');}}/></></Suspense>;
+ if(activePage==='adventure')return <Suspense fallback={pageFallback}><>{pageTabs}<AdventureMode onBack={()=>navigateToPage('home')}/></></Suspense>;
  if(activePage==='training')return <Suspense fallback={pageFallback}><>{pageTabs}<TrainingHub archive={archive} onNavigate={navigateToPage}/></></Suspense>;
  if(activePage==='game-review')return <Suspense fallback={pageFallback}><>{pageTabs}<GameReview archive={archive} onBack={()=>navigateToPage('training')}/></></Suspense>;
  if(activePage==='records')return <Suspense fallback={pageFallback}><>{pageTabs}<RecordsCenter archive={archive} onOpenGame={(pgn,archivedFlag)=>{openArchivedGame(pgn,archivedFlag,true);navigateToPage('play');}}/></></Suspense>;
