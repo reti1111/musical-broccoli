@@ -26,6 +26,7 @@ test('Crazyhouse converts a captured pawn into a pocket piece and permits a lega
   play(position, 'd7', 'd5');
   play(position, 'e4', 'd5');
   assert.equal(position.pockets.white.pawn, 1);
+  play(position, 'e7', 'e6');
   assert.equal(position.dropDests().has(square('e4')), true);
   assert.equal(position.isLegal({ role: 'pawn', to: square('e4') }), true);
   makeSanAndPlay(position, { role: 'pawn', to: square('e4') });
