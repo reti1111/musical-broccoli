@@ -14,6 +14,7 @@ export type RivalRecord = RivalStage & {
   cleared: boolean;
 };
 export type RivalArchiveEntry = {
+  rivalLeague?: boolean;
   mode?: string;
   botId?: string;
   outcome?: 'win' | 'loss' | 'draw';
