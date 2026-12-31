@@ -38,6 +38,28 @@ export function inspectCoachPosition(fen) {
   };
 }
 
+
+export function formatEngineCandidates(candidates = []) {
+  const ranked = candidates
+    .filter(candidate => Array.isArray(candidate?.san) && candidate.san.length > 0)
+    .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))
+    .slice(0, 3);
+  if (!ranked.length) return 'Henüz kullanılabilir Stockfish aday çizgisi yok. Önce motor analizini tamamla.';
+  const lines = ['Motor adayları (en fazla üç çizgi):'];
+  for (const candidate of ranked) {
+    const score = Number(candidate.score);
+    const scoreLabel = Number.isFinite(candidate.mate)
+      ? 'mat ' + (candidate.mate > 0 ? '+' : '') + candidate.mate
+      : Number.isFinite(score)
+        ? 'ham motor puanı ' + (score > 0 ? '+' : '') + (score / 100).toFixed(2)
+        : 'puan bilgisi yok';
+    lines.push('• ' + (candidate.rank ?? lines.length) + '. ' + candidate.san.slice(0, 7).join(' ')
+      + ' (derinlik ' + (candidate.depth ?? '?') + ', ' + scoreLabel + ').');
+  }
+  lines.push('Not: Motor puanı ham UCI çıktısıdır; taraf perspektifi ve mat bilgisi birlikte yorumlanmalıdır. Tek bir çizgi kesin sonuç garantisi değildir.');
+  return lines.join('\\n');
+}
+
 export function formatPositionReport(fen, candidates = []) {
   let position;
   try { position = inspectCoachPosition(fen); }
@@ -62,6 +84,7 @@ export function formatPositionReport(fen, candidates = []) {
   lines.push('• Hamle sırasındaki tarafın rok hakkı: ' + (canCastle ? 'en az bir kanatta var; rok için yol ve şah güvenliği ayrıca kontrol edilmeli.' : 'FEN kaydında görünmüyor.') );
   const best = candidates[0];
   if (best?.san?.length) lines.push('• Son Stockfish çizgisi: ' + best.san.slice(0, 7).join(' ') + '.');
+  if (candidates.length > 1) lines.push(formatEngineCandidates(candidates.slice(1)));
   if (!position.checkmate && !position.stalemate && position.legalMoveCount > 0) {
     lines.push(position.inCheck
       ? 'Çalışma önerisi: Önce şahı kurtaran bütün yasal cevapları incele; şah çekişi, saldıran taşı alma ve araya girme seçeneklerini karşılaştır.'
