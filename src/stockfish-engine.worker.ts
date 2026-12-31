@@ -50,6 +50,7 @@ function startPackagedEngine(engine: PackagedEngine, reason: string) {
   }
   fallbackStarted = true;
   devEngine = null;
+  devReady = false;
   if (initTimer) clearTimeout(initTimer);
   initTimer = null;
   if (handshakeTimer) clearTimeout(handshakeTimer);
@@ -70,6 +71,8 @@ function startPackagedEngine(engine: PackagedEngine, reason: string) {
   } catch (error) { sendStatus('Stockfish 19 başlatılamadı: ' + String(error)); }
 }
 function startLiteFallback(reason: string) {
+  // If Dev had already consumed the parent's `uci`, restart that handshake on Lite.
+  if (devEngine) pending.unshift('uci');
   startPackagedEngine('lite-single', 'Otomatik yedek. Neden: ' + reason);
 }
 async function startDev() {
