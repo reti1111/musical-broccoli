@@ -57,7 +57,7 @@ test('coach explains up to three ranked engine candidates with depth and score c
   ]);
   assert.ok(report.includes('1. e4 e5'));
   assert.match(report, /derinlik 16/);
-  assert.ok(report.includes('ham motor puanı +0.32'));
+  assert.ok(report.includes('Beyaz açısından +0.32'));
   assert.equal(report.includes('c4'), false);
 });
 
