@@ -14,6 +14,7 @@ export function validateCustomRift(input) {
   if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(solution)) throw new Error('Hamle UCI biçiminde olmalı. Örnek: e2e4 veya a7a8q.');
   let game;
   try { game = new Chess(fen); } catch { throw new Error('FEN geçersiz. Taş yerleşimini ve sıra bilgisini kontrol et.'); }
+  const startingFen = game.fen();
   try {
     const move = game.move({
       from: solution.slice(0, 2),
@@ -31,7 +32,7 @@ export function validateCustomRift(input) {
     subtitle: 'Topluluk tarafından oluşturulan zaman yarığı.',
     story,
     objective,
-    fen: game.fen(),
+    fen: startingFen,
     solution,
     solutionLabel: solution.toUpperCase(),
     success: 'Harika! Oluşturulan yarığın hedefini tamamladın.',
