@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Chess, type Square } from 'chess.js';
-import { formatArchiveReport, formatEngineCandidates, formatPositionReport } from './coachIntelligence.mjs';
+import { formatArchiveReport, formatCoachScore, formatEngineCandidates, formatPositionReport } from './coachIntelligence.mjs';
 import { parseUciInfoLine } from './moveFeedback.mjs';
 
 type ArchiveGame = { id:number; pgn:string; result:string; date:string; moves:number; outcome?:'win'|'loss'|'draw'; mode?:string; color?:'w'|'b' };
@@ -127,7 +127,7 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
      <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:9}}><button style={button} onClick={loadFen}>FEN doğrula</button><button style={button} onClick={resetBoard}>Sıfırla</button><label style={{display:'flex',gap:6,alignItems:'center'}}>Derinlik <select value={depth} onChange={e=>setDepth(Number(e.target.value))}><option value={10}>10</option><option value={12}>12</option><option value={14}>14</option><option value={16}>16</option><option value={18}>18</option></select></label><button style={{...button,background:analyzing?'#7b463f':'#176b50'}} onClick={()=>{if(analyzing){stop();setNotice('Analiz durduruldu.');}else analyze();}}>{analyzing?'Analizi durdur':'♞ Stockfish ile analiz et'}</button></div>
      <p role="status" style={{color:'#a8d5bd',fontSize:13}}>{notice}</p>
      <p data-testid="coach-engine-status" aria-live="polite" style={{color:'#91a69a',fontSize:12}}>{engineStatus}</p>
-     {candidates.map(candidate=><div key={candidate.rank} style={{padding:12,borderRadius:10,background:'#0e1c16',marginTop:9}}><div style={{display:'flex',justifyContent:'space-between'}}><b>{candidate.rank}. {candidate.san[0]??'—'}</b><small>Derinlik {candidate.depth} · {candidate.mate!==undefined?'Mat '+candidate.mate:(candidate.score/100).toFixed(2)}</small></div><p style={{margin:'7px 0 0',color:'#c2d0c8'}}>{candidate.san.slice(0,9).join(' ')}</p></div>)}
+     {candidates.map(candidate=><div key={candidate.rank} style={{padding:12,borderRadius:10,background:'#0e1c16',marginTop:9}}><div style={{display:'flex',justifyContent:'space-between'}}><b>{candidate.rank}. {candidate.san[0]??'—'}</b><small>Derinlik {candidate.depth} · {formatCoachScore(candidate.score,candidate.mate,current.turn())}</small></div><p style={{margin:'7px 0 0',color:'#c2d0c8'}}>{candidate.san.slice(0,9).join(' ')}</p></div>)}
     </article>
     <article style={card}>
      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}><div><small style={{color:'#a8d5bd',fontWeight:900,letterSpacing:1}}>KOÇ İLE SOHBET</small><h2 style={{margin:'5px 0'}}>Sor, hesapla, öğren</h2></div></div>
