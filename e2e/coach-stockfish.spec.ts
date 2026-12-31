@@ -30,6 +30,7 @@ test('Vite NNUE proxy exposes only the pinned same-origin network with isolation
   const response = await request.head('/api/stockfish-nnue/nn-bddd9d57eb87.nnue', { timeout: 30_000 });
   expect(response.ok()).toBeTruthy();
   expect(response.headers()['content-type']).toContain('application/octet-stream');
+  expect(response.headers()['content-length']).toBe('138360528');
   expect(response.headers()['cross-origin-resource-policy']).toBe('same-origin');
   expect(response.headers()['cross-origin-embedder-policy']).toBe('require-corp');
   const blocked = await request.get('/api/stockfish-nnue/not-the-pinned-model.nnue');
