@@ -39,8 +39,8 @@ test('Stockfish Dev is not marked ready until both UCI handshake responses arriv
   assert.ok(worker.includes("devReady = true;"));
   assert.ok(worker.includes("Stockfish Dev UCI el sıkışması zaman aşımı"));
   assert.ok(worker.includes("uciok/readyok alınamadı"));
-  assert.ok(worker.includes("internalHandshakeResponse"));
-  assert.ok(worker.includes("if (!internalHandshakeResponse) scope.postMessage(line)"));
+  assert.ok(worker.includes('parent UCI client owns the handshake'));
+  assert.ok(worker.includes('scope.postMessage(line);'));
   assert.ok(worker.includes("startLiteFallback('Stockfish Dev çalışma hatası: ' + message)"));
 });
 
