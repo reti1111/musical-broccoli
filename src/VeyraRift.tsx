@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
 import { RIFT_TRIALS } from './veyrarift-data.mjs';
+import { buildRiftShareUrl, readSharedRift, validateCustomRift } from './veyrarift-sharing.mjs';
 import './veyrarift.css';
 
 const FILES = 'abcdefgh';
@@ -10,6 +11,7 @@ const PIECES: Record<string, string> = {
   bk: '♚', bq: '♛', br: '♜', bb: '♝', bn: '♞', bp: '♟',
 };
 type Progress = { completed: string[] };
+type RiftDraft = { title: string; story: string; objective: string; fen: string; solution: string };
 
 function readProgress(): Progress {
   try {
@@ -25,8 +27,9 @@ function readProgress(): Progress {
 
 export default function VeyraRift({ onBack }: { onBack: () => void }) {
   const [progress, setProgress] = useState<Progress>(readProgress);
-  const [activeId, setActiveId] = useState(RIFT_TRIALS[0].id);
-  const trial = RIFT_TRIALS.find(item => item.id === activeId) ?? RIFT_TRIALS[0];
+  const [sharedTrial, setSharedTrial] = useState(() => readSharedRift(window.location.search));
+  const [activeId, setActiveId] = useState(() => readSharedRift(window.location.search) ? 'shared' : RIFT_TRIALS[0].id);
+  const trial = activeId === 'shared' && sharedTrial ? sharedTrial : RIFT_TRIALS.find(item => item.id === activeId) ?? RIFT_TRIALS[0];
   const [fen, setFen] = useState(trial.fen);
   const [selected, setSelected] = useState<Square | null>(null);
   const [wrongMove, setWrongMove] = useState(false);
@@ -34,9 +37,13 @@ export default function VeyraRift({ onBack }: { onBack: () => void }) {
   const [solved, setSolved] = useState(false);
   const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null);
   const [feedback, setFeedback] = useState('Taşını seç, yasal kareleri gör ve zaman çizgisini değiştir.');
+  const [creatorOpen, setCreatorOpen] = useState(false);
+  const [draft, setDraft] = useState<RiftDraft>({ title: '', story: '', objective: '', fen: RIFT_TRIALS[0].fen, solution: '' });
+  const [creatorError, setCreatorError] = useState('');
+  const [shareUrl, setShareUrl] = useState('');
   const game = useMemo(() => new Chess(fen), [fen]);
   const legalMoves = useMemo(() => selected ? game.moves({ square: selected, verbose: true }) : [], [game, selected]);
-  const completedCount = progress.completed.length;
+  const completedCount = progress.completed.filter(id => RIFT_TRIALS.some(item => item.id === id)).length;
   const percent = Math.round(completedCount / RIFT_TRIALS.length * 100);
 
   useEffect(() => {
@@ -68,7 +75,7 @@ export default function VeyraRift({ onBack }: { onBack: () => void }) {
         setSolved(true);
         setWrongMove(false);
         setFeedback(trial.success);
-        setProgress(current => current.completed.includes(trial.id)
+        if (trial.id !== 'shared-rift') setProgress(current => current.completed.includes(trial.id)
           ? current
           : { completed: [...current.completed, trial.id] });
       } else {
@@ -113,6 +120,33 @@ export default function VeyraRift({ onBack }: { onBack: () => void }) {
     setFeedback('⟲ Zaman yankısı kullanıldı. Bu yarıkta ikinci bir geri sarma hakkın yok; hamleni dikkatle seç.');
   }
 
+  function createCustomRift() {
+    try {
+      const custom = validateCustomRift(draft);
+      const url = buildRiftShareUrl(draft, window.location.href);
+      setSharedTrial(custom);
+      setActiveId('shared');
+      setFen(custom.fen);
+      setSelected(null);
+      setWrongMove(false);
+      setEchoUsed(false);
+      setSolved(false);
+      setPromotion(null);
+      setShareUrl(url);
+      setCreatorError('');
+      setCreatorOpen(false);
+      setFeedback('Kendi zaman yarığını oluşturdun! Bağlantıyı arkadaşınla paylaşabilirsin.');
+    } catch (error) {
+      setCreatorError(error instanceof Error ? error.message : 'Yarık oluşturulamadı.');
+    }
+  }
+
+  function loadCreatorFromCurrent() {
+    setDraft(current => ({ ...current, fen: trial.fen }));
+    setCreatorError('');
+    setCreatorOpen(true);
+  }
+
   function restart() {
     setFen(trial.fen);
     setSelected(null);
@@ -144,6 +178,24 @@ export default function VeyraRift({ onBack }: { onBack: () => void }) {
       </div>
     </section>
 
+    <section className="rift-create-strip">
+      <div><span>YENİ BİR GELECEK YAZ</span><b>Kendi satranç yarığını oluştur ve arkadaşına meydan oku.</b><small>FEN konumunu ve hedef hamleyi gir; Veyra yasal hamleyi doğrular ve paylaşılabilir bir bağlantı üretir.</small></div>
+      <button className="rift-primary" onClick={loadCreatorFromCurrent}>＋ Yarık oluştur</button>
+    </section>
+    {creatorOpen && <section className="rift-creator-panel" aria-label="Kendi yarığını oluştur">
+      <div className="rift-creator-heading"><div><span>VEYRA YARIK ATÖLYESİ</span><h2>Kendi konumunu tasarla</h2></div><button className="rift-secondary" onClick={() => setCreatorOpen(false)}>Kapat</button></div>
+      <div className="rift-creator-fields">
+        <label>Yarık adı<input maxLength={48} value={draft.title} onChange={event => setDraft(current => ({ ...current, title: event.target.value }))} placeholder="Örn. Son Savunma" /></label>
+        <label>Hikâye<textarea maxLength={180} value={draft.story} onChange={event => setDraft(current => ({ ...current, story: event.target.value }))} placeholder="Oyuncuya konumu anlat..." /></label>
+        <label>Hedef<textarea maxLength={100} value={draft.objective} onChange={event => setDraft(current => ({ ...current, objective: event.target.value }))} placeholder="Örn. Tek hamlede mat et." /></label>
+        <label className="rift-creator-wide">Başlangıç konumu (FEN)<textarea value={draft.fen} onChange={event => setDraft(current => ({ ...current, fen: event.target.value }))} /></label>
+        <label>Çözüm hamlesi (UCI)<input maxLength={5} value={draft.solution} onChange={event => setDraft(current => ({ ...current, solution: event.target.value }))} placeholder="Örn. g6g7" /></label>
+      </div>
+      <p className="rift-creator-help">FEN'i analiz tahtasından kopyalayabilirsin. UCI biçimi: başlangıç karesi + varış karesi; terfide sona q, r, b veya n ekle. Örnek: a7a8q.</p>
+      {creatorError && <p className="rift-creator-error" role="alert">{creatorError}</p>}
+      <button className="rift-primary" onClick={createCustomRift}>Yarığı doğrula ve oluştur</button>
+    </section>}
+    {shareUrl && <section className="rift-share-panel"><div><b>YARIK BAĞLANTIN HAZIR</b><small>Bu bağlantıyı açan kişi oluşturduğun konumu doğrudan oynayabilir.</small></div><input readOnly value={shareUrl} aria-label="Paylaşım bağlantısı" onFocus={event => event.currentTarget.select()} /><button className="rift-primary" onClick={() => { void navigator.clipboard.writeText(shareUrl).then(() => setFeedback('Paylaşım bağlantısı panoya kopyalandı.')).catch(() => setFeedback('Bağlantıyı seçip Ctrl+C ile kopyalayabilirsin.')); }}>Bağlantıyı kopyala</button></section>}
     <section className="rift-layout">
       <aside className="rift-chapter-panel">
         <div className="rift-panel-heading"><span>YARIK DOSYALARI</span><b>◈</b></div>
