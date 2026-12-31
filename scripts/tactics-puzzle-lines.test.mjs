@@ -40,3 +40,36 @@ test('back-rank queen mate leaves the king with no legal reply',()=>{
  assert.equal(game.move('Qe8#').san,'Qe8#');
  assert.equal(game.isCheckmate(),true);
 });
+
+
+test('daily tactical rotation adds a queen fork, bishop skewer, discovered pin and back-rank mate',()=>{
+  const fork=new Chess('2q3k1/8/2N5/8/8/8/8/K7 w - - 0 1');
+  assert.equal(fork.move('Ne7+').san,'Ne7+');
+  assert.equal(fork.isCheck(),true);
+  assert.equal(fork.move('Kh8').san,'Kh8');
+  assert.equal(fork.move('Nxc8').san,'Nxc8');
+  assert.equal(fork.get('c8')?.type,'n');
+
+  const skewer=new Chess('4q3/3k4/8/8/2B5/8/8/7K w - - 0 1');
+  assert.equal(skewer.move('Bb5+').san,'Bb5+');
+  assert.equal(skewer.move('Kc8').san,'Kc8');
+  assert.equal(skewer.move('Bxe8').san,'Bxe8');
+  assert.equal(skewer.get('e8')?.type,'b');
+
+  const discovered=new Chess('4k3/4q3/8/8/4B3/8/8/4R1K1 w - - 0 1');
+  assert.equal(discovered.move('Bf5').san,'Bf5');
+  assert.equal(discovered.move('Kd8').san,'Kd8');
+  assert.equal(discovered.move('Rxe7').san,'Rxe7');
+  assert.equal(discovered.get('e7')?.type,'r');
+
+  const mate=new Chess('6k1/5ppp/8/8/8/8/4Q3/7K w - - 0 1');
+  assert.equal(mate.move('Qe8#').san,'Qe8#');
+  assert.equal(mate.isCheckmate(),true);
+});
+
+test('daily tactics pool rotates over all curated puzzles instead of a fixed short subset',()=>{
+  const arena=readFileSync(new URL('../src/GambitTacticsArena.tsx',import.meta.url),'utf8');
+  for(const id of ['bishop-skewer-queen','knight-fork-queen','discovered-pin-queen','back-rank-mate']) assert.ok(arena.includes("id:'"+id+"'"));
+  assert.ok(arena.includes('return day%PUZZLES.length;'));
+  assert.ok(arena.includes('const filtered=PUZZLES.map'));
+});
