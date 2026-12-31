@@ -9,6 +9,7 @@ export const RIVAL_STAGES = [
 
 export function getRivalLeagueState(archive = []) {
   const eligible = archive.filter(game =>
+    game?.rivalLeague === true &&
     game?.mode === 'computer' &&
     typeof game.botId === 'string' &&
     game.assisted !== true &&
