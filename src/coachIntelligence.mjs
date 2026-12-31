@@ -9,9 +9,10 @@ const FILES = 'abcdefgh';
 export function scanTacticalPressure(fen) {
   const game = new Chess(fen);
   const pressured = [];
+  const board = game.board();
   for (let rank = 0; rank < 8; rank += 1) {
     for (let file = 0; file < 8; file += 1) {
-      const piece = game.board()[rank][file];
+      const piece = board[rank][file];
       if (!piece) continue;
       const square = FILES[file] + (8 - rank);
       const enemy = piece.color === 'w' ? 'b' : 'w';
@@ -50,6 +51,7 @@ export function inspectCoachPosition(fen) {
     }
   }
   const castling = fen.trim().split(/\s+/)[2] ?? '-';
+  const tacticalPressure = scanTacticalPressure(fen);
   return {
     turn: game.turn(),
     inCheck: game.isCheck(),
@@ -62,6 +64,7 @@ export function inspectCoachPosition(fen) {
     blackMaterial,
     materialBalance: whiteMaterial - blackMaterial,
     pieces,
+    tacticalPressure,
     whiteCanCastle: castling.includes('K') || castling.includes('Q'),
     blackCanCastle: castling.includes('k') || castling.includes('q'),
   };
