@@ -178,3 +178,15 @@ test('Stockfish Dev forwards UCI handshake responses and accepts parent options 
   assert.ok(worker.includes('devHandshake.start();'));
   assert.ok(worker.includes('flushPendingToDev();'));
 });
+
+
+test('Vite dev and preview servers provide COOP/COEP and a pinned NNUE streaming proxy', () => {
+  const config = read('vite.config.ts');
+  assert.ok(config.includes("'Cross-Origin-Opener-Policy': 'same-origin'"));
+  assert.ok(config.includes("'Cross-Origin-Embedder-Policy': 'require-corp'"));
+  assert.ok(config.includes("pathname !== '/api/stockfish-nnue/nn-bddd9d57eb87.nnue'"));
+  assert.ok(config.includes("https://tests.stockfishchess.org/api/nn/nn-bddd9d57eb87.nnue"));
+  assert.ok(config.includes('configureServer(server: any)'));
+  assert.ok(config.includes('configurePreviewServer(server: any)'));
+  assert.ok(config.includes('Readable.fromWeb'));
+});
