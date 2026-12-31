@@ -24,7 +24,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium-desktop',
-      testMatch: ['analysis-studio.spec.ts', 'game-review.spec.ts', 'training-study.spec.ts'],
+      testMatch: ['analysis-studio.spec.ts', 'game-review.spec.ts', 'training-study.spec.ts', 'coach-stockfish.spec.ts'],
       use: { ...devices['Desktop Chrome'] },
     },
     {
