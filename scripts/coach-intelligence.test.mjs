@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatArchiveReport, formatEngineCandidates, formatPositionReport, inspectCoachPosition, scanTacticalPressure } from '../src/coachIntelligence.mjs';
+import { formatArchiveReport, formatCoachScore, formatEngineCandidates, formatPositionReport, inspectCoachPosition, scanTacticalPressure } from '../src/coachIntelligence.mjs';
 
 test('coach position inspection reports the standard starting position accurately', () => {
   const result = inspectCoachPosition('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
@@ -86,4 +86,23 @@ test('coach tactical scan flags an undefended attacked piece as a candidate for 
   assert.equal(queen.attackers.length, 1);
   assert.equal(queen.defenders.length, 0);
   assert.equal(queen.outnumbered, true);
+});
+
+test('coach engine scores are normalized to White perspective for either side to move', () => {
+  assert.equal(formatCoachScore(32, undefined, 'w'), 'Beyaz açısından +0.32');
+  assert.equal(formatCoachScore(32, undefined, 'b'), 'Beyaz açısından -0.32');
+  assert.equal(formatCoachScore(30000, 2, 'b'), 'Beyaz açısından mat -2');
+  const report = formatEngineCandidates([
+    { rank: 1, depth: 12, score: 32, san: ['e4'], uci: ['e2e4'] },
+  ], 'b');
+  assert.match(report, /Beyaz açısından -0.32/);
+  assert.match(report, /Bütün puanlar Beyaz perspektifine çevrilmiştir/);
+});
+
+test('position report passes the searched side-to-move into engine score formatting', () => {
+  const report = formatPositionReport('7k/8/8/8/8/8/8/K7 b - - 0 1', [
+    { rank: 1, depth: 12, score: 32, san: ['Kh7'], uci: ['h8h7'] },
+    { rank: 2, depth: 12, score: -15, san: ['Kg7'], uci: ['h8g7'] },
+  ]);
+  assert.match(report, /Beyaz açısından -0.32/);
 });
