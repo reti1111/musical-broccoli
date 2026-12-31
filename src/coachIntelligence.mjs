@@ -2,6 +2,35 @@ import { Chess } from 'chess.js';
 
 const VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
+
+const PIECE_NAMES = { p: 'piyon', n: 'at', b: 'fil', r: 'kale', q: 'vezir', k: 'şah' };
+const FILES = 'abcdefgh';
+
+export function scanTacticalPressure(fen) {
+  const game = new Chess(fen);
+  const pressured = [];
+  for (let rank = 0; rank < 8; rank += 1) {
+    for (let file = 0; file < 8; file += 1) {
+      const piece = game.board()[rank][file];
+      if (!piece) continue;
+      const square = FILES[file] + (8 - rank);
+      const enemy = piece.color === 'w' ? 'b' : 'w';
+      const attackers = game.attackers(square, enemy);
+      if (!attackers.length) continue;
+      const defenders = game.attackers(square, piece.color);
+      pressured.push({
+        square,
+        color: piece.color,
+        piece: PIECE_NAMES[piece.type],
+        attackers,
+        defenders,
+        outnumbered: attackers.length > defenders.length,
+      });
+    }
+  }
+  return pressured;
+}
+
 export function inspectCoachPosition(fen) {
   const game = new Chess(fen);
   let whiteMaterial = 0;
@@ -80,6 +109,17 @@ export function formatPositionReport(fen, candidates = []) {
     : (balance > 0 ? 'Beyaz' : 'Siyah') + ' yaklaşık ' + Math.abs(balance) + ' piyon puanı önde.';
   lines.push('• Materyal: ' + material + ' (yalnızca taş değerleri; konumsal motor değerlendirmesi değildir).');
   lines.push('• Taş sayısı: Beyaz ' + position.pieces.white + ', Siyah ' + position.pieces.black + '.');
+  if (position.tacticalPressure.length) {
+    const details = position.tacticalPressure.slice(0, 6).map(item => {
+      const side = item.color === 'w' ? 'Beyaz' : 'Siyah';
+      const pressure = item.outnumbered ? 'saldıran sayısı savunandan fazla' : 'savunma sayısı saldıran sayısına eşit veya fazla';
+      return side + ' ' + item.piece + ' ' + item.square + ' (' + item.attackers.length + ' saldıran, ' + item.defenders.length + ' savunan; ' + pressure + ')';
+    });
+    lines.push('• Taktiksel baskı taraması: ' + details.join('; ') + '.');
+    lines.push('• Uyarı: Bu kare-saldırı taraması geometriktir; açmazdaki taşları ve hamle sırasındaki taktik sonuçları tam çözmez. Taşın gerçekten kayıp olup olmadığını Stockfish varyantıyla doğrula.');
+  } else {
+    lines.push('• Taktiksel baskı taraması: Şu anda doğrudan saldırı altındaki taş tespit edilmedi (geometrik tarama).');
+  }
   const canCastle = position.turn === 'w' ? position.whiteCanCastle : position.blackCanCastle;
   lines.push('• Hamle sırasındaki tarafın rok hakkı: ' + (canCastle ? 'en az bir kanatta var; rok için yol ve şah güvenliği ayrıca kontrol edilmeli.' : 'FEN kaydında görünmüyor.') );
   const best = candidates[0];
