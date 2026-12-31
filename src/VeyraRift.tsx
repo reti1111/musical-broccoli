@@ -195,7 +195,7 @@ export default function VeyraRift({ onBack }: { onBack: () => void }) {
       {creatorError && <p className="rift-creator-error" role="alert">{creatorError}</p>}
       <button className="rift-primary" onClick={createCustomRift}>Yarığı doğrula ve oluştur</button>
     </section>}
-    {shareUrl && <section className="rift-share-panel"><div><b>YARIK BAĞLANTIN HAZIR</b><small>Bu bağlantıyı açan kişi oluşturduğun konumu doğrudan oynayabilir.</small></div><input readOnly value={shareUrl} aria-label="Paylaşım bağlantısı" onFocus={event => event.currentTarget.select()} /><button className="rift-primary" onClick={() => { void navigator.clipboard.writeText(shareUrl).then(() => setFeedback('Paylaşım bağlantısı panoya kopyalandı.')).catch(() => setFeedback('Bağlantıyı seçip Ctrl+C ile kopyalayabilirsin.')); }}>Bağlantıyı kopyala</button></section>}
+    {shareUrl && <section className="rift-share-panel"><div><b>YARIK BAĞLANTIN HAZIR</b><small>Bu bağlantıyı açan kişi oluşturduğun konumu doğrudan oynayabilir.</small></div><input readOnly value={shareUrl} aria-label="Paylaşım bağlantısı" onFocus={event => event.currentTarget.select()} /><button className="rift-primary" onClick={() => { if (!navigator.clipboard?.writeText) { setFeedback('Bağlantıyı seçip Ctrl+C ile kopyalayabilirsin.'); return; } void navigator.clipboard.writeText(shareUrl).then(() => setFeedback('Paylaşım bağlantısı panoya kopyalandı.')).catch(() => setFeedback('Bağlantıyı seçip Ctrl+C ile kopyalayabilirsin.')); }}>Bağlantıyı kopyala</button></section>}
     <section className="rift-layout">
       <aside className="rift-chapter-panel">
         <div className="rift-panel-heading"><span>YARIK DOSYALARI</span><b>◈</b></div>
