@@ -26,12 +26,12 @@ let handshakeTimer: ReturnType<typeof setTimeout> | null = null;
 const devHandshake = createUciHandshake();
 function sendStatus(message: string) { scope.postMessage('info string Veyra engine: ' + message); }
 function flushPendingToDev() {
-  if (!devEngine || !devReady) return;
+  if (!devEngine) return;
   for (const command of pending.splice(0)) devEngine.uci(command);
 }
 function handleDevHandshakeLine(line: string) {
   const transition = devHandshake.accept(line);
-  if (transition?.command) devEngine?.uci(transition.command);
+  if (transition?.command) sendStatus('Stockfish Dev UCI isteği alındı: ' + transition.command + '.');
   if (transition?.ready) {
     devReady = true;
     if (handshakeTimer) clearTimeout(handshakeTimer);
@@ -82,10 +82,9 @@ async function startDev() {
     const engine = await module.default();
     if (fallbackStarted) return;
     engine.listen = line => {
-      const response = String(line).trim();
-      const internalHandshakeResponse = !devReady && (response === 'uciok' || response === 'readyok');
-      handleDevHandshakeLine(response);
-      if (!internalHandshakeResponse) scope.postMessage(line);
+      handleDevHandshakeLine(String(line).trim());
+      // The parent UCI client owns the handshake and must receive uciok/readyok.
+      scope.postMessage(line);
     };
     engine.onError = message => {
       startLiteFallback('Stockfish Dev çalışma hatası: ' + message);
@@ -108,7 +107,7 @@ async function startDev() {
     devHandshake.start();
     handshakeTimer = setTimeout(() => startLiteFallback('Stockfish Dev UCI el sıkışması zaman aşımı (uciok/readyok alınamadı).'), 12000);
     sendStatus('NNUE doğrulandı; Stockfish Dev UCI el sıkışması başlatılıyor.');
-    engine.uci('uci');
+    flushPendingToDev();
   } catch (error) { startLiteFallback(error instanceof Error ? error.message : String(error)); }
 }
 scope.onmessage = event => {
@@ -121,6 +120,6 @@ scope.onmessage = event => {
     return;
   }
   if (packagedWorker) { packagedWorker.postMessage(command); return; }
-  if (devEngine && devReady) { devEngine.uci(command); return; }
+  if (devEngine) { devEngine.uci(command); return; }
   pending.push(command);
 };
