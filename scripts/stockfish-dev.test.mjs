@@ -33,7 +33,7 @@ test('Stockfish Dev is not marked ready until both UCI handshake responses arriv
   const worker = read('src/stockfish-engine.worker.ts');
   assert.ok(worker.includes("import { createUciHandshake } from './stockfish-uci-handshake.mjs'"));
   assert.ok(worker.includes('devHandshake.accept(line)'));
-  assert.ok(worker.includes("engine.uci('uci')"));
+  assert.ok(worker.includes('flushPendingToDev();'));
   assert.ok(worker.includes("transition?.command"));
   assert.ok(worker.includes("transition?.ready"));
   assert.ok(worker.includes("devReady = true;"));
@@ -166,4 +166,15 @@ test('package version matches the current Stockfish 20 Dev changelog release', (
   const changelog = read('CHANGELOG_0.27.0.md');
   assert.equal(pkg.version, '0.28.0');
   assert.ok(changelog.includes('# Veyra Chess 0.28.0 — Analysis Studio and Game Review 2.3'));
+});
+
+
+test('Stockfish Dev forwards UCI handshake responses and accepts parent options before readyok', () => {
+  const worker = read('src/stockfish-engine.worker.ts');
+  assert.ok(worker.includes('handleDevHandshakeLine(String(line).trim());'));
+  assert.ok(worker.includes('// The parent UCI client owns the handshake and must receive uciok/readyok.'));
+  assert.ok(worker.includes('if (devEngine) { devEngine.uci(command); return; }'));
+  assert.ok(worker.includes('if (!devEngine) return;'));
+  assert.ok(worker.includes('devHandshake.start();'));
+  assert.ok(worker.includes('flushPendingToDev();'));
 });
