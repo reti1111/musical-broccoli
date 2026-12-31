@@ -190,3 +190,10 @@ test('Vite dev and preview servers provide COOP/COEP and a pinned NNUE streaming
   assert.ok(config.includes('configurePreviewServer(server: any)'));
   assert.ok(config.includes('Readable.fromWeb'));
 });
+
+
+test('Stockfish Lite fallback restarts the parent UCI handshake if Dev already consumed uci', () => {
+  const worker = read('src/stockfish-engine.worker.ts');
+  assert.ok(worker.includes("if (devEngine) pending.unshift('uci');"));
+  assert.ok(worker.includes('devReady = false;'));
+});
