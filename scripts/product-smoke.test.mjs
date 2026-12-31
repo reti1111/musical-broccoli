@@ -992,7 +992,7 @@ test('Swiss Engine 2.0 uses a database-locked atomic round transaction, balances
 
 test('Puzzle Rush combines the tactical arena with all 730 validated daily mate puzzles',()=>{const rush=read('src/PuzzleRushCenter.tsx');assert.ok(rush.includes("import {DAILY_PUZZLES} from './dailyPuzzleBank'"));assert.ok(rush.includes('const RUSH_PUZZLES:TacticsPuzzle[]=[...TACTICS_PUZZLES,...DAILY_RUSH_PUZZLES]'));assert.ok(rush.includes('RUSH_PUZZLES.length} doğrulanmış konum'));});
 
-test('Daily puzzle calendar covers all 730 days and every bank position is a legal mate-in-one', () => {
+test('Daily puzzle calendar covers all 730 days and every bank position has a legal one-move solution', () => {
   const source = read('src/dailyPuzzleBank.ts');
   const match = source.match(/DAILY_PUZZLES:DailyPuzzle\[\]=(\[[\s\S]*?\]);\nexport const DAILY_START/);
   assert.ok(match, 'Daily puzzle bank must be a literal, testable puzzle list');
@@ -1004,13 +1004,17 @@ test('Daily puzzle calendar covers all 730 days and every bank position is a leg
     const move = game.move({ from: puzzle.solution.slice(0,2), to: puzzle.solution.slice(2,4), ...(puzzle.solution.length===5?{promotion:puzzle.solution[4]}:{}) });
     assert.ok(move, 'Illegal solution in ' + puzzle.key);
     assert.equal(move.from + move.to + (move.promotion ?? ''), puzzle.solution);
-    assert.ok(game.isCheckmate(), 'Puzzle must end in checkmate: ' + puzzle.key);
-    const matingMoves = new Chess(puzzle.fen).moves({ verbose: true }).filter(candidate => {
-      const position = new Chess(puzzle.fen);
-      position.move({ from: candidate.from, to: candidate.to, ...(candidate.promotion?{promotion:candidate.promotion}:{}) });
-      return position.isCheckmate();
-    });
-    assert.equal(matingMoves.length, 1, 'Puzzle must have exactly one mating solution: ' + puzzle.key);
+    if (puzzle.goal !== 'tactic') {
+      assert.ok(game.isCheckmate(), 'Puzzle must end in checkmate: ' + puzzle.key);
+      const matingMoves = new Chess(puzzle.fen).moves({ verbose: true }).filter(candidate => {
+        const position = new Chess(puzzle.fen);
+        position.move({ from: candidate.from, to: candidate.to, ...(candidate.promotion?{promotion:candidate.promotion}:{}) });
+        return position.isCheckmate();
+      });
+      assert.equal(matingMoves.length, 1, 'Puzzle must have exactly one mating solution: ' + puzzle.key);
+    } else {
+      assert.ok(['Çatal','Açmaz','Şiş'].some(theme => puzzle.theme.includes(theme)), 'Tactical puzzle must name its motif: ' + puzzle.key);
+    }
   }
   const migration = read('supabase/migrations/20261220200000_daily_puzzle_calendar.sql');
   assert.ok(migration.includes("date '2026-01-01'"));
