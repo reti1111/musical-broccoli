@@ -74,3 +74,12 @@ test('daily tactics pool rotates over all curated puzzles instead of a fixed sho
   assert.ok(arena.includes('return day%PUZZLES.length;'));
   assert.ok(arena.includes('const filtered=PUZZLES.map'));
 });
+
+
+test('expanded daily tactical rotation is reachable from the existing training tab',()=>{
+  const hub=readFileSync(new URL('../src/TrainingHub.tsx',import.meta.url),'utf8');
+  assert.ok(hub.includes("lazy(()=>import('./GambitTacticsArena'))"));
+  assert.ok(hub.includes("<GambitTacticsArena/>"));
+  assert.ok(hub.includes("tab==='tactics'"));
+  assert.ok(hub.includes('Temel taktik laboratuvarı'));
+});
