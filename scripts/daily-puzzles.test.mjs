@@ -44,6 +44,6 @@ test('daily bank includes validated non-mate tactical themes',()=>{
   assert.equal(tactical.length,4);
   assert.ok(tactical.some(p=>p.theme.includes('Çatal')));
   assert.ok(tactical.some(p=>p.theme.includes('Açmaz')));
-  assert.ok(tactical.some(p=>p.theme.includes('Şiş')));
+  assert.ok(tactical.some(p=>p.theme.includes('Hat saldırısı')));
   assert.ok(tactical.some(p=>p.theme.includes('Oyunsonu')));
 });
