@@ -18,7 +18,8 @@ test('all 960 Chess960 indices create unique, parseable legal starting positions
   const positions = new Set();
   for (let index = 0; index < 960; index += 1) {
     const fen = chess960Fen(index);
-    assert.equal(setupPosition('chess', parseFen(fen).unwrap()).isOk, undefined);
+    const position = setupPosition('chess', parseFen(fen).unwrap()).unwrap();
+    assert.equal(position.rules, 'chess');
     positions.add(fen);
   }
   assert.equal(positions.size, 960);
