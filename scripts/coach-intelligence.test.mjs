@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatArchiveReport, formatEngineCandidates, formatPositionReport, inspectCoachPosition } from '../src/coachIntelligence.mjs';
+import { formatArchiveReport, formatEngineCandidates, formatPositionReport, inspectCoachPosition, scanTacticalPressure } from '../src/coachIntelligence.mjs';
 
 test('coach position inspection reports the standard starting position accurately', () => {
   const result = inspectCoachPosition('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
@@ -59,4 +59,21 @@ test('coach explains up to three ranked engine candidates with depth and score c
   assert.match(report, /derinlik 16/);
   assert.ok(report.includes('ham motor puanı +0.32'));
   assert.equal(report.includes('c4'), false);
+});
+
+test('coach tactical scan distinguishes attacked and defended pieces without calling the scan an engine verdict', () => {
+  const pressured = scanTacticalPressure('q6k/8/8/8/8/8/R7/K7 w - - 0 1');
+  const rook = pressured.find(piece => piece.square === 'a2');
+  assert.ok(rook);
+  assert.equal(rook.piece, 'kale');
+  assert.equal(rook.attackers.length, 1);
+  assert.equal(rook.defenders.length, 1);
+  assert.equal(rook.outnumbered, false);
+});
+
+test('position report explains tactical pressure and its heuristic limitation', () => {
+  const report = formatPositionReport('q6k/8/8/8/8/8/R7/K7 w - - 0 1');
+  assert.match(report, /Taktiksel baskı taraması/);
+  assert.match(report, /geometriktir/);
+  assert.match(report, /Stockfish varyantıyla doğrula/);
 });
