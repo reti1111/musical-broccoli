@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } 
 import { Chess, type Square, type PieceSymbol, type Color } from 'chess.js';
 const VariantBoard=lazy(()=>import('./VariantBoard'));
 const AdventureMode=lazy(()=>import('./AdventureMode'));
+const RivalLeague=lazy(()=>import('./RivalLeague'));
 const StudyCenter=lazy(()=>import('./StudyCenter'));
 const AnalysisStudio=lazy(()=>import('./AnalysisStudio'));
 const SettingsCenter=lazy(()=>import('./SettingsCenter'));
@@ -35,7 +36,7 @@ function getPageFromLocation():AppPage{
  if(query.has('code')||query.has('error'))return 'accounts';
  const page=window.location.hash.replace(/^#\/?/,'').split('?')[0] as AppPage;
  if(localStorage.getItem('veyra-lichess-live-game-id')&&page!=='accounts')return 'online';
- return ['home','play','online','variants','adventure','academy','openings','coach','analysis','records','awards','friends','clubs','settings','profile','statistics','messages','support','explorer','leaderboard','tv','vision','training','game-review','tournaments','accounts'].includes(page)?page:'home';
+ return ['home','play','online','variants','adventure','rivals','academy','openings','coach','analysis','records','awards','friends','clubs','settings','profile','statistics','messages','support','explorer','leaderboard','tv','vision','training','game-review','tournaments','accounts'].includes(page)?page:'home';
 }
 type Clocks={w:number;b:number};
 const glyphs:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
@@ -601,11 +602,26 @@ export default function App(){
  const rows:{number:number;white?:string;black?:string}[]=[];history.forEach((san,index)=>{const i=Math.floor(index/2);rows[i]??={number:i+1};if(index%2===0)rows[i].white=san;else rows[i].black=san;});
  const matchedOpening=OPENINGS.filter(opening=>opening.moves.every((move,index)=>history[index]===move)).sort((x,y)=>y.moves.length-x.moves.length)[0];
  const dailyPuzzleIndex=Math.floor(Date.now()/86400000)%PUZZLES.length;
+ function startRivalMatch(botId:string,botName:string){
+  if(history.length&&!game.isGameOver()&&!flagged&&!puzzleMode&&!window.confirm('Lig maçına başlamak mevcut oyunu kapatacak. Devam edilsin mi?'))return;
+  resetLiveFeedback();setResultDismissed(false);setPremove(null);autoReviewPgnRef.current='';
+  setSelectedBotId(botId);setVsComputer(true);setCoachMode(false);
+  setAssistedGame(userSettings.showEngineArrows||userSettings.showThreatArrows);
+  evalAnalyzedFenRef.current='';cancelAnalysisWorkers();stopLiveFeedback();
+  setReviewReport(null);setReviewRunning(false);setReviewBaseFen('');setReviewMoves([]);setReviewPly(null);setAnalysis(null);
+  setPuzzleMode(false);setPuzzleSolved(false);setPromotion(null);setThinking(false);
+  gameStartFenRef.current=new Chess().fen();setGame(new Chess());setHistory([]);
+  setOrientation(humanColor);setSelected(null);setTargets([]);setLastMove(null);setFlagged(null);setPaused(false);
+  setTimePreset(2);setClocks({w:180000,b:180000});
+  setNotice('Rakipler Ligi: '+botName+' ile 3+2 lig maçı başladı. İpucu veya motor yardımı kullanılan maç lig puanına sayılmaz.');
+  navigateToPage('play');
+ }
  const isCurrentPage=(page:AppPage)=>activePage===page;
  const pageTabs=<PageTabs activePage={activePage} onNavigate={navigateToPage}/>;
  if(activeVariant)return <Suspense fallback={pageFallback}><>{pageTabs}<VariantBoard key={activeVariant} variant={activeVariant} onExit={()=>{setActiveVariant(null);navigateToPage('home');}} /></></Suspense>;
  if(activePage==='variants')return <Suspense fallback={pageFallback}><>{pageTabs}<VariantCenter onSelect={variant=>{setActiveVariant(variant);navigateToPage('play');}}/></></Suspense>;
  if(activePage==='adventure')return <Suspense fallback={pageFallback}><>{pageTabs}<AdventureMode onBack={()=>navigateToPage('home')}/></></Suspense>;
+ if(activePage==='rivals')return <Suspense fallback={pageFallback}><>{pageTabs}<RivalLeague archive={archive} onChallenge={(botId,name)=>startRivalMatch(botId,name)}/></></Suspense>;
  if(activePage==='training')return <Suspense fallback={pageFallback}><>{pageTabs}<TrainingHub archive={archive} onNavigate={navigateToPage}/></></Suspense>;
  if(activePage==='game-review')return <Suspense fallback={pageFallback}><>{pageTabs}<GameReview archive={archive} onBack={()=>navigateToPage('training')}/></></Suspense>;
  if(activePage==='records')return <Suspense fallback={pageFallback}><>{pageTabs}<RecordsCenter archive={archive} onOpenGame={(pgn,archivedFlag)=>{openArchivedGame(pgn,archivedFlag,true);navigateToPage('play');}}/></></Suspense>;
