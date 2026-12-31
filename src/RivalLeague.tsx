@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { getRivalLeagueState } from './rivalLeague.mjs';
 import './rival-league.css';
 
-type ArchiveGame = { id:number; pgn:string; result:string; date:string; moves:number; outcome?:'win'|'loss'|'draw'; mode?:'computer'|'local'|'external'; botId?:string; assisted?:boolean };
+type ArchiveGame = { id:number; pgn:string; result:string; date:string; moves:number; outcome?:'win'|'loss'|'draw'; mode?:'computer'|'local'|'external'; botId?:string; assisted?:boolean; rivalLeague?:boolean };
 type Props = { archive: ArchiveGame[]; onChallenge: (botId:string, name:string) => void };
 
 export default function RivalLeague({ archive, onChallenge }: Props) {
