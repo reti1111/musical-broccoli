@@ -68,7 +68,10 @@ export default function AdventureMode({ onBack }: { onBack: () => void }) {
     const done = readProgress();
     return TRIALS.find(trial => !done.includes(trial.id))?.id ?? TRIALS[0].id;
   });
-  const [boardFen, setBoardFen] = useState(() => TRIALS[0].fen);
+  const [boardFen, setBoardFen] = useState(() => {
+    const done = readProgress();
+    return (TRIALS.find(trial => !done.includes(trial.id)) ?? TRIALS[0]).fen;
+  });
   const [selected, setSelected] = useState<Square | null>(null);
   const [feedback, setFeedback] = useState('Tahtadaki doğru hamleyi bul. İpucu istersen aşağıdaki düğmeyi kullan.');
   const [solved, setSolved] = useState(false);
@@ -93,9 +96,9 @@ export default function AdventureMode({ onBack }: { onBack: () => void }) {
     setActiveId(next.id);
     setBoardFen(next.fen);
     setSelected(null);
-    setSolved(completed.includes(next.id));
+    setSolved(false);
     setShowHint(false);
-    setFeedback(completed.includes(next.id) ? 'Bu bölümü tamamladın. İstersen yeniden oynayabilirsin.' : 'Tahtadaki doğru hamleyi bul.');
+    setFeedback(completed.includes(next.id) ? 'Bu bölümü tekrar oynuyorsun. Görevi yeniden tamamlayabilirsin.' : 'Tahtadaki doğru hamleyi bul.');
   }
 
   function chooseSquare(square: Square) {
@@ -103,17 +106,17 @@ export default function AdventureMode({ onBack }: { onBack: () => void }) {
     const piece = game.get(square);
     if (selected) {
       try {
-        const move = game.move({ from: selected, to: square, promotion: 'q' });
+        const position = new Chess(boardFen);
+        const move = position.move({ from: selected, to: square, promotion: 'q' });
         const uci = move.from + move.to + (move.promotion || '');
         setSelected(null);
         if (uci === trial.solution) {
-          setBoardFen(game.fen());
+          setBoardFen(position.fen());
           setSolved(true);
           setFeedback(trial.success);
           setCompleted(current => current.includes(trial.id) ? current : [...current, trial.id]);
         } else {
-          setBoardFen(trial.fen);
-          setFeedback('Bu hamle yasal ama görevin çözümü değil. Başlangıç konumuna döndün; tekrar dene.');
+          setFeedback('Bu hamle yasal ama görevin çözümü değil. Başlangıç konumunda tekrar dene.');
         }
         return;
       } catch {
