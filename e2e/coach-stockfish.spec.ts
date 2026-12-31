@@ -1,22 +1,36 @@
 import { test, expect } from '@playwright/test';
 
-test('Veyra Coach runs a real browser Stockfish Lite search through automatic fallback', async ({ page }) => {
+test('Veyra Coach starts Stockfish Dev with verified NNUE in an isolated browser and completes a search', async ({ page }) => {
+  test.setTimeout(180_000);
   await page.goto('/#/coach');
   await expect(page.getByRole('heading', { name: /Daha iyi düşün/ })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => crossOriginIsolated)).toBe(true);
   const status = page.locator('p[role="status"]');
   await page.getByRole('button', { name: /Stockfish ile analiz et/ }).click();
-  await expect(status).toContainText('Lite Tek İş Parçacığı başlatıldı', { timeout: 20_000 });
-  await expect(status).toContainText('Analiz tamamlandı.', { timeout: 45_000 });
+  await expect(status).toContainText('Stockfish Dev dev-20261121-1c6f497a UCI ve NNUE hazır', { timeout: 150_000 });
+  await expect(status).toContainText('Analiz tamamlandı.', { timeout: 30_000 });
   await expect(page.getByText(/Derinlik \d+ ·/).first()).toBeVisible();
 });
 
-test('Veyra Coach can cancel an active browser engine search without stale results', async ({ page }) => {
+test('Veyra Coach can cancel the real Dev NNUE startup without stale results', async ({ page }) => {
+  test.setTimeout(180_000);
   await page.goto('/#/coach');
+  await expect.poll(() => page.evaluate(() => crossOriginIsolated)).toBe(true);
   const status = page.locator('p[role="status"]');
   await page.getByRole('button', { name: /Stockfish ile analiz et/ }).click();
-  await expect(status).toContainText('Lite Tek İş Parçacığı başlatıldı', { timeout: 20_000 });
+  await expect(status).toContainText(/NNUE doğrulandı|Stockfish Dev dev-20261121-1c6f497a UCI ve NNUE hazır/, { timeout: 150_000 });
   await page.getByRole('button', { name: 'Analizi durdur' }).click();
   await expect(status).toHaveText('Analiz durduruldu.');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(700);
   await expect(status).toHaveText('Analiz durduruldu.');
+});
+
+test('Vite NNUE proxy exposes only the pinned same-origin network with isolation headers', async ({ page, request }) => {
+  const response = await request.head('/api/stockfish-nnue/nn-bddd9d57eb87.nnue', { timeout: 30_000 });
+  expect(response.ok()).toBeTruthy();
+  expect(response.headers()['content-type']).toContain('application/octet-stream');
+  expect(response.headers()['cross-origin-resource-policy']).toBe('same-origin');
+  expect(response.headers()['cross-origin-embedder-policy']).toBe('require-corp');
+  const blocked = await request.get('/api/stockfish-nnue/not-the-pinned-model.nnue');
+  expect(blocked.status()).toBe(404);
 });
