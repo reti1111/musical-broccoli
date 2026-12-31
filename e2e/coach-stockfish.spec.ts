@@ -5,7 +5,7 @@ test('Veyra Coach starts Stockfish Dev with verified NNUE in an isolated browser
   await page.goto('/#/coach');
   await expect(page.getByRole('heading', { name: /Daha iyi düşün/ })).toBeVisible();
   await expect.poll(() => page.evaluate(() => crossOriginIsolated)).toBe(true);
-  const status = page.locator('p[role="status"]');
+  const status = page.getByTestId('coach-engine-status');
   await page.getByRole('button', { name: /Stockfish ile analiz et/ }).click();
   await expect(status).toContainText('Stockfish Dev dev-20261121-1c6f497a UCI ve NNUE hazır', { timeout: 150_000 });
   await expect(status).toContainText('Analiz tamamlandı.', { timeout: 30_000 });
