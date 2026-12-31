@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatArchiveReport, formatPositionReport, inspectCoachPosition } from '../src/coachIntelligence.mjs';
+import { formatArchiveReport, formatEngineCandidates, formatPositionReport, inspectCoachPosition } from '../src/coachIntelligence.mjs';
 
 test('coach position inspection reports the standard starting position accurately', () => {
   const result = inspectCoachPosition('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
@@ -49,7 +49,6 @@ test('coach gives a safe correction when the typed FEN is incomplete', () => {
 });
 
 test('coach explains up to three ranked engine candidates with depth and score context', () => {
-  const { formatEngineCandidates } = await import('../src/coachIntelligence.mjs');
   const report = formatEngineCandidates([
     { rank: 1, depth: 16, score: 32, san: ['e4', 'e5'], uci: ['e2e4', 'e7e5'] },
     { rank: 2, depth: 16, score: 18, san: ['d4', 'd5'], uci: ['d2d4', 'd7d5'] },
