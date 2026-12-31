@@ -7286,7 +7286,7 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
     "id": 729,
     "key": "rook-skewer-queen-729",
     "title": "Kale şişi: veziri kazan",
-    "theme": "Şiş · Şahı öne al",
+    "theme": "Hat saldırısı · Şahı öne al",
     "difficulty": "İleri",
     "rating": 1450,
     "fen": "8/8/8/8/4k2q/8/8/RK6 w - - 0 1",
