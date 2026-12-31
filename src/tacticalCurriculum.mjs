@@ -29,6 +29,26 @@ export const TACTICAL_CURRICULUM = [
     line: ['Rxa7+', 'Kb8'],
     explanation: 'Birinci yataydaki kale veziri alırken şah çekiyor. Rakibin şahını güvenli kareye zorladıktan sonra kazanılan materyali kontrol et.'
   }
+  {
+    id: 'bishop-skewer',
+    title: 'Fil şişi: veziri kazan',
+    theme: 'Şiş',
+    level: 'İleri',
+    rating: 1650,
+    fen: '4q3/3k4/8/8/2B5/8/8/7K w - - 0 1',
+    line: ['Bb5+', 'Kc8', 'Bxe8'],
+    explanation: 'Fil şahı öne alarak aynı çaprazdaki veziri arkada bırakır. Şah güvenli kareye çekilince vezir artık korunmasız kalır.'
+  },
+  {
+    id: 'back-rank-mate',
+    title: 'Arka sıra matı',
+    theme: 'Mat ağı',
+    level: 'Orta',
+    rating: 1400,
+    fen: '6k1/5ppp/8/8/8/8/4Q3/7K w - - 0 1',
+    line: ['Qe8#'],
+    explanation: 'Vezir sekizinci yatayda şahı mat eder. Kendi piyonları şahın kaçış karelerini kapattığı için savunma hamlesi kalmaz.'
+  },
 ];
 
 export function getTacticalPuzzle(id) {
