@@ -37,7 +37,9 @@ export default function DailyPuzzleCenter(){
  const squares=useMemo(()=>Array.from({length:64},(_,i)=>(FILES[i%8]+String(8-Math.floor(i/8))) as Square),[]);
  const isToday=selectedDay===today;const canSolve=isToday&&!!puzzle&&!!puzzle.solution&&today>=DAILY_START&&today<=DAILY_END;const hintFrom=hintLevel>=1?puzzle?.solution.slice(0,2):undefined;const hintTo=hintLevel>=2?puzzle?.solution.slice(2,4):undefined;
  const localStats=useMemo(()=>calculateStats(local.solved,today),[local.solved,today]);
- const stats=cloud??{streak:localStats.streak,longest_streak:localStats.longest,total_solved:localStats.total,completed:local.solved.includes(today)};
+ const mergedSolvedDates=[...new Set([...local.solved,...(cloud?.solved_dates??[])])];
+ const mergedStats=calculateStats(mergedSolvedDates,today);
+ const stats={streak:mergedStats.streak,longest_streak:mergedStats.longest,total_solved:mergedStats.total,completed:mergedSolvedDates.includes(today)};
  const loadCloud=useCallback(async()=>{
   const {data:{session}}=await supabase.auth.getSession();setUserId(session?.user.id??null);
   if(!session){setCloud(null);setCloudPuzzle(null);return;}
@@ -52,7 +54,9 @@ export default function DailyPuzzleCenter(){
  const finish=useCallback(async()=>{
   if(!puzzle||!canSolve||solved)return;
   const next=[...new Set([...local.solved,today])];writeLocal(next);setLocal({solved:next});setSolved(true);setSelected(null);setTargets([]);setNotice(puzzle.goal==='tactic'?'Harika! Taktik hamlesini doğru buldun. Günlük ilerlemen kaydedildi.':'Harika! Günün mat bulmacasını çözdün. Serin güncellendi.');
-  if(userId){
+  if(userId&&puzzle.goal==='tactic'){
+   setNotice('Taktik doğru! Bu yeni taktik kaydı henüz bulut doğrulamasına aktarılmadı; çözüm bu cihazda saklandı.');
+  }else if(userId){
    const {data,error}=await supabase.functions.invoke('veyra-game-api',{body:{action:'daily_puzzle_solve',puzzle_date:today,puzzle_id:puzzle.id,uci:puzzle.solution}});
    if(!error&&!data?.error&&data?.stats)setCloud(data.stats as CloudStats);
    else setNotice('Bulmaca çözüldü ve cihazına kaydedildi. Hesap eşitlemesi şu an tamamlanamadı.');
