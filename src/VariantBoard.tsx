@@ -101,7 +101,7 @@ export default function VariantBoard({variant,onExit}:{variant:VariantId;onExit:
  const pieceSymbol=(role:Role,color:'white'|'black')=>GLYPHS[color+'_'+role];
  const completePromotion=(role:Role)=>{if(!promotion)return;commitMove({from:promotion.from,to:promotion.to,promotion:role});};
  return <main className="variant-page">
-  <header className="variant-topbar"><button onClick={onExit} className="variant-back">← Ana sayfaya dön</button><div className="variant-brand">♞ CHECKMATE <em>ARENA</em></div><span className="variant-mode-label">VARYANT MODU</span></header>
+  <header className="variant-topbar"><button onClick={onExit} className="variant-back">← Ana sayfaya dön</button><div className="variant-brand">♞ VEYRA <em>CHESS</em></div><span className="variant-mode-label">VARYANT MODU</span></header>
   <div className="variant-content">
    <div className="variant-intro"><div><p className="eyebrow">YENİ KURALLAR · YENİ PLANLAR</p><h1>{info.name}</h1><p>{info.subtitle}</p></div><button onClick={()=>setOrientation(v=>v==='white'?'black':'white')} className="variant-secondary">⇅ Tahtayı çevir</button></div>
    <div className="variant-game-grid">
