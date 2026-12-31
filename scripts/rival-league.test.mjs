@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getRivalLeagueState, RIVAL_STAGES } from '../src/rivalLeague.mjs';
 
-const game = (botId, outcome, extra = {}) => ({ mode: 'computer', botId, outcome, assisted: false, ...extra });
+const game = (botId, outcome, extra = {}) => ({ rivalLeague: true, mode: 'computer', botId, outcome, assisted: false, ...extra });
 
 test('rival league starts with only the first opponent unlocked', () => {
   const state = getRivalLeagueState([]);
@@ -25,6 +25,12 @@ test('losses and draws do not unlock a stage; draws still earn one point', () =>
   assert.equal(state.records[0].losses, 1);
   assert.equal(state.records[0].draws, 1);
   assert.equal(state.points, 1);
+});
+
+test('ordinary bot wins outside the league do not count as league results', () => {
+  const state = getRivalLeagueState([{ mode: 'computer', botId: 'efe-250', outcome: 'win', assisted: false }]);
+  assert.equal(state.clearedCount, 0);
+  assert.equal(state.nextStage, 0);
 });
 
 test('assisted, external and local games never count toward the competitive ladder', () => {
