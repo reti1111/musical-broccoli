@@ -55,8 +55,8 @@ test('coach explains up to three ranked engine candidates with depth and score c
     { rank: 3, depth: 15, score: 5, san: ['Nf3', 'd5'], uci: ['g1f3', 'd7d5'] },
     { rank: 4, depth: 14, score: 0, san: ['c4'], uci: ['c2c4'] },
   ]);
-  assert.match(report, /1\\. e4 e5/);
+  assert.ok(report.includes('1. e4 e5'));
   assert.match(report, /derinlik 16/);
-  assert.match(report, /ham motor puanı \\+0\\.32/);
-  assert.doesNotMatch(report, /c4/);
+  assert.ok(report.includes('ham motor puanı +0.32'));
+  assert.equal(report.includes('c4'), false);
 });
