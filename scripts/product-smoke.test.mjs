@@ -1506,3 +1506,9 @@ test('server forces anonymous Guest matchmaking to remain unrated even when the 
   assert.ok(joinQueue.includes('p_rated: rated'));
   assert.ok(api.includes('const isAnonymousUser = authenticatedUser.is_anonymous === true;'));
 });
+
+test('variant board uses the current Veyra Chess brand', () => {
+  const variantBoard = read('src/VariantBoard.tsx');
+  assert.ok(variantBoard.includes('VEYRA <em>CHESS</em>'));
+  assert.ok(!variantBoard.includes('CHECKMATE ARENA'));
+});
