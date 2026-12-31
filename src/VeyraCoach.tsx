@@ -137,6 +137,6 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
     </article>
    </div>
   </section>
-  <footer style={{marginTop:22,padding:14,borderTop:'1px solid #34483d',color:'#91a69a',fontSize:12}}>Motor analizi: Stockfish 20 Dev → Stockfish 19 Lite otomatik yedek. Arşiv özeti kayıtlı PGN'lerden hesaplanır. Sohbet yanıtları bu sürümde kural tabanlı yerel rehberdir; bulut tabanlı üretken yapay zekâ değildir. Kişisel çalışma verileri bu tarayıcıda saklanır.</footer>
+  <footer style={{marginTop:22,padding:14,borderTop:'1px solid #34483d',color:'#91a69a',fontSize:12}}>Motor analizi: Stockfish Dev → Stockfish 19 Lite otomatik yedek. Arşiv özeti kayıtlı PGN'lerden hesaplanır. Sohbet yanıtları bu sürümde kural tabanlı yerel rehberdir; bulut tabanlı üretken yapay zekâ değildir. Kişisel çalışma verileri bu tarayıcıda saklanır.</footer>
  </main>;
 }
