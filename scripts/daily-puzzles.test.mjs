@@ -41,8 +41,9 @@ test('daily puzzle offers progressive source-square and destination-square hints
 
 test('daily bank includes validated non-mate tactical themes',()=>{
   const tactical=puzzles.filter(p=>p.goal==='tactic');
-  assert.equal(tactical.length,3);
+  assert.equal(tactical.length,4);
   assert.ok(tactical.some(p=>p.theme.includes('Çatal')));
   assert.ok(tactical.some(p=>p.theme.includes('Açmaz')));
   assert.ok(tactical.some(p=>p.theme.includes('Şiş')));
+  assert.ok(tactical.some(p=>p.theme.includes('Oyunsonu')));
 });
