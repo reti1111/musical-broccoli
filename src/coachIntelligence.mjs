@@ -57,7 +57,7 @@ export function formatEngineCandidates(candidates = []) {
       + ' (derinlik ' + (candidate.depth ?? '?') + ', ' + scoreLabel + ').');
   }
   lines.push('Not: Motor puanı ham UCI çıktısıdır; taraf perspektifi ve mat bilgisi birlikte yorumlanmalıdır. Tek bir çizgi kesin sonuç garantisi değildir.');
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 
 export function formatPositionReport(fen, candidates = []) {
