@@ -9,7 +9,7 @@ export default function RivalLeague({ archive, onChallenge }: Props) {
   const league = useMemo(() => getRivalLeagueState(archive), [archive]);
   const progress = Math.round(league.clearedCount / league.totalStages * 100);
   const current = league.nextStage === null ? null : league.records[league.nextStage];
-  const recent = archive.filter(game => game.mode === 'computer' && league.records.some(stage => stage.id === game.botId)).slice(0, 6);
+  const recent = archive.filter(game => game.mode === 'computer' && game.assisted !== true && league.records.some(stage => stage.id === game.botId)).slice(0, 6);
 
   return <main className="rival-shell">
     <header className="rival-header">
