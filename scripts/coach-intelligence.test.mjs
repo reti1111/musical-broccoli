@@ -77,3 +77,13 @@ test('position report explains tactical pressure and its heuristic limitation', 
   assert.match(report, /geometriktir/);
   assert.match(report, /Stockfish varyantıyla doğrula/);
 });
+
+test('coach tactical scan flags an undefended attacked piece as a candidate for calculation', () => {
+  const pressured = scanTacticalPressure('4r2k/8/8/8/4Q3/8/8/K7 w - - 0 1');
+  const queen = pressured.find(piece => piece.square === 'e4');
+  assert.ok(queen);
+  assert.equal(queen.piece, 'vezir');
+  assert.equal(queen.attackers.length, 1);
+  assert.equal(queen.defenders.length, 0);
+  assert.equal(queen.outnumbered, true);
+});
