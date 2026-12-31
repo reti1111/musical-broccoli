@@ -604,6 +604,7 @@ export default function App(){
  const matchedOpening=OPENINGS.filter(opening=>opening.moves.every((move,index)=>history[index]===move)).sort((x,y)=>y.moves.length-x.moves.length)[0];
  const dailyPuzzleIndex=Math.floor(Date.now()/86400000)%PUZZLES.length;
  function startRivalMatch(botId:string,botName:string){
+  if(localStorage.getItem('veyra-lichess-live-game-id')){window.alert('Lichess canlı maçın bitmeden Rakipler Ligi maçına geçemezsin. Önce canlı maçı tamamla veya terk et.');return;}
   if(history.length&&!game.isGameOver()&&!flagged&&!puzzleMode&&!window.confirm('Lig maçına başlamak mevcut oyunu kapatacak. Devam edilsin mi?'))return;
   resetLiveFeedback();setResultDismissed(false);setPremove(null);autoReviewPgnRef.current='';
   setSelectedBotId(botId);setRivalLeagueMatch(true);setVsComputer(true);setCoachMode(false);
