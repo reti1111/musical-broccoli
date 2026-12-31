@@ -26,3 +26,17 @@ test('rook-file pin wins the queen with check and a legal king reply',()=>{
  assert.equal(game.move('Kb8').san,'Kb8');
  assert.equal(game.get('a7')?.type,'r');
 });
+
+test('bishop skewer wins the queen after the checked king moves away',()=>{
+ const game=new Chess('4q3/3k4/8/8/2B5/8/8/7K w - - 0 1');
+ assert.equal(game.move('Bb5+').san,'Bb5+');
+ assert.equal(game.move('Kc8').san,'Kc8');
+ assert.equal(game.move('Bxe8').san,'Bxe8');
+ assert.equal(game.get('e8')?.type,'b');
+});
+
+test('back-rank queen mate leaves the king with no legal reply',()=>{
+ const game=new Chess('6k1/5ppp/8/8/8/8/4Q3/7K w - - 0 1');
+ assert.equal(game.move('Qe8#').san,'Qe8#');
+ assert.equal(game.isCheckmate(),true);
+});
