@@ -71,7 +71,19 @@ export function inspectCoachPosition(fen) {
 }
 
 
-export function formatEngineCandidates(candidates = []) {
+export function formatCoachScore(scoreCp, mateIn, sideToMove = 'w') {
+  if (sideToMove !== 'w' && sideToMove !== 'b') return 'puan bilgisi yok';
+  const perspective = sideToMove === 'w' ? 1 : -1;
+  if (Number.isFinite(mateIn)) {
+    const whiteMate = Number(mateIn) * perspective;
+    return 'Beyaz açısından mat ' + (whiteMate > 0 ? '+' : '') + whiteMate;
+  }
+  if (!Number.isFinite(scoreCp)) return 'puan bilgisi yok';
+  const whiteScore = Number(scoreCp) * perspective;
+  return 'Beyaz açısından ' + (whiteScore > 0 ? '+' : '') + (whiteScore / 100).toFixed(2);
+}
+
+export function formatEngineCandidates(candidates = [], sideToMove = 'w') {
   const ranked = candidates
     .filter(candidate => Array.isArray(candidate?.san) && candidate.san.length > 0)
     .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))
@@ -79,16 +91,11 @@ export function formatEngineCandidates(candidates = []) {
   if (!ranked.length) return 'Henüz kullanılabilir Stockfish aday çizgisi yok. Önce motor analizini tamamla.';
   const lines = ['Motor adayları (en fazla üç çizgi):'];
   for (const candidate of ranked) {
-    const score = Number(candidate.score);
-    const scoreLabel = Number.isFinite(candidate.mate)
-      ? 'mat ' + (candidate.mate > 0 ? '+' : '') + candidate.mate
-      : Number.isFinite(score)
-        ? 'ham motor puanı ' + (score > 0 ? '+' : '') + (score / 100).toFixed(2)
-        : 'puan bilgisi yok';
+    const scoreLabel = formatCoachScore(Number(candidate.score), candidate.mate, sideToMove);
     lines.push('• ' + (candidate.rank ?? lines.length) + '. ' + candidate.san.slice(0, 7).join(' ')
       + ' (derinlik ' + (candidate.depth ?? '?') + ', ' + scoreLabel + ').');
   }
-  lines.push('Not: Motor puanı ham UCI çıktısıdır; taraf perspektifi ve mat bilgisi birlikte yorumlanmalıdır. Tek bir çizgi kesin sonuç garantisi değildir.');
+  lines.push('Not: Bütün puanlar Beyaz perspektifine çevrilmiştir. Tek bir çizgi kesin sonuç garantisi değildir; rakibin en güçlü cevabını da incele.');
   return lines.join('\n');
 }
 
@@ -127,7 +134,7 @@ export function formatPositionReport(fen, candidates = []) {
   lines.push('• Hamle sırasındaki tarafın rok hakkı: ' + (canCastle ? 'en az bir kanatta var; rok için yol ve şah güvenliği ayrıca kontrol edilmeli.' : 'FEN kaydında görünmüyor.') );
   const best = candidates[0];
   if (best?.san?.length) lines.push('• Son Stockfish çizgisi: ' + best.san.slice(0, 7).join(' ') + '.');
-  if (candidates.length > 1) lines.push(formatEngineCandidates(candidates.slice(1)));
+  if (candidates.length > 1) lines.push(formatEngineCandidates(candidates.slice(1), position.turn));
   if (!position.checkmate && !position.stalemate && position.legalMoveCount > 0) {
     lines.push(position.inCheck
       ? 'Çalışma önerisi: Önce şahı kurtaran bütün yasal cevapları incele; şah çekişi, saldıran taşı alma ve araya girme seçeneklerini karşılaştır.'
