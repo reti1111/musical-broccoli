@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const config = readFileSync(new URL('../playwright.config.ts', import.meta.url), 'utf8');
 const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const mobileBoardSpec = readFileSync(new URL('../e2e/mobile-board.spec.ts', import.meta.url), 'utf8');
 
 function selectedSpecs(projectName) {
   const projectStart = config.indexOf(`name: '${projectName}'`);
@@ -47,5 +48,20 @@ test('CI browser acceptance runs against the built production preview, not the V
     config,
     /: 'npm run dev -- --host 127\.0\.0\.1 --port 4173 --strictPort'/,
     'local development should retain the Vite dev server',
+  );
+});
+
+test('mobile long-task budget uses complete structured PerformanceObserver samples', () => {
+  assert.match(mobileBoardSpec, /__veyraLongTaskObserver/, 'the test must retain its PerformanceObserver');
+  assert.match(mobileBoardSpec, /takeRecords\(\)/, 'the test must drain pending observer entries before measuring');
+  assert.match(
+    mobileBoardSpec,
+    /taskDiagnostics\.filter\(\(entry: any\) => entry\.duration > 250\)\.length/,
+    'the 250ms budget must use the complete structured observer samples',
+  );
+  assert.doesNotMatch(
+    mobileBoardSpec,
+    /metrics\.longTasks\.filter\(\(duration\) => duration > 250\)/,
+    'the threshold must not depend on the app observer snapshot timing',
   );
 });
