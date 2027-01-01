@@ -96,7 +96,17 @@ test('mobile live board stays responsive under 4x CPU throttling', async ({ page
     try {
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          (window as any).__veyraLongTasks.push(entry.duration);
+          const attribution = Array.from(((entry as any).attribution ?? []) as Array<any>).map((item: any) => ({
+            containerType: item.containerType ?? null,
+            containerName: item.containerName ?? null,
+            containerId: item.containerId ?? null,
+          }));
+          (window as any).__veyraLongTasks.push({
+            duration: Math.round(entry.duration * 100) / 100,
+            startTime: Math.round(entry.startTime * 100) / 100,
+            name: entry.name,
+            attribution,
+          });
         }
       }).observe({ type: 'longtask', buffered: true });
     } catch { /* Long Task API is optional on some mobile engines. */ }
@@ -158,7 +168,7 @@ test('mobile live board stays responsive under 4x CPU throttling', async ({ page
     expect(metrics.boardWidth).toBeGreaterThan(250);
     expect(metrics.longTasks.filter((duration) => duration > 250).length,
       'the initial board experience should not contain repeated >250ms main-thread stalls').toBeLessThanOrEqual(2);
-    console.log('Mobile performance sample:', JSON.stringify({ readyMs, moveMs, ...metrics }));
+    console.log('Mobile performance sample:', JSON.stringify({ readyMs, moveMs, ...metrics, longTaskDiagnostics: taskDiagnostics }));
   } finally {
     await session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await session.detach();
