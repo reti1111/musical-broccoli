@@ -1422,7 +1422,7 @@ test('analysis searches and saves variations against the displayed historical po
 });
 test('Game Review board displays the pre-move position with distinct played and best-move arrows',()=>{
   const review=read('src/GameReview.tsx');
-  assert.ok(review.includes('analysisSession.selectedMove?.beforeFen??analysisSession.selectedFen'));
+  assert.ok(review.includes('analysisSession.moves[selectedEntry.ply-1]??null'));
   assert.ok(review.includes('veyra-review-best-arrow'));
   assert.ok(review.includes('veyra-review-played-arrow'));
   assert.ok(review.includes('tacticalInsight?.targets'));
