@@ -188,6 +188,7 @@ export function selectBalancedPuzzles(candidates, limit = 1200, poolPerGroup = 8
 
   const selected = [];
   const seen = new Set();
+  const seenPositions = new Set();
   while (selected.length < limit) {
     let added = false;
     for (const bucket of orderedBuckets) {
@@ -197,8 +198,10 @@ export function selectBalancedPuzzles(candidates, limit = 1200, poolPerGroup = 8
         const group = bucket.groups[groupIndex];
         while (group.index < group.list.length) {
           const puzzle = group.list[group.index++];
-          if (seen.has(puzzle.id)) continue;
+          const positionKey = String(puzzle.fen ?? '').trim().split(/\s+/).slice(0, 4).join(' ');
+          if (seen.has(puzzle.id) || (positionKey && seenPositions.has(positionKey))) continue;
           seen.add(puzzle.id);
+          if (positionKey) seenPositions.add(positionKey);
           selected.push(puzzle);
           bucket.themeCursor = (groupIndex + 1) % bucket.groups.length;
           added = true;

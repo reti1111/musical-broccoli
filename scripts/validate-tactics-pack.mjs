@@ -28,6 +28,7 @@ if (!Array.isArray(pack.puzzles) || pack.puzzles.length !== expectedCount) {
 }
 
 const ids = new Set();
+const positionKeys = new Set();
 const byTheme = {};
 const byRatingBucket = {};
 let totalPlayerMoves = 0;
@@ -38,6 +39,9 @@ for (const [index, puzzle] of pack.puzzles.entries()) {
   if (!puzzle.id || ids.has(puzzle.id)) fail(label + ': boş veya yinelenen ID.');
   ids.add(puzzle.id);
   if (!puzzle.sourceUrl?.startsWith('https://') || !puzzle.sourceFen || !puzzle.fen) fail(label + ': kaynak/FEN metaverisi eksik.');
+  const positionKey = String(puzzle.fen).trim().split(/\s+/).slice(0, 4).join(' ');
+  if (positionKeys.has(positionKey)) fail(label + ': yinelenen konum; farklı PuzzleId aynı satranç pozisyonunu tekrar ediyor.');
+  positionKeys.add(positionKey);
   if (!Object.hasOwn(TACTIC_THEME_LABELS, puzzle.themeKey)) fail(label + ': desteklenmeyen tema.');
   if (puzzle.ratingBucket !== ratingBucket(puzzle.rating)) fail(label + ': rating bandı metadata ile uyuşmuyor.');
   if (!Array.isArray(puzzle.solutionUci) || !Array.isArray(puzzle.line) || puzzle.solutionUci.length !== puzzle.line.length) fail(label + ': UCI/SAN çözüm ağacı uzunluğu uyuşmuyor.');

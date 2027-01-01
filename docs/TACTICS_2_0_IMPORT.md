@@ -50,7 +50,7 @@ The importer keeps a bounded candidate pool per tactical-theme/rating-band group
 
 The strict validator requires:
 
-1. Exactly 1,200 unique puzzle IDs.
+1. Exactly 1,200 unique puzzle IDs and 1,200 unique board positions. Position deduplication uses the first four FEN fields (piece placement, side to move, castling rights and en-passant square), ignoring move counters.
 2. CC0 provenance and source URLs.
 3. A legal source FEN and legal opponent setup move, with the resulting FEN and side-to-move matching the stored puzzle position.
 4. Every UCI move to be legal and to produce the stored SAN move, with alternating player moves and opponent replies.
