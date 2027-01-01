@@ -19,6 +19,7 @@ The source FEN is the position **before the opponent's setup move**. The first U
 Download the official `lichess_db_puzzle.csv.zst` from the database page, then stream it through Zstandard without expanding the whole source file to disk:
 
 ```bash
+mkdir -p public/data
 zstd -dc lichess_db_puzzle.csv.zst | node scripts/import-lichess-puzzles.mjs --limit=1200 > public/data/veyra-tactics-v1.json
 ```
 
