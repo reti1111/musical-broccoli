@@ -167,7 +167,10 @@ export function getReviewScheduleSummary(items, schedule, now = Date.now()) {
     ? items.filter(item => item && typeof item.key === 'string')
     : [];
   const dueQueue = getDueReviewQueue(validItems, safeSchedule, now);
-  const cards = Object.values(safeSchedule.cards);
+  const activeKeys = new Set(validItems.map(item => item.key));
+  const cards = Object.entries(safeSchedule.cards)
+    .filter(([key]) => activeKeys.has(key))
+    .map(([, card]) => card);
   const upcoming = cards.filter(card => card.dueAt > now).map(card => card.dueAt);
   return {
     total: validItems.length,
