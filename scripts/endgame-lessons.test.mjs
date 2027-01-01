@@ -53,6 +53,6 @@ test('rook-pawn and queen-pawn lessons provide legal promotion continuations',()
     assert.ok(lesson,id+' lesson must exist');
     const game=new Chess(lesson.fen);
     assert.equal(game.move(lesson.solution)?.san,'e8=Q+');
-    assert.equal(game.board().flat().filter(Boolean).length,5);
+    assert.equal(game.board().flat().filter(Boolean).length,4);
   }
 });
