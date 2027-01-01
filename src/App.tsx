@@ -342,7 +342,8 @@ export default function App(){
     if(line.startsWith('bestmove ')){
      if(finishedSearch)return;
      finishedSearch=true;const engineToken=line.split(/\\s+/)[1];
-     const styledToken=skillLevel>=8?chooseBotStyleMove(fen,activeOpponent.style,[...styleCandidates.values()]):null;
+     const styleLossWindow=skillLevel<4?35:skillLevel<8?45:55;
+     const styledToken=chooseBotStyleMove(fen,activeOpponent.style,[...styleCandidates.values()],styleLossWindow);
      const token=styledToken??engineToken;
      if(token&&token!=='(none)'&&token!=='0000'&&game.fen()===fen){
       const move={from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})};
