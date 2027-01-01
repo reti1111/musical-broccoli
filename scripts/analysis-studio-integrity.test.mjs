@@ -92,7 +92,7 @@ test('analysis moves derive the complete game history from one canonical Chess s
  const history = read('src/analysisGameHistory.mjs');
  assert.ok(analysis.includes("import { replayGameWithHistory } from './analysisGameHistory.mjs'"));
  assert.ok(analysis.includes('const historyState=useMemo(()=>replayGameWithHistory(game,INITIAL_FEN),[game]);'));
- assert.ok(analysis.includes('historyState.positions'));
+ assert.ok(analysis.includes('analysisSession.positions'));
  assert.ok(analysis.includes('const cloneGameWithHistory=()=>replayGameWithHistory(game,INITIAL_FEN).game;'));
  assert.ok(analysis.includes('const next=cloneGameWithHistory();'));
  assert.ok(analysis.includes('if(!next.undo())throw new Error'));
