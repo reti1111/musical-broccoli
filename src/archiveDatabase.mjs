@@ -153,7 +153,8 @@ export function createArchiveRepository({
       const saved = writeArchive(storage, key, entries);
       return { ...saved, mode: 'localStorage' };
     }
-    const safe = compactArchive(entries, MAX_ENTRIES, MAX_CHARACTERS);
+    const unbounded = compactArchive(entries, MAX_ENTRIES + 1, MAX_CHARACTERS);
+    const safe = compactArchive(unbounded, MAX_ENTRIES, MAX_CHARACTERS);
     try {
       if (!snapshot) snapshot = new Map((await getAllGames(db)).map(entry => [entry.id, JSON.stringify(entry)]));
       const next = new Map(safe.map(entry => [entry.id, JSON.stringify(entry)]));
@@ -165,7 +166,7 @@ export function createArchiveRepository({
       return {
         entries: safe,
         persisted: true,
-        truncated: safe.length < entries.length,
+        truncated: safe.length < unbounded.length,
         mode: 'indexedDB',
         fallbackPersisted: fallback.persisted,
       };
