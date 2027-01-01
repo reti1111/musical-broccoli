@@ -24,7 +24,7 @@ export function extractArchiveMetadata(entry) {
   const white = readTag(pgn, 'White');
   const black = readTag(pgn, 'Black');
   const eco = readTag(pgn, 'ECO').toUpperCase();
-  const openingName = readTag(pgn, 'Opening') || readTag(pgn, 'Variation');
+  const openingName = readTag(pgn, 'Opening') || readTag(pgn, 'Variation') || entry?.opening || '';
   const date = normalizeDate(readTag(pgn, 'UTCDate') || readTag(pgn, 'Date')) || normalizeDate(entry?.date);
   const timeControl = readTag(pgn, 'TimeControl') || readTag(pgn, 'Time') || entry?.timeControl || 'Bilinmiyor';
   const result = readTag(pgn, 'Result') || entry?.result || '*';
