@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { derivePersonalOpeningStats } from '../src/personalOpeningExplorer.mjs';
 
 const pgn = (opening, eco, result, moves) =>
-  '[Event "Personal repertoire test"]\\n' +
-  (opening ? '[Opening "' + opening + '"]\\n' : '') +
-  (eco ? '[ECO "' + eco + '"]\\n' : '') +
-  '[Result "' + result + '"]\\n\\n' + moves + ' ' + result;
+  '[Event "Personal repertoire test"]\n' +
+  (opening ? '[Opening "' + opening + '"]\n' : '') +
+  (eco ? '[ECO "' + eco + '"]\n' : '') +
+  '[Result "' + result + '"]\n\n' + moves + ' ' + result;
 
 test('personal opening report separates user color and result without guessing missing metadata', () => {
   const entries = [
