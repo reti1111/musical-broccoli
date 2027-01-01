@@ -88,14 +88,35 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
   const gameAbortRef = useRef<AbortController | null>(null);
   const activeGameRef = useRef('');
   const autoStartedRef = useRef(false);
+  const reconnectTimerRef = useRef<number | null>(null);
+  const reconnectAttemptsRef = useRef(0);
+  const openGameRef = useRef<((gameId: string) => Promise<void>) | null>(null);
 
   const stopStreams = useCallback(() => {
     eventAbortRef.current?.abort();
     seekAbortRef.current?.abort();
     gameAbortRef.current?.abort();
+    if (reconnectTimerRef.current !== null) window.clearTimeout(reconnectTimerRef.current);
+    reconnectTimerRef.current = null;
     eventAbortRef.current = null;
     seekAbortRef.current = null;
     gameAbortRef.current = null;
+    reconnectAttemptsRef.current = 0;
+  }, []);
+
+  const scheduleGameReconnect = useCallback((gameId: string, reason: string) => {
+    if (!gameId || reconnectTimerRef.current !== null) return;
+    const attempt = reconnectAttemptsRef.current + 1;
+    reconnectAttemptsRef.current = attempt;
+    const delay = Math.min(30_000, 1_000 * (2 ** Math.min(attempt - 1, 5)));
+    setError('');
+    setNotice('Lichess canlı akışı kesildi (' + reason + '). ' + Math.ceil(delay / 1000) + ' saniye sonra otomatik yeniden bağlanılıyor · deneme ' + attempt + '.');
+    reconnectTimerRef.current = window.setTimeout(() => {
+      reconnectTimerRef.current = null;
+      if (localStorage.getItem('veyra-lichess-live-game-id') !== gameId || !navigator.onLine) return;
+      activeGameRef.current = '';
+      void openGameRef.current?.(gameId);
+    }, delay);
   }, []);
 
   const position = useMemo(() => {
@@ -149,7 +170,12 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
   useEffect(() => () => stopStreams(), [stopStreams]);
   const openGame = useCallback(async (gameId: string) => {
     if (!token || !gameId || activeGameRef.current === gameId) return;
+    if (reconnectTimerRef.current !== null) {
+      window.clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
     activeGameRef.current = gameId;
+    let gameEnded = false;
     eventAbortRef.current?.abort();
     seekAbortRef.current?.abort();
     const controller = new AbortController();
@@ -173,7 +199,8 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
           const myColor: 'w' | 'b' = whiteId === ownId ? 'w' : blackId === ownId ? 'b' : String(event.color ?? 'white') === 'black' ? 'b' : 'w';
           const state = event.state ?? {};
           if ((state.status ?? 'started') === 'started') localStorage.setItem('veyra-lichess-live-game-id', gameId);
-          else localStorage.removeItem('veyra-lichess-live-game-id');
+          else { localStorage.removeItem('veyra-lichess-live-game-id'); gameEnded = true; }
+          reconnectAttemptsRef.current = 0;
           setGame({
             id: gameId,
             initialFen: event.initialFen ?? 'startpos',
@@ -191,7 +218,8 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
           });
           setNotice('Lichess sunucusuna bağlısın. Bu maçta motor ve hamle yardımı kapalıdır.');
         } else if (event.type === 'gameState') {
-          if (event.status && event.status !== 'started') localStorage.removeItem('veyra-lichess-live-game-id');
+          if (event.status && event.status !== 'started') { localStorage.removeItem('veyra-lichess-live-game-id'); gameEnded = true; }
+          reconnectAttemptsRef.current = 0;
           setGame(current => current ? {
             ...current,
             moves: event.moves ?? current.moves,
@@ -206,14 +234,66 @@ export default function LichessServerPlay({ onBack, autoSeek = false }: { onBack
           setGame(current => current ? { ...current, opponentGone: Boolean(event.gone) } : current);
         }
       });
+      if (gameAbortRef.current === controller) gameAbortRef.current = null;
+      if (!controller.signal.aborted && !gameEnded) {
+        activeGameRef.current = '';
+        scheduleGameReconnect(gameId, 'akış kapandı');
+      } else if (gameEnded) {
+        activeGameRef.current = '';
+      }
     } catch (cause) {
       if (!controller.signal.aborted) {
-        if (cause instanceof Error && cause.message.includes('(HTTP 404)')) { localStorage.removeItem('veyra-lichess-live-game-id'); setQueueState('idle'); }
-        setError(cause instanceof Error ? cause.message : 'Lichess maç bağlantısı kesildi.');
-        setNotice('Bağlantıyı yenile veya Lichess üzerinde maçı aç.');
+        if (gameAbortRef.current === controller) gameAbortRef.current = null;
+        activeGameRef.current = '';
+        const message = cause instanceof Error ? cause.message : 'Lichess maç bağlantısı kesildi.';
+        if (message.includes('(HTTP 404)')) {
+          localStorage.removeItem('veyra-lichess-live-game-id');
+          setQueueState('idle');
+          setNotice('Bu Lichess maçı artık erişilebilir değil.');
+        } else if (message.includes('(HTTP 401)') || message.includes('(HTTP 403)')) {
+          setQueueState('idle');
+          setError(message);
+          setNotice('Hesap bağlantısını kontrol edip yeniden bağlan.');
+        } else {
+          scheduleGameReconnect(gameId, message);
+        }
       }
     }
-  }, [accountId, token]);
+  }, [accountId, scheduleGameReconnect, token]);
+
+  useEffect(() => {
+    openGameRef.current = openGame;
+    return () => { if (openGameRef.current === openGame) openGameRef.current = null; };
+  }, [openGame]);
+
+  useEffect(() => {
+    const resume = () => {
+      const activeGameId = localStorage.getItem('veyra-lichess-live-game-id');
+      if (!activeGameId || !token || !navigator.onLine) return;
+      if (gameAbortRef.current && !gameAbortRef.current.signal.aborted) return;
+      if (reconnectTimerRef.current !== null) {
+        window.clearTimeout(reconnectTimerRef.current);
+        reconnectTimerRef.current = null;
+      }
+      activeGameRef.current = '';
+      void openGame(activeGameId);
+    };
+    const onOffline = () => {
+      gameAbortRef.current?.abort();
+      gameAbortRef.current = null;
+      activeGameRef.current = '';
+      setNotice('İnternet bağlantısı kesildi. Lichess maçın korunuyor; bağlantı gelince otomatik eşitlenecek.');
+    };
+    const onVisible = () => { if (document.visibilityState === 'visible') resume(); };
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('online', resume);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('online', resume);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [openGame, token]);
 
   useEffect(() => {
     const activeGameId = localStorage.getItem('veyra-lichess-live-game-id');
