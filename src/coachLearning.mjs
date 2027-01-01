@@ -81,5 +81,5 @@ export function formatMistakeLearningReport(snapshot = {}) {
   ];
   if (categories.length) lines.push('• Kategoriler: ' + categories.map(item => item.label + ' (' + item.count + ')').join('; ') + '.');
   lines.push('Sınır: Kategoriler motorun önerdiği en iyi hamlenin biçimine dayanır; oyuncunun niyetini veya hatanın psikolojik nedenini göstermez. Küçük örneklemde bu sonuçları kesin eğilim olarak yorumlama.');
-  return lines.join('\\n');
+  return lines.join('\n');
 }
