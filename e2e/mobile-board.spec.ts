@@ -94,21 +94,27 @@ test('mobile live board stays responsive under 4x CPU throttling', async ({ page
   await page.addInitScript(() => {
     (window as any).__veyraLongTasks = [];
     try {
-      new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) {
-          const attribution = Array.from(((entry as any).attribution ?? []) as Array<any>).map((item: any) => ({
-            containerType: item.containerType ?? null,
-            containerName: item.containerName ?? null,
-            containerId: item.containerId ?? null,
-          }));
-          (window as any).__veyraLongTasks.push({
-            duration: Math.round(entry.duration * 100) / 100,
-            startTime: Math.round(entry.startTime * 100) / 100,
-            name: entry.name,
-            attribution,
-          });
-        }
-      }).observe({ type: 'longtask', buffered: true });
+      const recordLongTask = (entry: PerformanceEntry) => {
+        const attribution = Array.from(((entry as any).attribution ?? []) as Array<any>).map((item: any) => ({
+          containerType: item.containerType ?? null,
+          containerName: item.containerName ?? null,
+          containerId: item.containerId ?? null,
+        }));
+        (window as any).__veyraLongTasks.push({
+          duration: Math.round(entry.duration * 100) / 100,
+          startTime: Math.round(entry.startTime * 100) / 100,
+          name: entry.name,
+          attribution,
+        });
+      };
+      const observer = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) recordLongTask(entry);
+      });
+      (window as any).__veyraLongTaskObserver = observer;
+      (window as any).__veyraFlushLongTasks = () => {
+        for (const entry of observer.takeRecords()) recordLongTask(entry);
+      };
+      observer.observe({ type: 'longtask', buffered: true });
     } catch { /* Long Task API is optional on some mobile engines. */ }
   });
   try {
@@ -160,13 +166,17 @@ test('mobile live board stays responsive under 4x CPU throttling', async ({ page
       boardWidth: document.querySelector('.board')?.getBoundingClientRect().width ?? 0,
     }));
     expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1);
-    const taskDiagnostics = await page.evaluate(() => (window as any).__veyraLongTasks ?? []);
+    const taskDiagnostics = await page.evaluate(() => {
+      (window as any).__veyraFlushLongTasks?.();
+      return (window as any).__veyraLongTasks ?? [];
+    });
     console.log('Mobile long-task diagnostic probe:', JSON.stringify(taskDiagnostics));
     expect(taskDiagnostics.length, 'the mobile performance probe should capture long-task entries').toBeGreaterThan(0);
     expect(taskDiagnostics.every((entry: any) => entry && typeof entry === 'object' && Number.isFinite(entry.duration) && Number.isFinite(entry.startTime) && typeof entry.name === 'string'),
       'long-task samples should include duration, start time and entry name').toBeTruthy();
     expect(metrics.boardWidth).toBeGreaterThan(250);
-    expect(metrics.longTasks.filter((duration) => duration > 250).length,
+    const overBudgetLongTasks = taskDiagnostics.filter((entry: any) => entry.duration > 250).length;
+    expect(overBudgetLongTasks,
       'the initial board experience should not contain repeated >250ms main-thread stalls').toBeLessThanOrEqual(2);
     console.log('Mobile performance sample:', JSON.stringify({ readyMs, moveMs, ...metrics, longTaskDiagnostics: taskDiagnostics }));
   } finally {
