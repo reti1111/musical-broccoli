@@ -11,7 +11,7 @@ import { analyzeOpeningRepertoire } from './repertoireInsights.mjs';
 import { getBrowserEngineResourceProfile } from './engineResourceProfile.mjs';
 
 type ArchiveGame={id:number;pgn:string;result:string;date:string;moves:number;outcome?:string;mode?:string;provider?:string};
-type Props={archive:ArchiveGame[];onBack:()=>void;initialPgn?:string;autoStartDepth?:number;onEngineGuardReport?:(entries:Array<{ply:number;color:'w'|'b';bestUci:string;topCandidates:string[];lossCp:number;legalMoveCount:number}>)=>void};
+type Props={archive:ArchiveGame[];onBack:()=>void;initialPgn?:string;onInitialPgnConsumed?:()=>void;autoStartDepth?:number;onEngineGuardReport?:(entries:Array<{ply:number;color:'w'|'b';bestUci:string;topCandidates:string[];lossCp:number;legalMoveCount:number}>)=>void};
 type MoveCandidate={rank:number;uci:string;san:string;scoreCp:number;mateIn?:number|null;line:string[]};
 type MoveRecord={ply:number;san:string;color:'w'|'b';bestSan:string;bestUci:string;topCandidates:string[];candidateLines:MoveCandidate[];legalMoveCount:number;bestLine:string[];replyLine:string[];loss:number;evalCp:number;evalWhite:number;evalMateIn?:number|null;evalWhiteMateIn?:number|null;evalBeforeCp?:number;evalBeforeMateIn?:number|null;label:string;phase:string;fen:string;afterFen:string;analysisDepth?:number};
 type Opening={id:string;eco:string;name:string;moves:string[];idea?:string;plan?:string;blackPlan?:string;mistake?:string};
@@ -50,7 +50,7 @@ function explainMove(entry:MoveRecord):CoachInsight{
 }
 
 
-export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onEngineGuardReport}:Props){
+export default function GameReview({archive,onBack,initialPgn,onInitialPgnConsumed,autoStartDepth,onEngineGuardReport}:Props){
  const engineResources=getBrowserEngineResourceProfile();
  const [pgn,setPgn]=useState('');
  const [selectedId,setSelectedId]=useState('');
@@ -163,7 +163,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
    }
   };try{worker.postMessage('veyra-engine auto');worker.postMessage('uci');}catch(error){fail('Stockfish başlatılamadı: '+String(error));}
  };
- useEffect(()=>{if(initialPgn){setPgn(initialPgn);if(autoStartDepth){setDepth(autoStartDepth);setStrengthPreset(autoStartDepth<=8?'quick':autoStartDepth<=12?'standard':'deep');}}},[initialPgn,autoStartDepth]);
+ useEffect(()=>{if(initialPgn){setPgn(initialPgn);if(autoStartDepth){setDepth(autoStartDepth);setStrengthPreset(autoStartDepth<=8?'quick':autoStartDepth<=12?'standard':'deep');}onInitialPgnConsumed?.();}},[initialPgn,autoStartDepth,onInitialPgnConsumed]);
  useEffect(()=>{if(initialPgn&&autoStartDepth&&pgn===initialPgn&&!autoStarted.current){autoStarted.current=true;start(initialPgn,autoStartDepth);}},[initialPgn,autoStartDepth,pgn]);
  const chooseStrength=(preset:'quick'|'standard'|'deep')=>{setStrengthPreset(preset);setDepth(preset==='quick'?8:preset==='standard'?12:15);};
  const cancel=()=>{setIsPlaying(false);cancelRef.current=true;workerRef.current?.terminate();workerRef.current=null;if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);setRunning(false);setNotice('Analiz durduruldu.');};
