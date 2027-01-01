@@ -118,3 +118,16 @@ test('Swiss round count warns when it exceeds the unique-opponent capacity', () 
   const five = auditTournamentSnapshot({ tournament:{status:'registration',current_round:0,rounds_total:5}, players:players(['a','b','c','d','e']), matches:[] });
   assert.equal(five.warnings.length,0);
 });
+
+test('a Swiss round cannot award multiple byes', () => {
+  const audited = auditTournamentSnapshot({
+    tournament:{status:'active',current_round:1,rounds_total:3},
+    players:players(['a','b','c','d','e','f']),
+    matches:[
+      {id:'bye-a',round_number:1,white_player_id:'a',black_player_id:null,game_id:null,result:'bye'},
+      {id:'bye-b',round_number:1,white_player_id:'b',black_player_id:null,game_id:null,result:'bye'}
+    ]
+  });
+  assert.equal(audited.valid,false);
+  assert.ok(audited.issues.some(issue=>issue.includes('birden fazla BYE kaydı')));
+});
