@@ -23,8 +23,12 @@ test('Veyra Coach can cancel Dev startup while the real NNUE request is pending'
   await page.goto('/#/coach');
   await expect.poll(() => page.evaluate(() => crossOriginIsolated)).toBe(true);
   const notice = page.locator('p[role="status"]');
+  const nnueRequest = page.waitForRequest(
+    request => request.url().includes('/api/stockfish-nnue/nn-bddd9d57eb87.nnue'),
+    { timeout: 60_000 },
+  );
   await page.getByRole('button', { name: /Stockfish ile analiz et/ }).click();
-  await page.waitForRequest(request => request.url().includes('/api/stockfish-nnue/nn-bddd9d57eb87.nnue'), { timeout: 60_000 });
+  await nnueRequest;
   const stopButton = page.getByRole('button', { name: 'Analizi durdur' });
   await expect(stopButton).toBeVisible();
   await stopButton.click();
