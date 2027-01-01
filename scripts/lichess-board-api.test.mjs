@@ -106,3 +106,15 @@ test('Lichess server board inherits Veyra board and piece appearance settings', 
   assert.ok(settings.includes("'tournament','carbon','ice','rose'"));
   assert.ok(settings.includes("'classic','minimal','neo','merida','pixel','alpha'"));
 });
+
+test('Lichess game stream automatically reconnects after EOF and browser connectivity changes', () => {
+  const play = read('src/LichessServerPlay.tsx');
+  assert.ok(play.includes('scheduleGameReconnect'));
+  assert.ok(play.includes('Math.min(30_000, 1_000 * (2 ** Math.min(attempt - 1, 5)))'));
+  assert.ok(play.includes("window.addEventListener('offline', onOffline)"));
+  assert.ok(play.includes("window.addEventListener('online', resume)"));
+  assert.ok(play.includes("document.addEventListener('visibilitychange', onVisible)"));
+  assert.ok(play.includes('if (!controller.signal.aborted && !gameEnded)'));
+  assert.ok(play.includes("message.includes('(HTTP 404)')"));
+  assert.ok(play.includes("message.includes('(HTTP 401)')"));
+});
