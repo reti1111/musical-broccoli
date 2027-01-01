@@ -148,3 +148,17 @@ test('Analysis Studio renders and exports the canonical session-validated variat
  assert.ok(analysis.includes('validatedVariations.map(item=>'));
  assert.ok(analysis.includes('variations:validatedVariations'));
 });
+
+
+test('evaluation graph rejects UCI bound scores and converts exact cp/mate scores to White perspective', async () => {
+  const { parseUciGraphEvaluation } = await import('../src/moveFeedback.mjs');
+  assert.equal(typeof parseUciGraphEvaluation, 'function');
+  assert.equal(parseUciGraphEvaluation('info depth 18 score cp 32 lowerbound pv e2e4', 'w'), null);
+  assert.equal(parseUciGraphEvaluation('info depth 18 score cp 32 upperbound pv e2e4', 'w'), null);
+  assert.deepEqual(parseUciGraphEvaluation('info depth 18 score cp 32 pv e2e4', 'w'), { depth: 18, scoreWhite: 32 });
+  assert.deepEqual(parseUciGraphEvaluation('info depth 18 score cp 32 pv e2e4', 'b'), { depth: 18, scoreWhite: -32 });
+  assert.deepEqual(parseUciGraphEvaluation('info depth 18 score mate 3 pv e2e4', 'w'), { depth: 18, scoreWhite: 29700 });
+  assert.deepEqual(parseUciGraphEvaluation('info depth 18 score mate -2 pv e2e4', 'b'), { depth: 18, scoreWhite: 29800 });
+  const analysis = read('src/AnalysisStudio.tsx');
+  assert.ok(analysis.includes('parseUciGraphEvaluation(line,side)'));
+});
