@@ -132,3 +132,14 @@ test('a Swiss round cannot award multiple byes', () => {
   assert.equal(audited.valid,false);
   assert.ok(audited.issues.some(issue=>issue.includes('birden fazla BYE kaydı')));
 });
+
+test('match result cannot disagree with the authoritative game result', () => {
+  const audited = auditTournamentSnapshot({
+    tournament:{status:'completed',current_round:1,rounds_total:1},
+    players:players(['a','b']),
+    matches:[{...game('1',1,'a','b','1-0'),result:'0-1'}]
+  });
+  assert.equal(audited.valid,false);
+  assert.ok(audited.issues.some(issue=>issue.includes('sonucu ile sunucu oyun sonucu çelişiyor')));
+  assert.equal(audited.standings.find(row=>row.user_id==='a')?.score,0);
+});
