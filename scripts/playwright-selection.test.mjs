@@ -31,3 +31,21 @@ test('offline service-worker source guard is part of the default Node test comma
 test('Playwright remains an explicit, separately invoked browser test command', () => {
   assert.equal(packageJson.scripts['test:e2e'], 'playwright test');
 });
+
+test('CI browser acceptance runs against the built production preview, not the Vite dev server', () => {
+  assert.match(
+    config,
+    /const webServerCommand = process\.env\.CI[\s\S]*?npm run preview/,
+    'CI must serve the production build through Vite preview',
+  );
+  assert.match(
+    config,
+    /test -s dist\/index\.html \|\| npm run build/,
+    'the CI preview server must build dist when the workflow job has no shared build artifact',
+  );
+  assert.match(
+    config,
+    /: 'npm run dev -- --host 127\.0\.0\.1 --port 4173 --strictPort'/,
+    'local development should retain the Vite dev server',
+  );
+});
