@@ -1486,7 +1486,25 @@ const authenticatedHandler = withSupabase(
               return !!game&&game.status==="completed"&&validResult&&(!m.result||m.result===game.result);
             }).length;
             const hasTournamentMatches=(allMatches??[]).length>0;
-            if(tournamentForScores.current_round>=tournamentForScores.rounds_total && hasTournamentMatches && gamesFinished===(allMatches??[]).length) {
+            const roundPlayers=new Set<string>(), opponentPairs=new Set<string>(), byeRounds=new Set<number>();
+            const validPairings=(allMatches??[]).every((m: {round_number:number;result:string|null;game_id:string|null;white_player_id:string|null;black_player_id:string|null})=>{
+              const round=Number(m.round_number);
+              if(!Number.isInteger(round)||round<1) return false;
+              if(m.result==="bye") {
+                if(!m.white_player_id||m.black_player_id||m.game_id||byeRounds.has(round)) return false;
+                const key=round+":"+m.white_player_id;
+                if(roundPlayers.has(key)) return false;
+                roundPlayers.add(key);byeRounds.add(round);return true;
+              }
+              if(!m.white_player_id||!m.black_player_id||m.white_player_id===m.black_player_id) return false;
+              const whiteKey=round+":"+m.white_player_id,blackKey=round+":"+m.black_player_id;
+              if(roundPlayers.has(whiteKey)||roundPlayers.has(blackKey)) return false;
+              roundPlayers.add(whiteKey);roundPlayers.add(blackKey);
+              const pairKey=[m.white_player_id,m.black_player_id].sort().join(":");
+              if(opponentPairs.has(pairKey)) return false;
+              opponentPairs.add(pairKey);return true;
+            });
+            if(tournamentForScores.current_round>=tournamentForScores.rounds_total && hasTournamentMatches && validPairings && gamesFinished===(allMatches??[]).length) {
               const {error: standingsError}=await admin.from("tournament_players")
                 .upsert(finalStatsRows,{onConflict:"tournament_id,user_id"});
               if(standingsError) return json({error:"Son turnuva puanları kaydedilemedi."},400);
