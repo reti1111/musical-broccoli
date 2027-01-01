@@ -38,7 +38,7 @@ function openingIdentity(headers, moves, finalOpeningPosition) {
  * Summarize the user's local PGN archive. Results are attributed to the user's
  * color only when that color is known; unknown color/result metadata is never guessed.
  */
-export function derivePersonalOpeningStats(entries, maxGames = MAX_GAMES) {
+export function derivePersonalOpeningStats(entries, maxGames = MAX_GAMES, earlyMistakesByGame = new Map()) {
   const limit = Math.max(1, Math.min(MAX_GAMES, Number.isFinite(maxGames) ? Math.floor(maxGames) : MAX_GAMES));
   const openings = new Map();
   const transpositions = new Map();
@@ -78,6 +78,7 @@ export function derivePersonalOpeningStats(entries, maxGames = MAX_GAMES) {
         userGames: 0, wins: 0, losses: 0, draws: 0,
         whiteWins: 0, whiteLosses: 0, whiteDraws: 0,
         blackWins: 0, blackLosses: 0, blackDraws: 0,
+        earlyMistakes: 0, earlyMistakeGames: 0,
         examplePgn: entry.pgn,
       };
       row.games += 1;
@@ -89,6 +90,11 @@ export function derivePersonalOpeningStats(entries, maxGames = MAX_GAMES) {
         row[outcome === 'win' ? 'wins' : outcome === 'loss' ? 'losses' : 'draws'] += 1;
         if (entry.color === 'w') row[outcome === 'win' ? 'whiteWins' : outcome === 'loss' ? 'whiteLosses' : 'whiteDraws'] += 1;
         if (entry.color === 'b') row[outcome === 'win' ? 'blackWins' : outcome === 'loss' ? 'blackLosses' : 'blackDraws'] += 1;
+      }
+      const earlyMistakeCount = Math.max(0, Number(earlyMistakesByGame.get(String(entry.id ?? scannedGames)) ?? 0));
+      if (Number.isFinite(earlyMistakeCount) && earlyMistakeCount > 0) {
+        row.earlyMistakes += Math.floor(earlyMistakeCount);
+        row.earlyMistakeGames += 1;
       }
       openings.set(identity.key, row);
 
@@ -125,8 +131,8 @@ export function derivePersonalOpeningStats(entries, maxGames = MAX_GAMES) {
     return summary;
   }).sort((a, b) => b.games - a.games || b.moveOrders - a.moveOrders).slice(0, 10);
   const weaknesses = rankedOpenings
-    .filter(row => row.userGames >= 3 && row.decisiveWinRate !== null)
-    .sort((a, b) => a.decisiveWinRate - b.decisiveWinRate || b.userGames - a.userGames)
+    .filter(row => (row.userGames >= 3 && row.decisiveWinRate !== null) || row.earlyMistakeGames >= 2)
+    .sort((a, b) => b.earlyMistakeGames - a.earlyMistakeGames || (a.decisiveWinRate ?? 100) - (b.decisiveWinRate ?? 100) || b.userGames - a.userGames)
     .slice(0, 5);
 
   return {
