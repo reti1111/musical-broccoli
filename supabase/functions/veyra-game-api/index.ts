@@ -1478,8 +1478,14 @@ const authenticatedHandler = withSupabase(
                 joined_at:p.joined_at,...computed
               });
             }
-            const gamesFinished=(allMatches??[]).filter((m: {result:string|null;game_id:string|null})=>m.result==="bye"||!!(m.game_id&&gameMap.get(m.game_id)?.status==="completed")).length;
-            if(tournamentForScores.current_round>=tournamentForScores.rounds_total && gamesFinished===(allMatches??[]).length) {
+            const gamesFinished=(allMatches??[]).filter((m: {result:string|null;game_id:string|null})=>{
+              if(m.result==="bye") return true;
+              const game=m.game_id?gameMap.get(m.game_id):null;
+              const validResult=game?.result==="1-0"||game?.result==="0-1"||game?.result==="1/2-1/2";
+              return !!game&&game.status==="completed"&&validResult&&(!m.result||m.result===game.result);
+            }).length;
+            const hasTournamentMatches=(allMatches??[]).length>0;
+            if(tournamentForScores.current_round>=tournamentForScores.rounds_total && hasTournamentMatches && gamesFinished===(allMatches??[]).length) {
               const {error: standingsError}=await admin.from("tournament_players")
                 .upsert(finalStatsRows,{onConflict:"tournament_id,user_id"});
               if(standingsError) return json({error:"Son turnuva puanları kaydedilemedi."},400);
@@ -1491,12 +1497,12 @@ const authenticatedHandler = withSupabase(
           const { data: finishedTournament } = await admin.from("tournaments").select("status,finished_at")
             .eq("id",tournamentId).maybeSingle();
           if (finishedTournament?.status === "completed") {
-            const { data: finalPlayers } = await admin.from("tournament_players").select("user_id,score,buchholz,sonneborn_berger,progressive_score,color_balance")
-              .eq("tournament_id",tournamentId).order("score",{ascending:false}).order("buchholz",{ascending:false}).order("sonneborn_berger",{ascending:false}).order("progressive_score",{ascending:false});
+            const { data: finalPlayers } = await admin.from("tournament_players").select("user_id,score,buchholz,sonneborn_berger,progressive_score,color_balance,rating_snapshot,joined_at")
+              .eq("tournament_id",tournamentId).order("score",{ascending:false}).order("buchholz",{ascending:false}).order("sonneborn_berger",{ascending:false}).order("progressive_score",{ascending:false}).order("rating_snapshot",{ascending:false}).order("joined_at",{ascending:true});
             const completedAt=finishedTournament.finished_at??now;
             const date=new Date(completedAt);
             const seasonKey=date.getUTCFullYear()+"-Q"+(Math.floor(date.getUTCMonth()/3)+1);
-            const results=(finalPlayers??[]).map((p: {user_id:string;score:number;buchholz:number;sonneborn_berger:number;progressive_score:number;color_balance:number},index:number)=>({
+            const results=(finalPlayers??[]).map((p: {user_id:string;score:number;buchholz:number;sonneborn_berger:number;progressive_score:number;color_balance:number;rating_snapshot:number;joined_at:string},index:number)=>({
               tournament_id:tournamentId,user_id:p.user_id,season_key:seasonKey,placement:index+1,
               score:p.score,buchholz:p.buchholz,sonneborn_berger:p.sonneborn_berger,progressive_score:p.progressive_score,color_balance:p.color_balance,award_points:index===0?30:index===1?18:index===2?12:3,
               trophy:index===0?"champion":index===1?"silver":index===2?"bronze":"participant",
@@ -1577,7 +1583,7 @@ const authenticatedHandler = withSupabase(
         const enrichedPlayers=(players??[]).map((p: {user_id:string;[key:string]:unknown})=>({...p,...liveStandingStats.get(p.user_id)}))
           .sort((a,b)=>Number(b.score)-Number(a.score)||Number(b.buchholz)-Number(a.buchholz)||
             Number(b.sonneborn_berger)-Number(a.sonneborn_berger)||Number(b.progressive_score)-Number(a.progressive_score)||
-            Number(b.rating_snapshot)-Number(a.rating_snapshot));
+            Number(b.rating_snapshot)-Number(a.rating_snapshot)||String(a.joined_at??'').localeCompare(String(b.joined_at??'')));
         return json({ tournaments: tournaments ?? [], tournament, players: enrichedPlayers, profiles: profiles ?? [], matches: enrichedMatches, tournament_results:tournamentResults??[], season_key:currentSeason, season_standings:seasonStandings, hall_of_fame:hallOfFame, user_id: userId });
       }
 
