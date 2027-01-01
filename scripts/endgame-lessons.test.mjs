@@ -47,6 +47,14 @@ test('endgame lab exposes progressive hints without revealing the solution immed
   assert.match(endgameUi,/lesson\.principle/);
 });
 
+test('basic rook endgame lesson places the rook behind a passed pawn with a legal move',()=>{
+  const lesson=ENDGAME_LESSONS.find(item=>item.id==='rook-endgame-behind-passer');
+  assert.ok(lesson,'basic rook endgame lesson must exist');
+  const game=new Chess(lesson.fen);
+  assert.equal(game.board().flat().filter(Boolean).length,4);
+  assert.equal(game.move(lesson.solution)?.san,'Rc1');
+});
+
 test('rook-pawn and queen-pawn lessons provide legal promotion continuations',()=>{
   for(const id of ['rook-pawn-endgame','queen-pawn-endgame']){
     const lesson=ENDGAME_LESSONS.find(item=>item.id===id);
