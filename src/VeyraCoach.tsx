@@ -69,8 +69,12 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
     if(!uci.length)return;
     const mateMatch=line.match(/\bscore mate (-?\d+)/);
     const candidate:Candidate={rank:info.rank,depth:info.depth,score:info.scoreCp,...(mateMatch?{mate:Number(mateMatch[1])}:{}),uci,san:moveSan(fen,uci)};
-    if(!latest.has(info.rank)||info.depth>=latest.get(info.rank)!.depth)latest.set(info.rank,candidate);
-    if(info.depth>=bestDepth){bestDepth=info.depth;setCandidates([...latest.values()].sort((a,b)=>a.rank-b.rank));setNotice('Derinlik '+info.depth+' · '+latest.size+' varyant');}
+    if(info.depth < bestDepth) return;
+    if(info.depth > bestDepth){bestDepth=info.depth;latest.clear();}
+    const previous=latest.get(info.rank);
+    if(!previous||info.depth>=previous.depth)latest.set(info.rank,candidate);
+    setCandidates([...latest.values()].sort((a,b)=>a.rank-b.rank));
+    setNotice('Derinlik '+info.depth+' · '+latest.size+' varyant');
     return;
    }
    if(line.startsWith('bestmove ')){finish();setNotice('Analiz tamamlandı.');}

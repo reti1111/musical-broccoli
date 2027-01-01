@@ -15,3 +15,4 @@ export function formatCoachScore(scoreCp: number, mateIn?: number, sideToMove?: 
 export function formatEngineCandidates(candidates?: CoachCandidate[], sideToMove?: 'w' | 'b'): string;
 export function formatPositionReport(fen: string, candidates?: CoachCandidate[]): string;
 export function formatArchiveReport(summary: CoachArchiveSummary): string;
+export function selectDeepestCandidates(candidates?: CoachCandidate[]): CoachCandidate[];

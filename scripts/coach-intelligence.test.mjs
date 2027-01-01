@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatArchiveReport, formatCoachScore, formatEngineCandidates, formatPositionReport, inspectCoachPosition, scanTacticalPressure } from '../src/coachIntelligence.mjs';
+import { formatArchiveReport, formatCoachScore, formatEngineCandidates, formatPositionReport, inspectCoachPosition, scanTacticalPressure, selectDeepestCandidates } from '../src/coachIntelligence.mjs';
 
 test('coach position inspection reports the standard starting position accurately', () => {
   const result = inspectCoachPosition('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
@@ -58,7 +58,13 @@ test('coach explains up to three ranked engine candidates with depth and score c
   assert.ok(report.includes('1. e4 e5'));
   assert.match(report, /derinlik 16/);
   assert.ok(report.includes('Beyaz açısından +0.32'));
+  assert.equal(report.includes('Nf3'), false);
   assert.equal(report.includes('c4'), false);
+  assert.deepEqual(selectDeepestCandidates([
+    { rank: 1, depth: 14, score: 20, san: ['e4'], uci: ['e2e4'] },
+    { rank: 2, depth: 13, score: 10, san: ['d4'], uci: ['d2d4'] },
+    { rank: 3, depth: 14, score: 5, san: ['Nf3'], uci: ['g1f3'] },
+  ]).map(candidate => candidate.rank), [1, 3]);
 });
 
 test('coach tactical scan distinguishes attacked and defended pieces without calling the scan an engine verdict', () => {

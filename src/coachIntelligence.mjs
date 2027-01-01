@@ -83,11 +83,22 @@ export function formatCoachScore(scoreCp, mateIn, sideToMove = 'w') {
   return 'Beyaz açısından ' + (whiteScore > 0 ? '+' : '') + (whiteScore / 100).toFixed(2);
 }
 
-export function formatEngineCandidates(candidates = [], sideToMove = 'w') {
-  const ranked = candidates
-    .filter(candidate => Array.isArray(candidate?.san) && candidate.san.length > 0)
+export function selectDeepestCandidates(candidates = []) {
+  const valid = candidates.filter(candidate =>
+    Number.isFinite(candidate?.depth) &&
+    Array.isArray(candidate?.san) &&
+    candidate.san.length > 0
+  );
+  if (!valid.length) return [];
+  const deepest = Math.max(...valid.map(candidate => candidate.depth));
+  return valid
+    .filter(candidate => candidate.depth === deepest)
     .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))
     .slice(0, 3);
+}
+
+export function formatEngineCandidates(candidates = [], sideToMove = 'w') {
+  const ranked = selectDeepestCandidates(candidates);
   if (!ranked.length) return 'Henüz kullanılabilir Stockfish aday çizgisi yok. Önce motor analizini tamamla.';
   const lines = ['Motor adayları (en fazla üç çizgi):'];
   for (const candidate of ranked) {
@@ -132,9 +143,10 @@ export function formatPositionReport(fen, candidates = []) {
   }
   const canCastle = position.turn === 'w' ? position.whiteCanCastle : position.blackCanCastle;
   lines.push('• Hamle sırasındaki tarafın rok hakkı: ' + (canCastle ? 'en az bir kanatta var; rok için yol ve şah güvenliği ayrıca kontrol edilmeli.' : 'FEN kaydında görünmüyor.') );
-  const best = candidates[0];
+  const rankedCandidates = selectDeepestCandidates(candidates);
+  const best = rankedCandidates[0];
   if (best?.san?.length) lines.push('• Son Stockfish çizgisi: ' + best.san.slice(0, 7).join(' ') + ' (' + formatCoachScore(best.score, best.mate, position.turn) + ').');
-  if (candidates.length > 1) lines.push(formatEngineCandidates(candidates.slice(1), position.turn));
+  if (rankedCandidates.length > 1) lines.push(formatEngineCandidates(rankedCandidates.slice(1), position.turn));
   if (!position.checkmate && !position.stalemate && position.legalMoveCount > 0) {
     lines.push(position.inCheck
       ? 'Çalışma önerisi: Önce şahı kurtaran bütün yasal cevapları incele; şah çekişi, saldıran taşı alma ve araya girme seçeneklerini karşılaştır.'
