@@ -1243,7 +1243,7 @@ test('main game screen renders only a small recent archive preview and links to 
   const app = read('src/App.tsx');
   assert.ok(app.includes('archive.slice(0,8)'));
   assert.ok(app.includes("navigateToPage('records')"));
-  assert.ok(app.includes('SÜRÜM · 0.28.0'));
+  assert.ok(app.includes('SÜRÜM · 0.28.1'));
 });
 
 
@@ -1432,9 +1432,9 @@ test('Game Review board displays the pre-move position with distinct played and 
 });
 test('diagnostics report the selected engine preference and current release',()=>{
   const settings=read('src/SettingsCenter.tsx');
-  assert.ok(settings.includes("settingsVersion:'0.28.0'"));
+  assert.ok(settings.includes("settingsVersion:'0.28.1'"));
   assert.ok(settings.includes("Stockfish 20 Dev → Stockfish 19 Lite yedek"));
-  assert.ok(settings.includes('VEYRA CHESS 0.28.0'));
+  assert.ok(settings.includes('VEYRA CHESS 0.28.1'));
 });
 
 test('Game Review reports real ACPL and lets the evaluation graph select moves',()=>{
