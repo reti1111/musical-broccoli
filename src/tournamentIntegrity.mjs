@@ -31,7 +31,7 @@ function closeEnough(a, b) {
   return Math.abs(numeric(a) - b) < 0.011;
 }
 
-function processMatch(match, stats, issues, appearances, opponentsSeen, byeRecipients) {
+function processMatch(match, stats, issues, appearances, opponentsSeen, byeRecipients, byesByRound) {
   const round = Number(match?.round_number);
   const whiteId = match?.white_player_id ? String(match.white_player_id) : '';
   const blackId = match?.black_player_id ? String(match.black_player_id) : '';
@@ -44,6 +44,9 @@ function processMatch(match, stats, issues, appearances, opponentsSeen, byeRecip
   }
 
   if (match.result === 'bye') {
+    const byeCount = (byesByRound.get(round) ?? 0) + 1;
+    byesByRound.set(round, byeCount);
+    if (byeCount > 1) issues.push('Aynı turda birden fazla BYE kaydı var: Tur ' + round);
     if (!whiteId || blackId || match.game_id) issues.push('BYE kaydı oyuncu/maç alanları bakımından tutarsız.');
     if (whiteId && byeRecipients.has(whiteId)) issues.push('Aynı oyuncuya birden fazla BYE verilmiş: ' + whiteId);
     if (whiteId) byeRecipients.add(whiteId);
@@ -112,12 +115,13 @@ export function auditTournamentSnapshot({ tournament, players = [], matches = []
   const appearances = new Set();
   const opponentsSeen = new Set();
   const byeRecipients = new Set();
+  const byesByRound = new Map();
   const sortedMatches = [...matchRows].sort((a,b)=>Number(a.round_number)-Number(b.round_number) || String(a.id??'').localeCompare(String(b.id??'')));
 
   for (const round of rounds) {
     for (const match of sortedMatches) {
       if (Number(match?.round_number) === round) {
-        processMatch(match, stats, issues, appearances, opponentsSeen, byeRecipients);
+        processMatch(match, stats, issues, appearances, opponentsSeen, byeRecipients, byesByRound);
       }
     }
     for (const value of stats.values()) value.progressive_score += value.score;
