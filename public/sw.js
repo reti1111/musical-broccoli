@@ -26,7 +26,7 @@ function isCacheableAsset(request, response) {
     request.destination === 'image' ||
     request.destination === 'font' ||
     request.destination === 'worker' ||
-    /\\.(?:js|css|wasm|nnue|svg|png|webp|jpe?g|woff2?|ttf|json|webmanifest)$/i.test(url.pathname);
+    /\.(?:js|css|wasm|nnue|svg|png|webp|jpe?g|woff2?|ttf|json|webmanifest)$/i.test(url.pathname);
 }
 
 self.addEventListener('install', (event) => {
@@ -79,7 +79,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (!/^(script|style|image|font|worker)$/.test(request.destination) &&
-      !/\\.(?:js|css|wasm|nnue|svg|png|webp|jpe?g|woff2?|ttf|json|webmanifest)$/i.test(requestUrl.pathname)) {
+      !/\.(?:js|css|wasm|nnue|svg|png|webp|jpe?g|woff2?|ttf|json|webmanifest)$/i.test(requestUrl.pathname)) {
     return;
   }
 
