@@ -134,3 +134,33 @@ This is a **test plan, not a completed test**. Use one real Android phone and re
 - 27–30 min: repeat the most failure-prone board gestures; record console errors, dropped interactions and screenshots.
 
 Record cold-load time, first-board interaction time, first engine response, peak memory if available, and any long task over 50 ms. Do not mark a scenario passed based only on source tests or a desktop viewport emulator.
+
+
+## Bot behavior, Swiss pairing and tournament result acceptance
+
+Status: **automated regression coverage added; live tournament and physical-device acceptance still pending**.
+
+### Local Stockfish opponents
+1. Start a bot game as White, play one legal move, and verify the engine returns exactly one legal reply.
+2. Repeat as Black and verify the bot does not move before the human's turn.
+3. Exercise a low-skill, club-level and high-skill profile. Confirm each profile uses its configured Stockfish Skill Level and only chooses among legal same-position MultiPV candidates inside its skill-specific loss window.
+4. Verify checkmate, stalemate and no-legal-move positions do not trigger a spurious engine move.
+5. On a low-memory Android device, confirm the engine budget is capped (depth 10 / 1.4-second search target when hardware signals indicate a very constrained device) and the worker receives a longer startup timeout.
+6. Change the board position or exit the bot game while Stockfish is thinking. Confirm stale bestmove output is ignored.
+
+### Swiss tournament integrity
+1. Run an even-player tournament and verify one appearance per player per round and no repeated opponents.
+2. Run an odd-player tournament and verify exactly one BYE per round, one point for the BYE, and no fictitious opponent in Buchholz or Sonneborn-Berger.
+3. Confirm the live audit recomputes score, wins/draws/losses, BYEs, progressive score, Buchholz, Sonneborn-Berger and colour balance from completed game results.
+4. Inject a completed game with a missing/invalid result and confirm the tournament does not finalize.
+5. Inject a mismatch between tournament_matches.result and the authoritative game result and confirm the integrity warning appears.
+6. Complete a tournament with tied score/tie-break values and verify deterministic final placement uses rating snapshot and join time as the final tie-breaks.
+7. Configure more rounds than the current active field can play without repeating opponents; confirm the round-capacity warning appears before pairings.
+
+The browser audit is read-only: it reports inconsistencies and never edits match results or standings. The deployed database's Swiss pairing RPC still requires migration-history recovery and isolated SQL pairing tests before any server-side pairing algorithm change is approved.
+
+## Device and connection coverage boundary
+
+- Playwright mobile emulation now includes 4× CPU throttling, repeated move input, offline move blocking, reconnect reconciliation, clock drift and Lichess stream retry.
+- These are automated browser simulations, not physical Android evidence.
+- Physical Android, low-memory phone, Wi-Fi loss/mobile-data handoff and two-independent-device tournament acceptance must be recorded using the device protocol in docs/testing/online-reconnect-physical-device.md.
