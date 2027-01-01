@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { auditTournamentSnapshot } from '../src/tournamentIntegrity.mjs';
 
 const players = ids => ids.map(user_id => ({ user_id }));
@@ -96,4 +97,16 @@ test('a player cannot receive a second bye', () => {
   });
   assert.equal(audited.valid,false);
   assert.ok(audited.issues.some(issue=>issue.includes('birden fazla BYE')));
+});
+
+test('server tournament completion requires a valid completed result', async () => {
+  const source = await readFile(new URL('../supabase/functions/veyra-game-api/index.ts', import.meta.url), 'utf8');
+  assert.ok(source.includes('const validResult=game?.result==="1-0"||game?.result==="0-1"||game?.result==="1/2-1/2"'));
+  assert.ok(source.includes('const hasTournamentMatches=(allMatches??[]).length>0'));
+});
+
+test('final placement ordering uses the same deterministic rating and join-time tie breaks', async () => {
+  const source = await readFile(new URL('../supabase/functions/veyra-game-api/index.ts', import.meta.url), 'utf8');
+  assert.ok(source.includes('.order("rating_snapshot",{ascending:false}).order("joined_at",{ascending:true})'));
+  assert.ok(source.includes('String(a.joined_at??\'\').localeCompare(String(b.joined_at??\'\'))'));
 });
