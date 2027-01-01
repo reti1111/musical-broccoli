@@ -61,3 +61,17 @@ test('only legal SAN variations are admitted to the session tree', () => {
   assert.equal(session.variations.length, 1);
   assert.equal(session.variations[0].id, 'legal');
 });
+
+test('evaluation graph accepts only samples whose FEN matches the selected ply', () => {
+  const game = new Chess();
+  game.loadPgn('1. c4 e5 2. Nc3');
+  const base = buildAnalysisSession(game);
+  const session = buildAnalysisSession(game, { evaluations: [
+    { ply: 0, fen: base.positions[0], scoreWhite: 0 },
+    { ply: 2, fen: base.positions[2], scoreWhite: 18 },
+    { ply: 3, fen: base.positions[1], scoreWhite: 900 }
+  ] });
+  assert.equal(session.evaluationGraph[0].scoreWhite, 0);
+  assert.equal(session.evaluationGraph[2].scoreWhite, 18);
+  assert.equal(session.evaluationGraph[3].scoreWhite, null);
+});
