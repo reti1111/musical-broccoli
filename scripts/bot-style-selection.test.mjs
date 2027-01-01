@@ -86,7 +86,7 @@ test('beginner and club-level styles influence only moves inside their configure
 
 test('development and positional profiles have distinct opening preferences',()=>{
  const fen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
- const candidates=[{uci:'a2a3',scoreCp:0},{uci:'g1f3',scoreCp:-10},{uci:'e2e4',scoreCp:-1}];
+ const candidates=[{uci:'a2a3',scoreCp:0},{uci:'g1f3',scoreCp:-10},{uci:'e2e4',scoreCp:-8}];
  assert.equal(chooseBotStyleMove(fen,'Gelişim odaklı',candidates,55),'g1f3');
  assert.equal(chooseBotStyleMove(fen,'Konumsal',candidates,55),'e2e4');
 });
