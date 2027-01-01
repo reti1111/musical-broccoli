@@ -75,3 +75,26 @@ test('terminal positions never produce a bot move',()=>{
  const fen='7k/6Q1/6K1/8/8/8/8/8 b - - 0 1';
  assert.equal(chooseBotStyleMove(fen,'Taktikçi',[{uci:'h8h7',scoreCp:1000}]),null);
 });
+
+
+test('beginner and club-level styles influence only moves inside their configured safety window',()=>{
+ const fen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+ const candidates=[{uci:'a2a3',scoreCp:0},{uci:'g1f3',scoreCp:-30}];
+ assert.equal(chooseBotStyleMove(fen,'Sakin başlangıç',candidates,35),'g1f3');
+ assert.equal(chooseBotStyleMove(fen,'Sakin başlangıç',candidates,20),'a2a3');
+});
+
+test('development and positional profiles have distinct opening preferences',()=>{
+ const fen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+ const candidates=[{uci:'a2a3',scoreCp:0},{uci:'g1f3',scoreCp:-10},{uci:'e2e4',scoreCp:-15}];
+ assert.equal(chooseBotStyleMove(fen,'Gelişim odaklı',candidates,55),'g1f3');
+ assert.equal(chooseBotStyleMove(fen,'Konumsal',candidates,55),'e2e4');
+});
+
+test('all skill tiers apply style selection while retaining a narrower beginner loss window',async()=>{
+ const { readFile } = await import('node:fs/promises');
+ const source=await readFile(new URL('../src/App.tsx',import.meta.url),'utf8');
+ assert.ok(source.includes('const styleLossWindow=skillLevel<4?35:skillLevel<8?45:55'));
+ assert.ok(source.includes('chooseBotStyleMove(fen,activeOpponent.style,[...styleCandidates.values()],styleLossWindow)'));
+ assert.ok(!source.includes('skillLevel>=8?chooseBotStyleMove'));
+});
