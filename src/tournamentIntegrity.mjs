@@ -5,8 +5,8 @@ function numeric(value) {
   return Number.isFinite(result) ? result : 0;
 }
 
-function makeStats() {
-  return { score: 0, wins: 0, draws: 0, losses: 0, byes: 0, color_balance: 0, progressive_score: 0, opponents: [] };
+function makeStats(id) {
+  return { id, score: 0, wins: 0, draws: 0, losses: 0, byes: 0, color_balance: 0, progressive_score: 0, opponents: [] };
 }
 
 function addResult(white, black, result) {
@@ -31,6 +31,54 @@ function closeEnough(a, b) {
   return Math.abs(numeric(a) - b) < 0.011;
 }
 
+function processMatch(match, stats, issues, appearances, opponentsSeen, byeRecipients) {
+  const round = Number(match?.round_number);
+  const whiteId = match?.white_player_id ? String(match.white_player_id) : '';
+  const blackId = match?.black_player_id ? String(match.black_player_id) : '';
+  if (!Number.isInteger(round) || round < 1) { issues.push('Geçersiz tur numarası bulundu.'); return; }
+
+  for (const id of [whiteId, blackId].filter(Boolean)) {
+    const key = round + ':' + id;
+    if (appearances.has(key)) issues.push('Bir oyuncu aynı turda birden fazla eşleşmeye yazılmış: ' + id + ' · Tur ' + round);
+    appearances.add(key);
+  }
+
+  if (match.result === 'bye') {
+    if (!whiteId || blackId || match.game_id) issues.push('BYE kaydı oyuncu/maç alanları bakımından tutarsız.');
+    if (whiteId && byeRecipients.has(whiteId)) issues.push('Aynı oyuncuya birden fazla BYE verilmiş: ' + whiteId);
+    if (whiteId) byeRecipients.add(whiteId);
+    const byePlayer = stats.get(whiteId);
+    if (!byePlayer) issues.push('BYE verilen oyuncu puan tablosunda bulunmuyor: ' + whiteId);
+    else { byePlayer.score += 1; byePlayer.wins += 1; byePlayer.byes += 1; }
+    return;
+  }
+
+  if (!whiteId || !blackId || whiteId === blackId) {
+    issues.push('Normal eşleşmede iki farklı oyuncu bulunmalı.');
+    return;
+  }
+  if (!stats.has(whiteId) || !stats.has(blackId)) issues.push('Eşleşmedeki oyunculardan biri turnuva katılımcı listesinde bulunmuyor.');
+  const pairKey = [whiteId, blackId].sort().join(':');
+  if (opponentsSeen.has(pairKey)) issues.push('İsviçre eşleştirmesinde aynı rakipler tekrar karşılaşmış: ' + pairKey);
+  opponentsSeen.add(pairKey);
+
+  if (match.game_status === 'completed') {
+    if (!VALID_RESULTS.has(match.game_result)) {
+      issues.push('Tamamlanmış maçın geçerli bir sonucu yok: Tur ' + round);
+      return;
+    }
+    if (match.result && match.result !== match.game_result) {
+      issues.push('Turnuva eşleşme sonucu ile sunucu oyun sonucu çelişiyor: Tur ' + round);
+      return;
+    }
+    const white = stats.get(whiteId), black = stats.get(blackId);
+    if (white && black) addResult(white, black, match.game_result);
+  } else {
+    if (match.result && match.result !== 'bye') issues.push('Maç henüz tamamlanmadan turnuva sonucuna yazılmış.');
+    if (match.game_result && VALID_RESULTS.has(match.game_result)) issues.push('Oyun sonucu var ancak maç durumu tamamlandı değil.');
+  }
+}
+
 /**
  * Audits a server tournament snapshot without mutating the database.
  * Recomputes points and tie-breaks from completed game results, then compares
@@ -48,66 +96,21 @@ export function auditTournamentSnapshot({ tournament, players = [], matches = []
     if (!id) { issues.push('Oyuncu kaydında kullanıcı kimliği eksik.'); continue; }
     if (playerMap.has(id)) issues.push('Puan tablosunda aynı oyuncu birden fazla kez bulunuyor: ' + id);
     playerMap.set(id, player);
-    stats.set(id, { id, ...makeStats() });
+    stats.set(id, makeStats(id));
   }
 
   const rounds = [...new Set(matchRows.map(match => Number(match?.round_number)).filter(Number.isInteger))].sort((a,b)=>a-b);
-  const opponentsSeen = new Set();
   const appearances = new Set();
+  const opponentsSeen = new Set();
+  const byeRecipients = new Set();
   const sortedMatches = [...matchRows].sort((a,b)=>Number(a.round_number)-Number(b.round_number) || String(a.id??'').localeCompare(String(b.id??'')));
 
-  for (const match of sortedMatches) {
-    const round = Number(match?.round_number);
-    const whiteId = match?.white_player_id ? String(match.white_player_id) : '';
-    const blackId = match?.black_player_id ? String(match.black_player_id) : '';
-    if (!Number.isInteger(round) || round < 1) { issues.push('Geçersiz tur numarası bulundu.'); continue; }
-
-    if (whiteId) {
-      const key = round + ':' + whiteId;
-      if (appearances.has(key)) issues.push('Bir oyuncu aynı turda birden fazla eşleşmeye yazılmış: ' + whiteId + ' · Tur ' + round);
-      appearances.add(key);
-    }
-    if (blackId) {
-      const key = round + ':' + blackId;
-      if (appearances.has(key)) issues.push('Bir oyuncu aynı turda birden fazla eşleşmeye yazılmış: ' + blackId + ' · Tur ' + round);
-      appearances.add(key);
-    }
-
-    if (match.result === 'bye') {
-      if (!whiteId || blackId || match.game_id) issues.push('BYE kaydı oyuncu/maç alanları bakımından tutarsız.');
-      const byePlayer = stats.get(whiteId);
-      if (!byePlayer) issues.push('BYE verilen oyuncu puan tablosunda bulunmuyor: ' + whiteId);
-      else { byePlayer.score += 1; byePlayer.wins += 1; byePlayer.byes += 1; }
-      continue;
-    }
-
-    if (!whiteId || !blackId || whiteId === blackId) {
-      issues.push('Normal eşleşmede iki farklı oyuncu bulunmalı.');
-      continue;
-    }
-    if (!stats.has(whiteId) || !stats.has(blackId)) issues.push('Eşleşmedeki oyunculardan biri turnuva katılımcı listesinde bulunmuyor.');
-    const pairKey = [whiteId, blackId].sort().join(':');
-    if (opponentsSeen.has(pairKey)) issues.push('İsviçre eşleştirmesinde aynı rakipler tekrar karşılaşmış: ' + pairKey);
-    opponentsSeen.add(pairKey);
-
-    if (match.game_status === 'completed') {
-      if (!VALID_RESULTS.has(match.game_result)) {
-        issues.push('Tamamlanmış maçın geçerli bir sonucu yok: Tur ' + round);
-        continue;
-      }
-      if (match.result && match.result !== match.game_result) {
-        issues.push('Turnuva eşleşme sonucu ile sunucu oyun sonucu çelişiyor: Tur ' + round);
-        continue;
-      }
-      const white = stats.get(whiteId), black = stats.get(blackId);
-      if (white && black) addResult(white, black, match.game_result);
-    } else {
-      if (match.result && match.result !== 'bye') issues.push('Maç henüz tamamlanmadan turnuva sonucuna yazılmış.');
-      if (match.game_result && VALID_RESULTS.has(match.game_result)) issues.push('Oyun sonucu var ancak maç durumu tamamlandı değil.');
-    }
-  }
-
   for (const round of rounds) {
+    for (const match of sortedMatches) {
+      if (Number(match?.round_number) === round) {
+        processMatch(match, stats, issues, appearances, opponentsSeen, byeRecipients);
+      }
+    }
     for (const value of stats.values()) value.progressive_score += value.score;
   }
 
