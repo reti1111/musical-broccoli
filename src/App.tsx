@@ -365,7 +365,7 @@ export default function App(){
   try{worker.postMessage('uci');}
   catch(error){finishedSearch=true;setNotice('Bot başlatılamadı: '+String(error));finish();}
   return()=>{window.clearTimeout(timeout);worker.terminate();};
- },[game,gameVersion,vsComputer,coachMode,selectedCoachId,humanColor,aiDepth,selectedBotId,paused,finished,promotion]);
+ },[game,gameVersion,vsComputer,coachMode,selectedCoachId,humanColor,aiDepth,selectedBotId,humanStyleMode,paused,finished,promotion]);
  function playMoveSound(capture=false){if(capture?!userSettings.captureSounds:!userSettings.moveSounds)return;playChessSound(capture,userSettings.soundTheme,userSettings.soundVolume);}
  useEffect(()=>{const onKey=(event:KeyboardEvent)=>{const target=event.target as HTMLElement|null;if(target&&(['INPUT','TEXTAREA','SELECT'].includes(target.tagName)||target.isContentEditable))return;if(event.altKey||event.ctrlKey||event.metaKey)return;const key=event.key.toLowerCase();if(key==='n'){event.preventDefault();newGame();}else if(key==='u'){event.preventDefault();undo();}else if(key==='f'){event.preventDefault();setOrientation(o=>o==='w'?'b':'w');setSelected(null);setTargets([]);}else if(key==='h'){event.preventDefault();requestHint();}else if(key===' '&&preset.minutes>0&&history.length&&!finished){event.preventDefault();setPaused(p=>!p);}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[preset.minutes,history.length,finished,vsComputer,humanColor,game,paused,thinking,hinting,puzzleMode]);
  function cancelAnalysisWorkers(){
