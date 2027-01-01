@@ -27,7 +27,7 @@ import { applySettings, loadSettings, saveSettings, type AppSettings } from './s
 import { playChessSound } from './chessAudio';
 import { classifyMoveLoss, moveFeedbackSummary, isBrilliantSacrifice, normalizeMoveLossForBestMove } from './moveFeedback.mjs';
 import { calculateMoveLoss, scoreToCentipawns } from './liveMoveFeedback.mjs';
-import { chooseBotStyleMove } from './botStyleSelection.mjs';
+import { chooseBotStyleMove, parseUciBestMove } from './botStyleSelection.mjs';
 import { getBotEngineBudget } from './botEngineBudget.mjs';
 import GameEndOverlay from './GameEndOverlay';
 import { readArchive, writeArchive } from './archiveStorage.mjs';
@@ -341,7 +341,7 @@ export default function App(){
     }
     if(line.startsWith('bestmove ')){
      if(finishedSearch)return;
-     finishedSearch=true;const engineToken=line.split(/\\s+/)[1];
+     finishedSearch=true;const engineToken=parseUciBestMove(line);
      const styleLossWindow=skillLevel<4?35:skillLevel<8?45:55;
      const styledToken=chooseBotStyleMove(fen,activeOpponent.style,[...styleCandidates.values()],styleLossWindow);
      const token=styledToken??engineToken;
