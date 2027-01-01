@@ -5,7 +5,7 @@ test('personal opening explorer analyzes local PGNs and opens a saved opening on
     localStorage.setItem('checkmate-arena-archive-v1', JSON.stringify([
       {
         id: 701,
-        pgn: '[Event "Veyra E2E"]\\n[Opening "Italian Game"]\\n[ECO "C50"]\\n[Result "1-0"]\\n\\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 1-0',
+        pgn: '[Event "Veyra E2E"]\n[Opening "Italian Game"]\n[ECO "C50"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 1-0',
         result: 'Beyaz kazandı',
         date: '01.01.2027',
         moves: 6,
@@ -15,7 +15,7 @@ test('personal opening explorer analyzes local PGNs and opens a saved opening on
       },
       {
         id: 702,
-        pgn: '[Event "Veyra E2E"]\\n[Opening "Italian Game"]\\n[ECO "C50"]\\n[Result "0-1"]\\n\\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 0-1',
+        pgn: '[Event "Veyra E2E"]\n[Opening "Italian Game"]\n[ECO "C50"]\n[Result "0-1"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 0-1',
         result: 'Kaybettin',
         date: '02.01.2027',
         moves: 6,
