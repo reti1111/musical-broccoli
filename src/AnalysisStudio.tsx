@@ -10,6 +10,7 @@ import { replayGameWithHistory } from './analysisGameHistory.mjs';
 import { buildAnalysisSession, selectAnalysisSessionPly } from './analysisSession.mjs';
 import { getBrowserEngineResourceProfile } from './engineResourceProfile.mjs';
 import PersonalOpeningExplorer from './PersonalOpeningExplorer';
+import { fetchLichessExplorerJson } from './lichessExplorerClient.mjs';
 
 type Candidate={rank:number;depth:number;score:number;mate?:number;pv:string[];uci:string[]};
 type Variation={id:string;name:string;fen:string;san:string[];createdAt:string;parentId?:string;branchPly?:number};
@@ -331,7 +332,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
      headers.Authorization='Bearer '+token;
     }
    }
-   const explorerTask=explorerSetupError?Promise.reject(new Error(explorerSetupError)):(async()=>{const response=await fetch(explorerUrl,{headers,signal:controller.signal});if(!response.ok)throw new Error((explorerSource==='masters'?'Usta oyunları':'Lichess oyunları')+' verisi alınamadı (HTTP '+response.status+').');return await response.json() as ExplorerResult;})();
+   const explorerTask=explorerSetupError?Promise.reject(new Error(explorerSetupError)):(async()=>await fetchLichessExplorerJson(explorerUrl,{headers,signal:controller.signal}) as ExplorerResult)();
    const tablebaseTask=pieceCount<=7?(async()=>{const response=await fetch('https://tablebase.lichess.org/standard?fen='+encodeURIComponent(positionFen),{headers:{Accept:'application/json'},signal:controller.signal});if(!response.ok)throw new Error('Syzygy tablo tabanı alınamadı (HTTP '+response.status+').');return await response.json() as TablebaseResult;})():Promise.resolve(null);
    const [explorerOutcome,tablebaseOutcome]=await Promise.allSettled([explorerTask,tablebaseTask]);
    if(controller.signal.aborted)return;
