@@ -22,14 +22,14 @@ export type AnalysisSession = {
   selectedPly: number;
   selectedFen: string;
   selectedMove: AnalysisSessionMove | null;
-  report: Record<string, unknown>[];
+  report: unknown[];
   rejectedReportPlies: number[];
   evaluationGraph: AnalysisSessionGraphPoint[];
-  variations: Array<Record<string, unknown> & { fen: string; san: string[]; finalFen: string }>;
+  variations: Array<{ fen: string; san: string[]; finalFen: string; [key: string]: unknown }>;
 };
 export function buildAnalysisSession(
   game: Chess,
-  options?: { selectedPly?: number; report?: Array<Record<string, unknown>>; variations?: Array<Record<string, unknown>>; evaluations?: Array<{ ply: number; fen: string; scoreWhite: number | null }> }
+  options?: { selectedPly?: number; report?: unknown[]; variations?: unknown[]; evaluations?: Array<{ ply: number; fen: string; scoreWhite: number | null }> }
 ): AnalysisSession;
 export function selectAnalysisSessionPly(session: AnalysisSession, ply: number): AnalysisSession;
 export function analysisReportMatchesSession(session: AnalysisSession, report: Array<Record<string, unknown>>): boolean;
