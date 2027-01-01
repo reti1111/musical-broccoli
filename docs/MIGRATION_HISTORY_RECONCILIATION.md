@@ -1,78 +1,68 @@
 # Supabase migration history reconciliation
 
-Audit date: 2026-12-31
-Project: Veyra Chess Supabase project
-Branch audited: `feature/lichess-board-play-and-board-themes`
+Audit date: 2027-01-01  
+Project: Veyra Chess Supabase project  
+Branch audited: `feature/lichess-board-play-and-board-themes`  
+Branch commit: `922ecddadf5a24a5def10047ec846dc9405a96de`
 
-## Current verified state
+## Verified current state
 
-The live Supabase migration history contains 51 records. The repository contains 38 SQL migration files. The comparison was repeated directly against the linked project and the current PR branch.
+The live Supabase migration ledger contains **51 applied records**. The audited GitHub branch contains **38 SQL migration files**.
 
-- 13 files match a live record by both version and name.
-- 18 live records have no same-name SQL file in the repository.
-- 20 live records have a same-name repository file, but the timestamp/version differs.
-- 5 repository files have no same-name live record.
-- The remote project is PostgreSQL 17.12.0.010 and currently contains 730 rows in `daily_puzzle_bank` and 730 rows in `daily_puzzles`.
+| Classification | Count |
+|---|---:|
+| Exact version + name matches | 25 |
+| Same migration name, different version prefix | 8 |
+| Remote ledger records with no same-name local SQL file | 18 |
+| Local SQL files with no same-name remote ledger record | 5 |
+| **Total remote records** | **51** |
+| **Total local SQL files** | **38** |
 
-The missing remote-only records are:
+The 12 Swiss/tournament migration filename mappings documented in `MIGRATION_LEDGER_RECOVERY_2027-01-01.md` are now aligned. The remaining eight version drifts concern the following migrations:
 
-| Remote version | Migration name |
-|---|---|
-| 20261219222606 | veyra_chess_core_backend |
-| 20261219222648 | veyra_atomic_matchmaking |
-| 20261219222710 | veyra_atomic_move_commit |
-| 20261219222721 | veyra_match_clock_support |
-| 20261219222729 | veyra_timeout_adjudication |
-| 20261219223212 | veyra_auth_profile_bootstrap |
-| 20261220080709 | veyra_social_verification_custom_matches_and_ratings |
-| 20261220080722 | veyra_social_rpc_permissions |
-| 20261220081133 | veyra_rating_time_control_classification |
-| 20261220083823 | veyra_messages_and_support |
-| 20261220083836 | veyra_friend_message_read_policy |
-| 20261220090755 | veyra_missing_foreign_key_indexes |
-| 20261220092403 | veyra_authoritative_timeout_adjudication |
-| 20261220092841 | veyra_online_resign_draw_controls |
-| 20261220093103 | veyra_validate_clock_for_online_controls |
-| 20261220123119 | daily_puzzle_calendar_2026_2027 |
-| 20261220123701 | expand_daily_puzzle_bank_730 |
-| 20261220124116 | daily_puzzle_unique_solutions |
+| Remote version | Name | Local filename |
+|---|---|---|
+| 20261220103806 | create_friend_tactics_duels | 20261220100000_create_friend_tactics_duels.sql |
+| 20261220105345 | add_friend_presence_tracking | 20261220120000_add_friend_presence_tracking.sql |
+| 20261220105749 | create_private_game_rooms | 20261220133000_create_private_game_rooms.sql |
+| 20261220110436 | add_live_game_social | 20261220150000_add_live_game_social.sql |
+| 20261220110713 | harden_live_social_rls | 20261220153000_harden_live_social_rls.sql |
+| 20261220130044 | anti_cheat_foundation | 20261220220000_anti_cheat_foundation.sql |
+| 20261220131855 | veyra_engine_guard_engine_reviews | 20261220224000_veyra_engine_guard_engine_reviews.sql |
+| 20261220133108 | veyra_platform_integrity_indexes_and_policy | 20261220225000_veyra_platform_integrity_indexes_and_policy.sql |
 
-The 20 same-name/different-version files and five repository-only files are recorded by the new `scripts/migration-history-audit.mjs` report generator. A check of the GitHub commit history for the original `20261219222606_veyra_chess_core_backend.sql` path returned no commits, so its original SQL is not recoverable from that path's history in this repository.
+The 18 remote-only records are listed in full in `MIGRATION_LEDGER_RECOVERY_2027-01-01.md`. The five local-only files are also listed there. A same-name/version comparison is metadata-only; it does not prove SQL equivalence.
 
-The 5 local-only filenames are:
-- `20261220110000_add_tactics_duel_league_rewards.sql`
-- `20261220174000_tournament_foreign_key_indexes.sql`
-- `20261220200000_daily_puzzle_calendar.sql`
-- `20261220203000_expand_daily_puzzle_bank.sql`
-- `20261220223000_veyra_engine_guard_audits.sql`
+A read-only query against the linked database confirmed PostgreSQL **17.12**, with **730 rows** in `public.daily_puzzle_bank` and **730 rows** in `public.daily_puzzles`.
 
-The live history and local file list were read independently. This is a migration-history mismatch, not proof that the live database schema itself is damaged.
+## Interpretation
 
-## Why this is not repaired by editing the history table
+This is a migration-history and source-reproducibility mismatch. It is **not** evidence that the currently running database is damaged. The live ledger stores migration version/name metadata, not original SQL text. The missing foundational SQL cannot be recreated byte-for-byte from ledger rows alone.
 
-Changing migration version rows or renaming SQL files would only alter migration bookkeeping. It would not recreate the SQL that is absent from the repository. In particular, the initial backend migrations are missing from the branch, so a clean database cannot yet be proven to build from the checked-in files.
+The previous version of this document described 13 exact matches and 20 timestamp drifts. Those counts predated the Swiss filename reconciliation and are superseded by the current 25 exact / 8 drift audit above.
 
-The isolated database CI uses explicit SQL fixtures for its matchmaking test setup. Passing those tests does not prove that `supabase db reset` can build the entire application schema from an empty project.
+## Recovery workflow
 
-## Recovery tooling added
+The repository includes `.github/workflows/schema-recovery.yml`, a manually triggered, read-only export and restore check. It exports:
 
-- `.github/workflows/schema-recovery.yml` is a manually triggered, read-only schema export plus empty-PostgreSQL restore workflow.
-- It exports application schema SQL, the 730 daily-puzzle/calendar seed rows, and remote migration version/name metadata.
-- It attempts to restore the schema and puzzle seed into an empty PostgreSQL 17 database and uploads the SQL/report evidence as a 14-day artifact.
-- It does not change the live schema or the live migration history.
-- The workflow requires a GitHub Actions repository secret named `SUPABASE_DB_URL`. That secret is not available to this chat session and must not be pasted into chat. The workflow has not been triggered, so no recovered schema dump or clean-restore pass is claimed.
-- `scripts/migration-history-audit.mjs` and its regression test now compare local SQL filenames with the remote migration metadata.
+- Application schema SQL.
+- The two daily-puzzle seed tables.
+- Remote migration version/name metadata.
 
-## Required recovery sequence
+It restores those exports into a temporary PostgreSQL 17 service and verifies the two puzzle tables each contain 730 rows. This is a **current-schema snapshot restore**, not a replay of the historical 51 migration files. It does not prove that the original migration chain can recreate the database from empty state.
 
-1. Recover the original SQL for the missing live migrations from a trusted backup, prior repository revision, or Supabase schema export.
-2. Compare each recovered migration against the current live schema and the existing repository files.
-3. Resolve timestamp drift only after proving the SQL content is the same migration and preserving dependency order.
-4. Identify repository-only migrations and determine whether they are intentionally unapplied, superseded, or accidentally omitted from production.
-5. Assemble a clean migration chain in a disposable PostgreSQL/Supabase test environment.
-6. Run a full empty-database reset and compare the resulting tables, columns, constraints, indexes, functions, triggers, RLS policies, and grants against the live schema.
-7. Only after the clean reset passes, plan any production migration-history repair. Do not mark migrations applied or modify production history merely to silence the mismatch.
+The workflow requires the GitHub Actions repository secret `SUPABASE_DB_URL`. The secret is not available in this chat session and must not be pasted into chat. The workflow has not been dispatched from this session; no schema export or empty-database restore pass is claimed here.
 
-## Safety status
+## Required next steps
 
-No production migration, schema, data, or migration-history row was changed during this audit. A production repair is intentionally not attempted until the missing SQL has been recovered and the clean-install test passes. The current isolated database workflow is still a targeted matchmaking fixture suite; it is not a full application-schema reset.
+1. Obtain the missing historical SQL from a trusted backup or earlier source if available.
+2. Run the existing schema-recovery workflow from GitHub Actions after the repository owner has configured `SUPABASE_DB_URL`.
+3. Preserve the workflow's SQL export and puzzle data as a baseline snapshot; do not present it as recovered historical migration source.
+4. Compare all repository migrations with the exported live schema: tables, columns, constraints, indexes, functions, triggers, RLS policies, grants and data separately.
+5. Resolve the eight timestamp drifts only after proving the SQL is identical to the corresponding applied migration and confirming dependency order.
+6. Determine whether each local-only migration is unapplied, superseded or represented by a differently named remote migration.
+7. Prove a clean installation in a disposable PostgreSQL/Supabase environment before planning any production history repair.
+
+## Safety boundary
+
+No production schema, data, migration ledger, RLS policy or database setting was changed during this audit. Do not use `migration repair`, `apply_migration`, `db push`, reset or direct ledger edits as a shortcut. PR #17 remains a draft and has not been merged or deployed.
