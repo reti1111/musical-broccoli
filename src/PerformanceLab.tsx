@@ -32,6 +32,7 @@ export default function PerformanceLab() {
   const [error, setError] = useState('');
   const [benchmarkMs, setBenchmarkMs] = useState<number | null>(null);
   const [archiveProbe, setArchiveProbe] = useState<ArchiveProbe | null>(null);
+  const [archiveRunning, setArchiveRunning] = useState(false);
   const [storageProbe, setStorageProbe] = useState<StorageProbe | null>(null);
   const [pageLoad, setPageLoad] = useState<PageLoadProbe | null>(null);
   const [reportNotice, setReportNotice] = useState('');
@@ -194,11 +195,13 @@ export default function PerformanceLab() {
     setBenchmarkMs(Math.round(performance.now() - start));
   };
 
-  const runArchiveBenchmark = () => {
+  const runArchiveBenchmark = async () => {
     setError('');
+    setArchiveRunning(true);
     const started = performance.now();
     const entries = [];
     for (let index = 0; index < 1200; index += 1) {
+      if (index > 0 && index % 100 === 0) await new Promise(resolve => window.setTimeout(resolve, 0));
       const game = new Chess();
       for (let ply = 0; ply < 10 && !game.isGameOver(); ply += 1) {
         const moves = game.moves();
@@ -223,6 +226,7 @@ export default function PerformanceLab() {
       elapsedMs,
       pgnCharacters: normalized.reduce((sum, entry) => sum + entry.pgn.length, 0),
     });
+    setArchiveRunning(false);
   };
 
   const runStorageProbe = async () => {
@@ -284,7 +288,7 @@ export default function PerformanceLab() {
     <div className="performance-lab-actions">
       <button type="button" onClick={runEngineProbe} disabled={running}>{running ? 'Stockfish ölçülüyor…' : 'Stockfish performans testi başlat'}</button>
       <button type="button" className="secondary" onClick={runRulesBenchmark}>Satranç kuralları testi</button>
-      <button type="button" className="secondary" onClick={runArchiveBenchmark}>1.200 PGN arşiv testi</button>
+      <button type="button" className="secondary" onClick={() => void runArchiveBenchmark()} disabled={archiveRunning}>{archiveRunning ? 'PGN arşivi ölçülüyor…' : '1.200 PGN arşiv testi'}</button>
       <button type="button" className="secondary" onClick={() => void runStorageProbe()}>Çevrimdışı depolamayı ölç</button>
       <button type="button" className="secondary" onClick={downloadReport}>Performans raporunu indir</button>
     </div>
