@@ -84,3 +84,17 @@ test('analysis session uses the current FEN for an unplayed custom position', ()
   assert.equal(session.selectedFen,customFen);
   assert.deepEqual(session.positions,[customFen]);
 });
+
+test('variation tree rejects dangling parents and duplicate variation IDs', () => {
+  const game = new Chess();
+  game.loadPgn('1. e4 e5');
+  const parent = new Chess(game.fen());
+  parent.move('Nf3');
+  const session = buildAnalysisSession(game, { variations: [
+    { id:'parent', name:'Parent', fen:game.fen(), san:['Nf3'] },
+    { id:'child', name:'Child', parentId:'parent', fen:parent.fen(), san:['Nc6'] },
+    { id:'orphan', name:'Orphan', parentId:'missing', fen:game.fen(), san:['Bc4'] },
+    { id:'parent', name:'Duplicate', fen:game.fen(), san:['Bc4'] }
+  ] });
+  assert.deepEqual(session.variations.map(item=>item.id),['parent','child']);
+});
