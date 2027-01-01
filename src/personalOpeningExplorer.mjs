@@ -66,7 +66,8 @@ export function derivePersonalOpeningStats(entries, maxGames = MAX_GAMES) {
         if (ply >= 8 && ply <= 16) {
           const key = positionKey(replay.fen());
           const prefix = moves.slice(0, ply).map(item => item.from + item.to + (item.promotion ?? '')).join(' ');
-          positionPrefixes.set(key, prefix);
+          const sanPrefix = moves.slice(0, ply).map(item => item.san).join(' ');
+          positionPrefixes.set(key, { prefix, sanPrefix });
         }
       }
 
@@ -91,10 +92,11 @@ export function derivePersonalOpeningStats(entries, maxGames = MAX_GAMES) {
       }
       openings.set(identity.key, row);
 
-      for (const [key, prefix] of positionPrefixes) {
-        const group = transpositions.get(key) ?? { games: new Set(), prefixes: new Set() };
-        group.games.add(String(entry.id ?? scannedGames));
-        group.prefixes.add(prefix);
+      for (const [key, line] of positionPrefixes) {
+        const group = transpositions.get(key) ?? { games: new Map(), prefixes: new Set(), sanLines: new Set() };
+        group.games.set(scannedGames, { color: entry.color, outcome });
+        group.prefixes.add(line.prefix);
+        group.sanLines.add(line.sanPrefix);
         transpositions.set(key, group);
       }
       parsedGames += 1;
@@ -110,6 +112,18 @@ export function derivePersonalOpeningStats(entries, maxGames = MAX_GAMES) {
   })).sort((a, b) => b.games - a.games || a.name.localeCompare(b.name));
 
   const transpositionGroups = [...transpositions.values()].filter(group => group.games.size > 1 && group.prefixes.size > 1);
+  const transpositionSummaries = transpositionGroups.map(group => {
+    const summary = { games: group.games.size, moveOrders: group.prefixes.size, whiteGames: 0, blackGames: 0,
+      whiteWins: 0, whiteDraws: 0, whiteLosses: 0, blackWins: 0, blackDraws: 0, blackLosses: 0,
+      sampleLines: [...group.sanLines].slice(0, 2) };
+    for (const item of group.games.values()) {
+      if (item.color === 'w') summary.whiteGames += 1;
+      if (item.color === 'b') summary.blackGames += 1;
+      if (item.color === 'w' && item.outcome) summary[item.outcome === 'win' ? 'whiteWins' : item.outcome === 'draw' ? 'whiteDraws' : 'whiteLosses'] += 1;
+      if (item.color === 'b' && item.outcome) summary[item.outcome === 'win' ? 'blackWins' : item.outcome === 'draw' ? 'blackDraws' : 'blackLosses'] += 1;
+    }
+    return summary;
+  }).sort((a, b) => b.games - a.games || b.moveOrders - a.moveOrders).slice(0, 10);
   const weaknesses = rankedOpenings
     .filter(row => row.userGames >= 3 && row.decisiveWinRate !== null)
     .sort((a, b) => a.decisiveWinRate - b.decisiveWinRate || b.userGames - a.userGames)
@@ -121,6 +135,7 @@ export function derivePersonalOpeningStats(entries, maxGames = MAX_GAMES) {
     openings: rankedOpenings,
     weaknesses,
     transpositionGroups: transpositionGroups.length,
-    transposedGames: new Set(transpositionGroups.flatMap(group => [...group.games])).size,
+    transposedGames: new Set(transpositionGroups.flatMap(group => [...group.games.keys()])).size,
+    transpositionSummaries,
   };
 }
