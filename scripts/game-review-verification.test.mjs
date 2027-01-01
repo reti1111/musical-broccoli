@@ -137,3 +137,9 @@ test('Game Review records and displays before-versus-after evaluations from the 
   assert.ok(source.includes('Oynanan hamle sonrası değerlendirme (aynı tarafın bakış açısından)'));
   assert.ok(source.includes('İki konum arasındaki motor farkı'));
 });
+
+test('Game Review rejects MultiPV ranks outside the selected candidate count', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../src/GameReview.tsx', import.meta.url), 'utf8');
+  assert.ok(source.includes('if(!info||info.rank>multiPv)return'));
+});

@@ -67,7 +67,7 @@ export default function VeyraCoach({archive=[],onBack,onOpenReview}:Props){
    if(line==='uciok'){worker.postMessage('setoption name MultiPV value 3');worker.postMessage('isready');return;}
    if(line==='readyok'){worker.postMessage('position fen '+fen);worker.postMessage('go depth '+depth);setNotice('Üç aday varyant hesaplanıyor…');return;}
    if(line.startsWith('info ')){
-    const info=parseUciInfoLine(line);if(!info)return;
+    const info=parseUciInfoLine(line);if(!info||info.rank>3)return;
     const uci:string[]=[],replay=new Chess(fen);
     for(const token of info.pv.trim().split(/\s+/)){if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(token))break;try{replay.move({from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})});uci.push(token);}catch{break;}}
     if(!uci.length)return;

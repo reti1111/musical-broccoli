@@ -171,3 +171,9 @@ test('Coach refuses to explain an illegal engine principal move', async () => {
   ]);
   assert.match(report, /yasal değil/);
 });
+
+test('Veyra Coach rejects engine ranks outside its fixed three-line MultiPV request', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../src/VeyraCoach.tsx', import.meta.url), 'utf8');
+  assert.ok(source.includes('if(!info||info.rank>3)return'));
+});
