@@ -35,32 +35,92 @@ test('advanced archive migrates legacy PGNs, deduplicates, filters, exports and 
   await expect(page.locator('#review-pgn')).toHaveValue(annotated);
 });
 
-test('IndexedDB archive repository retains more than one thousand games', async ({ page }) => {
-  await page.goto('/#/records');
-  const result = await page.evaluate(async () => {
-    const { createArchiveRepository } = await import('/src/archiveDatabase.mjs');
-    const repository = createArchiveRepository({
-      indexedDBFactory: window.indexedDB,
-      storage: window.localStorage,
-      key: 'checkmate-arena-archive-v1'
+test('production archive loads and saves more than one thousand games through IndexedDB', async ({ page }) => {
+  const { Chess } = await import('chess.js');
+  const entries = [];
+  for (let index = 0; index < 1205; index += 1) {
+    const game = new Chess();
+    let seed = (0x73b9 + Math.imul(index + 1, 0x9e3779b1)) >>> 0;
+    for (let ply = 0; ply < 16 && !game.isGameOver(); ply += 1) {
+      const legal = game.moves();
+      if (!legal.length) break;
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      game.move(legal[seed % legal.length]);
+    }
+    game.setHeader('Event', 'Bulk archive ' + index);
+    entries.push({
+      id: index + 1,
+      pgn: game.pgn(),
+      result: game.isCheckmate() ? (game.turn() === 'w' ? '0-1' : '1-0') : '*',
+      date: '01.01.2027',
+      moves: game.history().length,
     });
-    const entries = Array.from({ length: 1205 }, (_, index) => {
-      const fullmove = index + 1;
-      const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 ' + fullmove;
-      return {
-        id: fullmove,
-        pgn: '[Event "Bulk ' + fullmove + '"]\n[SetUp "1"]\n[FEN "' + fen + '"]\n[Result "*"]\n\n' + fullmove + '. e4 *',
-        result: 'Devam ediyor',
-        date: '01.01.2027',
-        moves: 1
+  }
+
+  // Seed the same IndexedDB schema used by the application before its scripts run.
+  // This avoids importing a Vite-only /src path and exercises the production UI.
+  await page.goto('/manifest.webmanifest');
+  await page.evaluate(async rows => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('veyra-chess-archive-v1', 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains('games')) {
+          const games = db.createObjectStore('games', { keyPath: 'id' });
+          games.createIndex('date', 'date', { unique: false });
+          games.createIndex('provider', 'provider', { unique: false });
+        }
+        if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
       };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
     });
-    const saved = await repository.save(entries);
-    const loaded = await repository.load();
-    return { saved: saved.entries.length, count: loaded.entries.length, mode: loaded.mode, truncated: saved.truncated };
-  });
-  expect(result.mode).toBe('indexedDB');
-  expect(result.saved).toBe(1205);
-  expect(result.count).toBe(1205);
-  expect(result.truncated).toBe(false);
+    const transaction = database.transaction(['games', 'meta'], 'readwrite');
+    const store = transaction.objectStore('games');
+    for (const row of rows) store.put(row);
+    transaction.objectStore('meta').put({
+      key: 'legacy-localstorage-migrated',
+      value: true,
+      migratedCount: 0,
+      migratedAt: new Date().toISOString(),
+    });
+    await new Promise<void>((resolve, reject) => {
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+    database.close();
+  }, entries);
+
+  await page.goto('/#/records');
+  await expect(page.locator('.records-metrics > div').first().locator('b')).toHaveText('1205');
+  await expect(page.locator('.study-version')).toContainText('IndexedDB');
+
+  // Complete Fool's Mate to exercise the real application save path above the
+  // former 1,000-game localStorage fallback limit.
+  await page.goto('/#/play');
+  await expect(page.locator('.board')).toBeVisible();
+  for (const [from, to] of [['f2', 'f3'], ['e7', 'e5'], ['g2', 'g4'], ['d8', 'h4']]) {
+    await page.locator(`.square[aria-label^="${from}"]`).click();
+    await page.locator(`.square[aria-label^="${to}"]`).click();
+  }
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect.poll(async () => page.evaluate(async () => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('veyra-chess-archive-v1', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const count = await new Promise<number>((resolve, reject) => {
+      const transaction = database.transaction('games', 'readonly');
+      const request = transaction.objectStore('games').count();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    database.close();
+    return count;
+  })).toBe(1206);
+
+  await page.goto('/#/records');
+  await expect(page.locator('.records-metrics > div').first().locator('b')).toHaveText('1206');
 });
