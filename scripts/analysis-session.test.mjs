@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Chess } from 'chess.js';
+import { analysisReportMatchesSession, buildAnalysisSession, selectAnalysisSessionPly } from '../src/analysisSession.mjs';
+
+test('analysis session creates one FEN timeline with pre-move and post-move positions', () => {
+  const game = new Chess();
+  game.loadPgn('1. e4 e5 2. Nf3 Nc6');
+  const session = buildAnalysisSession(game);
+  assert.equal(session.moves.length, 4);
+  assert.equal(session.positions.length, 5);
+  assert.equal(session.moves[0].san, 'e4');
+  assert.equal(session.moves[0].beforeFen, session.positions[0]);
+  assert.equal(session.moves[0].afterFen, session.positions[1]);
+  assert.equal(session.selectedPly, 4);
+  assert.equal(session.selectedFen, game.fen());
+});
+
+test('analysis session preserves custom PGN starting FEN', () => {
+  const game = new Chess('4k3/8/8/8/8/8/8/4K3 w - - 0 1');
+  game.setHeader('SetUp', '1');
+  game.setHeader('FEN', game.fen());
+  game.move('Kd2');
+  const session = buildAnalysisSession(game);
+  assert.equal(session.startFen, '4k3/8/8/8/8/8/8/4K3 w - - 0 1');
+  assert.equal(session.positions.length, 2);
+});
+
+test('report entries are accepted only when ply and both FENs match', () => {
+  const game = new Chess();
+  game.loadPgn('1. e4 e5');
+  const base = buildAnalysisSession(game);
+  const valid = { ply: 1, fen: base.positions[0], afterFen: base.positions[1], evalWhite: 24 };
+  const stale = { ply: 2, fen: base.positions[0], afterFen: base.positions[2], evalWhite: -30 };
+  const session = buildAnalysisSession(game, { report: [valid, stale] });
+  assert.deepEqual(session.report, [valid]);
+  assert.deepEqual(session.rejectedReportPlies, [2]);
+  assert.equal(session.evaluationGraph[1].scoreWhite, 24);
+  assert.equal(session.evaluationGraph[2].scoreWhite, null);
+  assert.equal(analysisReportMatchesSession(base, [valid]), true);
+  assert.equal(analysisReportMatchesSession(base, [valid, stale]), false);
+});
+
+test('selected ply is clamped and always resolves to the same timeline FEN', () => {
+  const game = new Chess();
+  game.loadPgn('1. d4 d5 2. c4');
+  const session = buildAnalysisSession(game);
+  const selected = selectAnalysisSessionPly(session, 999);
+  assert.equal(selected.selectedPly, 3);
+  assert.equal(selected.selectedFen, session.positions[3]);
+  assert.equal(selectAnalysisSessionPly(session, -2).selectedPly, 0);
+});
+
+test('only legal SAN variations are admitted to the session tree', () => {
+  const game = new Chess();
+  game.loadPgn('1. e4 e5');
+  const session = buildAnalysisSession(game, { variations: [
+    { id: 'legal', fen: game.fen(), san: ['Nf3', 'Nc6'] },
+    { id: 'illegal', fen: game.fen(), san: ['Qh9'] }
+  ] });
+  assert.equal(session.variations.length, 1);
+  assert.equal(session.variations[0].id, 'legal');
+});
