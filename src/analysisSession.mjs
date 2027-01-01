@@ -93,9 +93,16 @@ export function buildAnalysisSession(game, options = {}) {
     };
   });
 
-  const variations = (Array.isArray(options.variations) ? options.variations : [])
-    .map(replayVariation)
-    .filter(Boolean);
+  const variations = [];
+  const validVariationIds = new Set();
+  for (const candidate of Array.isArray(options.variations) ? options.variations : []) {
+    if (candidate?.parentId && !validVariationIds.has(candidate.parentId)) continue;
+    if (candidate?.id && validVariationIds.has(candidate.id)) continue;
+    const valid = replayVariation(candidate);
+    if (!valid) continue;
+    variations.push(valid);
+    if (candidate.id) validVariationIds.add(candidate.id);
+  }
   const requestedPly = safeInteger(options.selectedPly, moves.length);
   const selectedPly = Math.max(0, Math.min(moves.length, requestedPly));
 
