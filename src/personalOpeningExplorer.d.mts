@@ -10,4 +10,6 @@ export function derivePersonalOpeningStats(entries: ReadonlyArray<{
 }>, maxGames?: number): {
   scannedGames: number; parsedGames: number; openings: PersonalOpeningRow[];
   weaknesses: PersonalOpeningRow[]; transpositionGroups: number; transposedGames: number;
+  transpositionSummaries: Array<{ games: number; moveOrders: number; whiteGames: number; blackGames: number;
+    whiteWins: number; whiteDraws: number; whiteLosses: number; blackWins: number; blackDraws: number; blackLosses: number; sampleLines: string[] }>;
 };
