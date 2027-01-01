@@ -15,7 +15,7 @@ test('Stockfish diagnostic probe is explicitly limited to one thread and 16 MB h
   assert.ok(lab.includes("setoption name Threads value 1"));
   assert.ok(lab.includes("setoption name Hash value 16"));
   assert.ok(lab.includes('go depth 8 movetime 1200'));
-  assert.ok(lab.includes('worker.terminate()'));
+  assert.ok(lab.includes('workerRef.current?.terminate()'));
 });
 
 test('Performance Lab measures startup, first move, stop response and main-thread long tasks without claiming CPU percent', () => {
