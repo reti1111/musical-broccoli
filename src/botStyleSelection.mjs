@@ -65,6 +65,31 @@ export function chooseBotStyleMove(fen, style, candidates, maxLossCp = 55) {
       if (move.captured) value += 9;
       if (move.promotion) value += 30;
     }
+    if (/sakin başlangıç|dengeli|çok yönlü|esnek repertuvar|konumsal|pozisyonel|stratejik|üst seviye denge|konumsal rehberlik/i.test(label)) {
+      if (central) value += 12;
+      if (move.piece === 'n' || move.piece === 'b') value += 8;
+      if (move.captured && !item.givesCheck) value -= 3;
+    }
+    if (/gelişim odaklı|hızlı gelişim|adım adım öğretim/i.test(label)) {
+      if (move.piece === 'n' || move.piece === 'b') value += 14;
+      if (move.piece === 'p' && central) value += 8;
+    }
+    if (/hesapçı|hassas hesap|keskin hesap|derin analiz|ileri seviye analiz|hesaplama ve taktik/i.test(label)) {
+      if (item.givesMate) value += 500;
+      if (item.givesCheck) value += 12;
+      if (move.captured) value += 8;
+    }
+    if (/savunma tekniği|taktik savunma|esnek savunma|maksimum direnç|sağlam yapı|savunma uzmanı/i.test(label)) {
+      if (move.flags.includes('k') || move.flags.includes('q')) value += 12;
+      if (!move.captured && !item.givesCheck) value += 4;
+    }
+    if (/stratejik baskı|baskı kuran|inisiyatif|kontra atak|keskin varyantlar|keskin taktikler|hassas taktik/i.test(label)) {
+      if (item.givesMate) value += 500;
+      if (item.givesCheck) value += 14;
+      if (move.captured) value += 8;
+    }
+    if (/izole piyon|zayıf kareler/i.test(label) && move.piece === 'n' && central) value += 18;
+    if (/açık hatlar/i.test(label) && move.piece === 'r') value += 12;
     return value;
   };
   pool.sort((a,b) => score(b)-score(a) || b.scoreCp-a.scoreCp || a.uci.localeCompare(b.uci));
