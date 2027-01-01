@@ -142,6 +142,7 @@ export function auditTournamentSnapshot({ tournament, players = [], matches = []
   }
 
   if (tournament?.status === 'completed') {
+    if (matchRows.length === 0) issues.push('Tamamlanmış turnuvada hiçbir eşleşme kaydı bulunmuyor.');
     for (const match of matchRows) {
       if (match.result === 'bye') continue;
       if (match.game_status !== 'completed' || !VALID_RESULTS.has(match.game_result) ||
