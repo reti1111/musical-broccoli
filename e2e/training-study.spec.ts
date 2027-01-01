@@ -118,3 +118,31 @@ test('a wrong legal training move is rescheduled for a short retry without affec
   const dailyProgress = await page.evaluate(() => JSON.parse(localStorage.getItem('veyra:personal-training-progress:v1') || '{}'));
   expect(dailyProgress.days).toBeUndefined();
 });
+
+test('Syzygy assistant explains tablebase results and applies a best move in Endgame Lab', async ({ page }) => {
+  await page.route('https://tablebase.lichess.org/standard?*', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      category: 'win',
+      dtz: 1,
+      precise_dtz: 1,
+      dtm: 1,
+      checkmate: false,
+      stalemate: false,
+      moves: [{ uci: 'g1g7', san: 'Qg7#', category: 'loss', dtz: -1, dtm: -1, zeroing: false, checkmate: true, stalemate: false }]
+    })
+  }));
+
+  await page.goto('/#/training');
+  await page.locator('.training-tabs').getByRole('button', { name: 'Oyun sonu' }).click();
+  const panel = page.locator('.syzygy-assistant-card');
+  await expect(panel).toBeVisible();
+  await panel.getByRole('button', { name: 'Syzygy ile konumu kontrol et' }).click();
+  await expect(panel).toContainText('Kazanıyor · 50 hamle kuralı içinde');
+  await expect(panel).toContainText('DTZ50');
+  await expect(panel).toContainText('DTM');
+  await panel.getByRole('button', { name: 'Qg7#' }).click();
+  const board = page.getByRole('grid', { name: 'Vezirle mat tahtası' });
+  await expect(board.locator('button[aria-label="g7"] .white-piece')).toBeVisible();
+});
