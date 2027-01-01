@@ -145,6 +145,6 @@ export function auditTournamentSnapshot({ tournament, players = [], matches = []
   return {
     valid: issues.length === 0,
     issues: [...new Set(issues)],
-    standings: [...stats.values()].map(({ opponents, ...row }) => row)
+    standings: [...stats.values()].map(({ opponents, ...row }) => ({ ...row, user_id: row.id }))
   };
 }
