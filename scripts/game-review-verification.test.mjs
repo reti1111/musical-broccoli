@@ -30,7 +30,8 @@ test('Game Review supports three or five same-depth Stockfish candidate lines', 
   const source = readFileSync(new URL('../src/GameReview.tsx', import.meta.url), 'utf8');
   const helper = readFileSync(new URL('../src/moveFeedback.mjs', import.meta.url), 'utf8');
   assert.ok(source.includes("worker.postMessage('setoption name MultiPV value '+multiPv)"));
-  assert.ok(source.includes('const [multiPv,setMultiPv]=useState(3)'));
+  assert.ok(source.includes('const [multiPv,setMultiPv]=useState(engineResources.defaultMultiPv)'));
+  assert.ok(source.includes('getBrowserEngineResourceProfile'));
   assert.ok(source.includes('<option value={5}>5 · Kapsamlı</option>'));
   assert.ok(source.includes('candidateInfo.set(info.rank'));
   assert.ok(source.includes('candidateRecords:MoveCandidate[]'));
