@@ -73,3 +73,12 @@
 .vf-explorer-rates i:nth-child(2){background:#d6b879}
 .vf-explorer-rates i:nth-child(3){background:#6f8fb6}
 .vf-explorer-rate-labels{display:block;font-size:10px;opacity:.75;margin-top:2px}
+
+
+/* Veyra TV live Lichess board */
+.vf-tv-live{display:grid;gap:14px;margin:18px 0}
+.vf-tv-channels{display:flex;flex-wrap:wrap;gap:8px}
+.vf-tv-channels button{border:1px solid var(--line,#334155);border-radius:10px;padding:8px 13px;background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer}
+.vf-tv-channels button.active{border-color:#16a34a;background:rgba(16,163,74,.16)}
+.vf-tv-live iframe{display:block;width:100%;height:clamp(380px,58vw,620px);border:0;border-radius:12px;background:#111827}
+@media(max-width:640px){.vf-tv-live iframe{height:470px}}
