@@ -66,3 +66,16 @@ test('aborted requests do not call the network', async () => {
   await assert.rejects(client.request('/aborted', { signal: controller.signal }), { name: 'AbortError' });
   assert.equal(calls, 0);
 });
+
+test('malformed Retry-After metadata still enforces the minimum wait', async () => {
+  let time = 0, calls = 0;
+  const waits = [];
+  const client = createLichessExplorerClient({
+    now: () => time,
+    wait: async milliseconds => { waits.push(milliseconds); time += milliseconds; },
+    fetchImpl: async () => (++calls === 1 ? limited('not-a-date') : ok({ safe: true })),
+  });
+  await client.request('/bad-retry-after');
+  assert.ok(waits.at(-1) >= 60000);
+  assert.equal(calls, 2);
+});
