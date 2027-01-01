@@ -19,9 +19,10 @@ export function judgeSyzygyMove(position: SyzygyPosition, uci: string): {
   status: 'kept' | 'lost-win' | 'lost-draw' | 'improved' | 'changed' | 'unknown'; explanation: string;
 };
 export function getSyzygyDtz(position: { dtz?: number; precise_dtz?: number }): { value: number; precise: boolean } | null;
+export type SyzygyProbeResult = ({ eligible: false; reason: string; message: string; pieceCount?: number; fen?: string }) | ({ eligible: true } & SyzygyPosition);
 export function createSyzygyClient(options?: {
   fetchImpl?: (url: string, options?: { headers?: Record<string, string>; signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; headers?: { get(name: string): string | null }; json(): Promise<unknown> }>;
   wait?: (milliseconds: number, signal?: AbortSignal) => Promise<void>;
   now?: () => number; cacheTtlMs?: number; maxCacheEntries?: number;
-}): { probe(fen: string, options?: { signal?: AbortSignal; variant?: string }): Promise<SyzygyEligibility | ({ eligible: true } & SyzygyPosition)>; clearCache(): void };
-export function probeSyzygy(fen: string, options?: { signal?: AbortSignal; variant?: string }): Promise<SyzygyEligibility | ({ eligible: true } & SyzygyPosition)>;
+}): { probe(fen: string, options?: { signal?: AbortSignal; variant?: string }): Promise<SyzygyProbeResult>; clearCache(): void };
+export function probeSyzygy(fen: string, options?: { signal?: AbortSignal; variant?: string }): Promise<SyzygyProbeResult>;
