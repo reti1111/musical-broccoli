@@ -114,7 +114,6 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  const moves=game.history();
  // Rebuild the live game from its true starting position and full move stack.
  // FEN snapshots alone do not retain SAN/PGN history.
- const historyState=useMemo(()=>replayGameWithHistory(game,INITIAL_FEN),[game]);
  const analysisSession=useMemo(()=>buildAnalysisSession(game,{selectedPly:historyPreviewPly??moves.length,variations,evaluations:gameGraph.map(point=>({ply:point.ply,fen:point.fen,scoreWhite:point.score}))}),[game,historyPreviewPly,moves.length,variations,gameGraph]);
  const cloneGameWithHistory=()=>replayGameWithHistory(game,INITIAL_FEN).game;
  const board=useMemo(()=>{if(activeVariation){const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;}if(historyPreviewPly!==null){return new Chess(analysisSession.positions[historyPreviewPly]??game.fen());}return game;},[activeVariation,previewPly,historyPreviewPly,analysisSession,game]);
