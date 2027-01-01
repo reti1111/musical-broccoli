@@ -96,3 +96,9 @@ export function chooseBotStyleMove(fen, style, candidates, maxLossCp = 55) {
   pool.sort((a,b) => score(b)-score(a) || b.scoreCp-a.scoreCp || a.uci.localeCompare(b.uci));
   return pool[0].uci;
 }
+
+/** Parse a Stockfish UCI bestmove line, including optional ponder output. */
+export function parseUciBestMove(line) {
+  const match = String(line ?? '').trim().match(/^bestmove\s+([a-h][1-8][a-h][1-8][qrbn]?|\(none\)|0000)(?:\s+ponder\s+[a-h][1-8][a-h][1-8][qrbn]?)?$/);
+  return match?.[1] ?? null;
+}
