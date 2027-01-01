@@ -112,3 +112,40 @@ test('position report passes the searched side-to-move into engine score formatt
   ]);
   assert.match(report, /Beyaz açısından -0.32/);
 });
+
+test('adaptive Coach plan requires a meaningful sample before selecting a personal focus', async () => {
+  const { buildAdaptiveStudyPlan, formatMistakeLearningReport } = await import('../src/coachLearning.mjs');
+  const early = buildAdaptiveStudyPlan({ mistakes: 2, categories: [{ id: 'missed-capture', label: 'Alış', count: 2 }] });
+  assert.equal(early.focusCategory, null);
+  assert.match(early.sourceLabel, /yetersiz/);
+  assert.match(formatMistakeLearningReport({ mistakes: 0 }), /önce birkaç oyunu/i);
+});
+
+test('adaptive Coach plan targets the strongest repeated engine-feedback theme with an explicit limitation', async () => {
+  const { buildAdaptiveStudyPlan, formatMistakeLearningReport } = await import('../src/coachLearning.mjs');
+  const snapshot = {
+    games: 5, mistakes: 5, averageLoss: 120,
+    categories: [
+      { id: 'missed-capture', label: 'Alış fırsatları', count: 3 },
+      { id: 'positional', label: 'Konumsal kararlar', count: 2 },
+    ],
+  };
+  const plan = buildAdaptiveStudyPlan(snapshot);
+  assert.equal(plan.focusCategory, 'missed-capture');
+  assert.match(plan.tasks[1][1], /karşı alış/);
+  assert.match(formatMistakeLearningReport(snapshot), /psikolojik nedenini göstermez/);
+});
+
+test('adaptive Coach plan does not overfit a weak or diffuse signal', async () => {
+  const { buildAdaptiveStudyPlan } = await import('../src/coachLearning.mjs');
+  const plan = buildAdaptiveStudyPlan({
+    mistakes: 8,
+    categories: [
+      { id: 'missed-check', label: 'Şah', count: 2 },
+      { id: 'positional', label: 'Konum', count: 2 },
+      { id: 'missed-capture', label: 'Alış', count: 2 },
+    ],
+  });
+  assert.equal(plan.focusCategory, null);
+  assert.match(plan.sourceLabel, /güçlü bir odak/);
+});
