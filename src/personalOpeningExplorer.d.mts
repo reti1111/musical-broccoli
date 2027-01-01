@@ -1,6 +1,8 @@
 export type PersonalOpeningRow = {
   key: string; eco: string; name: string; games: number; whiteGames: number; blackGames: number;
   userGames: number; wins: number; losses: number; draws: number; examplePgn: string;
+  whiteWins: number; whiteLosses: number; whiteDraws: number;
+  blackWins: number; blackLosses: number; blackDraws: number;
   decisiveWinRate: number | null; resultRate: number | null;
 };
 export function derivePersonalOpeningStats(entries: ReadonlyArray<{
