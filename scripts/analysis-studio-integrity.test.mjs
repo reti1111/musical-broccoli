@@ -159,6 +159,9 @@ test('evaluation graph rejects UCI bound scores and converts exact cp/mate score
   assert.deepEqual(parseUciGraphEvaluation('info depth 18 score cp 32 pv e2e4', 'b'), { depth: 18, scoreWhite: -32 });
   assert.deepEqual(parseUciGraphEvaluation('info depth 18 score mate 3 pv e2e4', 'w'), { depth: 18, scoreWhite: 29700 });
   assert.deepEqual(parseUciGraphEvaluation('info depth 18 score mate -2 pv e2e4', 'b'), { depth: 18, scoreWhite: 29800 });
+  assert.deepEqual(parseUciGraphEvaluation('info depth 0 score mate 0', 'w'), { depth: 0, scoreWhite: -30000 });
+  assert.deepEqual(parseUciGraphEvaluation('info depth 0 score cp 0', 'w'), { depth: 0, scoreWhite: 0 });
+  assert.equal(parseUciGraphEvaluation('info depth 18 score cp 32 pv invalid', 'w'), null);
   const analysis = read('src/AnalysisStudio.tsx');
   assert.ok(analysis.includes('parseUciGraphEvaluation(line,side)'));
   const declaration = read('src/moveFeedback.d.mts');
