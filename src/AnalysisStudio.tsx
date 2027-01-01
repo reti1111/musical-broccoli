@@ -57,7 +57,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  const [positionDataError,setPositionDataError]=useState('');
  const [selectedCandidateRank,setSelectedCandidateRank]=useState(1);
  const [showBestMoveArrow,setShowBestMoveArrow]=useState(true);
- const [gameGraph,setGameGraph]=useState<Array<{ply:number;score:number|null}>>([]);
+ const [gameGraph,setGameGraph]=useState<Array<{ply:number;score:number|null;fen:string}>>([]);
  const [graphLoading,setGraphLoading]=useState(false);
  const [graphProgress,setGraphProgress]=useState({done:0,total:0});
  const [graphStatus,setGraphStatus]=useState('Parti değerlendirme grafiği henüz hesaplanmadı.');
@@ -115,7 +115,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  // Rebuild the live game from its true starting position and full move stack.
  // FEN snapshots alone do not retain SAN/PGN history.
  const historyState=useMemo(()=>replayGameWithHistory(game,INITIAL_FEN),[game]);
- const analysisSession=useMemo(()=>buildAnalysisSession(game,{selectedPly:historyPreviewPly??moves.length,variations}),[game,historyPreviewPly,moves.length,variations]);
+ const analysisSession=useMemo(()=>buildAnalysisSession(game,{selectedPly:historyPreviewPly??moves.length,variations,evaluations:gameGraph.map(point=>({ply:point.ply,fen:point.fen,scoreWhite:point.score}))}),[game,historyPreviewPly,moves.length,variations,gameGraph]);
  const cloneGameWithHistory=()=>replayGameWithHistory(game,INITIAL_FEN).game;
  const board=useMemo(()=>{if(activeVariation){const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;}if(historyPreviewPly!==null){return new Chess(analysisSession.positions[historyPreviewPly]??game.fen());}return game;},[activeVariation,previewPly,historyPreviewPly,analysisSession,game]);
  const positionFen=board.fen();
@@ -278,7 +278,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
      lastScore=side==='w'?score:-score;lastDepth=d;return;
     }
     if(line.startsWith('bestmove ')){
-     values.push({ply:positions[index].ply,score:lastScore});index++;setGraphProgress({done:index,total:positions.length});
+     values.push({ply:positions[index].ply,score:lastScore,fen:positions[index].fen});index++;setGraphProgress({done:index,total:positions.length});
      if(index>=positions.length){finish('Grafik tamamlandı · '+values.filter(value=>value.score!==null).length+'/'+positions.length+' konum değerlendirildi.');return;}
      evaluateCurrent();
     }
@@ -383,7 +383,8 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  const arrowLines=(showAllCandidateArrows?candidates:(activeCandidate?[activeCandidate]:[])).map(candidate=>{const uci=candidate.uci[0]??'';return uci.length>=4?{rank:candidate.rank,from:pointForSquare(uci.slice(0,2)),to:pointForSquare(uci.slice(2,4))}:null;}).filter((item):item is {rank:number;from:{x:number;y:number};to:{x:number;y:number}}=>item!==null);
  const annotationLines=annotations.filter(mark=>mark.kind==='arrow'&&mark.to).map(mark=>({from:pointForSquare(mark.from),to:pointForSquare(mark.to!),color:mark.color}));
  const evaluationWhitePercent=50+Math.max(-1000,Math.min(1000,candidates[0]?.score??0))/20;
- const graphPolyline=gameGraph.map((point,index)=>{if(point.score===null)return null;const x=gameGraph.length<=1?50:index/(gameGraph.length-1)*100;const y=30-Math.max(-800,Math.min(800,point.score))/800*27;return x+','+y;}).filter((point):point is string=>point!==null).join(' ');
+ const visibleGraph=analysisSession.evaluationGraph.filter(point=>point.scoreWhite!==null);
+ const graphPolyline=visibleGraph.map(point=>{const x=analysisSession.positions.length<=1?50:point.ply/(analysisSession.positions.length-1)*100;const y=30-Math.max(-800,Math.min(800,point.scoreWhite??0))/800*27;return x+','+y;}).join(' ');
  const threatenedSquares=showThreats?Array.from({length:64},(_,index)=>parseSquare(index)).filter(square=>board.isAttacked(square,board.turn()==='w'?'b':'w')):[];
  useEffect(()=>{
   const onKeyDown=(event:KeyboardEvent)=>{
@@ -485,7 +486,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
     <section className="analysis-card analysis-graph-card">
      <div className="analysis-card-title"><div><small>PARTİ DEĞERLENDİRMESİ</small><h2>Eval grafiği</h2></div><span>{gameGraph.length} konum</span></div>
      <p className="analysis-empty">{graphStatus}{graphLoading?' · '+graphProgress.done+'/'+graphProgress.total+' konum':''}</p>
-     {gameGraph.length>0&&<><svg className="analysis-eval-graph" viewBox="0 0 100 60" preserveAspectRatio="none" role="button" tabIndex={0} aria-label="Hamleler boyunca beyaz değerlendirme grafiği; bir noktaya tıklayarak o konuma git" onClick={event=>{const rect=event.currentTarget.getBoundingClientRect();const ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));const point=gameGraph[Math.round(ratio*(gameGraph.length-1))];if(point)showHistoryPosition(point.ply);}} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showHistoryPosition(gameGraph[gameGraph.length-1]?.ply??null);}}}><line x1="0" y1="30" x2="100" y2="30" stroke="#718078" strokeDasharray="2 2" strokeWidth=".6"/><polyline points={graphPolyline} fill="none" stroke="#b7ef74" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round"/>{gameGraph.filter(point=>point.score!==null).map(point=><circle key={point.ply} cx={gameGraph.length<=1?50:gameGraph.indexOf(point)/(gameGraph.length-1)*100} cy={30-Math.max(-800,Math.min(800,point.score??0))/800*27} r="1.25" fill="#d6b879"/>)}</svg><div className="analysis-graph-legend"><span>↑ Beyaz üstün</span><span>0 · Eşit</span><span>Siyah üstün ↓</span></div></>}
+     {gameGraph.length>0&&<><svg className="analysis-eval-graph" viewBox="0 0 100 60" preserveAspectRatio="none" role="button" tabIndex={0} aria-label="Hamleler boyunca beyaz değerlendirme grafiği; bir noktaya tıklayarak o konuma git" onClick={event=>{const rect=event.currentTarget.getBoundingClientRect();const ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));const points=analysisSession.evaluationGraph.filter(item=>item.scoreWhite!==null);const point=points[Math.round(ratio*(points.length-1))];if(point)showHistoryPosition(point.ply);}} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showHistoryPosition(visibleGraph[visibleGraph.length-1]?.ply??null);}}}><line x1="0" y1="30" x2="100" y2="30" stroke="#718078" strokeDasharray="2 2" strokeWidth=".6"/><polyline points={graphPolyline} fill="none" stroke="#b7ef74" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round"/>{visibleGraph.map(point=><circle key={point.ply} cx={analysisSession.positions.length<=1?50:point.ply/(analysisSession.positions.length-1)*100} cy={30-Math.max(-800,Math.min(800,point.scoreWhite??0))/800*27} r="1.25" fill="#d6b879"/>)}</svg><div className="analysis-graph-legend"><span>↑ Beyaz üstün</span><span>0 · Eşit</span><span>Siyah üstün ↓</span></div></>}
      <button className="study-secondary" onClick={startGameGraph} disabled={graphLoading||editMode||!!activeVariation||historyPreviewPly!==null}>{graphLoading?'Grafik hesaplanıyor…':'Grafiği yeniden hesapla'}</button>
     </section>
     <section className="analysis-card">
