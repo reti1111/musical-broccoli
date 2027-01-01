@@ -3,7 +3,7 @@ import { Chess, type Square } from 'chess.js';
 import { useBoardDrag } from './boardDrag';
 import { loadSettings, saveSettings, type AppSettings } from './settingsStore';
 import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache';
-import { parseUciInfoLine, scoreToWhitePerspective, mateToWhitePerspective } from './moveFeedback.mjs';
+import { parseUciInfoLine, parseUciGraphEvaluation, scoreToWhitePerspective, mateToWhitePerspective } from './moveFeedback.mjs';
 import { buildStudyPgn, parseStandardPgnVariations } from './studyPgnExport.mjs';
 import { getBoardNavigationTarget } from './analysisBoardNavigation.mjs';
 import { replayGameWithHistory } from './analysisGameHistory.mjs';
@@ -278,11 +278,10 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
     if(line==='uciok'){worker.postMessage('setoption name Hash value '+hashSize);if(engineMode==='auto'||engineMode==='lite-mt')worker.postMessage('setoption name Threads value '+threads);worker.postMessage('isready');return;}
     if(line==='readyok'){evaluateCurrent();return;}
     if(line.startsWith('info ')){
-     const d=Number(line.match(/\bdepth (\d+)/)?.[1]??0),scoreMatch=line.match(/\bscore (cp|mate) (-?\d+)/);
-     if(!scoreMatch||d<lastDepth)return;
-     const kind=scoreMatch[1],raw=Number(scoreMatch[2]),side=positions[index].fen.split(/\s+/)[1]??'w';
-     const score=kind==='mate'?(raw>0?1:-1)*(30000-Math.min(100,Math.abs(raw))*100):raw;
-     lastScore=side==='w'?score:-score;lastDepth=d;return;
+     const side=positions[index].fen.split(/\s+/)[1]??'w';
+     const evaluation=parseUciGraphEvaluation(line,side);
+     if(!evaluation||evaluation.depth<lastDepth)return;
+     lastScore=evaluation.scoreWhite;lastDepth=evaluation.depth;return;
     }
     if(line.startsWith('bestmove ')){
      values.push({ply:positions[index].ply,score:lastScore,fen:positions[index].fen});index++;setGraphProgress({done:index,total:positions.length});
