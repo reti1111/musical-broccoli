@@ -40,6 +40,8 @@ test('endgame lab lists the new pawn activity lesson', async ({ page }) => {
   await page.goto('/#/training');
   await page.locator('.training-tabs').getByRole('button', { name: 'Oyun sonu' }).click();
   await expect(page.getByRole('button', { name: /Piyon oyunsonu: muhalefet/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Kale \+ piyon: geçer piyonu terfi ettir/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Vezir \+ piyon: terfi tehdidi/i })).toBeVisible();
 });
 
 test('personal training schedules a correct review for a longer interval', async ({ page }) => {
