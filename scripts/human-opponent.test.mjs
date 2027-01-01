@@ -17,13 +17,13 @@ test('human-style selector always returns a legal candidate', () => {
 test('stronger profiles restrict the candidate pool more tightly', () => {
   const weak = chooseHumanLikeMove(FEN, CANDIDATES, 0, () => 0.999999);
   const strong = chooseHumanLikeMove(FEN, CANDIDATES, 20, () => 0.999999);
-  assert.ok(CANDIDATES.some(candidate => candidate.uci === weak));
-  assert.equal(strong, 'e2e4');
+  assert.equal(weak, 'g1f3');
+  assert.equal(strong, 'd2d4');
 });
 
 test('preferred style candidate receives a modest weight without overriding legality', () => {
-  const move = chooseHumanLikeMove(FEN, CANDIDATES, 10, () => 0, 'g1f3');
-  assert.equal(move, 'e2e4');
+  const move = chooseHumanLikeMove(FEN, CANDIDATES, 10, () => 0.999999, 'g1f3');
+  assert.equal(move, 'g1f3');
   assert.equal(chooseHumanLikeMove(FEN, [{ uci: 'e2e5', scoreCp: 50 }], 10), null);
   assert.equal(chooseHumanLikeMove(FEN, [], 10), null);
 });
