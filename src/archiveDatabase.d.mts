@@ -4,6 +4,7 @@ export type ArchiveRepositoryEntry = {
   outcome?: 'win' | 'loss' | 'draw'; mode?: 'computer' | 'local' | 'external';
   color?: 'w' | 'b'; flagged?: 'w' | 'b'; provider?: 'lichess' | 'chesscom';
   externalKey?: string; botId?: string; assisted?: boolean; rivalLeague?: boolean;
+  opponent?: string; timeControl?: string; opening?: string;
 };
 export function createArchiveRepository(options?: {
   indexedDBFactory?: IDBFactory;
