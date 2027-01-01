@@ -1,5 +1,6 @@
 export type TournamentPlayerSnapshot = {
   user_id: string;
+  withdrawn_at?: string | null;
   score?: number;
   wins?: number;
   draws?: number;
