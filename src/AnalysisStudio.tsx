@@ -7,6 +7,7 @@ import { parseUciInfoLine, scoreToWhitePerspective, mateToWhitePerspective } fro
 import { buildStudyPgn, parseStandardPgnVariations } from './studyPgnExport.mjs';
 import { getBoardNavigationTarget } from './analysisBoardNavigation.mjs';
 import { replayGameWithHistory } from './analysisGameHistory.mjs';
+import { buildAnalysisSession, selectAnalysisSessionPly } from './analysisSession.mjs';
 
 type Candidate={rank:number;depth:number;score:number;mate?:number;pv:string[];uci:string[]};
 type Variation={id:string;name:string;fen:string;san:string[];createdAt:string;parentId?:string;branchPly?:number};
@@ -114,8 +115,9 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  // Rebuild the live game from its true starting position and full move stack.
  // FEN snapshots alone do not retain SAN/PGN history.
  const historyState=useMemo(()=>replayGameWithHistory(game,INITIAL_FEN),[game]);
+ const analysisSession=useMemo(()=>buildAnalysisSession(game,{selectedPly:historyPreviewPly??moves.length,variations}),[game,historyPreviewPly,moves.length,variations]);
  const cloneGameWithHistory=()=>replayGameWithHistory(game,INITIAL_FEN).game;
- const board=useMemo(()=>{if(activeVariation){const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;}if(historyPreviewPly!==null){return new Chess(historyState.positions[historyPreviewPly]??game.fen());}return game;},[activeVariation,previewPly,historyPreviewPly,historyState,game]);
+ const board=useMemo(()=>{if(activeVariation){const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;}if(historyPreviewPly!==null){return new Chess(analysisSession.positions[historyPreviewPly]??game.fen());}return game;},[activeVariation,previewPly,historyPreviewPly,analysisSession,game]);
  const positionFen=board.fen();
  const positionTurn=board.turn();
  const legalTargets=useMemo(()=>selected&&!activeVariation?game.moves({square:selected,verbose:true}).map(move=>move.to as Square):[],[game,selected,activeVariation]);
@@ -123,7 +125,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
   if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}
   workerRef.current?.terminate();workerRef.current=null;setAnalyzing(false);setGraphLoading(false);
  };
- const showHistoryPosition=(ply:number|null)=>{stopAnalysis();setAutoAnalysis(false);autoAnalysisKeyRef.current='';setHistoryPreviewPly(ply);setSelected(null);setTargets([]);setNotice(ply===null?'Canlı konuma dönüldü.':ply===0?'Başlangıç konumu gösteriliyor.':ply+'. yarım hamle sonrası gösteriliyor.');};
+ const showHistoryPosition=(ply:number|null)=>{stopAnalysis();setAutoAnalysis(false);autoAnalysisKeyRef.current='';const selectedSession=selectAnalysisSessionPly(analysisSession,ply??moves.length);setHistoryPreviewPly(ply===null?null:selectedSession.selectedPly);setSelected(null);setTargets([]);setNotice(ply===null?'Canlı konuma dönüldü.':ply===0?'Başlangıç konumu gösteriliyor.':ply+'. yarım hamle sonrası gösteriliyor.');};
  useEffect(()=>()=>{if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);workerRef.current?.terminate();workerRef.current=null;},[]);
  useEffect(()=>{const refresh=()=>setUiSettings(loadSettings());window.addEventListener('checkmate-settings-change',refresh);return()=>window.removeEventListener('checkmate-settings-change',refresh);},[]);
  useEffect(()=>{try{localStorage.setItem(VARIATION_KEY,JSON.stringify(variations));}catch{/* Storage quota or privacy mode. */}},[variations]);
@@ -249,7 +251,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
   const startGameGraph=()=>{
    if(editMode||activeVariation||historyPreviewPly!==null){setGraphStatus('Grafik için canlı ana konuma dön.');return;}
    stopAnalysis();
-   const allPositions=historyState.positions;
+   const allPositions=analysisSession.positions;
    const step=Math.max(1,Math.ceil((allPositions.length-1)/80));
    const positions=allPositions.map((position,ply)=>({fen:position,ply})).filter((item,index)=>index===0||index===allPositions.length-1||index%step===0);
    setGameGraph([]);setGraphProgress({done:0,total:positions.length});setGraphLoading(true);setGraphStatus('Stockfish her konumu sırayla değerlendiriyor…');
