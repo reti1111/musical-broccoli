@@ -1483,8 +1483,11 @@ test('desktop and mobile chess layouts retain responsive boards and native touch
 test('Analysis Studio and Game Review expose bounded mobile-friendly engine workloads',()=>{
  const analysis=read('src/AnalysisStudio.tsx');
  const review=read('src/GameReview.tsx');
- assert.ok(analysis.includes('Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1,4))'));
- assert.ok(analysis.includes("return 64;"));
+ assert.ok(analysis.includes('getBrowserEngineResourceProfile'));
+ assert.ok(analysis.includes('engineResources.threads'));
+ assert.ok(analysis.includes('engineResources.hashMb'));
+ assert.ok(review.includes('getBrowserEngineResourceProfile'));
+ assert.ok(review.includes('engineResources.defaultMultiPv'));
  assert.ok(review.includes('disabled={running} onChange={e=>{const next=Number(e.target.value);setMultiPv(next);setReport([])'));
  assert.ok(review.includes('5 varyant daha fazla işlem gücü ve süre kullanır.'));
 });
