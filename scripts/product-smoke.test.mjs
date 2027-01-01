@@ -1422,7 +1422,7 @@ test('analysis searches and saves variations against the displayed historical po
 });
 test('Game Review board displays the pre-move position with distinct played and best-move arrows',()=>{
   const review=read('src/GameReview.tsx');
-  assert.ok(review.includes('return new Chess(entry.fen)'));
+  assert.ok(review.includes('analysisSession.selectedMove?.beforeFen??analysisSession.selectedFen'));
   assert.ok(review.includes('veyra-review-best-arrow'));
   assert.ok(review.includes('veyra-review-played-arrow'));
   assert.ok(review.includes('tacticalInsight?.targets'));
@@ -1443,7 +1443,7 @@ test('Game Review reports real ACPL and lets the evaluation graph select moves',
   assert.ok(review.includes("phaseStats"));
   assert.ok(review.includes("onClick={event=>{const rect=event.currentTarget.getBoundingClientRect()"));
   assert.ok(review.includes("event.key==='ArrowLeft'||event.key==='ArrowRight'"));
-  assert.ok(review.includes("return new Chess(entry.fen)"), 'Review board must show the position before the selected move');
+  assert.ok(review.includes('analysisSession.selectedMove?.beforeFen??analysisSession.selectedFen'), 'Review board must show the position before the selected move');
 });
 
 test('Veyra Coach uses the shared Dev-to-Lite engine and accurately labels local chat',()=>{
