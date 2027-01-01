@@ -101,7 +101,11 @@ The Swiss SQL sources are present in the repository and their filenames are now 
 
 ## Safe next recovery sequence
 
-1. Export a schema-only snapshot from the linked remote project using the Supabase CLI, for example `supabase db dump --remote --schema public`, or use the current declarative-schema export workflow if the installed CLI supports it.
+The repository already contains a manual, read-only recovery workflow: `.github/workflows/schema-recovery.yml`. It exports the current application schema, the two daily-puzzle data tables and the remote migration ledger; restores the export into an ephemeral PostgreSQL 17 database; verifies the 730 puzzle rows; and runs `scripts/migration-history-audit.mjs`.
+
+To run it, the repository owner must add `SUPABASE_DB_URL` under GitHub **Settings → Secrets and variables → Actions**, then open **Actions → Supabase schema recovery snapshot → Run workflow** and select this feature branch. The connection string must be stored as a GitHub secret and must not be pasted into chat. This workflow reads from the linked Supabase project and restores only into its temporary CI database; it does not alter the hosted project. I cannot dispatch it from this session because the available GitHub connection exposes repository reads and file writes, but not workflow-dispatch actions.
+
+1. Run the existing schema-recovery workflow above, or export a schema-only snapshot from the linked remote project using the Supabase CLI, for example `supabase db dump --remote --schema public`, or use the current declarative-schema export workflow if the installed CLI supports it.
 2. Keep that export as a **baseline snapshot**, not as a claim that it reproduces the historical SQL sequence. Preserve data migrations separately; schema dumps do not recover inserted puzzle-bank data or other DML.
 3. Compare the snapshot against every repository migration and the five repository-only files. Reconcile table definitions, functions, triggers, indexes, RLS policies, grants, publications and data separately.
 4. Build a disposable empty PostgreSQL test database and prove the proposed baseline + remaining migrations install cleanly. Do not test by resetting or altering the live Supabase project.
