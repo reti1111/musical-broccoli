@@ -8,6 +8,7 @@ import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnaly
 import { classifyMoveLoss, moveFeedbackSummary, evaluationToChartY, verificationDepthForLoss, isBrilliantSacrifice, compareSideToMoveScores, normalizeMoveLossForBestMove, parseUciInfoLine, formatEngineScore } from './moveFeedback.mjs';
 import { detectTacticalMotif } from './tacticalInsights.mjs';
 import { analyzeOpeningRepertoire } from './repertoireInsights.mjs';
+import { getBrowserEngineResourceProfile } from './engineResourceProfile.mjs';
 
 type ArchiveGame={id:number;pgn:string;result:string;date:string;moves:number;outcome?:string;mode?:string;provider?:string};
 type Props={archive:ArchiveGame[];onBack:()=>void;initialPgn?:string;autoStartDepth?:number;onEngineGuardReport?:(entries:Array<{ply:number;color:'w'|'b';bestUci:string;topCandidates:string[];lossCp:number;legalMoveCount:number}>)=>void};
@@ -50,10 +51,11 @@ function explainMove(entry:MoveRecord):CoachInsight{
 
 
 export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onEngineGuardReport}:Props){
+ const engineResources=getBrowserEngineResourceProfile();
  const [pgn,setPgn]=useState('');
  const [selectedId,setSelectedId]=useState('');
- const [depth,setDepth]=useState(autoStartDepth??12);
- const [multiPv,setMultiPv]=useState(3);
+ const [depth,setDepth]=useState(Math.min(autoStartDepth??12,engineResources.defaultDepth));
+ const [multiPv,setMultiPv]=useState(engineResources.defaultMultiPv);
  const [strengthPreset,setStrengthPreset]=useState<'quick'|'standard'|'deep'>(autoStartDepth===8?'quick':autoStartDepth===15?'deep':'standard');
  const [settingsOpen,setSettingsOpen]=useState(false);
  const [evalBarPosition,setEvalBarPosition]=useState<'left'|'right'|'hidden'>('left');
@@ -136,7 +138,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
   const search=(fen:string,which:'before'|'after')=>{stage=which;lastCp=null;lastMateIn=null;lastScoreDepth=0;if(which==='before'){bestPv='';candidateMoves=[];candidateDepth=0;candidateInfo.clear();}else replyPv='';worker.postMessage('position fen '+fen);worker.postMessage('go depth '+searchDepth);};
   worker.onerror=()=>fail('Stockfish motoru yüklenemedi.');worker.onmessage=(event:MessageEvent<string>)=>{
    if(workerRef.current!==worker||cancelRef.current)return;const line=String(event.data??'').trim();
-   if(line==='uciok'){worker.postMessage('setoption name Threads value 1');worker.postMessage('setoption name Hash value 64');worker.postMessage('setoption name MultiPV value '+multiPv);worker.postMessage('isready');return;}
+   if(line==='uciok'){worker.postMessage('setoption name Threads value 1');worker.postMessage('setoption name Hash value '+engineResources.hashMb);worker.postMessage('setoption name MultiPV value '+multiPv);worker.postMessage('isready');return;}
    if(line.startsWith('info string Veyra engine: ')){const status=line.slice('info string Veyra engine: '.length);engineIdentity=status.includes('Stockfish Dev')?'sf-dev-20261121-1c6f497a':status.includes('Lite')?'sf19-lite-19.0.2':'';return;}
    if(line==='readyok'){
     if(!engineIdentity){fail('Motor sürümü doğrulanamadı. Güvenilir analiz için motor kimliği alınamadı.');return;}
