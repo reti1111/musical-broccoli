@@ -63,9 +63,9 @@ async function consumeNdjson(
 
 function apiError(response: Response, fallback: string) {
   if (response.status === 401 || response.status === 403) {
-    return 'Lichess Board API izni bulunamadı. Hesaplar bölümünden Lichess’i “Board API iznini al / yenile” ile yeniden bağla.';
+    return 'Lichess Board API izni bulunamadı (HTTP ' + response.status + '). Hesaplar bölümünden Lichess’i “Board API iznini al / yenile” ile yeniden bağla.';
   }
-  if (response.status === 429) return 'Lichess istek sınırına ulaşıldı. Bir dakika bekleyip yeniden dene.';
+  if (response.status === 429) return 'Lichess istek sınırına ulaşıldı (HTTP 429). Bir dakika bekleyip yeniden dene.';
   return fallback + ' (HTTP ' + response.status + ')';
 }
 
