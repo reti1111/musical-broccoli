@@ -75,6 +75,8 @@ export function derivePersonalOpeningStats(entries, maxGames = MAX_GAMES) {
         key: identity.key, eco: identity.eco, name: identity.name,
         games: 0, whiteGames: 0, blackGames: 0,
         userGames: 0, wins: 0, losses: 0, draws: 0,
+        whiteWins: 0, whiteLosses: 0, whiteDraws: 0,
+        blackWins: 0, blackLosses: 0, blackDraws: 0,
         examplePgn: entry.pgn,
       };
       row.games += 1;
@@ -84,6 +86,8 @@ export function derivePersonalOpeningStats(entries, maxGames = MAX_GAMES) {
       if (outcome) {
         row.userGames += 1;
         row[outcome === 'win' ? 'wins' : outcome === 'loss' ? 'losses' : 'draws'] += 1;
+        if (entry.color === 'w') row[outcome === 'win' ? 'whiteWins' : outcome === 'loss' ? 'whiteLosses' : 'whiteDraws'] += 1;
+        if (entry.color === 'b') row[outcome === 'win' ? 'blackWins' : outcome === 'loss' ? 'blackLosses' : 'blackDraws'] += 1;
       }
       openings.set(identity.key, row);
 
