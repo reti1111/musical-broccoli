@@ -2,7 +2,7 @@ import { Chess } from 'chess.js';
 
 const MAX_PGN_CHARACTERS = 80000;
 const MAX_GAMES = 500;
-const positionKey = fen => String(fen ?? '').trim().split(/\\s+/).slice(0, 4).join(' ');
+const positionKey = fen => String(fen ?? '').trim().split(/\s+/).slice(0, 4).join(' ');
 
 function whiteResult(headers, entry) {
   const result = headers.Result;
@@ -27,7 +27,7 @@ function userOutcome(result, color) {
 function openingIdentity(headers, moves, finalOpeningPosition) {
   const eco = String(headers.ECO ?? '').trim().toUpperCase();
   const name = String(headers.Opening ?? headers.Variation ?? '').trim();
-  if (eco && /^[A-E]\\d{2}$/.test(eco)) return { key: eco + '|' + name, eco, name: name || 'ECO ' + eco };
+  if (eco && /^[A-E]\d{2}$/.test(eco)) return { key: eco + '|' + name, eco, name: name || 'ECO ' + eco };
   if (name) return { key: 'name|' + name.toLocaleLowerCase('tr-TR'), eco: '', name };
   const prefix = moves.slice(0, 8).map(move => move.san).join(' ');
   const fallback = prefix || finalOpeningPosition || 'Bilinmeyen açılış';
