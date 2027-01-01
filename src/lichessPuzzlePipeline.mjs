@@ -29,6 +29,7 @@ export const TACTIC_THEME_LABELS = Object.freeze({
 });
 
 const THEME_PRIORITY = Object.keys(TACTIC_THEME_LABELS);
+const RATING_BUCKET_ORDER = ['başlangıç', 'orta', 'ileri', 'uzman', 'usta'];
 const UCI_PATTERN = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 
 export function parseCsvRow(line) {
@@ -84,6 +85,9 @@ export function normalizeLichessPuzzleRow(row) {
   const ratingDeviation = Number(row.RatingDeviation);
   const popularity = Number(row.Popularity);
   const nbPlays = Number(row.NbPlays);
+  const dailyDateValue = String(row.DailyDate ?? '').trim();
+  const dailyDate = dailyDateValue && Number.isFinite(Number(dailyDateValue)) && Number(dailyDateValue) > 0
+    ? Number(dailyDateValue) : null;
   const themes = String(row.Themes ?? '').trim().split(/\s+/).filter(Boolean);
   if (!id || !sourceFen || uciMoves.length < 4) return { ok: false, reason: 'incomplete-or-short-line' };
   if (![rating, ratingDeviation, popularity, nbPlays].every(Number.isFinite)) return { ok: false, reason: 'invalid-metadata' };
@@ -135,6 +139,7 @@ export function normalizeLichessPuzzleRow(row) {
       popularity,
       nbPlays,
       openingTags,
+      dailyDate,
     },
   };
 }
@@ -146,31 +151,60 @@ export function puzzleQualityScore(puzzle) {
   return popularity * 0.65 + Math.min(40, Math.log10(plays + 1) * 12) - Math.min(100, deviation) * 0.08;
 }
 
-export function selectBalancedPuzzles(candidates, limit = 1200, poolPerGroup = 80) {
-  const groups = new Map();
-  for (const puzzle of candidates) {
+export function summarizePuzzleDistribution(puzzles) {
+  const byTheme = {};
+  const byRatingBucket = {};
+  const byThemeAndRating = {};
+  for (const puzzle of puzzles) {
+    byTheme[puzzle.themeKey] = (byTheme[puzzle.themeKey] ?? 0) + 1;
+    byRatingBucket[puzzle.ratingBucket] = (byRatingBucket[puzzle.ratingBucket] ?? 0) + 1;
     const key = puzzle.themeKey + '|' + puzzle.ratingBucket;
-    const list = groups.get(key) ?? [];
+    byThemeAndRating[key] = (byThemeAndRating[key] ?? 0) + 1;
+  }
+  return { byTheme, byRatingBucket, byThemeAndRating };
+}
+
+export function selectBalancedPuzzles(candidates, limit = 1200, poolPerGroup = 80) {
+  const buckets = new Map();
+  for (const puzzle of candidates) {
+    const rating = puzzle.ratingBucket;
+    const themes = buckets.get(rating) ?? new Map();
+    const list = themes.get(puzzle.themeKey) ?? [];
     list.push(puzzle);
     list.sort((a, b) => puzzleQualityScore(b) - puzzleQualityScore(a) || a.id.localeCompare(b.id));
     if (list.length > poolPerGroup) list.length = poolPerGroup;
-    groups.set(key, list);
+    themes.set(puzzle.themeKey, list);
+    buckets.set(rating, themes);
   }
-  const orderedGroups = [...groups.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, list]) => ({ key, list, index: 0 }));
+
+  const orderedBuckets = [...buckets.entries()]
+    .sort(([a], [b]) => RATING_BUCKET_ORDER.indexOf(a) - RATING_BUCKET_ORDER.indexOf(b))
+    .map(([ratingBucketName, themes]) => ({
+      ratingBucket: ratingBucketName,
+      groups: [...themes.entries()].sort(([a], [b]) => a.localeCompare(b))
+        .map(([themeKey, list]) => ({ themeKey, list, index: 0 })),
+      themeCursor: 0,
+    }));
+
   const selected = [];
   const seen = new Set();
   while (selected.length < limit) {
     let added = false;
-    for (const group of orderedGroups) {
-      while (group.index < group.list.length) {
-        const puzzle = group.list[group.index++];
-        if (seen.has(puzzle.id)) continue;
-        seen.add(puzzle.id);
-        selected.push(puzzle);
-        added = true;
-        break;
+    for (const bucket of orderedBuckets) {
+      if (!bucket.groups.length) continue;
+      for (let offset = 0; offset < bucket.groups.length; offset += 1) {
+        const groupIndex = (bucket.themeCursor + offset) % bucket.groups.length;
+        const group = bucket.groups[groupIndex];
+        while (group.index < group.list.length) {
+          const puzzle = group.list[group.index++];
+          if (seen.has(puzzle.id)) continue;
+          seen.add(puzzle.id);
+          selected.push(puzzle);
+          bucket.themeCursor = (groupIndex + 1) % bucket.groups.length;
+          added = true;
+          break;
+        }
+        if (added) break;
       }
       if (selected.length >= limit) break;
     }
