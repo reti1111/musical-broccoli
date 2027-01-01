@@ -68,6 +68,7 @@ export function chooseBotStyleMove(fen, style, candidates, maxLossCp = 55) {
     if (/sakin başlangıç|dengeli|çok yönlü|esnek repertuvar|konumsal|pozisyonel|stratejik|üst seviye denge|konumsal rehberlik/i.test(label)) {
       if (central) value += 12;
       if (move.piece === 'n' || move.piece === 'b') value += 8;
+      if (move.piece === 'p' && central) value += 14;
       if (move.captured && !item.givesCheck) value -= 3;
     }
     if (/gelişim odaklı|hızlı gelişim|adım adım öğretim/i.test(label)) {
