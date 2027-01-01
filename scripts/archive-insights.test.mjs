@@ -74,9 +74,21 @@ test('archive storage preserves assisted-game metadata so crown rewards stay dis
 });
 
 test('archive storage falls back to a smaller safe snapshot after a quota failure', () => {
-  const data = Array.from({ length: 400 }, (_, index) => ({
-    id: index + 1, pgn: '1. e4 e5', result: 'Berabere', date: '20.12.2026', moves: 2, outcome: 'draw',
-  }));
+  const data = [];
+  for (const whiteMove of new Chess().moves()) {
+    const afterWhite = new Chess();
+    afterWhite.move(whiteMove);
+    for (const blackMove of afterWhite.moves()) {
+      const game = new Chess();
+      game.move(whiteMove);
+      game.move(blackMove);
+      game.setHeader('Result', '1/2-1/2');
+      data.push({ id: data.length + 1, pgn: game.pgn(), result: 'Berabere', date: '20.12.2026', moves: 2, outcome: 'draw' });
+      if (data.length === 400) break;
+    }
+    if (data.length === 400) break;
+  }
+  assert.equal(data.length, 400);
   const values = new Map();
   let calls = 0;
   const storage = {
