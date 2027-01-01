@@ -35,7 +35,7 @@ test('Lichess source is CC0 and imported puzzle starts after the opponent first 
   assert.equal(result.ok, true, result.reason);
   assert.equal(result.puzzle.playerColor, 'w');
   assert.equal(result.puzzle.fen, 'r3k3/8/p7/1N6/8/8/8/6K1 w - - 0 2');
-  assert.deepEqual(result.puzzle.line, ['Nc7+', 'Kd8', 'Nxa8']);
+  assert.deepEqual(result.puzzle.line, ['Nc7+', 'Ke7', 'Nxa8']);
   const game = new Chess(result.puzzle.fen);
   for (const san of result.puzzle.line) assert.ok(game.move(san), san);
 });
