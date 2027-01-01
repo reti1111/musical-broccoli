@@ -161,4 +161,6 @@ test('evaluation graph rejects UCI bound scores and converts exact cp/mate score
   assert.deepEqual(parseUciGraphEvaluation('info depth 18 score mate -2 pv e2e4', 'b'), { depth: 18, scoreWhite: 29800 });
   const analysis = read('src/AnalysisStudio.tsx');
   assert.ok(analysis.includes('parseUciGraphEvaluation(line,side)'));
+  const declaration = read('src/moveFeedback.d.mts');
+  assert.match(declaration, /export function parseUciGraphEvaluation\\(/);
 });
