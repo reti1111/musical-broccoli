@@ -115,6 +115,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  // Rebuild the live game from its true starting position and full move stack.
  // FEN snapshots alone do not retain SAN/PGN history.
  const analysisSession=useMemo(()=>buildAnalysisSession(game,{selectedPly:historyPreviewPly??moves.length,variations,evaluations:gameGraph.map(point=>({ply:point.ply,fen:point.fen,scoreWhite:point.score}))}),[game,historyPreviewPly,moves.length,variations,gameGraph]);
+ const validatedVariations=analysisSession.variations as Variation[];
  const cloneGameWithHistory=()=>replayGameWithHistory(game,INITIAL_FEN).game;
  const board=useMemo(()=>{if(activeVariation){const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;}if(historyPreviewPly!==null){return new Chess(analysisSession.positions[historyPreviewPly]??game.fen());}return game;},[activeVariation,previewPly,historyPreviewPly,analysisSession,game]);
  const positionFen=board.fen();
@@ -128,6 +129,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  useEffect(()=>()=>{if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);workerRef.current?.terminate();workerRef.current=null;},[]);
  useEffect(()=>{const refresh=()=>setUiSettings(loadSettings());window.addEventListener('checkmate-settings-change',refresh);return()=>window.removeEventListener('checkmate-settings-change',refresh);},[]);
  useEffect(()=>{try{localStorage.setItem(VARIATION_KEY,JSON.stringify(variations));}catch{/* Storage quota or privacy mode. */}},[variations]);
+ useEffect(()=>{if(activeVariation&&!validatedVariations.some(item=>item.id===activeVariation.id)){setActiveVariation(null);setPreviewPly(0);}},[activeVariation,validatedVariations]);
  useEffect(()=>{try{localStorage.setItem('checkmate-arena-analysis-notes-v1',JSON.stringify(savedNotes));}catch{/* Storage can be unavailable. */}},[savedNotes]);
  useEffect(()=>{setNote(savedNotes[positionFen]??'');},[positionFen,savedNotes]);
  useEffect(()=>{
@@ -304,7 +306,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  const exportPgn=()=>{
   const mainlinePgn=game.pgn()||'[Event "VEYRA CHESS ANALYSIS"]\n\n*';
   let content:string;
-  try{content=buildStudyPgn({mainlinePgn,notes:savedNotes,variations});}
+  try{content=buildStudyPgn({mainlinePgn,notes:savedNotes,variations:validatedVariations});}
   catch(error){setNotice('PGN dışa aktarılamadı: '+String(error));return;}
   const url=URL.createObjectURL(new Blob([content],{type:'application/x-chess-pgn'}));
   const anchor=document.createElement('a');anchor.href=url;anchor.download='veyra-analysis.pgn';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);
@@ -489,8 +491,8 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
      <button className="study-secondary" onClick={startGameGraph} disabled={graphLoading||editMode||!!activeVariation||historyPreviewPly!==null}>{graphLoading?'Grafik hesaplanıyor…':'Grafiği yeniden hesapla'}</button>
     </section>
     <section className="analysis-card">
-     <div className="analysis-card-title"><div><small>ÇALIŞMA AĞACI</small><h2>Kaydedilen varyantlar</h2></div><span>{variations.length}</span></div>
-     {variations.length?<div className="analysis-variation-list">{variations.map(item=>{const parent=variations.find(value=>value.id===item.parentId);return <div key={item.id} className={item.parentId?'analysis-variation-child':''}><button onClick={()=>previewVariation(item)}><b>{item.parentId?'↳ ':''}{item.name}</b><small>{item.parentId?(parent?.name??'Önceki dal')+' · '+(item.branchPly??0)+'. hamlede ayrıldı · ': 'Ana dal · '}{item.san.slice(0,8).join(' ')}{item.san.length>8?' …':''}</small></button><button className="remove-variation" onClick={()=>removeVariation(item.id)}>×</button></div>;})}</div>:<p className="analysis-empty">Analizden bir çizgiyi kaydederek kendi çalışma ağacını oluştur.</p>}
+     <div className="analysis-card-title"><div><small>ÇALIŞMA AĞACI</small><h2>Kaydedilen varyantlar</h2></div><span>{validatedVariations.length}</span></div>
+     {validatedVariations.length?<div className="analysis-variation-list">{validatedVariations.map(item=>{const parent=validatedVariations.find(value=>value.id===item.parentId);return <div key={item.id} className={item.parentId?'analysis-variation-child':''}><button onClick={()=>previewVariation(item)}><b>{item.parentId?'↳ ':''}{item.name}</b><small>{item.parentId?(parent?.name??'Önceki dal')+' · '+(item.branchPly??0)+'. hamlede ayrıldı · ': 'Ana dal · '}{item.san.slice(0,8).join(' ')}{item.san.length>8?' …':''}</small></button><button className="remove-variation" onClick={()=>removeVariation(item.id)}>×</button></div>;})}</div>:<p className="analysis-empty">Analizden bir çizgiyi kaydederek kendi çalışma ağacını oluştur.</p>}
      <input value={variationName} onChange={event=>setVariationName(event.target.value)} placeholder="Varyant adı (isteğe bağlı)"/>
     </section>
     <section className="analysis-card">
