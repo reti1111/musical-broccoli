@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "source": "Lichess open puzzle database",
+  "sourceUrl": "https://database.lichess.org/",
+  "license": "CC0-1.0",
+  "generatedAt": "2027-01-01T00:00:00.000Z",
+  "selection": {
+    "mode": "verified-seed",
+    "note": "Initial verified sample; replace/extend using scripts/import-lichess-puzzles.mjs."
+  },
+  "stats": {
+    "scanned": 1,
+    "accepted": 1,
+    "rejected": 0,
+    "candidatePool": 1,
+    "exported": 1,
+    "groups": 1,
+    "rejectionReasons": {}
+  },
+  "puzzles": [
+    {
+      "id": "000hf",
+      "source": "lichess-open-puzzle-database",
+      "sourceUrl": "https://lichess.org/71ygsFeE/black#38",
+      "sourceFen": "r1bqk2r/pp1nbNp1/2p1p2p/8/2BP4/1PN3P1/P3QP1P/3R1RK1 b kq - 0 19",
+      "fen": "r1bq3r/pp1nbkp1/2p1p2p/8/2BP4/1PN3P1/P3QP1P/3R1RK1 w - - 0 20",
+      "playerColor": "w",
+      "opponentFirstMove": "e8f7",
+      "solutionUci": [
+        "e2e6",
+        "f7f8",
+        "e6f7"
+      ],
+      "line": [
+        "Qxe6+",
+        "Kf8",
+        "Qf7#"
+      ],
+      "theme": "2 hamlede mat",
+      "themeKey": "mateIn2",
+      "themes": [
+        "mate",
+        "mateIn2",
+        "middlegame",
+        "short"
+      ],
+      "rating": 1386,
+      "ratingBucket": "orta",
+      "ratingDeviation": 79,
+      "popularity": 92,
+      "nbPlays": 805,
+      "openingTags": [
+        "Horwitz_Defense",
+        "Horwitz_Defense_Other_variations"
+      ]
+    }
+  ]
+}
