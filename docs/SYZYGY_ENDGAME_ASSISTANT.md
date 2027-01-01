@@ -47,6 +47,7 @@ Move categories are from the perspective of the side to move after the candidate
 
 - Analysis Studio shows the tablebase result, DTZ50, DTM, top continuations and a move-quality explanation.
 - Endgame Lab has a manual Syzygy panel for supported lesson positions, including best-move application to the board.
+- The lesson library covers basic king-pawn, rook-mate, queen-mate, rook+pawn promotion and queen+pawn promotion positions, plus the KBNK checkpoint.
 - The existing KBNK live lesson uses the shared client and only treats a black-to-move result as a confirmed loss when the category is exact under the 50-move rule.
 - Existing lessons remain available offline; only the live tablebase query requires a network connection.
 
