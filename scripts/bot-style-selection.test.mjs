@@ -105,8 +105,8 @@ test('Stockfish bestmove parser handles legal UCI, ponder and terminal tokens',(
  assert.equal(parseUciBestMove('bestmove e7e8q ponder a2a1q'),'e7e8q');
  assert.equal(parseUciBestMove('bestmove (none)'),' (none)'.trim());
  assert.equal(parseUciBestMove('bestmove 0000'),'0000');
- assert.equal(parseUciBestMove('bestmove e2e4 ponder'),'e2e4');
- assert.equal(parseUciBestMove('info depth 12'),'e2e4' === parseUciBestMove('info depth 12') ? 'e2e4' : null, null);
+ assert.equal(parseUciBestMove('bestmove e2e4 ponder'),null);
+ assert.equal(parseUciBestMove('info depth 12'),null);
  assert.equal(parseUciBestMove('bestmove invalid'),null);
  assert.equal(parseUciBestMove('bestmove e2e5'),null);
 });
