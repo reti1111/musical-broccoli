@@ -81,3 +81,15 @@ test('summary reports due, new, mastered and lapse counts without inventing prog
   assert.equal(summary.reviews, 5);
   assert.equal(summary.lapses, 1);
 });
+
+test('summary ignores scheduled cards whose source mistake is no longer available', () => {
+  let schedule = emptyReviewSchedule();
+  schedule = recordReviewAttemptInSchedule(schedule, 'still-available', true, NOW);
+  schedule = recordReviewAttemptInSchedule(schedule, 'pruned-from-archive', true, NOW);
+  const summary = getReviewScheduleSummary([{ key: 'still-available' }], schedule, NOW);
+  assert.equal(summary.total, 1);
+  assert.equal(summary.scheduled, 1);
+  assert.equal(summary.reviews, 1);
+  assert.equal(summary.mastered, 0);
+  assert.equal(summary.nextDueAt, NOW + DAY);
+});
