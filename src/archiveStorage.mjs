@@ -25,6 +25,9 @@ function normalizeEntry(value) {
   if (['lichess', 'chesscom'].includes(row.provider)) entry.provider = row.provider;
   if (typeof row.externalKey === 'string') entry.externalKey = row.externalKey.slice(0, 180);
   if (typeof row.rivalLeague === 'boolean') entry.rivalLeague = row.rivalLeague;
+  if (typeof row.opponent === 'string') entry.opponent = row.opponent.slice(0, 120);
+  if (typeof row.timeControl === 'string') entry.timeControl = row.timeControl.slice(0, 40);
+  if (typeof row.opening === 'string') entry.opening = row.opening.slice(0, 120);
   return entry;
 }
 
