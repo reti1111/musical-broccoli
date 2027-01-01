@@ -79,6 +79,14 @@ export default function PersonalOpeningExplorer({ positionFen, externalResult, e
               <div><small>Siyahla</small><strong>{selected.blackWins}G / {selected.blackDraws}B / {selected.blackLosses}M</strong></div>
             </div>
             <p>{selected.userGames ? 'Rengi bilinen oyunlarda' + (selected.decisiveWinRate === null ? ' yeterli sonuç yok.' : ' galibiyet oranı %' + selected.decisiveWinRate + '.') : 'Oyuncu rengi veya sonucu bilinmediği için kişisel galibiyet oranı hesaplanmadı.'}</p>
+            {stats.transpositionSummaries.length > 0 && <div className="personal-opening-transpositions">
+              <b>Farklı hamle sıraları · aynı konum</b>
+              {stats.transpositionSummaries.slice(0, 3).map((group, index) => <article key={index}>
+                <strong>{group.games} oyun · {group.moveOrders} hamle sırası</strong>
+                <small>{group.sampleLines.join(' ↔ ')}</small>
+                <small>Beyaz: {group.whiteWins}G / {group.whiteDraws}B / {group.whiteLosses}M · Siyah: {group.blackWins}G / {group.blackDraws}B / {group.blackLosses}M</small>
+              </article>)}
+            </div>}
             <button type="button" className="personal-opening-primary" onClick={() => onStudyPgn(selected.examplePgn)}>Bu açılışı tahtada çalış</button>
           </article>}
         </div>}
