@@ -29,7 +29,7 @@ export function getPerformanceCapabilities(navigatorLike = {}, environment = {})
 }
 
 export function getHeapSnapshot(performanceLike = {}) {
-  const memory = performanceLike.memory;
+  const memory = performanceLike && typeof performanceLike === 'object' ? Reflect.get(performanceLike, 'memory') : undefined;
   if (!memory || typeof memory !== 'object') return null;
   const used = Number(memory.usedJSHeapSize);
   const total = Number(memory.totalJSHeapSize);
