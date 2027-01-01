@@ -75,3 +75,12 @@ test('evaluation graph accepts only samples whose FEN matches the selected ply',
   assert.equal(session.evaluationGraph[2].scoreWhite, 18);
   assert.equal(session.evaluationGraph[3].scoreWhite, null);
 });
+
+test('analysis session uses the current FEN for an unplayed custom position', () => {
+  const customFen='4k3/8/8/8/8/8/4P3/4K3 w - - 0 1';
+  const game=new Chess(customFen);
+  const session=buildAnalysisSession(game);
+  assert.equal(session.startFen,customFen);
+  assert.equal(session.selectedFen,customFen);
+  assert.deepEqual(session.positions,[customFen]);
+});
