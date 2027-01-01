@@ -39,7 +39,7 @@ function processMatch(match, stats, issues, appearances, opponentsSeen, byeRecip
 
   for (const id of [whiteId, blackId].filter(Boolean)) {
     const key = round + ':' + id;
-    if (appearances.has(key)) issues.push('Bir oyuncu aynı turda birden fazla eşleşmeye yazılmış: ' + id + ' · Tur ' + round);
+    if (appearances.has(key)) issues.push('Bir oyuncu aynı turda birden fazla eşleşmeye yazılmış · Tur ' + round);
     appearances.add(key);
   }
 
@@ -48,10 +48,10 @@ function processMatch(match, stats, issues, appearances, opponentsSeen, byeRecip
     byesByRound.set(round, byeCount);
     if (byeCount > 1) issues.push('Aynı turda birden fazla BYE kaydı var: Tur ' + round);
     if (!whiteId || blackId || match.game_id) issues.push('BYE kaydı oyuncu/maç alanları bakımından tutarsız.');
-    if (whiteId && byeRecipients.has(whiteId)) issues.push('Aynı oyuncuya birden fazla BYE verilmiş: ' + whiteId);
+    if (whiteId && byeRecipients.has(whiteId)) issues.push('Aynı oyuncuya birden fazla BYE verilmiş.);
     if (whiteId) byeRecipients.add(whiteId);
     const byePlayer = stats.get(whiteId);
-    if (!byePlayer) issues.push('BYE verilen oyuncu puan tablosunda bulunmuyor: ' + whiteId);
+    if (!byePlayer) issues.push('BYE verilen oyuncu puan tablosunda bulunmuyor.);
     else { byePlayer.score += 1; byePlayer.wins += 1; byePlayer.byes += 1; }
     return;
   }
@@ -62,7 +62,7 @@ function processMatch(match, stats, issues, appearances, opponentsSeen, byeRecip
   }
   if (!stats.has(whiteId) || !stats.has(blackId)) issues.push('Eşleşmedeki oyunculardan biri turnuva katılımcı listesinde bulunmuyor.');
   const pairKey = [whiteId, blackId].sort().join(':');
-  if (opponentsSeen.has(pairKey)) issues.push('İsviçre eşleştirmesinde aynı rakipler tekrar karşılaşmış: ' + pairKey);
+  if (opponentsSeen.has(pairKey)) issues.push('İsviçre eşleştirmesinde aynı rakipler tekrar karşılaşmış.);
   opponentsSeen.add(pairKey);
 
   if (match.game_status === 'completed') {
@@ -98,7 +98,7 @@ export function auditTournamentSnapshot({ tournament, players = [], matches = []
   for (const player of playerRows) {
     const id = String(player?.user_id ?? '');
     if (!id) { issues.push('Oyuncu kaydında kullanıcı kimliği eksik.'); continue; }
-    if (playerMap.has(id)) issues.push('Puan tablosunda aynı oyuncu birden fazla kez bulunuyor: ' + id);
+    if (playerMap.has(id)) issues.push('Puan tablosunda aynı oyuncu birden fazla kez bulunuyor.);
     playerMap.set(id, player);
     stats.set(id, makeStats(id));
   }
@@ -136,7 +136,7 @@ export function auditTournamentSnapshot({ tournament, players = [], matches = []
     const expected = stats.get(id);
     for (const field of ['score','wins','draws','losses','byes','buchholz','sonneborn_berger','progressive_score','color_balance']) {
       if (row[field] !== undefined && row[field] !== null && !closeEnough(row[field], expected[field] ?? 0)) {
-        issues.push('Puan tablosu ile maç kayıtları uyuşmuyor: ' + id + ' · ' + field);
+        issues.push('Puan tablosu ile maç kayıtları uyuşmuyor · ' + field);
       }
     }
   }
