@@ -68,11 +68,11 @@ export function moveFeedbackSummary(lossCp, bestSan, playedSan, options = {}) {
 // Candidate lines require a legal-looking PV and positive depth; graph samples may be terminal
 // positions, where Stockfish can emit a depth-0 score without a PV.
 function parseUciScoreInfoLine(line, { requirePv = true, allowDepthZero = false } = {}) {
-  if (typeof line !== 'string' || !line.startsWith('info ') || /\\b(?:lowerbound|upperbound)\\b/.test(line)) return null;
-  const depthMatch = line.match(/\\bdepth (\\d+)/);
-  const rankMatch = line.match(/\\bmultipv (\\d+)/);
-  const scoreMatch = line.match(/\\bscore (cp|mate) (-?\\d+)/);
-  const pvMatch = line.match(/\\bpv (.+)$/);
+  if (typeof line !== 'string' || !line.startsWith('info ') || /\b(?:lowerbound|upperbound)\b/.test(line)) return null;
+  const depthMatch = line.match(/\bdepth (\d+)/);
+  const rankMatch = line.match(/\bmultipv (\d+)/);
+  const scoreMatch = line.match(/\bscore (cp|mate) (-?\d+)/);
+  const pvMatch = line.match(/\bpv (.+)$/);
   if (!depthMatch || !scoreMatch || (requirePv && !pvMatch)) return null;
   const depth = Number(depthMatch[1]);
   const rank = rankMatch ? Number(rankMatch[1]) : 1;
@@ -82,12 +82,11 @@ function parseUciScoreInfoLine(line, { requirePv = true, allowDepthZero = false 
   const mateIn = scoreType === 'mate' ? raw : null;
   const scoreCp = scoreType === 'mate' ? (raw > 0 ? 30000 : raw < 0 ? -30000 : 0) : raw;
   const pv = pvMatch ? pvMatch[1].trim() : '';
-  const firstMove = pv ? pv.split(/\\s+/)[0] : '';
+  const firstMove = pv ? pv.split(/\s+/)[0] : '';
   if (pv && !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(firstMove)) return null;
   if (requirePv && !firstMove) return null;
   return { depth, rank, scoreCp, scoreType, mateIn, pv, firstMove };
 }
-
 // Candidate lines require a PV because the board replays their move sequence.
 export function parseUciInfoLine(line) {
   return parseUciScoreInfoLine(line);
