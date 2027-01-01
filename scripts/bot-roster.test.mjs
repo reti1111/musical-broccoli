@@ -13,5 +13,5 @@ test('bot roster contains 50 uniquely identified profiles with varied styles',()
 test('bot worker uses MultiPV and bounded style-aware candidate selection',()=>{
  assert.match(source,/setoption name MultiPV value 3/);
  assert.match(source,/chooseBotStyleMove\(fen,activeOpponent\.style/);
- assert.match(source,/skillLevel>=8/);
+ assert.match(source,/const styleLossWindow=skillLevel<4\?35:skillLevel<8\?45:55/);
 });
