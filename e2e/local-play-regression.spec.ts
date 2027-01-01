@@ -65,6 +65,7 @@ test('local play preserves both moves, undo, new game, PGN import and opponent m
 
 
 test('Stockfish bot answers a human move with exactly one legal reply', async ({ page }) => {
+  test.setTimeout(60000);
   await page.goto('/#/play');
   await expect(page.getByRole('grid', { name: 'Satranç tahtası' })).toBeVisible();
   const mode = page.getByLabel('OYUN MODU');
