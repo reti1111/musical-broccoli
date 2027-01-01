@@ -41,3 +41,80 @@ test('endgame lab lists the new pawn activity lesson', async ({ page }) => {
   await page.locator('.training-tabs').getByRole('button', { name: 'Oyun sonu' }).click();
   await expect(page.getByRole('button', { name: /Piyon oyunsonu: muhalefet/i })).toBeVisible();
 });
+
+test('personal training schedules a correct review for a longer interval', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('veyra:review-mistake-insights:v1', JSON.stringify([{
+      key: 'srs-e2e-game',
+      date: new Date().toISOString(),
+      mistakes: [{
+        ply: 1,
+        san: 'Qh4??',
+        bestSan: 'Qxf7#',
+        loss: 180,
+        phase: 'Oyun ortası',
+        category: 'missed-check',
+        date: new Date().toISOString(),
+        color: 'w',
+        fen: 'r1bqkb1r/pppppppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNBQKBNR w KQkq - 4 4',
+        bestUci: 'h5f7',
+        bestLine: ['Qxf7#'],
+        replyLine: [],
+      }],
+    }]));
+  });
+
+  await page.goto('/#/training');
+  await page.locator('.training-welcome').getByRole('button', { name: /Pratiğe başla/i }).click();
+  const trainer = page.locator('.training-course-card').filter({ hasText: 'Hata arşivinden taktik akademisi' });
+  await expect(trainer).toContainText('1 tekrar bekliyor');
+  await trainer.getByRole('button', { name: /Akıllı tekrar \(1\)/ }).click();
+  await trainer.getByRole('button', { name: /Qh4/ }).click();
+  await trainer.getByRole('button', { name: 'h5', exact: true }).click();
+  await trainer.getByRole('button', { name: 'f7', exact: true }).click();
+  await expect(trainer).toContainText('Doğru! Qxf7#');
+
+  const card = await page.evaluate(() => JSON.parse(localStorage.getItem('veyra:spaced-repetition:v1') || '{}').cards?.['srs-e2e-game:1']);
+  expect(card.box).toBe(1);
+  expect(card.dueAt - card.lastReviewedAt).toBe(24 * 60 * 60 * 1000);
+  await expect(trainer.getByRole('button', { name: /Akıllı tekrar \(0\)/ })).toBeVisible();
+});
+
+test('a wrong legal training move is rescheduled for a short retry without affecting the daily streak', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('veyra:review-mistake-insights:v1', JSON.stringify([{
+      key: 'srs-e2e-wrong-game',
+      date: new Date().toISOString(),
+      mistakes: [{
+        ply: 1,
+        san: 'Qh4??',
+        bestSan: 'Qxf7#',
+        loss: 180,
+        phase: 'Oyun ortası',
+        category: 'missed-check',
+        date: new Date().toISOString(),
+        color: 'w',
+        fen: 'r1bqkb1r/pppppppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNBQKBNR w KQkq - 4 4',
+        bestUci: 'h5f7',
+        bestLine: ['Qxf7#'],
+        replyLine: [],
+      }],
+    }]));
+  });
+
+  await page.goto('/#/training');
+  await page.locator('.training-welcome').getByRole('button', { name: /Pratiğe başla/i }).click();
+  const trainer = page.locator('.training-course-card').filter({ hasText: 'Hata arşivinden taktik akademisi' });
+  await trainer.getByRole('button', { name: /Akıllı tekrar \(1\)/ }).click();
+  await trainer.getByRole('button', { name: /Qh4/ }).click();
+  await trainer.getByRole('button', { name: 'h5', exact: true }).click();
+  await trainer.getByRole('button', { name: 'g4', exact: true }).click();
+  await expect(trainer).toContainText('Bu konum tekrar planında daha erken gösterilecek');
+
+  const card = await page.evaluate(() => JSON.parse(localStorage.getItem('veyra:spaced-repetition:v1') || '{}').cards?.['srs-e2e-wrong-game:1']);
+  expect(card.box).toBe(0);
+  expect(card.lapses).toBe(1);
+  expect(card.dueAt - card.lastReviewedAt).toBe(10 * 60 * 1000);
+  const dailyProgress = await page.evaluate(() => JSON.parse(localStorage.getItem('veyra:personal-training-progress:v1') || '{}'));
+  expect(dailyProgress.days).toBeUndefined();
+});
