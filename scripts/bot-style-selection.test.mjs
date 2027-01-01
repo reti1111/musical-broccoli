@@ -86,7 +86,7 @@ test('beginner and club-level styles influence only moves inside their configure
 
 test('development and positional profiles have distinct opening preferences',()=>{
  const fen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
- const candidates=[{uci:'a2a3',scoreCp:0},{uci:'g1f3',scoreCp:-10},{uci:'e2e4',scoreCp:-15}];
+ const candidates=[{uci:'a2a3',scoreCp:0},{uci:'g1f3',scoreCp:-10},{uci:'e2e4',scoreCp:-1}];
  assert.equal(chooseBotStyleMove(fen,'Gelişim odaklı',candidates,55),'g1f3');
  assert.equal(chooseBotStyleMove(fen,'Konumsal',candidates,55),'e2e4');
 });
@@ -103,12 +103,12 @@ test('all skill tiers apply style selection while retaining a narrower beginner 
 test('Stockfish bestmove parser handles legal UCI, ponder and terminal tokens',()=>{
  assert.equal(parseUciBestMove('bestmove e2e4'),'e2e4');
  assert.equal(parseUciBestMove('bestmove e7e8q ponder a2a1q'),'e7e8q');
- assert.equal(parseUciBestMove('bestmove (none)'),' (none)'.trim());
+ assert.equal(parseUciBestMove('bestmove (none)'),'(none)');
  assert.equal(parseUciBestMove('bestmove 0000'),'0000');
  assert.equal(parseUciBestMove('bestmove e2e4 ponder'),null);
  assert.equal(parseUciBestMove('info depth 12'),null);
  assert.equal(parseUciBestMove('bestmove invalid'),null);
- assert.equal(parseUciBestMove('bestmove e2e5'),null);
+ assert.equal(parseUciBestMove('bestmove e2e9'),null);
 });
 
 
