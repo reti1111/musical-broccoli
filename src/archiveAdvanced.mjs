@@ -71,18 +71,22 @@ export function buildArchivePgnExport(entries) {
   return pgns.length ? pgns.join('\n\n') + '\n' : '';
 }
 
+function foldArchiveSearch(value) {
+  return String(value ?? '').trim().toLocaleLowerCase('tr-TR').replace(/ı/g, 'i');
+}
+
 export function filterArchiveEntries(rows, filters = {}, reviewedKeys = new Set()) {
-  const query = String(filters.query ?? '').trim().toLocaleLowerCase('tr-TR');
-  const opponent = String(filters.opponent ?? '').trim().toLocaleLowerCase('tr-TR');
-  const opening = String(filters.opening ?? '').trim().toLocaleLowerCase('tr-TR');
+  const query = foldArchiveSearch(filters.query);
+  const opponent = foldArchiveSearch(filters.opponent);
+  const opening = foldArchiveSearch(filters.opening);
   return (Array.isArray(rows) ? rows : []).filter(row => {
     const item = row.entry ?? row;
     const meta = row.metadata ?? extractArchiveMetadata(item);
     const reviewed = reviewedKeys.has(String(item.pgn ?? '').trim());
-    const haystack = [meta.opponent, meta.opening, meta.eco, meta.timeControl, meta.dateIso, item.result, item.date, item.pgn, item.provider, item.mode].join(' ').toLocaleLowerCase('tr-TR');
+    const haystack = foldArchiveSearch([meta.opponent, meta.opening, meta.eco, meta.timeControl, meta.dateIso, item.result, item.date, item.pgn, item.provider, item.mode].join(' '));
     if (query && !haystack.includes(query)) return false;
-    if (opponent && !meta.opponent.toLocaleLowerCase('tr-TR').includes(opponent)) return false;
-    if (opening && !(meta.opening + ' ' + meta.eco).toLocaleLowerCase('tr-TR').includes(opening)) return false;
+    if (opponent && !foldArchiveSearch(meta.opponent).includes(opponent)) return false;
+    if (opening && !foldArchiveSearch(meta.opening + ' ' + meta.eco).includes(opening)) return false;
     if (filters.result && filters.result !== 'all' && item.outcome !== filters.result) return false;
     if (filters.mode && filters.mode !== 'all' && item.mode !== filters.mode) return false;
     if (filters.color && filters.color !== 'all' && item.color !== filters.color) return false;
