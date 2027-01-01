@@ -24,12 +24,12 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium-desktop',
-      testMatch: ['analysis-studio.spec.ts', 'personal-opening-explorer.spec.ts', 'archive-advanced.spec.ts', 'game-review.spec.ts', 'training-study.spec.ts', 'coach-stockfish.spec.ts', 'local-play-regression.spec.ts', 'offline.spec.ts'],
+      testMatch: ['analysis-studio.spec.ts', 'personal-opening-explorer.spec.ts', 'archive-advanced.spec.ts', 'game-review.spec.ts', 'training-study.spec.ts', 'coach-stockfish.spec.ts', 'coach-learning.spec.ts', 'puzzle-streak.spec.ts', 'local-play-regression.spec.ts', 'offline.spec.ts'],
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'chromium-mobile',
-      testMatch: ['mobile-board.spec.ts', 'training-study.spec.ts', 'archive-advanced.spec.ts', 'online-reconnect.spec.ts', 'online-queue-reconnect.spec.ts', 'online-clock-sync.spec.ts', 'lichess-reconnect.spec.ts'],
+      testMatch: ['mobile-board.spec.ts', 'training-study.spec.ts', 'coach-learning.spec.ts', 'puzzle-streak.spec.ts', 'archive-advanced.spec.ts', 'online-reconnect.spec.ts', 'online-queue-reconnect.spec.ts', 'online-clock-sync.spec.ts', 'lichess-reconnect.spec.ts'],
       use: { ...devices['Pixel 7'] },
     },
   ],
