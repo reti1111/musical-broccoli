@@ -150,6 +150,11 @@ test('mobile live board stays responsive under 4x CPU throttling', async ({ page
       boardWidth: document.querySelector('.board')?.getBoundingClientRect().width ?? 0,
     }));
     expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    const taskDiagnostics = await page.evaluate(() => (window as any).__veyraLongTasks ?? []);
+    console.log('Mobile long-task diagnostic probe:', JSON.stringify(taskDiagnostics));
+    expect(taskDiagnostics.length, 'the mobile performance probe should capture long-task entries').toBeGreaterThan(0);
+    expect(taskDiagnostics.every((entry: any) => entry && typeof entry === 'object' && Number.isFinite(entry.duration) && Number.isFinite(entry.startTime) && typeof entry.name === 'string'),
+      'long-task samples should include duration, start time and entry name').toBeTruthy();
     expect(metrics.boardWidth).toBeGreaterThan(250);
     expect(metrics.longTasks.filter((duration) => duration > 250).length,
       'the initial board experience should not contain repeated >250ms main-thread stalls').toBeLessThanOrEqual(2);
