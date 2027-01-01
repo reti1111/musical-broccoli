@@ -114,7 +114,7 @@ test('archive opening insights are derived only from locally saved PGN move pref
   assert.ok(records.includes("import studyData from './studyData.json'"));
   assert.ok(records.includes('parsed.loadPgn(item.pgn)'));
   assert.ok(records.includes('plies>=4'));
-  assert.ok(records.includes('Büyük usta verisi veya genel açılış kazanma oranı değildir'));
+  assert.ok(records.includes('Büyükusta verisi veya genel açılış kazanma oranı değildir'));
 });
 
 test('account linking is available as a separate optional page without forcing account creation for local play', () => {
@@ -544,7 +544,7 @@ test('online quick-match completion offers quick analysis and full Game Review w
   assert.ok(online.includes('autoStartDepth={reviewMode===\'quick\'||reviewMode===\'guard\'?8:12}'));
   assert.ok(online.includes('gameRow.pgn.replace(/\\*\\s*$/'));
   assert.ok(online.includes('MAÇ TAMAMLANDI · MAÇ SONU RAPORU'));
-  assert.ok(review.includes('initialPgn?:string;autoStartDepth?:number'));
+  assert.ok(review.includes('initialPgn?:string;onInitialPgnConsumed?:()=>void;autoStartDepth?:number'));
 });
 
 test('Game Review exposes engine presets, configurable evaluation bar and move feedback controls', () => {
@@ -1196,7 +1196,8 @@ test('game archive exposes color-based performance summaries and responsive filt
   assert.ok(records.includes('whiteSummary'));
   assert.ok(records.includes('blackSummary'));
   assert.ok(records.includes('Taş rengine göre filtrele'));
-  assert.ok(records.includes("colorFilter==='all'||item.color===colorFilter"));
+  assert.ok(records.includes('color:colorFilter'));
+  assert.ok(records.includes('filterArchiveEntries(rows,filters,reviewedPgns)'));
   assert.ok(styles.includes('.records-color-grid'));
   assert.ok(styles.includes('@media(max-width:680px)'));
 });
@@ -1208,9 +1209,10 @@ test('archive analytics stay bounded, personal opening exploration is local, and
   const archive = read('src/RecordsCenter.tsx');
   const insights = read('src/archiveInsights.mjs');
   const storage = read('src/archiveStorage.mjs');
-  assert.ok(app.includes("readArchive(window.localStorage,'checkmate-arena-archive-v1')"));
-  assert.ok(app.includes("writeArchive(window.localStorage,'checkmate-arena-archive-v1'"));
-  assert.ok(!app.includes("localStorage.setItem('checkmate-arena-archive-v1'"));
+  assert.ok(app.includes('createArchiveRepository({indexedDBFactory:'));
+  assert.ok(app.includes("key:'checkmate-arena-archive-v1'"));
+  assert.ok(app.includes('repository.save(safe)'));
+  assert.ok(app.includes('persistArchiveEntries'));
   assert.ok(features.includes('deriveArchiveStats'));
   assert.ok(features.includes('buildPersonalExplorerMoves'));
   assert.ok(features.includes('loadArchiveExplorer'));
