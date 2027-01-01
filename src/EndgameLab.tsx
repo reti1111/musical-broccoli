@@ -10,6 +10,8 @@ const LESSON_HINTS:Record<string,(principle:string)=>string[]>={
  'bishop-knight-mate-start':principle=>['Rakip şahı doğrudan kovalamak yerine önce tahtanın kenarına doğru alanını daralt.','Filin kontrol ettiği renkli köşeyi hedefle; şahın ve atın kaçış karelerini birlikte kısıtlamalı.','Şahını yaklaştırırken atı kaçış karelerini kapatacak şekilde kullan. Fil-at koordinasyonunu koru.',principle],
  'pawn-endgame-opposition':principle=>['Şahların aynı hat üzerinde karşı karşıya gelip gelmediğini kontrol et.','Rakip şahın yaklaşmasını engellemek için tek sayılı kare aralığını düşün.','Piyonun ilerleyişinden önce şahının muhalefeti kazanmasını sağla.',principle],
  'promotion':principle=>['Terfi karesinin güvenli olup olmadığını hesapla.','Rakip şahın piyonunu durdurabilecek karelere ulaşmasını engelle.','Piyonu son yataya ilerlet ve terfi seçimini yap.',principle],
+ 'rook-pawn-endgame':principle=>['Kalenin piyonun ilerleyişine nasıl destek verdiğini kontrol et.','Rakip şahın terfi karesine ulaşma ihtimalini hesapla.','Terfiyi şah çekerek yapabiliyorsan rakibin temposunu azalt.',principle],
+ 'queen-pawn-endgame':principle=>['Vezirin piyonun önünü kapatmadığını ve terfi hattını desteklediğini kontrol et.','Terfi sonrası şah çekişinin kaçış karelerini incele.','En güvenli terfi hamlesini hesapla.',principle],
 };
 const FILES='abcdefgh',GLYPHS:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
 export default function EndgameLab(){
