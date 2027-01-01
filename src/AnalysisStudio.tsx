@@ -257,7 +257,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
    let worker:Worker;
    try{worker=makeWorker();}catch(error){setGraphLoading(false);setGraphStatus('Grafik motoru başlatılamadı: '+String(error));return;}
    workerRef.current=worker;let index=0,lastScore:number|null=null,lastDepth=0,finished=false;
-   const values:Array<{ply:number;score:number|null}>=[];
+   const values:Array<{ply:number;score:number|null;fen:string}>=[];
    const finish=(message:string)=>{if(finished)return;finished=true;if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}if(workerRef.current===worker)workerRef.current=null;worker.terminate();setGraphLoading(false);setGameGraph(values);setGraphStatus(message);};
    // Grafik worker'ı da ilk kez NNUE indirebilir; 12 sn'lik eski alt sınır yedek motor başlamadan dolabiliyordu.
    timeoutRef.current=window.setTimeout(()=>finish('Grafik zaman sınırına ulaştı. Tamamlanan konumlar gösteriliyor.'),Math.min(240000,55000+positions.length*1500));
