@@ -61,6 +61,7 @@ Veyra Chess is a local-first chess application with browser-based play, computer
 - The Dev build is a development snapshot, not a claim that a final stable Stockfish 20 release is installed.
 - The full approximately 94 MB Stockfish Full build is intentionally not downloaded automatically. Lite multi-threading needs COOP/COEP cross-origin isolation; otherwise the worker falls back to single-thread Lite.
 - Analysis and Game Review are CPU-intensive. Depth, duration, thread count, Hash size and device capability affect speed and responsiveness.
+- Analysis Studio and Game Review select conservative initial thread, Hash, depth, duration and MultiPV settings from browser hardware hints; users can raise them manually. Browser memory hints are approximate, not a physical RAM reading.
 - Engine score and mate signs are converted to White's perspective in the Analysis Studio; Game Review move-loss calculations use the mover's perspective. UCI lowerbound/upperbound scores are not accepted as final candidate evaluations.
 
 ## Data, privacy and security
@@ -90,7 +91,7 @@ A Vercel preview still requires the repository to be connected to the Vercel tea
 4. Add arbitrary external RAV-tree import, richer PGN NAG/annotation export and a dedicated analysis-to-bot continuation workflow.
 5. Keep improving tactical explanations with engine-validated variations rather than pattern-only labels.
 
-See [the 0.28 product gap audit](docs/PRODUCT_GAP_AUDIT_0.28.md) for the detailed inventory, correctness findings and release gates.
+See [the 0.28 product gap audit](docs/PRODUCT_GAP_AUDIT_0.28.md) for the detailed inventory, correctness findings and release gates, and [the research-backed 2027-01-01 roadmap](docs/ROADMAP_RESEARCH_2027-01-01.md) for the next engineering priorities.
 
 ## Third-party engine licenses
 Stockfish and chessops are GPL-licensed components. Preserve the relevant license texts and notices in THIRD_PARTY_NOTICES.md and the bundled engine asset directory when redistributing Veyra Chess.
