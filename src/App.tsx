@@ -351,6 +351,7 @@ export default function App(){
       try{const played=next.move(move);refresh(next,{from:played.from as Square,to:played.to as Square},played.color);}
       catch{setNotice('Botun hamlesi yasal hamle kontrolünden geçemedi.');}
      }else if(token==='(none)'||token==='0000')setNotice('Bu konumda botun oynayabileceği yasal hamle kalmadı.');
+     else if(!token)setNotice('Bot motoru geçerli bir bestmove yanıtı vermedi.');
      finish();return;
     }
    }
