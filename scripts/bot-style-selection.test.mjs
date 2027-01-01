@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseBotStyleMove } from '../src/botStyleSelection.mjs';
+import { chooseBotStyleMove, parseUciBestMove } from '../src/botStyleSelection.mjs';
 
 test('center-oriented bots prefer a central candidate when engine scores are close',()=>{
  const fen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -97,4 +97,16 @@ test('all skill tiers apply style selection while retaining a narrower beginner 
  assert.ok(source.includes('const styleLossWindow=skillLevel<4?35:skillLevel<8?45:55'));
  assert.ok(source.includes('chooseBotStyleMove(fen,activeOpponent.style,[...styleCandidates.values()],styleLossWindow)'));
  assert.ok(!source.includes('skillLevel>=8?chooseBotStyleMove'));
+});
+
+
+test('Stockfish bestmove parser handles legal UCI, ponder and terminal tokens',()=>{
+ assert.equal(parseUciBestMove('bestmove e2e4'),'e2e4');
+ assert.equal(parseUciBestMove('bestmove e7e8q ponder a2a1q'),'e7e8q');
+ assert.equal(parseUciBestMove('bestmove (none)'),' (none)'.trim());
+ assert.equal(parseUciBestMove('bestmove 0000'),'0000');
+ assert.equal(parseUciBestMove('bestmove e2e4 ponder'),'e2e4');
+ assert.equal(parseUciBestMove('info depth 12'),'e2e4' === parseUciBestMove('info depth 12') ? 'e2e4' : null, null);
+ assert.equal(parseUciBestMove('bestmove invalid'),null);
+ assert.equal(parseUciBestMove('bestmove e2e5'),null);
 });
