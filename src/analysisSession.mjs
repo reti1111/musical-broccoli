@@ -36,7 +36,7 @@ export function buildAnalysisSession(game, options = {}) {
 
   const headers = game.getHeaders();
   const history = game.history({ verbose: true });
-  const startFen = headers.FEN || STANDARD_START_FEN;
+  const startFen = headers.FEN || history[0]?.before || (history.length ? STANDARD_START_FEN : game.fen());
   const replay = new Chess(startFen);
   const positions = [replay.fen()];
   const moves = [];
