@@ -15,3 +15,6 @@ export function scoreToWhitePerspective(scoreCp:number, sideToMove:'w'|'b'):numb
 export function mateToWhitePerspective(mate:number, sideToMove:'w'|'b'):number|null;
 
 export function formatEngineScore(scoreCp:number, mateIn?:number|null):string;
+
+export type UciGraphEvaluation = {depth:number;scoreWhite:number};
+export function parseUciGraphEvaluation(line:string, sideToMove:'w'|'b'): UciGraphEvaluation | null;
