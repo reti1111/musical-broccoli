@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { Chess, type Square, type PieceSymbol, type Color } from 'chess.js';
 const VariantBoard=lazy(()=>import('./VariantBoard'));
 const AdventureMode=lazy(()=>import('./AdventureMode'));
@@ -31,7 +31,9 @@ import { chooseBotStyleMove, parseUciBestMove } from './botStyleSelection.mjs';
 import { chooseHumanLikeMove } from './humanOpponent.mjs';
 import { getBotEngineBudget } from './botEngineBudget.mjs';
 import GameEndOverlay from './GameEndOverlay';
-import { readArchive, writeArchive } from './archiveStorage.mjs';
+import { readArchive } from './archiveStorage.mjs';
+import { dedupeArchiveEntries } from './archiveIdentity.mjs';
+import { createArchiveRepository } from './archiveDatabase.mjs';
 type Piece={type:PieceSymbol;color:Color}|null;
 const pageFallback=<div className="page-loading" role="status">Veyra Chess yükleniyor…</div>;
 function getPageFromLocation():AppPage{
@@ -232,6 +234,13 @@ export default function App(){
  const [reviewBaseFen,setReviewBaseFen]=useState(''),[reviewMoves,setReviewMoves]=useState<Array<{from:Square;to:Square;promotion?:string}>>([]),[reviewPly,setReviewPly]=useState<number|null>(null);
  const [puzzleMode,setPuzzleMode]=useState(false),[puzzleIndex,setPuzzleIndex]=useState(0),[puzzleSolved,setPuzzleSolved]=useState(false);
  const [archive,setArchive]=useState<Array<{id:number;pgn:string;result:string;date:string;moves:number;outcome?:'win'|'loss'|'draw';mode?:'computer'|'local'|'external';color?:Color;flagged?:Color;botId?:string;assisted?:boolean;provider?:'lichess'|'chesscom';externalKey?:string;rivalLeague?:boolean}>>(()=>{try{return readArchive(window.localStorage,'checkmate-arena-archive-v1');}catch{return [];}});
+ const [archiveStorageMode,setArchiveStorageMode]=useState<'loading'|'indexedDB'|'localStorage'>('loading');
+ const [reviewInitialPgn,setReviewInitialPgn]=useState('');
+ const clearReviewInitialPgn=useCallback(()=>setReviewInitialPgn(''),[]);
+ const archiveRepositoryRef=useRef<ReturnType<typeof createArchiveRepository>|null>(null);
+ if(!archiveRepositoryRef.current)archiveRepositoryRef.current=createArchiveRepository({indexedDBFactory:typeof window!=='undefined'?window.indexedDB:undefined,storage:typeof window!=='undefined'?window.localStorage:undefined,key:'checkmate-arena-archive-v1'});
+ useEffect(()=>{let active=true;const repository=archiveRepositoryRef.current;if(!repository)return;void repository.load().then(({entries,mode})=>{if(!active)return;setArchive(current=>dedupeArchiveEntries([...current,...entries]).sort((a,b)=>b.id-a.id).slice(0,5000));setArchiveStorageMode(mode);}).catch(()=>{if(active)setArchiveStorageMode('localStorage');});return()=>{active=false;};},[]);
+
  const [rivalLeagueMatch,setRivalLeagueMatch]=useState(false);
  const [crownsSpent,setCrownsSpent]=useState(()=>{try{return Math.max(0,Number(window.localStorage.getItem('veyra-crowns-spent-v1'))||0);}catch{return 0;}});
  const crownsSpentRef=useRef(crownsSpent);
@@ -242,20 +251,28 @@ export default function App(){
    const parsed=new Chess();try{parsed.loadPgn(item.pgn);}catch{/* Keep the external PGN; archive review can report malformed data. */}
    return {id:Date.now()+index,pgn:item.pgn,result:item.result,date:item.date,moves:parsed.history().length,outcome:item.outcome,mode:'external' as const,provider:item.provider,externalKey:item.id,color:item.userColor};
   });
-  const duplicates=games.length-fresh.length;
-  if(fresh.length)setArchive(current=>{const currentKeys=new Set(current.filter(item=>item.externalKey&&item.provider).map(item=>item.provider+':'+item.externalKey));const unique=fresh.filter(item=>!currentKeys.has(item.provider+':'+item.externalKey));return unique.length?persistArchiveEntries([...unique,...current]):current;});
-  return {added:fresh.length,duplicates};
+  const currentKeys=new Set(archive.filter(item=>item.externalKey&&item.provider).map(item=>item.provider+':'+item.externalKey));
+  const uniqueFresh=fresh.filter(item=>!currentKeys.has(item.provider+':'+item.externalKey));
+  const merged=dedupeArchiveEntries([...uniqueFresh,...archive]).sort((a,b)=>b.id-a.id).slice(0,5000);
+  const added=Math.max(0,merged.length-archive.length);
+  if(added)setArchive(persistArchiveEntries(merged));
+  return {added,duplicates:games.length-added};
  }
 
  function persistArchiveEntries(entries:typeof archive){
+  const safe=dedupeArchiveEntries(entries).sort((a,b)=>b.id-a.id).slice(0,5000);
   try{
-   const saved=writeArchive(window.localStorage,'checkmate-arena-archive-v1',entries.slice(0,1000));
-   if(!saved.persisted)setNotice('Tarayıcı arşivi kaydedemedi. Maçlarını PGN olarak dışa aktarabilirsin.');
-   else if(saved.truncated)setNotice('Yerel depolama sınırı nedeniyle en eski bazı kayıtlar arşivden çıkarıldı. Önemli maçlarını PGN olarak dışa aktar.');
-   return saved.entries;
+   const repository=archiveRepositoryRef.current;
+   if(repository)void repository.save(safe).then(saved=>{
+    setArchiveStorageMode(saved.mode);
+    if(!saved.persisted)setNotice('Tarayıcı arşivi kaydedemedi. PGN dışa aktarımını kullan.');
+    else if(saved.truncated)setNotice('Arşiv sınırına ulaşıldı; en eski bazı kayıtlar çıkarıldı. Önemli oyunlarını PGN olarak dışa aktar.');
+    else if(saved.mode==='localStorage'&&safe.length>1000)setNotice('IndexedDB kullanılamıyor; yerel yedek 1.000 oyunla sınırlı.');
+   }).catch(()=>setNotice('Arşiv depolaması başarısız. Oyunlarını PGN olarak dışa aktar.'));
+   return safe;
   }catch{
    setNotice('Tarayıcı depolamasına erişilemiyor. Bu oturumdaki maçlar sayfayı kapatınca kaybolabilir.');
-   return entries.slice(0,1000);
+   return safe.slice(0,1000);
   }
  }
    const selectedBot=ALL_BOTS.find(bot=>bot.id===selectedBotId)??BOT_PROFILES[0];
@@ -633,8 +650,8 @@ export default function App(){
  if(activePage==='rift')return <Suspense fallback={pageFallback}><>{pageTabs}<VeyraRift onBack={()=>navigateToPage('home')}/></></Suspense>;
  if(activePage==='rivals')return <Suspense fallback={pageFallback}><>{pageTabs}<RivalLeague archive={archive} onChallenge={(botId,name)=>startRivalMatch(botId,name)}/></></Suspense>;
  if(activePage==='training')return <Suspense fallback={pageFallback}><>{pageTabs}<TrainingHub archive={archive} onNavigate={navigateToPage}/></></Suspense>;
- if(activePage==='game-review')return <Suspense fallback={pageFallback}><>{pageTabs}<GameReview archive={archive} onBack={()=>navigateToPage('training')}/></></Suspense>;
- if(activePage==='records')return <Suspense fallback={pageFallback}><>{pageTabs}<RecordsCenter archive={archive} onOpenGame={(pgn,archivedFlag)=>{openArchivedGame(pgn,archivedFlag,true);navigateToPage('play');}}/></></Suspense>;
+ if(activePage==='game-review')return <Suspense fallback={pageFallback}><>{pageTabs}<GameReview archive={archive} onBack={()=>navigateToPage('training')} initialPgn={reviewInitialPgn} onInitialPgnConsumed={clearReviewInitialPgn}/></></Suspense>;
+ if(activePage==='records')return <Suspense fallback={pageFallback}><>{pageTabs}<RecordsCenter archive={archive} storageMode={archiveStorageMode} onReviewGame={pgn=>{setReviewInitialPgn(pgn);navigateToPage('game-review');}} onOpenGame={(pgn,archivedFlag)=>{openArchivedGame(pgn,archivedFlag,true);navigateToPage('play');}}/></></Suspense>;
  if(activePage==='profile'||activePage==='statistics')return <Suspense fallback={pageFallback}><>{pageTabs}<PlayerCenter archive={archive} onNavigate={navigateToPage}/></></Suspense>;
  if(['messages','support','explorer','leaderboard','tv','vision'].includes(activePage))return <Suspense fallback={pageFallback}><>{pageTabs}<VeyraFeatures page={activePage as VeyraFeaturePage} archive={archive}/></></Suspense>;
  if(activePage==='academy')return <Suspense fallback={pageFallback}><>{pageTabs}<StudyCenter onBack={()=>navigateToPage('home')} initialTab="paths"/></></Suspense>;
