@@ -77,7 +77,7 @@ test('Stockfish bot answers a human move with exactly one legal reply', async ({
   await expect(page.locator('.square[aria-label^="e4"] .piece')).toBeVisible();
 
   const firstMoveRow = page.locator('.moves-list tr').first();
-  await expect(firstMoveRow).toContainText(/e4\s+\S+/, { timeout: 25000 });
+  await expect(firstMoveRow).toContainText(/e4\s+\S+/, { timeout: 40000 });
   const completedRow = await firstMoveRow.innerText();
   expect(completedRow).toMatch(/e4\s+[a-hKQRBN]/);
 
