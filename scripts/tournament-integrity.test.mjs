@@ -146,3 +146,9 @@ test('match result cannot disagree with the authoritative game result', () => {
   assert.ok(audited.issues.some(issue=>issue.includes('sonucu ile sunucu oyun sonucu çelişiyor')));
   assert.equal(audited.standings.find(row=>row.user_id==='a')?.score,0);
 });
+
+test('a tournament with completed status must contain match records', () => {
+  const audited = auditTournamentSnapshot({ tournament:{status:'completed',current_round:3,rounds_total:3}, players:players(['a','b','c','d']), matches:[] });
+  assert.equal(audited.valid,false);
+  assert.ok(audited.issues.some(issue=>issue.includes('hiçbir eşleşme kaydı')));
+});
