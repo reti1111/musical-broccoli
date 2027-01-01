@@ -19,7 +19,7 @@ test('security events are limited to game request integrity and user reports', (
     assert.ok(sql.includes("'" + kind + "'"));
     assert.ok(api.includes('"' + kind + '"'));
   }
-  assert.ok(!/navigator\\.(?:userAgent|deviceMemory|hardwareConcurrency)|getBattery\\(|getUserMedia\\(|clipboard\\./.test(api));
+  assert.ok(!['navigator.userAgent','navigator.deviceMemory','navigator.hardwareConcurrency','getBattery(','getUserMedia(','clipboard.'].some(token => api.includes(token)));
 });
 
 test('engine comparison can only be submitted after a completed game and is labelled preliminary', () => {
