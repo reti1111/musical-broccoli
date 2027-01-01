@@ -1443,7 +1443,7 @@ test('Game Review reports real ACPL and lets the evaluation graph select moves',
   assert.ok(review.includes("phaseStats"));
   assert.ok(review.includes("onClick={event=>{const rect=event.currentTarget.getBoundingClientRect()"));
   assert.ok(review.includes("event.key==='ArrowLeft'||event.key==='ArrowRight'"));
-  assert.ok(review.includes('analysisSession.selectedMove?.beforeFen??analysisSession.selectedFen'), 'Review board must show the position before the selected move');
+  assert.ok(review.includes('analysisSession.moves[selectedEntry.ply-1]??null'), 'Review board must show the position before the selected move');
 });
 
 test('Veyra Coach uses the shared Dev-to-Lite engine and accurately labels local chat',()=>{
