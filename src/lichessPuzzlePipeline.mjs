@@ -101,11 +101,12 @@ export function normalizeLichessPuzzleRow(row) {
   let playerMoveCount = 0;
   let opponentReplyCount = 0;
   for (const [index, uci] of uciMoves.slice(1).entries()) {
+    const mover = game.turn();
     const move = applyUci(game, uci);
     if (!move) return { ok: false, reason: 'illegal-solution-move' };
     line.push(move.san);
     solutionUci.push(uci);
-    if (game.turn() === playerColor) playerMoveCount += 1;
+    if (mover === playerColor) playerMoveCount += 1;
     else opponentReplyCount += 1;
     if (game.isGameOver() && index !== uciMoves.length - 2) return { ok: false, reason: 'line-continues-after-game-over' };
   }
