@@ -1,0 +1,50 @@
+name: Veyra mobile performance repeatability
+
+on:
+  push:
+    branches:
+      - feature/mobile-longtask-diagnostics
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mobile-performance:
+    name: Mobile performance repeat ${{ matrix.repeat }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        repeat: [1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build production site
+        run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run the mobile 4x CPU performance budget
+        run: npx playwright test e2e/mobile-board.spec.ts --project=chromium-mobile --grep "mobile live board stays responsive under 4x CPU throttling"
+        env:
+          CI: true
+      - name: Upload performance evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mobile-performance-repeat-${{ matrix.repeat }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
