@@ -96,7 +96,7 @@ export default function PersonalOpeningExplorer({ positionFen, externalResult, e
             <p>{selected.userGames ? 'Rengi bilinen oyunlarda' + (selected.decisiveWinRate === null ? ' yeterli sonuç yok.' : ' galibiyet oranı %' + selected.decisiveWinRate + '.') : 'Oyuncu rengi veya sonucu bilinmediği için kişisel galibiyet oranı hesaplanmadı.'}</p>
             <p>{selected.earlyMistakes ? 'Game Review kayıtlarında açılışta ' + selected.earlyMistakes + ' adet 60 cp üzeri hata, ' + selected.earlyMistakeGames + ' ayrı oyunda bulundu.' : 'Erken hata verisi için bu açılışla oynadığın oyunları Game Review ile analiz et.'}</p>
             {stats.transpositionSummaries.length > 0 && <div className="personal-opening-transpositions">
-              <b>Farklı hamle sıraları · aynı konum</b>
+              <b>Arşiv genelinde · farklı hamle sıralarıyla aynı konum</b>
               {stats.transpositionSummaries.slice(0, 3).map((group, index) => <article key={index}>
                 <strong>{group.games} oyun · {group.moveOrders} hamle sırası</strong>
                 <small>{group.sampleLines.join(' ↔ ')}</small>
