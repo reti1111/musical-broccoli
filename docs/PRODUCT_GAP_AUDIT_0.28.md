@@ -201,3 +201,11 @@ The uploaded archive was reviewed as a reference, not transplanted wholesale. It
 - Added a separate king-and-pawn activity lesson to Endgame Lab. Existing KBNK sparring still depends on the external Syzygy tablebase; the new lesson is an introductory local exercise.
 - Existing Opening Explorer coverage is retained: the Study Center's 25-line repertoire and Analysis Studio's live Masters/Lichess explorer. A broader statistics-rich opening explorer and larger annotated study catalog remain future work.
 - Validation gate: the new tactical and master PGNs, TypeScript build, full regression suite and Playwright checks must all pass on the updated PR head. No physical-device or live external API acceptance is implied by source tests.
+
+
+## 2027-01-02 follow-up — evaluation graph UCI score validation
+
+- The Analysis Studio game-evaluation graph now uses the shared UCI info-line parser through `parseUciGraphEvaluation` rather than extracting `score cp` / `score mate` with a separate regular expression.
+- UCI `lowerbound` and `upperbound` records are rejected by the shared parser and are no longer plotted as exact position evaluations.
+- Regression coverage checks both bound types, exact centipawn scores for White and Black to move, mate-score conversion, and Analysis Studio integration.
+- The focused isolated Node test harness passed. Full repository `npm test`, production build and Playwright CI for the latest PR head remain pending; no passing result is claimed for the new PR-head commits.
