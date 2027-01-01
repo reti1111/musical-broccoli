@@ -23,17 +23,19 @@ export default function PersonalOpeningExplorer({ positionFen, externalResult, e
   const [view, setView] = useState<'repertoire' | 'position' | 'weaknesses'>('repertoire');
   const [refreshCount, setRefreshCount] = useState(0);
 
+  const refreshArchive = () => {
+    try { setEntries(readArchive(window.localStorage, ARCHIVE_KEY)); } catch { setEntries([]); }
+    setRefreshCount(value => value + 1);
+  };
+
   useEffect(() => {
-    const refresh = () => {
-      try { setEntries(readArchive(window.localStorage, ARCHIVE_KEY)); } catch { setEntries([]); }
-    };
-    window.addEventListener('storage', refresh);
-    window.addEventListener('veyra-archive-updated', refresh);
+    window.addEventListener('storage', refreshArchive);
+    window.addEventListener('veyra-archive-updated', refreshArchive);
     return () => {
-      window.removeEventListener('storage', refresh);
-      window.removeEventListener('veyra-archive-updated', refresh);
+      window.removeEventListener('storage', refreshArchive);
+      window.removeEventListener('veyra-archive-updated', refreshArchive);
     };
-  }, [refreshCount]);
+  }, []);
 
   const stats = useMemo(() => derivePersonalOpeningStats(entries), [entries, refreshCount]);
   const position = useMemo(() => buildPersonalExplorerMoves(entries, positionFen, 300), [entries, positionFen, refreshCount]);
@@ -43,7 +45,7 @@ export default function PersonalOpeningExplorer({ positionFen, externalResult, e
   return <section className="personal-opening-card">
     <header className="personal-opening-heading">
       <div><small>VEYRA PERSONAL REPERTOIRE</small><h2>Kişisel Açılış Gezgini</h2></div>
-      <button type="button" onClick={() => setRefreshCount(value => value + 1)} aria-label="Arşiv analizini yenile">↻ Yenile</button>
+      <button type="button" onClick={refreshArchive} aria-label="Arşiv analizini yenile">↻ Yenile</button>
     </header>
     <p className="personal-opening-intro">Kendi PGN arşivinden hesaplanır. Oyunların sunucuya gönderilmez; eksik renk veya sonuç bilgisi tahmin edilmez.</p>
     <div className="personal-opening-metrics">
