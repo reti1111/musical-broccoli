@@ -10,7 +10,7 @@ import './archive-advanced.css';
 
 type OpeningRecord={id:string;eco:string;name:string;moves:string[]};
 const OPENING_RECORDS=studyData.openings as OpeningRecord[];
-type ArchiveEntry={id:number;pgn:string;result:string;date:string;moves:number;outcome?:'win'|'loss'|'draw';mode?:'computer'|'local'|'external';color?:'w'|'b';flagged?:'w'|'b';provider?:'lichess'|'chesscom';externalKey?:string;assisted?:boolean;rivalLeague?:boolean;botId?:string};
+type ArchiveEntry={id:number;pgn:string;result:string;date:string;moves:number;outcome?:'win'|'loss'|'draw';mode?:'computer'|'local'|'external';color?:'w'|'b';flagged?:'w'|'b';provider?:'lichess'|'chesscom';externalKey?:string;assisted?:boolean;rivalLeague?:boolean;botId?:string;opponent?:string;timeControl?:string;opening?:string};
 type ArchiveRow={entry:ArchiveEntry;metadata:ArchiveMetadata};
 type Props={archive:ArchiveEntry[];storageMode?:'loading'|'indexedDB'|'localStorage';onOpenGame:(pgn:string,flagged?:'w'|'b')=>void;onReviewGame:(pgn:string)=>void};
 
