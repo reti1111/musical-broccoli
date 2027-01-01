@@ -12,7 +12,7 @@ test('multi-move Tactics Lab accepts the full knight-fork line', async ({ page }
   await expect(board.locator('button[aria-label^="c7"] .white')).toBeVisible();
   await board.locator('button[aria-label^="c7"]').click();
   await board.locator('button[aria-label^="a8"]').click();
-  await expect(page.getByRole('status')).toContainText(/Mükemmel! Varyantı doğru tamamladın/i);
+  await expect(page.locator('.tactics-notice')).toContainText(/Mükemmel! Varyantı doğru tamamladın/i);
 });
 
 test('master-game study supports replay, bookmarks, notes and PGN export', async ({ page }) => {
