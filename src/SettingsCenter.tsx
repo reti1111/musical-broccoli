@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { DEFAULT_SETTINGS, loadSettings, normalizeSettings, saveSettings, type AppSettings } from './settingsStore';
 import { playChessSound } from './chessAudio';
 import { supabase } from './supabase';
+const PerformanceLab = lazy(() => import('./PerformanceLab'));
 
 type Props={onBack:()=>void};
 type Section='general'|'board'|'game'|'sound'|'analysis'|'coach'|'accessibility'|'shortcuts'|'privacy'|'fairplay'|'advanced';
@@ -188,6 +189,7 @@ export default function SettingsCenter({onBack}:Props){
     </>}
     {section==='advanced'&&<>
      {panelHeading('SİSTEM VE DESTEK','Gelişmiş tanılama','Tarayıcı ve uygulama depolama durumunu incele.')}
+     <Suspense fallback={<div className="settings-info-note">Performance Lab hazırlanıyor…</div>}><PerformanceLab /></Suspense>
      <div className="settings-diagnostics-grid"><div><small>UYGULAMA</small><b>VEYRA CHESS 0.28.0</b></div><div><small>ANALİZ MOTORU</small><b>Stockfish Dev / Stockfish 19 Lite · WASM</b></div><div><small>YEREL VERİ</small><b>{(storageBytes/1024).toFixed(1)} KB (yaklaşık)</b></div><div><small>BAĞLANTI</small><b>{navigator.onLine?'Çevrimiçi':'Çevrimdışı'}</b></div><div><small>TARAYICI DİLİ</small><b>{navigator.language}</b></div><div><small>EKRAN</small><b>{window.screen.width} × {window.screen.height}</b></div></div>
      {row('Depolama miktarını yenile','Uygulamanın kullandığı yerel depolama için yaklaşık değer hesapla.',<button className="setting-action" onClick={()=>{refreshStorage();setNotice('Yerel depolama bilgisi yenilendi.');}}>Yenile</button>)}
      {row('Tanılama raporu indir','Sorun bildirmek için tarayıcı ve sürüm bilgilerini dışa aktar. Hesap oturum anahtarları eklenmez.',<button className="setting-action" onClick={diagnostics}>Rapor indir</button>)}
