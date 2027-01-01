@@ -54,9 +54,10 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
  const engineResources=getBrowserEngineResourceProfile();
  const [pgn,setPgn]=useState('');
  const [selectedId,setSelectedId]=useState('');
- const [depth,setDepth]=useState(Math.min(autoStartDepth??12,engineResources.defaultDepth));
+ const initialReviewDepth=Math.min(autoStartDepth??12,engineResources.defaultDepth);
+ const [depth,setDepth]=useState(initialReviewDepth);
  const [multiPv,setMultiPv]=useState(engineResources.defaultMultiPv);
- const [strengthPreset,setStrengthPreset]=useState<'quick'|'standard'|'deep'>(autoStartDepth===8?'quick':autoStartDepth===15?'deep':'standard');
+ const [strengthPreset,setStrengthPreset]=useState<'quick'|'standard'|'deep'>(initialReviewDepth<=8?'quick':initialReviewDepth<=12?'standard':'deep');
  const [settingsOpen,setSettingsOpen]=useState(false);
  const [evalBarPosition,setEvalBarPosition]=useState<'left'|'right'|'hidden'>('left');
  const [showBestMove,setShowBestMove]=useState(true);
