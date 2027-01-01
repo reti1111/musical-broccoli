@@ -60,6 +60,9 @@ export function dedupeArchiveEntries(entries) {
       botId: existing.botId ?? entry.botId,
       assisted: existing.assisted ?? entry.assisted,
       rivalLeague: existing.rivalLeague ?? entry.rivalLeague,
+      opponent: existing.opponent ?? entry.opponent,
+      timeControl: existing.timeControl ?? entry.timeControl,
+      opening: existing.opening ?? entry.opening,
     };
   }
   return output;
