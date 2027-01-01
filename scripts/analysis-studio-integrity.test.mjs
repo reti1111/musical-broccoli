@@ -162,5 +162,5 @@ test('evaluation graph rejects UCI bound scores and converts exact cp/mate score
   const analysis = read('src/AnalysisStudio.tsx');
   assert.ok(analysis.includes('parseUciGraphEvaluation(line,side)'));
   const declaration = read('src/moveFeedback.d.mts');
-  assert.match(declaration, /export function parseUciGraphEvaluation\\(/);
+  assert.ok(declaration.includes('export function parseUciGraphEvaluation('));
 });
