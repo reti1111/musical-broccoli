@@ -62,7 +62,7 @@ export default function TournamentCenter(){
  const checkedInCount=players.filter(p=>!p.withdrawn_at&&p.checked_in_round===nextRound&&!!p.checked_in_at).length;
  const myCheckedIn=!!myPlayer&&!myPlayer.withdrawn_at&&myPlayer.checked_in_round===nextRound&&!!myPlayer.checked_in_at;
  const host=!!session&&selected?.host_id===session.user.id;
- const integrityAudit=useMemo(()=>selected?auditTournamentSnapshot({tournament:selected,players,matches}):{valid:true,issues:[],standings:[]},[selected,players,matches]);
+ const integrityAudit=useMemo(()=>selected?auditTournamentSnapshot({tournament:selected,players,matches}):{valid:true,issues:[],warnings:[],standings:[]},[selected,players,matches]);
  async function act(action:string,extra:Record<string,unknown>,success:string,refreshId?:string):Promise<boolean>{
     setBusy(true);setError('');setNotice('');
     try{await call(action,extra);setNotice(success);await load(refreshId);return true;}
@@ -97,6 +97,7 @@ export default function TournamentCenter(){
    {selected?<section className="tournament-detail">
     <div className="tournament-detail-top"><button className="tournament-back" onClick={()=>{setSelected(null);void load();}}>← Turnuva listesi</button><span className={'tournament-status '+selected.status}>{selected.status==='registration'?'KAYIT AÇIK':selected.status==='active'?'DEVAM EDİYOR':selected.status==='completed'?'TAMAMLANDI':'İPTAL'}</span></div>
     {!integrityAudit.valid&&<div className="tournament-alert error" role="alert"><b>Turnuva bütünlüğü uyarısı</b><ul>{integrityAudit.issues.map((issue,index)=><li key={index}>{issue}</li>)}</ul><small>Bu kontrol yalnızca sunucu verisini denetler; maç veya puan kaydını otomatik değiştirmez.</small></div>}
+    {integrityAudit.warnings.length>0&&<div className="tournament-alert" role="status"><b>Tur planı uyarısı</b><ul>{integrityAudit.warnings.map((warning,index)=><li key={index}>{warning}</li>)}</ul></div>}
     <div className="tournament-detail-heading"><div><p className="tournament-kicker">VEYRA SWISS · {clockLabel(selected.time_control_seconds,selected.increment_seconds)}</p><h2>{selected.name}</h2><p>{selected.description||'Açıklama eklenmemiş.'}</p></div><div className="tournament-round-card"><small>MEVCUT TUR</small><b>{selected.current_round}/{selected.rounds_total}</b></div></div>
     <div className="tournament-actions">
      {selected.status==='registration'&&!selected.check_in_opened_at&&!registered&&<button className="tournament-primary" disabled={busy||players.length>=selected.max_players} onClick={()=>void act('tournament_join',{tournament_id:selected.id},'Turnuvaya kaydoldun.',selected.id)}>Turnuvaya katıl</button>}
