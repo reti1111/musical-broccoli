@@ -37,6 +37,31 @@ test('Veyra Coach can cancel Dev startup while the real NNUE request is pending'
   await expect(notice).toHaveText('Analiz durduruldu.');
 });
 
+test.describe('Stockfish Dev fallback', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('falls back to Stockfish 19 Lite when the Dev module cannot load and completes analysis', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.route('**/stockfish/sf_dev.js', route => route.fulfill({
+      status: 503,
+      contentType: 'text/javascript',
+      body: '/* simulated Stockfish Dev module outage */',
+    }));
+
+    await page.goto('/#/coach');
+    await expect(page.getByRole('heading', { name: /Daha iyi düşün/ })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => crossOriginIsolated)).toBe(true);
+
+    const engineStatus = page.getByTestId('coach-engine-status');
+    const notice = page.locator('p[role="status"]');
+    await page.getByRole('button', { name: /Stockfish ile analiz et/ }).click();
+
+    await expect(engineStatus).toContainText('Lite Tek İş Parçacığı başlatıldı. Otomatik yedek.', { timeout: 30_000 });
+    await expect(notice).toContainText('Analiz tamamlandı.', { timeout: 60_000 });
+    await expect(page.getByText(/Derinlik \\d+ ·/).first()).toBeVisible();
+  });
+});
+
 test('Vite NNUE proxy exposes only the pinned same-origin network with isolation headers', async ({ page, request }) => {
   const response = await request.head('/api/stockfish-nnue/nn-bddd9d57eb87.nnue', { timeout: 30_000 });
   expect(response.ok()).toBeTruthy();
