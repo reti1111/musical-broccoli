@@ -18,9 +18,7 @@ export function getEngineResourceProfile(device = {}) {
 
 export function getBrowserEngineResourceProfile() {
   if (typeof navigator === 'undefined') return getEngineResourceProfile();
-  const deviceMemory = 'deviceMemory' in navigator
-    ? Number((navigator as Navigator & { deviceMemory?: number }).deviceMemory)
-    : undefined;
+  const deviceMemory = Reflect.get(navigator, 'deviceMemory');
   return getEngineResourceProfile({
     hardwareConcurrency: navigator.hardwareConcurrency,
     deviceMemory,
