@@ -31,7 +31,7 @@ test('a 429 response waits at least 60 seconds before one automatic retry', asyn
   const result = await client.request('/rate-limited');
   assert.deepEqual(result, { moves: [] });
   assert.equal(calls, 2);
-  assert.ok(waits[0] >= 60000);
+  assert.ok(waits.at(-1) >= 60000);
 });
 
 test('Retry-After longer than one minute is respected', async () => {
@@ -43,7 +43,7 @@ test('Retry-After longer than one minute is respected', async () => {
     fetchImpl: async () => (++calls === 1 ? limited('90') : ok({ ready: true })),
   });
   await client.request('/long-limit');
-  assert.ok(waits[0] >= 90000);
+  assert.ok(waits.at(-1) >= 90000);
   assert.equal(calls, 2);
 });
 
