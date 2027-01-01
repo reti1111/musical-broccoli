@@ -21,8 +21,8 @@ test('Lichess source is CC0 and imported puzzle starts after the opponent first 
   assert.equal(LICHESS_PUZZLE_LICENSE, 'CC0-1.0');
   const row = {
     PuzzleId: 'fixture-fork',
-    FEN: 'r3k3/8/8/1N6/8/8/8/6K1 w - - 0 1',
-    Moves: 'e8e7 b5c7 e7d8 c7a8',
+    FEN: 'r3k3/p7/8/1N6/8/8/8/6K1 b - - 0 1',
+    Moves: 'a7a6 b5c7 e8e7 c7a8',
     Rating: '1250',
     RatingDeviation: '55',
     Popularity: '92',
@@ -34,7 +34,7 @@ test('Lichess source is CC0 and imported puzzle starts after the opponent first 
   const result = normalizeLichessPuzzleRow(row);
   assert.equal(result.ok, true, result.reason);
   assert.equal(result.puzzle.playerColor, 'w');
-  assert.equal(result.puzzle.fen, 'r7/8/8/1N6/8/8/4k3/6K1 w - - 1 2');
+  assert.equal(result.puzzle.fen, 'r3k3/8/p7/1N6/8/8/8/6K1 w - - 0 2');
   assert.deepEqual(result.puzzle.line, ['Nc7+', 'Kd8', 'Nxa8']);
   const game = new Chess(result.puzzle.fen);
   for (const san of result.puzzle.line) assert.ok(game.move(san), san);
