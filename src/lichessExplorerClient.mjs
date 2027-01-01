@@ -29,9 +29,10 @@ function retryDelay(response, now) {
   const raw = response.headers?.get?.('Retry-After');
   if (!raw) return MINIMUM_RATE_LIMIT_WAIT;
   const seconds = Number(raw);
+  const parsedDate = Date.parse(raw);
   const requested = Number.isFinite(seconds) && seconds >= 0
     ? seconds * 1000
-    : Math.max(0, Date.parse(raw) - now());
+    : Number.isFinite(parsedDate) ? Math.max(0, parsedDate - now()) : 0;
   return Math.max(MINIMUM_RATE_LIMIT_WAIT, requested);
 }
 
