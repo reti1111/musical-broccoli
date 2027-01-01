@@ -77,12 +77,16 @@ test('Stockfish bot answers a human move with exactly one legal reply', async ({
   await expect(page.locator('.square[aria-label^="e4"] .piece')).toBeVisible();
 
   const firstMoveRow = page.locator('.moves-list tr').first();
-  await expect(firstMoveRow).toContainText(/e4\s+\S+/, { timeout: 40000 });
-  const completedRow = await firstMoveRow.innerText();
-  expect(completedRow).toMatch(/e4\s+[a-hKQRBN]/);
+  const moveCells = firstMoveRow.locator('td');
+  await expect(moveCells).toHaveCount(3);
+  await expect(moveCells.nth(1)).toHaveText('e4');
+  await expect(moveCells.nth(2)).not.toBeEmpty({ timeout: 40000 });
+  const botReply = (await moveCells.nth(2).innerText()).trim();
+  expect(botReply).toMatch(/^[a-hKQRBN]/);
 
   // A stale bestmove or duplicate worker response must not append a second reply.
+  const completedCells = await moveCells.allTextContents();
   await page.waitForTimeout(900);
   await expect(page.locator('.moves-list tr')).toHaveCount(1);
-  await expect(firstMoveRow).toHaveText(completedRow);
+  await expect(moveCells).toHaveText(completedCells);
 });
