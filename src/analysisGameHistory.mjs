@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js';
+import { buildAnalysisSession } from './analysisSession.mjs';
 
 const STANDARD_START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -10,7 +11,8 @@ const STANDARD_START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -
 export function replayGameWithHistory(game, defaultFen = STANDARD_START_FEN) {
   const headers = game.getHeaders();
   const history = game.history({ verbose: true });
-  const startFen = headers.FEN || defaultFen || (history.length ? STANDARD_START_FEN : game.fen());
+  const session = buildAnalysisSession(game);
+  const startFen = session.startFen || headers.FEN || defaultFen || (history.length ? STANDARD_START_FEN : game.fen());
   const replay = new Chess(startFen);
 
   if (startFen !== defaultFen) {
@@ -22,7 +24,7 @@ export function replayGameWithHistory(game, defaultFen = STANDARD_START_FEN) {
   }
 
   const comments = new Map((game.getComments?.() ?? []).map(item => [item.fen, item.comment]));
-  const positions = [replay.fen()];
+  const positions = session.positions;
   const openingComment = comments.get(replay.fen());
   if (openingComment) replay.setComment(openingComment);
 
@@ -33,7 +35,7 @@ export function replayGameWithHistory(game, defaultFen = STANDARD_START_FEN) {
       ...(move.promotion ? { promotion: move.promotion } : {})
     });
     if (!played) throw new Error('Could not replay a previously legal chess move: ' + move.san);
-    positions.push(replay.fen());
+    // Canonical FEN positions are supplied by buildAnalysisSession.
     const comment = comments.get(replay.fen());
     if (comment) replay.setComment(comment);
   }
