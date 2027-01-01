@@ -58,7 +58,7 @@ test.describe('Stockfish Dev fallback', () => {
 
     await expect(engineStatus).toContainText('Lite Tek İş Parçacığı başlatıldı. Otomatik yedek.', { timeout: 30_000 });
     await expect(notice).toContainText('Analiz tamamlandı.', { timeout: 60_000 });
-    await expect(page.getByText(/Derinlik \\d+ ·/).first()).toBeVisible();
+    await expect(page.getByText(/Derinlik \d+ ·/).first()).toBeVisible();
   });
 });
 
