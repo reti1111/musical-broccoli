@@ -91,7 +91,7 @@ A Vercel preview still requires the repository to be connected to the Vercel tea
 4. Add arbitrary external RAV-tree import, richer PGN NAG/annotation export and a dedicated analysis-to-bot continuation workflow.
 5. Keep improving tactical explanations with engine-validated variations rather than pattern-only labels.
 
-See [the 0.28 product gap audit](docs/PRODUCT_GAP_AUDIT_0.28.md) for the detailed inventory, correctness findings and release gates, and [the research-backed 2027-01-01 roadmap](docs/ROADMAP_RESEARCH_2027-01-01.md) for the next engineering priorities.
+See [the 0.28 product gap audit](docs/PRODUCT_GAP_AUDIT_0.28.md), [the research-backed roadmap](docs/ROADMAP_RESEARCH_2027-01-01.md), [Tactics 2.0 import guide](docs/TACTICS_2_0_IMPORT.md), [Human Opponents research](docs/HUMAN_OPPONENTS_RESEARCH.md), and [Performance Lab guide](docs/PERFORMANCE_LAB.md) for engineering details and release gates.
 
 ## Third-party engine licenses
 Stockfish and chessops are GPL-licensed components. Preserve the relevant license texts and notices in THIRD_PARTY_NOTICES.md and the bundled engine asset directory when redistributing Veyra Chess.
