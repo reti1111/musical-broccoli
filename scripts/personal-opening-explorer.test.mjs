@@ -42,6 +42,10 @@ test('personal opening analysis identifies transpositions reached by different m
   const report = derivePersonalOpeningStats(entries);
   assert.ok(report.transpositionGroups >= 1);
   assert.equal(report.transposedGames, 2);
+  const group = report.transpositionSummaries[0];
+  assert.equal(group.games, 2);
+  assert.equal(group.moveOrders, 2);
+  assert.equal(group.whiteDraws, 2);
 });
 
 test('malformed, oversized and missing PGN entries are isolated and bounded', () => {
