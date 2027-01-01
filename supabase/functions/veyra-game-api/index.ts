@@ -1478,8 +1478,9 @@ const authenticatedHandler = withSupabase(
                 joined_at:p.joined_at,...computed
               });
             }
-            const gamesFinished=(allMatches??[]).filter((m: {result:string|null;game_id:string|null})=>{
-              if(m.result==="bye") return true;
+            const gamesFinished=(allMatches??[]).filter((m: {result:string|null;game_id:string|null;white_player_id:string|null;black_player_id:string|null})=>{
+              if(m.result==="bye") return !!m.white_player_id&&!m.black_player_id&&!m.game_id;
+              if(!m.white_player_id||!m.black_player_id||m.white_player_id===m.black_player_id) return false;
               const game=m.game_id?gameMap.get(m.game_id):null;
               const validResult=game?.result==="1-0"||game?.result==="0-1"||game?.result==="1/2-1/2";
               return !!game&&game.status==="completed"&&validResult&&(!m.result||m.result===game.result);
@@ -1498,7 +1499,7 @@ const authenticatedHandler = withSupabase(
             .eq("id",tournamentId).maybeSingle();
           if (finishedTournament?.status === "completed") {
             const { data: finalPlayers } = await admin.from("tournament_players").select("user_id,score,buchholz,sonneborn_berger,progressive_score,color_balance,rating_snapshot,joined_at")
-              .eq("tournament_id",tournamentId).order("score",{ascending:false}).order("buchholz",{ascending:false}).order("sonneborn_berger",{ascending:false}).order("progressive_score",{ascending:false}).order("rating_snapshot",{ascending:false}).order("joined_at",{ascending:true});
+              .eq("tournament_id",tournamentId).order("score",{ascending:false}).order("buchholz",{ascending:false}).order("sonneborn_berger",{ascending:false}).order("progressive_score",{ascending:false}).order("rating_snapshot",{ascending:false,nullsFirst:false}).order("joined_at",{ascending:true});
             const completedAt=finishedTournament.finished_at??now;
             const date=new Date(completedAt);
             const seasonKey=date.getUTCFullYear()+"-Q"+(Math.floor(date.getUTCMonth()/3)+1);
