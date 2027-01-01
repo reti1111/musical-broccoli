@@ -9,6 +9,7 @@ import { getBoardNavigationTarget } from './analysisBoardNavigation.mjs';
 import { replayGameWithHistory } from './analysisGameHistory.mjs';
 import { buildAnalysisSession, selectAnalysisSessionPly } from './analysisSession.mjs';
 import { getBrowserEngineResourceProfile } from './engineResourceProfile.mjs';
+import PersonalOpeningExplorer from './PersonalOpeningExplorer';
 
 type Candidate={rank:number;depth:number;score:number;mate?:number;pv:string[];uci:string[]};
 type Variation={id:string;name:string;fen:string;san:string[];createdAt:string;parentId?:string;branchPly?:number};
@@ -296,9 +297,9 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  const previewVariation=(variation:Variation)=>{stopAnalysis();setHistoryPreviewPly(null);setActiveVariation(variation);setPreviewPly(0);setSelected(null);setTargets([]);setNotice(variation.name+' varyantı gösteriliyor.');};
  const branchFromPreview=()=>{if(!activeVariation)return;const parent=activeVariation,next=new Chess(board.fen());next.setHeader('SetUp','1');next.setHeader('FEN',next.fen());stopAnalysis();setHistoryPreviewPly(null);setGame(next);setFenInput(next.fen());setCandidates([]);setBranchOrigin({parentId:parent.id,ply:previewPly,parentName:parent.name});setActiveVariation(null);setPreviewPly(0);setSelected(null);setTargets([]);setNotice(parent.name+' varyasyonunun '+previewPly+'. hamlesinden yeni dal açıldı. Hamle yapıp analiz ederek bu dalı kaydedebilirsin.');};
  const removeVariation=(id:string)=>{const removed=new Set([id]);let changed=true;while(changed){changed=false;for(const item of variations){if(item.parentId&&removed.has(item.parentId)&&!removed.has(item.id)){removed.add(item.id);changed=true;}}}setVariations(current=>current.filter(item=>!removed.has(item.id)));if(activeVariation&&removed.has(activeVariation.id)){setActiveVariation(null);setPreviewPly(0);}if(branchOrigin&&removed.has(branchOrigin.parentId))setBranchOrigin(null);};
- const loadPgn=()=>{
+ const loadPgn=(source=pgnInput)=>{
   try{
-   const imported=parseStandardPgnVariations(pgnInput.trim());
+   const imported=parseStandardPgnVariations(source.trim());
    const next=new Chess();next.loadPgn(imported.mainlinePgn);
    const importedBranches=imported.variations.map((variation,index)=>({...variation,createdAt:new Date().toLocaleDateString('tr-TR'),name:variation.name||('Harici varyant '+(index+1))}));
    stopAnalysis();setGameGraph([]);setGraphStatus('PGN ve standart RAV varyantları içe aktarıldı. Grafiği yeniden hesapla.');
@@ -513,6 +514,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
      {tablebaseResult&&<div className="analysis-tablebase-results"><b>Syzygy tablo tabanı · {tablebaseResult.category}</b><small>{tablebaseResult.dtz!==undefined?'DTZ '+tablebaseResult.dtz:''} {tablebaseResult.dtm!==undefined?'· DTM '+tablebaseResult.dtm:''}</small>{tablebaseResult.moves?.slice(0,8).map(move=><div className="analysis-explorer-move" key={move.uci}><button onClick={()=>playExplorerMove(move.uci)} disabled={editMode||!!activeVariation||historyPreviewPly!==null}>{move.san}</button><span>{move.category}</span><small>{move.dtz!==undefined?'DTZ '+move.dtz:''}</small></div>)}</div>}
      {!tablebaseResult&&explorerResult&&board.board().flat().filter(Boolean).length>7&&<small>Tablo tabanı yalnızca 7 veya daha az taş bulunan konumlarda sorgulanır.</small>}
     </section>
+    <PersonalOpeningExplorer positionFen={positionFen} externalResult={explorerResult} externalSource={explorerSource} onPlayMove={playExplorerMove} onStudyPgn={loadPgn}/>
     <section className="analysis-card">
      <div className="analysis-card-title"><div><small>POZİSYON NOTU</small><h2>Kendi yorumun</h2></div></div>
      <textarea value={note} onChange={event=>setNote(event.target.value)} placeholder="Bu konumdaki planını veya hesapladığın varyantı yaz…"/>
