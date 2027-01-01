@@ -278,7 +278,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
     if(line==='uciok'){worker.postMessage('setoption name Hash value '+hashSize);if(engineMode==='auto'||engineMode==='lite-mt')worker.postMessage('setoption name Threads value '+threads);worker.postMessage('isready');return;}
     if(line==='readyok'){evaluateCurrent();return;}
     if(line.startsWith('info ')){
-     const side=positions[index].fen.split(/\s+/)[1]??'w';
+     const side=positions[index].fen.split(/\s+/)[1]==='b'?'b':'w';
      const evaluation=parseUciGraphEvaluation(line,side);
      if(!evaluation||evaluation.depth<lastDepth)return;
      lastScore=evaluation.scoreWhite;lastDepth=evaluation.depth;return;
