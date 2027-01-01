@@ -110,3 +110,11 @@ test('final placement ordering uses the same deterministic rating and join-time 
   assert.ok(source.includes('.order("rating_snapshot",{ascending:false}).order("joined_at",{ascending:true})'));
   assert.ok(source.includes('String(a.joined_at??\'\').localeCompare(String(b.joined_at??\'\'))'));
 });
+
+test('Swiss round count warns when it exceeds the unique-opponent capacity', () => {
+  const four = auditTournamentSnapshot({ tournament:{status:'registration',current_round:0,rounds_total:4}, players:players(['a','b','c','d']), matches:[] });
+  assert.equal(four.valid,true);
+  assert.equal(four.warnings.length,1);
+  const five = auditTournamentSnapshot({ tournament:{status:'registration',current_round:0,rounds_total:5}, players:players(['a','b','c','d','e']), matches:[] });
+  assert.equal(five.warnings.length,0);
+});
