@@ -143,6 +143,7 @@ test('the engine best move never receives artificial centipawn loss from search-
 });
 
 test('Analysis Studio renders and exports the canonical session-validated variation tree',()=>{
+ const analysis=read('src/AnalysisStudio.tsx');
  assert.ok(analysis.includes('const validatedVariations=analysisSession.variations as Variation[]'));
  assert.ok(analysis.includes('validatedVariations.map(item=>'));
  assert.ok(analysis.includes('variations:validatedVariations'));
