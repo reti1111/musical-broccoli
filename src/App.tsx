@@ -345,7 +345,7 @@ export default function App(){
      finishedSearch=true;const engineToken=parseUciBestMove(line);
      const styleLossWindow=skillLevel<4?35:skillLevel<8?45:55;
      const styledToken=chooseBotStyleMove(fen,activeOpponent.style,[...styleCandidates.values()],styleLossWindow);
-     const humanStyleToken=humanStyleMode?chooseHumanLikeMove(fen,[...styleCandidates.values()],skillLevel,Math.random,styledToken):null;
+     const humanStyleToken=!coachMode&&humanStyleMode?chooseHumanLikeMove(fen,[...styleCandidates.values()],skillLevel,Math.random,styledToken):null;
      const token=humanStyleToken??styledToken??engineToken;
      if(token&&token!=='(none)'&&token!=='0000'&&game.fen()===fen){
       const move={from:token.slice(0,2) as Square,to:token.slice(2,4) as Square,...(token[4]?{promotion:token[4]}:{})};
