@@ -526,7 +526,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
      <label className="analysis-import-label">FEN konumu<textarea className="fen-input" value={fenInput} onChange={event=>setFenInput(event.target.value)} aria-label="FEN kodu"/></label>
      <div className="analysis-run-row"><button className="study-secondary" onClick={loadFen}>FEN yükle</button><button className="study-secondary" onClick={()=>setFenInput(positionFen)}>Gösterilen FEN</button></div>
      <label className="analysis-import-label">PGN parti<textarea value={pgnInput} onChange={event=>setPgnInput(event.target.value)} placeholder={'[Event "Friendly game"]\n\n1. e4 e5 2. Nf3 Nc6 *'} aria-label="PGN parti metni"/></label>
-     <div className="analysis-run-row"><button className="study-secondary" onClick={loadPgn} disabled={!pgnInput.trim()}>PGN içe aktar</button><button className="study-secondary" onClick={exportPgn} disabled={!moves.length}>PGN indir</button></div>
+     <div className="analysis-run-row"><button className="study-secondary" onClick={()=>loadPgn()} disabled={!pgnInput.trim()}>PGN içe aktar</button><button className="study-secondary" onClick={exportPgn} disabled={!moves.length}>PGN indir</button></div>
     </section>
    </aside>
   </section>
