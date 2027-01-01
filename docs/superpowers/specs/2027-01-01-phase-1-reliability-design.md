@@ -37,11 +37,11 @@ Establish trustworthy evidence that the existing Veyra Chess features behave cor
 
 ## Current-state findings
 
-- `package.json` explicitly enumerates the Node test files and already includes coverage for UCI handshake, engine resource profiles, archive handling, offline service-worker behavior, Performance Lab, and puzzle streak logic.
+- `package.json` explicitly enumerates Node test files. The current list includes UCI handshake, engine resource profile, archive advanced, puzzle streak, and other domain tests; it does **not** include `scripts/offline-service-worker.test.mjs`, despite that file existing in the repository.
 - `playwright.config.ts` uses explicit per-project `testMatch` arrays rather than automatically selecting every spec in `e2e/`.
-- The repository contains 15 Playwright specs. `coach-learning.spec.ts` and `puzzle-streak.spec.ts` are present but are not selected by either configured project, so their browser scenarios currently do not run through `npm run test:e2e`.
-- Existing Performance Lab checks use a synthetic 1,200-record PGN workload and explicitly avoid writing to the real archive. Existing source-level assertions are useful guards, but they do not alone prove browser/runtime behavior.
-- The browser acceptance document explicitly states that physical Android testing and some two-profile/live-provider scenarios are not yet executed.
+- `coach-learning.spec.ts` and `puzzle-streak.spec.ts` were present but excluded from both configured projects. A first implementation change now adds both specs to the desktop and mobile project selections; execution is pending CI.
+- `scripts/offline-service-worker.test.mjs` contains source-text assertions only and is not currently selected by `npm test`. It does not prove browser/runtime offline behavior.
+- The current package script references `scripts/performance-profile.test.mjs`, not the previously described `performance-lab.test.mjs`. Any 1,200-record Performance Lab claim must be re-verified against the current branch before relying on it.
 
 ## Approaches considered
 
