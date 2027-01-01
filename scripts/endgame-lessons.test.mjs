@@ -46,3 +46,13 @@ test('endgame lab exposes progressive hints without revealing the solution immed
   assert.match(endgameUi,/Daha fazla ipucu/);
   assert.match(endgameUi,/lesson\.principle/);
 });
+
+test('rook-pawn and queen-pawn lessons provide legal promotion continuations',()=>{
+  for(const id of ['rook-pawn-endgame','queen-pawn-endgame']){
+    const lesson=ENDGAME_LESSONS.find(item=>item.id===id);
+    assert.ok(lesson,id+' lesson must exist');
+    const game=new Chess(lesson.fen);
+    assert.equal(game.move(lesson.solution)?.san,'e8=Q+');
+    assert.equal(game.board().flat().filter(Boolean).length,5);
+  }
+});
