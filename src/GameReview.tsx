@@ -88,7 +88,7 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
  const selectedEntry=verifiedReport.find(entry=>entry.ply===activePly)??verifiedReport[0];
  const coachInsight=useMemo(()=>selectedEntry?explainMove(selectedEntry):null,[selectedEntry]);
  const tacticalInsight=useMemo(()=>selectedEntry?detectTacticalMotif(selectedEntry.fen,selectedEntry.bestUci):null,[selectedEntry]);
- const currentPosition=useMemo(()=>{if(!analysisSession||!verifiedReport.length)return null;const entry=verifiedReport.find(item=>item.ply===activePly)??verifiedReport[0];return new Chess(entry.fen);},[analysisSession,verifiedReport,activePly]);
+ const currentPosition=useMemo(()=>{if(!analysisSession||!verifiedReport.length)return null;return new Chess(analysisSession.selectedMove?.beforeFen??analysisSession.selectedFen);},[analysisSession,verifiedReport]);
  const retryPosition=useMemo(()=>{if(!selectedEntry)return null;return new Chess(selectedEntry.fen);},[selectedEntry]);
  const opening=useMemo(()=>getOpening(verbose.map(move=>move.san)),[verbose]);
  const repertoireSummary=useMemo(()=>analyzeOpeningRepertoire(archive,openings),[archive]);
