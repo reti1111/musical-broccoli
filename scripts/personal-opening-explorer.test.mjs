@@ -25,6 +25,12 @@ test('personal opening report separates user color and result without guessing m
   assert.equal(italian.wins, 2);
   assert.equal(italian.losses, 1);
   assert.equal(italian.draws, 0);
+  assert.equal(italian.whiteWins, 1);
+  assert.equal(italian.whiteLosses, 1);
+  assert.equal(italian.whiteDraws, 0);
+  assert.equal(italian.blackWins, 1);
+  assert.equal(italian.blackLosses, 0);
+  assert.equal(italian.blackDraws, 0);
   assert.equal(italian.decisiveWinRate, 67);
 });
 
