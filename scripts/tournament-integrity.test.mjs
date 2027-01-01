@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { auditTournamentSnapshot } from '../src/tournamentIntegrity.mjs';
 
-const players = ids => ids.map(user_id => ({ user_id, score: 0, wins: 0, draws: 0, losses: 0, byes: 0, buchholz: 0, sonneborn_berger: 0, progressive_score: 0, color_balance: 0 }));
+const players = ids => ids.map(user_id => ({ user_id }));
 const game = (id, round, white, black, result) => ({ id, round_number: round, white_player_id: white, black_player_id: black, game_id: 'g-' + id, result: null, game_status: 'completed', game_result: result });
 
 test('valid Swiss rounds preserve one appearance per player and no repeated opponents', () => {
@@ -35,7 +35,7 @@ test('BYE awards one point once and never creates a fictitious opponent', () => 
     game('1',1,'a','b','1-0'), game('2',1,'c','d','1/2-1/2')
   ];
   const audited = auditTournamentSnapshot({ tournament:{status:'active',current_round:1,rounds_total:3}, players:roster, matches });
-  assert.equal(audited.valid, false);
+  assert.equal(audited.valid, true);
   assert.equal(audited.standings.find(row=>row.user_id==='e')?.score,1);
   assert.equal(audited.standings.find(row=>row.user_id==='e')?.byes,1);
   assert.equal(audited.standings.find(row=>row.user_id==='e')?.buchholz,0);
@@ -64,4 +64,36 @@ test('server standings are checked against score and tie-break calculations', ()
   const mismatch = auditTournamentSnapshot({ tournament:{status:'active',current_round:1,rounds_total:1}, players:roster, matches:[game('1',1,'a','b','1-0')] });
   assert.equal(mismatch.valid,false);
   assert.ok(mismatch.issues.some(issue=>issue.includes('score')));
+});
+
+test('progressive score and Sonneborn-Berger are accumulated round by round', () => {
+  const audited = auditTournamentSnapshot({
+    tournament:{status:'active',current_round:2,rounds_total:3},
+    players:players(['a','b','c']),
+    matches:[
+      game('1',1,'a','b','1-0'),
+      game('2',2,'a','c','1/2-1/2')
+    ]
+  });
+  const a=audited.standings.find(row=>row.user_id==='a');
+  const c=audited.standings.find(row=>row.user_id==='c');
+  assert.equal(a?.score,1.5);
+  assert.equal(a?.progressive_score,2.5);
+  assert.equal(a?.buchholz,0.5);
+  assert.equal(a?.sonneborn_berger,0.25);
+  assert.equal(c?.progressive_score,0.5);
+  assert.equal(c?.sonneborn_berger,0.75);
+});
+
+test('a player cannot receive a second bye', () => {
+  const audited = auditTournamentSnapshot({
+    tournament:{status:'active',current_round:2,rounds_total:3},
+    players:players(['a','b','c']),
+    matches:[
+      {id:'bye-1',round_number:1,white_player_id:'a',black_player_id:null,game_id:null,result:'bye'},
+      {id:'bye-2',round_number:2,white_player_id:'a',black_player_id:null,game_id:null,result:'bye'}
+    ]
+  });
+  assert.equal(audited.valid,false);
+  assert.ok(audited.issues.some(issue=>issue.includes('birden fazla BYE')));
 });
