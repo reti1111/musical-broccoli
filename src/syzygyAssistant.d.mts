@@ -18,7 +18,7 @@ export function getSyzygyCategoryInfo(category: SyzygyCategory | string): {
 export function judgeSyzygyMove(position: SyzygyPosition, uci: string): {
   status: 'kept' | 'lost-win' | 'lost-draw' | 'improved' | 'changed' | 'unknown'; explanation: string;
 };
-export function getSyzygyDtz(position: SyzygyPosition): { value: number; precise: boolean } | null;
+export function getSyzygyDtz(position: { dtz?: number; precise_dtz?: number }): { value: number; precise: boolean } | null;
 export function createSyzygyClient(options?: {
   fetchImpl?: (url: string, options?: { headers?: Record<string, string>; signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; headers?: { get(name: string): string | null }; json(): Promise<unknown> }>;
   wait?: (milliseconds: number, signal?: AbortSignal) => Promise<void>;
