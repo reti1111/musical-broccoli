@@ -898,8 +898,8 @@ test('Swiss tournament center uses server-validated registration, pairings, matc
   const tabs = read('src/PageTabs.tsx');
   const center = read('src/TournamentCenter.tsx');
   const edge = read('supabase/functions/veyra-game-api/index.ts');
-  const migration = read('supabase/migrations/20261220160000_create_swiss_tournament_system.sql');
-  const swissEngine = read('supabase/migrations/20261220190000_veyra_swiss_engine_2.sql');
+  const migration = read('supabase/migrations/20261220120307_create_swiss_tournament_system.sql');
+  const swissEngine = read('supabase/migrations/20261220121910_veyra_swiss_engine_2.sql');
   const online = read('src/OnlinePlay.tsx');
   assert.ok(app.includes("lazy(()=>import('./TournamentCenter'))"));
   assert.ok(app.includes("activePage==='tournaments'"));
@@ -929,7 +929,7 @@ test('Swiss tournament center uses server-validated registration, pairings, matc
 
 
 test('tournament registration capacity is serialized and callable only by the service role', () => {
-  const migration = read('supabase/migrations/20261220161000_atomic_tournament_registration.sql');
+  const migration = read('supabase/migrations/20261220120600_atomic_tournament_registration.sql');
   const edge = read('supabase/functions/veyra-game-api/index.ts');
   assert.ok(migration.includes('for update'));
   assert.ok(migration.includes('current_count >= t.max_players'));
@@ -942,7 +942,7 @@ test('tournament registration capacity is serialized and callable only by the se
 test('tournament championship archive exposes season standings, hall of fame and auto-refresh', () => {
   const center = read('src/TournamentCenter.tsx');
   const edge = read('supabase/functions/veyra-game-api/index.ts');
-  const migration = read('supabase/migrations/20261220173000_tournament_championship_archive.sql');
+  const migration = read('supabase/migrations/20261220121245_tournament_championship_archive.sql');
   for (const feature of ['SEZON LİDERLİĞİ','VEYRA ONUR LİSTESİ','seasonStandings','hallOfFame','tournamentResults','window.setInterval']) {
     assert.ok(center.includes(feature), 'Missing championship UI: ' + feature);
   }
@@ -973,7 +973,7 @@ test('online timeout logic preserves a real zero clock instead of resetting to t
 
 test('Swiss Engine 2.0 uses a database-locked atomic round transaction, balances colors and exposes explicit host adjudication', () => {
   const edge = read('supabase/functions/veyra-game-api/index.ts');
-  const migration = read('supabase/migrations/20261220190000_veyra_swiss_engine_2.sql');
+  const migration = read('supabase/migrations/20261220121910_veyra_swiss_engine_2.sql');
   const center = read('src/TournamentCenter.tsx');
   assert.ok(edge.includes('admin.rpc("veyra_finalize_and_start_tournament_round"'));
   assert.ok(edge.includes('admin.rpc("veyra_adjudicate_tournament_match"'));
@@ -1044,9 +1044,9 @@ test('Tournament Live 2.0 allows registered tournament players to spectate and s
 });
 
 test('Tournament check-in is time-boxed, server-validated and preserves no-show player history', () => {
-  const migration = read('supabase/migrations/20261220210000_tournament_checkin_and_withdrawals.sql');
-  const atomicMigration = read('supabase/migrations/20261220212000_atomic_tournament_checkin_start.sql');
-  const joinMigration = read('supabase/migrations/20261220213000_close_tournament_registration_on_checkin.sql');
+  const migration = read('supabase/migrations/20261220124908_tournament_checkin_and_withdrawals.sql');
+  const atomicMigration = read('supabase/migrations/20261220125101_atomic_tournament_checkin_start.sql');
+  const joinMigration = read('supabase/migrations/20261220125254_close_tournament_registration_on_checkin.sql');
   const center = read('src/TournamentCenter.tsx');
   assert.ok(migration.includes('veyra_open_tournament_checkin'));
   assert.ok(migration.includes('veyra_checkin_tournament'));
@@ -1081,7 +1081,7 @@ test('Fair Play anti-cheat records server evidence, rate-limits move floods and 
 });
 
 test('Tournament standings use Sonneborn-Berger, progressive score and color balance tie-breakers', () => {
-  const migration = read('supabase/migrations/20261220221000_tournament_advanced_tiebreakers.sql');
+  const migration = read('supabase/migrations/20261220130404_tournament_advanced_tiebreakers.sql');
   const edge = read('supabase/functions/veyra-game-api/index.ts');
   const center = read('src/TournamentCenter.tsx');
   assert.ok(migration.includes('sonneborn_berger'));
@@ -1172,7 +1172,7 @@ test('platform integrity migration indexes remaining foreign keys and consolidat
 
 
 test('active tournament withdrawal is atomic, preserves existing pairings, and excludes the player from future rounds', () => {
-  const migration = read('supabase/migrations/20261220235000_veyra_active_tournament_withdrawal.sql');
+  const migration = read('supabase/migrations/20261220133505_veyra_active_tournament_withdrawal.sql');
   const api = read('supabase/functions/veyra-game-api/index.ts');
   const ui = read('src/TournamentCenter.tsx');
   assert.ok(migration.includes('for update'));
@@ -1226,7 +1226,7 @@ test('archive analytics stay bounded, personal opening exploration is local, and
 });
 
 test('Swiss tournament pairing rejects repeat opponents and records why a player withdrew', () => {
-  const migration = read('supabase/migrations/20261220240000_veyra_swiss_no_repeat_and_withdrawal_reasons.sql');
+  const migration = read('supabase/migrations/20261220135237_veyra_swiss_no_repeat_and_withdrawal_reasons.sql');
   const center = read('src/TournamentCenter.tsx');
   assert.ok(migration.includes("withdrawal_reason='checkin_no_show'"));
   assert.ok(migration.includes("withdrawal_reason='voluntary'"));
@@ -1256,7 +1256,7 @@ test('optional product pages load on demand rather than in the initial app bundl
 
 
 test('tournament organizer decisions require a reason and retain an immutable audit trail', () => {
-  const migration = read('supabase/migrations/20261220243000_veyra_tournament_adjudication_audit.sql');
+  const migration = read('supabase/migrations/20261220140656_veyra_tournament_adjudication_audit.sql');
   const api = read('supabase/functions/veyra-game-api/index.ts');
   const ui = read('src/TournamentCenter.tsx');
   assert.ok(migration.includes('create table if not exists public.tournament_match_adjudications'));
