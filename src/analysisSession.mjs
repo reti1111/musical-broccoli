@@ -75,18 +75,23 @@ export function buildAnalysisSession(game, options = {}) {
   }
 
   const reportByPly = new Map(validReport.map(entry => [entry.ply, entry]));
-  const evaluationGraph = [
-    { ply: 0, fen: positions[0], scoreWhite: null, report: null },
-    ...moves.map(move => {
-      const report = reportByPly.get(move.ply) || null;
-      return {
-        ply: move.ply,
-        fen: move.afterFen,
-        scoreWhite: Number.isFinite(report?.evalWhite) ? report.evalWhite : null,
-        report
-      };
-    })
-  ];
+  const evaluationByPly = new Map();
+  for (const evaluation of Array.isArray(options.evaluations) ? options.evaluations : []) {
+    const ply = safeInteger(evaluation?.ply, -1);
+    if (ply < 0 || ply >= positions.length || evaluation.fen !== positions[ply] ||
+        !(evaluation.scoreWhite === null || Number.isFinite(evaluation.scoreWhite))) continue;
+    evaluationByPly.set(ply, evaluation.scoreWhite);
+  }
+  const evaluationGraph = positions.map((fen, ply) => {
+    const report = reportByPly.get(ply) || null;
+    const reportScore = report && Number.isFinite(report.evalWhite) ? report.evalWhite : null;
+    return {
+      ply,
+      fen,
+      scoreWhite: reportScore ?? evaluationByPly.get(ply) ?? null,
+      report
+    };
+  });
 
   const variations = (Array.isArray(options.variations) ? options.variations : [])
     .map(replayVariation)
