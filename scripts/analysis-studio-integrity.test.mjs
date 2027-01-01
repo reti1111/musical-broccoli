@@ -56,7 +56,7 @@ test('Game Review tactical board targets are included in the TypeScript contract
 test('Analysis Studio imports recursive standard RAV trees and replaces stale study branches', () => {
   const analysis = read('src/AnalysisStudio.tsx');
   const importer = read('src/studyPgnExport.mjs');
-  assert.ok(analysis.includes('parseStandardPgnVariations(pgnInput.trim())'));
+  assert.ok(analysis.includes('parseStandardPgnVariations(source.trim())'));
   assert.ok(analysis.includes('setVariations(importedBranches)'));
   assert.ok(importer.includes('export function parseStandardPgnVariations(pgn)'));
   assert.ok(importer.includes('parentId:current.variation.id,branchPly:current.lastMoveIndex'));
