@@ -46,6 +46,8 @@ Reference: https://github.com/lichess-org/stockfish.wasm
 
 ### 3. Training content quality — next highest product value
 
+The official Lichess puzzle dump is CC0-1.0 and contains over 6.2 million rated, tagged puzzles in the 2026-12-24 snapshot. This gives Veyra a credible source for a much broader curriculum without relying on scraped content. Do not ship the full multi-million-row dump to every browser: curate a compact, versioned offline subset and keep source IDs/provenance in the data manifest. Filter by rating, popularity, theme diversity, and solution length before validation.
+
 The current daily calendar is large but mostly mate-in-one. Expand content by verified tactical motifs:
 - fork, pin, skewer, discovered attack, deflection, decoy, clearance, zwischenzug;
 - back-rank patterns, mating nets, underpromotion, defensive resources;
@@ -68,7 +70,10 @@ Do not label ordinary captures as “Brilliant”. Keep the label tied to an eng
 
 Keep the server authoritative for move legality, clocks, tournament pairings, and club permissions. Test reconnect with two independent clients, not two tabs sharing local storage. For Lichess API usage, send a clear User-Agent, make one request at a time, and pause at least one minute after HTTP 429 before resuming.
 
-Reference: https://lichess.org/page/api-tips
+References:
+- https://database.lichess.org/ (CC0 puzzle database and snapshot metadata)
+- https://huggingface.co/datasets/Lichess/chess-puzzles (dataset schema, tags, and row count)
+- https://lichess.org/page/api-tips
 
 ## Execution order
 
