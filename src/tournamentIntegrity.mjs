@@ -86,6 +86,7 @@ function processMatch(match, stats, issues, appearances, opponentsSeen, byeRecip
  */
 export function auditTournamentSnapshot({ tournament, players = [], matches = [] } = {}) {
   const issues = [];
+  const warnings = [];
   const playerRows = Array.isArray(players) ? players : [];
   const matchRows = Array.isArray(matches) ? matches : [];
   const stats = new Map();
@@ -100,6 +101,14 @@ export function auditTournamentSnapshot({ tournament, players = [], matches = []
   }
 
   const rounds = [...new Set(matchRows.map(match => Number(match?.round_number)).filter(Number.isInteger))].sort((a,b)=>a-b);
+  const activePlayerCount = playerRows.filter(player => !player?.withdrawn_at).length;
+  const configuredRounds = Number(tournament?.rounds_total);
+  if (activePlayerCount >= 4 && Number.isInteger(configuredRounds)) {
+    const noRepeatRoundCapacity = activePlayerCount % 2 === 0 ? activePlayerCount - 1 : activePlayerCount;
+    if (configuredRounds > noRepeatRoundCapacity) {
+      warnings.push('Kayıtlı oyuncu sayısı (' + activePlayerCount + ') bu tur sayısında tekrarsız eşleşmeyi garanti etmiyor; ' + noRepeatRoundCapacity + ' turdan sonrası için rakip tekrarı riski var.');
+    }
+  }
   const appearances = new Set();
   const opponentsSeen = new Set();
   const byeRecipients = new Set();
@@ -145,6 +154,7 @@ export function auditTournamentSnapshot({ tournament, players = [], matches = []
   return {
     valid: issues.length === 0,
     issues: [...new Set(issues)],
+    warnings: [...new Set(warnings)],
     standings: [...stats.values()].map(({ opponents, ...row }) => ({ ...row, user_id: row.id }))
   };
 }
