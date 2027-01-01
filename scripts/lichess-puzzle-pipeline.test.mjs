@@ -7,6 +7,7 @@ import {
   parseCsvRow,
   puzzleQualityScore,
   selectBalancedPuzzles,
+  summarizePuzzleDistribution,
 } from '../src/lichessPuzzlePipeline.mjs';
 
 const HEADER = 'PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags,DailyDate';
@@ -30,12 +31,14 @@ test('Lichess source is CC0 and imported puzzle starts after the opponent first 
     Themes: 'fork middlegame short',
     GameUrl: 'https://lichess.org/example',
     OpeningTags: '',
+    DailyDate: '1607774862751',
   };
   const result = normalizeLichessPuzzleRow(row);
   assert.equal(result.ok, true, result.reason);
   assert.equal(result.puzzle.playerColor, 'w');
   assert.equal(result.puzzle.fen, 'r3k3/8/p7/1N6/8/8/8/6K1 w - - 0 2');
   assert.deepEqual(result.puzzle.line, ['Nc7+', 'Ke7', 'Nxa8']);
+  assert.equal(result.puzzle.dailyDate, 1607774862751);
   const game = new Chess(result.puzzle.fen);
   for (const san of result.puzzle.line) assert.ok(game.move(san), san);
 });
@@ -61,18 +64,23 @@ test('quality score rewards trusted popularity and repeated play while penalizin
     puzzleQualityScore({ popularity: 20, nbPlays: 10, ratingDeviation: 180 }));
 });
 
-test('selection round-robins tactical themes and rating buckets without duplicates', () => {
+test('selection balances rating bands first, then rotates tactical themes without duplicates', () => {
   const make = (id, themeKey, ratingBucket) => ({
     id, themeKey, ratingBucket, popularity: 80, nbPlays: 500, ratingDeviation: 50,
   });
   const pool = [
-    make('fork-1', 'fork', 'başlangıç'), make('fork-2', 'fork', 'başlangıç'),
-    make('pin-1', 'pin', 'ileri'), make('pin-2', 'pin', 'ileri'),
-    make('mate-1', 'mateIn2', 'orta'), make('mate-2', 'mateIn2', 'orta'),
+    make('fork-beginner-1', 'fork', 'başlangıç'), make('fork-beginner-2', 'fork', 'başlangıç'),
+    make('pin-intermediate-1', 'pin', 'orta'), make('pin-intermediate-2', 'pin', 'orta'),
+    make('mate-advanced-1', 'mateIn2', 'ileri'), make('mate-advanced-2', 'mateIn2', 'ileri'),
+    make('skewer-expert-1', 'skewer', 'uzman'), make('skewer-expert-2', 'skewer', 'uzman'),
+    make('sacrifice-master-1', 'sacrifice', 'usta'), make('sacrifice-master-2', 'sacrifice', 'usta'),
   ];
   const selected = selectBalancedPuzzles(pool, 5, 10);
   assert.equal(selected.length, 5);
   assert.equal(new Set(selected.map(p => p.id)).size, 5);
-  assert.ok(new Set(selected.map(p => p.themeKey)).size >= 3);
-  assert.equal(selectBalancedPuzzles(pool, 20, 10).length, 6);
+  assert.deepEqual(selected.map(p => p.ratingBucket), ['başlangıç', 'orta', 'ileri', 'uzman', 'usta']);
+  assert.equal(selectBalancedPuzzles(pool, 20, 10).length, 10);
+  const distribution = summarizePuzzleDistribution(selected);
+  assert.deepEqual(Object.keys(distribution.byRatingBucket), ['başlangıç', 'orta', 'ileri', 'uzman', 'usta']);
+  assert.equal(Object.keys(distribution.byTheme).length, 5);
 });
