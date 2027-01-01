@@ -147,6 +147,6 @@ test('Game Review rejects MultiPV ranks outside the selected candidate count', a
 test('Game Review board derives the reviewed pre-move FEN from the canonical session', async () => {
   const { readFileSync } = await import('node:fs');
   const source = readFileSync(new URL('../src/GameReview.tsx', import.meta.url), 'utf8');
-  assert.ok(source.includes('analysisSession.selectedMove?.beforeFen??analysisSession.selectedFen'));
+  assert.ok(source.includes('analysisSession.moves[selectedEntry.ply-1]??null'));
   assert.ok(source.includes('buildAnalysisSession(parsed,{selectedPly:activePly??1,report})'));
 });
