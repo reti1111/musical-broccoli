@@ -62,3 +62,14 @@ test('a PGN imported from a non-standard starting FEN can be replayed and undone
   result.game.undo();
   assert.equal(result.game.fen(), result.positions[1]);
 });
+
+test('FEN-loaded games without PGN headers retain their true starting position', () => {
+  const customFen = '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1';
+  const game = new Chess(customFen);
+  game.move('e4');
+  const result = replayGameWithHistory(game);
+  assert.equal(result.startFen, customFen);
+  assert.equal(result.positions[0], customFen);
+  assert.equal(result.positions[1], game.fen());
+  assert.equal(result.game.fen(), game.fen());
+});
