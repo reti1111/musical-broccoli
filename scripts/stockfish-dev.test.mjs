@@ -133,7 +133,7 @@ test('analysis board uses a vertical Lichess-style evaluation rail without chang
 test('evaluation graph is interactive and jumps to the nearest recorded position', () => {
   const studio = read('src/AnalysisStudio.tsx');
   assert.ok(studio.includes('role="button" tabIndex={0}'));
-  assert.ok(studio.includes('gameGraph[Math.round(ratio*(gameGraph.length-1))]'));
+  assert.ok(studio.includes('analysisSession.evaluationGraph.filter(item=>item.scoreWhite!==null)'));
   assert.ok(studio.includes('if(point)showHistoryPosition(point.ply)'));
 });
 
