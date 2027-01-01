@@ -61,7 +61,19 @@ test('malformed, oversized and missing PGN entries are isolated and bounded', ()
   assert.equal(report.openings.length, 1);
 });
 
-test('weakness report requires at least three color-known decisive games', () => {
+test('opening weakness report includes repeated early Game Review mistakes from local archive IDs', () => {
+  const entries = [
+    { id: 1, color: 'w', outcome: 'win', pgn: pgn('Italian Game', 'C50', '1-0', '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5') },
+    { id: 2, color: 'b', outcome: 'draw', pgn: pgn('Italian Game', 'C50', '1/2-1/2', '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6') },
+  ];
+  const report = derivePersonalOpeningStats(entries, 500, new Map([['1', 2], ['2', 1]]));
+  const italian = report.openings.find(item => item.eco === 'C50');
+  assert.equal(italian?.earlyMistakes, 3);
+  assert.equal(italian?.earlyMistakeGames, 2);
+  assert.ok(report.weaknesses.some(item => item.eco === 'C50'));
+});
+
+test('weakness report requires at least three color-known decisive games', () =>{
   const entries = [
     { id: 1, color: 'w', outcome: 'loss', pgn: pgn('Sicilian Defense', 'B20', '0-1', '1. e4 c5 2. Nf3 d6') },
     { id: 2, color: 'w', outcome: 'loss', pgn: pgn('Sicilian Defense', 'B20', '0-1', '1. e4 c5 2. Nf3 Nc6') },
