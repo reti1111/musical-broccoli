@@ -26,12 +26,12 @@ export function extractArchiveMetadata(entry) {
   const eco = readTag(pgn, 'ECO').toUpperCase();
   const openingName = readTag(pgn, 'Opening') || readTag(pgn, 'Variation');
   const date = normalizeDate(readTag(pgn, 'UTCDate') || readTag(pgn, 'Date')) || normalizeDate(entry?.date);
-  const timeControl = readTag(pgn, 'TimeControl') || readTag(pgn, 'Time') || 'Bilinmiyor';
+  const timeControl = readTag(pgn, 'TimeControl') || readTag(pgn, 'Time') || entry?.timeControl || 'Bilinmiyor';
   const result = readTag(pgn, 'Result') || entry?.result || '*';
-  const opponent = entry?.color === 'w' ? (black || 'Rakip bilinmiyor')
+  const opponent = entry?.opponent || (entry?.color === 'w' ? (black || 'Rakip bilinmiyor')
     : entry?.color === 'b' ? (white || 'Rakip bilinmiyor')
-    : white || black ? [white, black].filter(Boolean).join(' – ') : 'Rakip bilinmiyor';
-  const opening = openingName || (eco ? 'ECO ' + eco : 'Açılış etiketi yok');
+    : white || black ? [white, black].filter(Boolean).join(' – ') : 'Rakip bilinmiyor');
+  const opening = openingName || entry?.opening || (eco ? 'ECO ' + eco : 'Açılış etiketi yok');
   const openingKey = eco ? eco + '|' + openingName : openingName ? 'name|' + openingName.toLocaleLowerCase('tr-TR') : '';
   return { white, black, opponent, eco, opening, openingName, openingKey, dateIso: date, timeControl, pgnResult: result };
 }
