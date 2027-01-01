@@ -206,7 +206,7 @@ const authenticatedHandler = withSupabase(
       // ES256 verification and the @supabase/server user wrapper were returning
       // 401 before this handler ran for valid anonymous sessions.
       const authorization = req.headers.get("Authorization") ?? "";
-      const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+      const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
       const accessToken = tokenMatch?.[1]?.trim();
       if (!accessToken) return json({ error: "Authentication required." }, 401);
 
@@ -222,9 +222,9 @@ const authenticatedHandler = withSupabase(
       const body = await req.json();
       const action = body?.action;
       const guestAllowedActions = new Set([
-        'join_queue','leave_queue','submit_move','claim_timeout','resign_game','offer_draw','respond_draw',
+        'join_queue','leave_queue','heartbeat_queue','submit_move','claim_timeout','resign_game','offer_draw','respond_draw','clock_sync',
         'audit_completed_game','engine_guard_submit','report_player','game_social_snapshot','send_game_chat','send_game_reaction',
-        'tournament_public_snapshot','spectator_snapshot'
+        'tournament_public_snapshot','spectator_snapshot','social_snapshot'
       ]);
       if (isAnonymousUser && !guestAllowedActions.has(String(action))) {
         return json({ error: 'Bu işlem için kalıcı bir Veyra hesabı gerekli. Guest oturumu yalnızca çevrim içi maç özelliklerini kullanabilir.' }, 403);
@@ -934,7 +934,8 @@ const authenticatedHandler = withSupabase(
       if (action === "join_queue") {
         const timeControl = Number(body.time_control_seconds);
         const increment = Number(body.increment_seconds ?? 0);
-        const rated = body.rated !== false;
+        // Anonymous Guest sessions must never enter rated matchmaking, even if a client tampers with the request.
+        const rated = isAnonymousUser ? false : body.rated !== false;
         const ratingRange = Number(body.rating_range ?? 500);
         if (!Number.isInteger(ratingRange) || ratingRange < 100 || ratingRange > 2000) return json({ error: "Invalid rating range." }, 400);
 
@@ -971,6 +972,14 @@ const authenticatedHandler = withSupabase(
         });
 
         if (error) return json({ error: "Could not join matchmaking.", detail: error.message }, 400);
+        return json(data);
+      }
+
+      if (action === "heartbeat_queue") {
+        const { data, error } = await admin.rpc("veyra_heartbeat_matchmaking", {
+          p_user_id: userId,
+        });
+        if (error) return json({ error: "Could not renew matchmaking presence." }, 400);
         return json(data);
       }
 
@@ -1079,6 +1088,10 @@ const authenticatedHandler = withSupabase(
         return json(data);
       }
 
+      if (action === "clock_sync") {
+        return json({ server_now_ms: Date.now(), server_time: new Date().toISOString() });
+      }
+
       if (action === "claim_timeout") {
         const gameId = String(body.game_id ?? "");
         if (!/^[0-9a-f-]{36}$/i.test(gameId)) return json({ error: "Invalid game id." }, 400);
@@ -1137,14 +1150,33 @@ const authenticatedHandler = withSupabase(
 
         const { data: game, error: gameError } = await admin
           .from("games")
-          .select("id,white_player_id,black_player_id,status,current_fen,pgn,increment_seconds,white_clock_ms,black_clock_ms,started_at,last_move_at")
+          .select("id,white_player_id,black_player_id,status,current_fen,pgn,time_control_seconds,increment_seconds,white_clock_ms,black_clock_ms,started_at,last_move_at")
           .eq("id", gameId)
           .maybeSingle();
 
         if (gameError || !game) return json({ error: "Game not found." }, 404);
         if (game.status !== "in_progress") return json({ error: "Game is not active." }, 409);
 
-        const chess = new Chess(game.current_fen);
+        const chess = new Chess();
+        const { data: historyRows, error: historyError } = await admin.from("game_moves")
+          .select("uci").eq("game_id", gameId).order("ply", { ascending: true });
+        if (historyError) return json({ error: "Game history could not be loaded; move rejected." }, 503);
+        try {
+          for (const row of historyRows ?? []) {
+            const recordedUci = String(row.uci ?? "");
+            if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(recordedUci)) throw new Error("Invalid stored UCI");
+            chess.move({
+              from: recordedUci.slice(0, 2),
+              to: recordedUci.slice(2, 4),
+              ...(recordedUci[4] ? { promotion: recordedUci[4] } : {})
+            });
+          }
+        } catch {
+          return json({ error: "Stored move history is invalid; move rejected to protect the game record." }, 409);
+        }
+        if (chess.fen() !== game.current_fen) {
+          return json({ error: "Stored move history and current position do not match; move rejected." }, 409);
+        }
         const side = chess.turn();
         const isWhite = game.white_player_id === userId;
         const isBlack = game.black_player_id === userId;
@@ -1446,8 +1478,33 @@ const authenticatedHandler = withSupabase(
                 joined_at:p.joined_at,...computed
               });
             }
-            const gamesFinished=(allMatches??[]).filter((m: {result:string|null;game_id:string|null})=>m.result==="bye"||!!(m.game_id&&gameMap.get(m.game_id)?.status==="completed")).length;
-            if(tournamentForScores.current_round>=tournamentForScores.rounds_total && gamesFinished===(allMatches??[]).length) {
+            const gamesFinished=(allMatches??[]).filter((m: {result:string|null;game_id:string|null;white_player_id:string|null;black_player_id:string|null})=>{
+              if(m.result==="bye") return !!m.white_player_id&&!m.black_player_id&&!m.game_id;
+              if(!m.white_player_id||!m.black_player_id||m.white_player_id===m.black_player_id) return false;
+              const game=m.game_id?gameMap.get(m.game_id):null;
+              const validResult=game?.result==="1-0"||game?.result==="0-1"||game?.result==="1/2-1/2";
+              return !!game&&game.status==="completed"&&validResult&&(!m.result||m.result===game.result);
+            }).length;
+            const hasTournamentMatches=(allMatches??[]).length>0;
+            const roundPlayers=new Set<string>(), opponentPairs=new Set<string>(), byeRounds=new Set<number>();
+            const validPairings=(allMatches??[]).every((m: {round_number:number;result:string|null;game_id:string|null;white_player_id:string|null;black_player_id:string|null})=>{
+              const round=Number(m.round_number);
+              if(!Number.isInteger(round)||round<1) return false;
+              if(m.result==="bye") {
+                if(!m.white_player_id||m.black_player_id||m.game_id||byeRounds.has(round)) return false;
+                const key=round+":"+m.white_player_id;
+                if(roundPlayers.has(key)) return false;
+                roundPlayers.add(key);byeRounds.add(round);return true;
+              }
+              if(!m.white_player_id||!m.black_player_id||m.white_player_id===m.black_player_id) return false;
+              const whiteKey=round+":"+m.white_player_id,blackKey=round+":"+m.black_player_id;
+              if(roundPlayers.has(whiteKey)||roundPlayers.has(blackKey)) return false;
+              roundPlayers.add(whiteKey);roundPlayers.add(blackKey);
+              const pairKey=[m.white_player_id,m.black_player_id].sort().join(":");
+              if(opponentPairs.has(pairKey)) return false;
+              opponentPairs.add(pairKey);return true;
+            });
+            if(tournamentForScores.current_round>=tournamentForScores.rounds_total && hasTournamentMatches && validPairings && gamesFinished===(allMatches??[]).length) {
               const {error: standingsError}=await admin.from("tournament_players")
                 .upsert(finalStatsRows,{onConflict:"tournament_id,user_id"});
               if(standingsError) return json({error:"Son turnuva puanları kaydedilemedi."},400);
@@ -1459,12 +1516,12 @@ const authenticatedHandler = withSupabase(
           const { data: finishedTournament } = await admin.from("tournaments").select("status,finished_at")
             .eq("id",tournamentId).maybeSingle();
           if (finishedTournament?.status === "completed") {
-            const { data: finalPlayers } = await admin.from("tournament_players").select("user_id,score,buchholz,sonneborn_berger,progressive_score,color_balance")
-              .eq("tournament_id",tournamentId).order("score",{ascending:false}).order("buchholz",{ascending:false}).order("sonneborn_berger",{ascending:false}).order("progressive_score",{ascending:false});
+            const { data: finalPlayers } = await admin.from("tournament_players").select("user_id,score,buchholz,sonneborn_berger,progressive_score,color_balance,rating_snapshot,joined_at")
+              .eq("tournament_id",tournamentId).order("score",{ascending:false}).order("buchholz",{ascending:false}).order("sonneborn_berger",{ascending:false}).order("progressive_score",{ascending:false}).order("rating_snapshot",{ascending:false,nullsFirst:false}).order("joined_at",{ascending:true});
             const completedAt=finishedTournament.finished_at??now;
             const date=new Date(completedAt);
             const seasonKey=date.getUTCFullYear()+"-Q"+(Math.floor(date.getUTCMonth()/3)+1);
-            const results=(finalPlayers??[]).map((p: {user_id:string;score:number;buchholz:number;sonneborn_berger:number;progressive_score:number;color_balance:number},index:number)=>({
+            const results=(finalPlayers??[]).map((p: {user_id:string;score:number;buchholz:number;sonneborn_berger:number;progressive_score:number;color_balance:number;rating_snapshot:number;joined_at:string},index:number)=>({
               tournament_id:tournamentId,user_id:p.user_id,season_key:seasonKey,placement:index+1,
               score:p.score,buchholz:p.buchholz,sonneborn_berger:p.sonneborn_berger,progressive_score:p.progressive_score,color_balance:p.color_balance,award_points:index===0?30:index===1?18:index===2?12:3,
               trophy:index===0?"champion":index===1?"silver":index===2?"bronze":"participant",
@@ -1545,7 +1602,7 @@ const authenticatedHandler = withSupabase(
         const enrichedPlayers=(players??[]).map((p: {user_id:string;[key:string]:unknown})=>({...p,...liveStandingStats.get(p.user_id)}))
           .sort((a,b)=>Number(b.score)-Number(a.score)||Number(b.buchholz)-Number(a.buchholz)||
             Number(b.sonneborn_berger)-Number(a.sonneborn_berger)||Number(b.progressive_score)-Number(a.progressive_score)||
-            Number(b.rating_snapshot)-Number(a.rating_snapshot));
+            Number(b.rating_snapshot)-Number(a.rating_snapshot)||String(a.joined_at??'').localeCompare(String(b.joined_at??'')));
         return json({ tournaments: tournaments ?? [], tournament, players: enrichedPlayers, profiles: profiles ?? [], matches: enrichedMatches, tournament_results:tournamentResults??[], season_key:currentSeason, season_standings:seasonStandings, hall_of_fame:hallOfFame, user_id: userId });
       }
 

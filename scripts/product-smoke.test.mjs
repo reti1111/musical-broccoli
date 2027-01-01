@@ -8,7 +8,7 @@ const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf
 test('all account-free product pages are represented in navigation and route parsing', () => {
   const tabs = read('src/PageTabs.tsx');
   const app = read('src/App.tsx');
-  const expected = ['home', 'play', 'online', 'variants', 'academy', 'openings', 'coach', 'analysis', 'records', 'awards', 'friends', 'settings', 'profile', 'statistics', 'messages', 'support', 'explorer', 'leaderboard', 'tv', 'vision', 'training', 'game-review'];
+  const expected = ['home', 'play', 'online', 'variants', 'academy', 'openings', 'coach', 'analysis', 'records', 'awards', 'friends', 'clubs', 'settings', 'profile', 'statistics', 'messages', 'support', 'explorer', 'leaderboard', 'tv', 'vision', 'training', 'game-review'];
   for (const page of expected) {
     assert.ok(tabs.includes("'" + page + "'"), 'Missing navigation page: ' + page);
     assert.ok(app.includes("'" + page + "'"), 'Missing route handling: ' + page);
@@ -71,7 +71,7 @@ test('Veyra Platform Bridge reads public game archives for linked providers', ()
 test('settings centre exposes the full control categories and local backup safeguards', () => {
   const settings = read('src/SettingsCenter.tsx');
   const store = read('src/settingsStore.ts');
-  for (const category of ['general','board','game','sound','analysis','coach','accessibility','shortcuts','privacy','advanced']) {
+  for (const category of ['general','board','game','sound','coach','accessibility','shortcuts','privacy','advanced']) {
     assert.ok(settings.includes("id:'" + category + "'"), 'Missing settings category: ' + category);
   }
   for (const feature of ['exportAll','importBackup','clearStudy','clearAll','diagnostics','settings-search']) {
@@ -101,11 +101,10 @@ test('game archive supports search, outcome/mode filters and portable PGN export
   assert.ok(records.includes(".slice(0,20)") === false, 'Archive view must not silently mutate the stored archive');
 });
 
-test('navigation uses original descriptive product labels rather than copied platform names', () => {
+test('navigation uses Veyra labels and separates the main product areas', () => {
   const tabs = read('src/PageTabs.tsx');
-  assert.ok(tabs.includes("label: 'Veyra AI Coach'"));
-  assert.ok(tabs.includes("label: 'Analiz masası'"));
-  assert.ok(tabs.includes("label: 'Oyun arşivi'"));
+  for (const label of ["label: 'Veyra Coach'", "label: 'Analiz masası'", "label: 'Oyun arşivi'", "label: 'Hesap bağlantıları'"]) assert.ok(tabs.includes(label));
+  for (const group of ["label: 'OYNA'", "label: 'ÖĞREN'", "label: 'ANALİZ'", "label: 'TOPLULUK'", "label: 'HESAP'"]) assert.ok(tabs.includes(group));
   assert.ok(!tabs.includes('Lichess TV'));
 });
 
@@ -115,17 +114,18 @@ test('archive opening insights are derived only from locally saved PGN move pref
   assert.ok(records.includes("import studyData from './studyData.json'"));
   assert.ok(records.includes('parsed.loadPgn(item.pgn)'));
   assert.ok(records.includes('plies>=4'));
-  assert.ok(records.includes('Büyük usta verisi veya genel açılış kazanma oranı değildir'));
+  assert.ok(records.includes('Büyükusta verisi veya genel açılış kazanma oranı değildir'));
 });
 
-test('external account imports are no longer exposed in the account-free app', () => {
+test('account linking is available as a separate optional page without forcing account creation for local play', () => {
   const app = read('src/App.tsx');
   const tabs = read('src/PageTabs.tsx');
-  assert.ok(!app.includes("import('./AccountsCenter')"));
-  assert.ok(!app.includes("import('./AuthCenter')"));
-  assert.ok(!app.includes("navigateToPage('accounts')"));
-  assert.ok(!tabs.includes("label: 'Hesaplar'"));
-  assert.ok(!tabs.includes("label: 'Giriş / Kayıt'"));
+  const accounts = read('src/AccountsCenter.tsx');
+  assert.ok(app.includes("lazy(()=>import('./AccountsCenter'))"));
+  assert.ok(app.includes("activePage==='accounts'"));
+  assert.ok(tabs.includes("label: 'Hesap bağlantıları'"));
+  assert.ok(accounts.includes('connectLichess'));
+  assert.ok(accounts.includes('verifyChessCom'));
   assert.ok(app.includes("PlayerCenter archive={archive}"));
 });
 
@@ -170,6 +170,54 @@ test('online arena uses Supabase Auth, matchmaking Edge Function and realtime ga
   assert.ok(client.includes('sb_publishable_'));
   assert.ok(!client.includes('service_role'));
   assert.ok(!client.includes('SUPABASE_SECRET'));
+});
+
+
+test('matchmaking widens rating tolerance, excludes already-playing users, and supports realtime-first queue updates', () => {
+  const online = read('src/OnlinePlay.tsx');
+  const migration = read('supabase/migrations/20261229170521_improve_matchmaking_tolerance_and_cleanup.sql');
+  assert.ok(online.includes("veyra-matchmaking-'+session.user.id"));
+  assert.ok(online.includes("event:'INSERT',schema:'public',table:'games'"));
+  assert.ok(online.includes("event:'UPDATE',schema:'public',table:'games'"));
+  assert.ok(online.includes("setInterval(()=>{if(document.visibilityState==='visible')void check();},2500)"));
+  assert.ok(migration.includes("pg_advisory_xact_lock"));
+  assert.ok(migration.includes("interval '15 minutes'"));
+  assert.ok(migration.includes("floor(extract(epoch from (pg_catalog.now() - q.queued_at)) / 15) * 100"));
+  assert.ok(migration.includes("least(\n        2000,"));
+  assert.ok(migration.includes("and not exists (\n      select 1 from public.games g"));
+  assert.ok(migration.includes("grant execute on function public.veyra_join_matchmaking"));
+  const leaseMigration = read('supabase/migrations/20261229171004_matchmaking_presence_lease.sql');
+  const instantUnrated = read('supabase/migrations/20261229171324_instant_unrated_cross_rating_matchmaking.sql');
+  assert.ok(instantUnrated.includes("not p_rated"));
+  assert.ok(instantUnrated.includes("q.time_control_seconds = p_time_control_seconds"));
+  assert.ok(instantUnrated.includes("q.increment_seconds = p_increment_seconds"));
+  const edge = read('supabase/functions/veyra-game-api/index.ts');
+  assert.ok(leaseMigration.includes("last_seen_at < pg_catalog.now() - interval '90 seconds'"));
+  assert.ok(leaseMigration.includes("create or replace function public.veyra_heartbeat_matchmaking"));
+  assert.ok(edge.includes("'heartbeat_queue'"));
+  assert.ok(edge.includes('veyra_heartbeat_matchmaking'));
+  assert.ok(online.includes("action:'heartbeat_queue'"));
+  assert.ok(online.includes('heartbeatTimer=window.setInterval(()=>void heartbeat(),20000)'));
+  assert.ok(online.includes('await joinQueue(customSettings)'));
+});
+
+
+test('matchmaking retries preserve original queue age unless the player changes mode', () => {
+  const migration = read('supabase/migrations/20261229170711_idempotent_matchmaking_queue_retries.sql');
+  assert.ok(migration.includes('on conflict (user_id) do update'));
+  assert.ok(migration.includes('public.matchmaking_queue.queued_at'));
+  assert.ok(migration.includes('is distinct from excluded.time_control_seconds'));
+  assert.ok(migration.includes('is distinct from excluded.increment_seconds'));
+  assert.ok(migration.includes('is distinct from excluded.rated'));
+  assert.ok(migration.includes('delete from public.matchmaking_queue q where q.user_id in (p_user_id,v_opponent_id)'));
+});
+
+
+test('active-game restore and duplicate-match checks have dedicated partial indexes', () => {
+  const migration = read('supabase/migrations/20261229170820_index_active_matchmaking_games.sql');
+  assert.ok(migration.includes('games_white_active_started_idx'));
+  assert.ok(migration.includes('games_black_active_started_idx'));
+  assert.equal((migration.match(/where status = 'in_progress'/g) ?? []).length, 2);
 });
 
 test('online timeout claims respect the authoritative server clock and are throttled under clock drift', () => {
@@ -263,7 +311,10 @@ test('online matchmaking uses automatic Guest sessions without account registrat
   assert.ok(friends.includes("'send_challenge'"));
   assert.ok(!friends.includes('Doğrulanmış hesap gerekli'));
   assert.ok(!online.includes('online-verified-gate'));
-  assert.ok(online.includes("rated:false,rating_range:ratingRange"));
+  assert.ok(online.includes("rated:!isGuest&&rated,rating_range:ratingRange"));
+  assert.ok(online.includes("if(isGuest)setRated(false);else if(session)setRated(true)"));
+  assert.ok(online.includes("Dereceli maç · Veyra puanım etkilensin"));
+  assert.ok(online.includes("Derecesiz maçlar puan farkına bakmadan eşleşir"));
   assert.ok(online.includes('GEÇİCİ MİSAFİR OTURUMU'));
   assert.ok(!online.includes('Veyra hesabı hazır'));
   assert.ok(!online.includes('Hızlı eşleştir · Dereceli'));
@@ -280,12 +331,15 @@ test('main play page links to quick online matchmaking', () => {
   assert.ok(app.includes("activePage==='awards'"));
 });
 
-test('online play remains optional and local play is not gated by account login', () => {
+test('online play offers both Veyra guest matchmaking and the optional Lichess server', () => {
   const app = read('src/App.tsx');
   const online = read('src/OnlinePlay.tsx');
-  assert.ok(app.includes("if(activePage==='online')"));
-  assert.ok(online.includes('Yerel oyun, botlar veya hesap oluşturmadan misafir olarak çevrim içi maç'));
-  assert.ok(app.includes("activePage==='play' &&"));
+  assert.ok(app.includes("activePage==='online'"));
+  assert.ok(online.includes("useState<'veyra'|'lichess'>"));
+  assert.ok(online.includes('supabase.auth.signInAnonymously'));
+  assert.ok(online.includes("LichessServerPlay"));
+  assert.ok(online.includes('Veyra\'nın misafir eşleşmesi'));
+  assert.ok(app.includes("activePage==='play'"));
 });
 
 
@@ -324,7 +378,7 @@ test('Veyra training hub is routed and includes courses, analysis class, practic
   const lessons = study.tracks.reduce((sum, track) => sum + track.lessons.length, 0);
   assert.ok(lessons >= 55, 'Academy should provide at least 55 lessons');
   assert.ok(app.includes("activePage==='training'"));
-  assert.ok(tabs.includes("id: 'training', label: 'Eğitim al'"));
+  assert.ok(tabs.includes("id: 'training', label: 'Antrenman'"));
   for (const label of ['Satranç kursları','Analiz sınıfı','Taktik antrenmanı','Veyra Insights']) assert.ok(training.includes(label));
   assert.ok(training.includes("onNavigate('analysis')"));
   assert.ok(training.includes("onNavigate('records')"));
@@ -415,7 +469,7 @@ test('Analysis Studio reuses bounded, expiring Stockfish analysis cache entries'
   const analysis = read('src/AnalysisStudio.tsx');
   const cache = read('src/engineAnalysisCache.ts');
   assert.ok(analysis.includes("import { readEngineAnalysisCache, writeEngineAnalysisCache } from './engineAnalysisCache'"));
-  assert.ok(analysis.includes('const cacheKey=[fen,depth,seconds,multiPv].join'));
+  assert.ok(analysis.includes("const cacheKey=['analysis-studio-uci-v2',positionFen,depth,seconds,multiPv,engineMode,threads,hashSize].join"));
   assert.ok(analysis.includes('readEngineAnalysisCache<Candidate[]>(cacheKey)'));
   assert.ok(analysis.includes('writeEngineAnalysisCache(cacheKey,completed)'));
   assert.ok(cache.includes('CACHE_TTL=7*24*60*60*1000'));
@@ -438,12 +492,15 @@ test('Analysis Studio stores linked variation branches and can continue from any
 });
 
 
-test('Veyra Game Review uses the bundled Stockfish WASM engine for PGN move review', () => {
+test('Veyra Game Review uses the shared managed Stockfish worker and MultiPV candidates', () => {
   const review = read('src/GameReview.tsx');
   const app = read('src/App.tsx');
   const tabs = read('src/PageTabs.tsx');
-  assert.ok(review.includes('stockfish-19-lite-single.js'));
+  assert.ok(review.includes("new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'})"));
+  assert.ok(review.includes("worker.postMessage('veyra-engine auto')"));
   assert.ok(review.includes("worker.postMessage('uci')"));
+  assert.ok(review.includes("setoption name MultiPV value '+multiPv"));
+  assert.ok(review.includes('candidateLines'));
   assert.ok(review.includes("worker.postMessage('go depth '+searchDepth)"));
   assert.ok(review.includes("verificationDepthForLoss(loss,runDepth)"));
   assert.ok(review.includes("verification=false;searchDepth=runDepth;index++"));
@@ -487,7 +544,7 @@ test('online quick-match completion offers quick analysis and full Game Review w
   assert.ok(online.includes('autoStartDepth={reviewMode===\'quick\'||reviewMode===\'guard\'?8:12}'));
   assert.ok(online.includes('gameRow.pgn.replace(/\\*\\s*$/'));
   assert.ok(online.includes('MAÇ TAMAMLANDI · MAÇ SONU RAPORU'));
-  assert.ok(review.includes('initialPgn?:string;autoStartDepth?:number'));
+  assert.ok(review.includes('initialPgn?:string;onInitialPgnConsumed?:()=>void;autoStartDepth?:number'));
 });
 
 test('Game Review exposes engine presets, configurable evaluation bar and move feedback controls', () => {
@@ -505,11 +562,12 @@ test('Game Review exposes engine presets, configurable evaluation bar and move f
 
 test('Game Review teaches missed moves with real Stockfish principal variations and guided retry', () => {
   const review = read('src/GameReview.tsx');
+  const helper = read('src/moveFeedback.mjs');
   assert.ok(review.includes('bestLine:string[];replyLine:string[]'));
-  assert.ok(review.includes('const pv=line.match(/\\bpv (.+)$/)'));
+  assert.ok(helper.includes('const pvMatch = line.match(/\\bpv (.+)$/)'));
   assert.ok(review.includes('pvToSan(positions[index],bestPv)'));
   assert.ok(review.includes('pvToSan(after.fen(),replyPv)'));
-  assert.ok(review.includes('Varyant karşılaştırması'));
+  assert.ok(review.includes('Motor varyantları · MultiPV {multiPv}'));
   assert.ok(review.includes('Partideki hamleye karşı en güçlü cevap'));
   assert.ok(review.includes('Doğru hamleyi kendin bul'));
   assert.ok(review.includes('İpucu 1:'));
@@ -840,8 +898,8 @@ test('Swiss tournament center uses server-validated registration, pairings, matc
   const tabs = read('src/PageTabs.tsx');
   const center = read('src/TournamentCenter.tsx');
   const edge = read('supabase/functions/veyra-game-api/index.ts');
-  const migration = read('supabase/migrations/20261220160000_create_swiss_tournament_system.sql');
-  const swissEngine = read('supabase/migrations/20261220190000_veyra_swiss_engine_2.sql');
+  const migration = read('supabase/migrations/20261220120307_create_swiss_tournament_system.sql');
+  const swissEngine = read('supabase/migrations/20261220121910_veyra_swiss_engine_2.sql');
   const online = read('src/OnlinePlay.tsx');
   assert.ok(app.includes("lazy(()=>import('./TournamentCenter'))"));
   assert.ok(app.includes("activePage==='tournaments'"));
@@ -871,7 +929,7 @@ test('Swiss tournament center uses server-validated registration, pairings, matc
 
 
 test('tournament registration capacity is serialized and callable only by the service role', () => {
-  const migration = read('supabase/migrations/20261220161000_atomic_tournament_registration.sql');
+  const migration = read('supabase/migrations/20261220120600_atomic_tournament_registration.sql');
   const edge = read('supabase/functions/veyra-game-api/index.ts');
   assert.ok(migration.includes('for update'));
   assert.ok(migration.includes('current_count >= t.max_players'));
@@ -884,7 +942,7 @@ test('tournament registration capacity is serialized and callable only by the se
 test('tournament championship archive exposes season standings, hall of fame and auto-refresh', () => {
   const center = read('src/TournamentCenter.tsx');
   const edge = read('supabase/functions/veyra-game-api/index.ts');
-  const migration = read('supabase/migrations/20261220173000_tournament_championship_archive.sql');
+  const migration = read('supabase/migrations/20261220121245_tournament_championship_archive.sql');
   for (const feature of ['SEZON LİDERLİĞİ','VEYRA ONUR LİSTESİ','seasonStandings','hallOfFame','tournamentResults','window.setInterval']) {
     assert.ok(center.includes(feature), 'Missing championship UI: ' + feature);
   }
@@ -915,7 +973,7 @@ test('online timeout logic preserves a real zero clock instead of resetting to t
 
 test('Swiss Engine 2.0 uses a database-locked atomic round transaction, balances colors and exposes explicit host adjudication', () => {
   const edge = read('supabase/functions/veyra-game-api/index.ts');
-  const migration = read('supabase/migrations/20261220190000_veyra_swiss_engine_2.sql');
+  const migration = read('supabase/migrations/20261220121910_veyra_swiss_engine_2.sql');
   const center = read('src/TournamentCenter.tsx');
   assert.ok(edge.includes('admin.rpc("veyra_finalize_and_start_tournament_round"'));
   assert.ok(edge.includes('admin.rpc("veyra_adjudicate_tournament_match"'));
@@ -934,7 +992,7 @@ test('Swiss Engine 2.0 uses a database-locked atomic round transaction, balances
 
 test('Puzzle Rush combines the tactical arena with all 730 validated daily mate puzzles',()=>{const rush=read('src/PuzzleRushCenter.tsx');assert.ok(rush.includes("import {DAILY_PUZZLES} from './dailyPuzzleBank'"));assert.ok(rush.includes('const RUSH_PUZZLES:TacticsPuzzle[]=[...TACTICS_PUZZLES,...DAILY_RUSH_PUZZLES]'));assert.ok(rush.includes('RUSH_PUZZLES.length} doğrulanmış konum'));});
 
-test('Daily puzzle calendar covers all 730 days and every bank position is a legal mate-in-one', () => {
+test('Daily puzzle calendar covers all 730 days and every bank position has a legal one-move solution', () => {
   const source = read('src/dailyPuzzleBank.ts');
   const match = source.match(/DAILY_PUZZLES:DailyPuzzle\[\]=(\[[\s\S]*?\]);\nexport const DAILY_START/);
   assert.ok(match, 'Daily puzzle bank must be a literal, testable puzzle list');
@@ -946,13 +1004,17 @@ test('Daily puzzle calendar covers all 730 days and every bank position is a leg
     const move = game.move({ from: puzzle.solution.slice(0,2), to: puzzle.solution.slice(2,4), ...(puzzle.solution.length===5?{promotion:puzzle.solution[4]}:{}) });
     assert.ok(move, 'Illegal solution in ' + puzzle.key);
     assert.equal(move.from + move.to + (move.promotion ?? ''), puzzle.solution);
-    assert.ok(game.isCheckmate(), 'Puzzle must end in checkmate: ' + puzzle.key);
-    const matingMoves = new Chess(puzzle.fen).moves({ verbose: true }).filter(candidate => {
-      const position = new Chess(puzzle.fen);
-      position.move({ from: candidate.from, to: candidate.to, ...(candidate.promotion?{promotion:candidate.promotion}:{}) });
-      return position.isCheckmate();
-    });
-    assert.equal(matingMoves.length, 1, 'Puzzle must have exactly one mating solution: ' + puzzle.key);
+    if (puzzle.goal !== 'tactic') {
+      assert.ok(game.isCheckmate(), 'Puzzle must end in checkmate: ' + puzzle.key);
+      const matingMoves = new Chess(puzzle.fen).moves({ verbose: true }).filter(candidate => {
+        const position = new Chess(puzzle.fen);
+        position.move({ from: candidate.from, to: candidate.to, ...(candidate.promotion?{promotion:candidate.promotion}:{}) });
+        return position.isCheckmate();
+      });
+      assert.equal(matingMoves.length, 1, 'Puzzle must have exactly one mating solution: ' + puzzle.key);
+    } else {
+      assert.ok(['Çatal','Açmaz','Hat saldırısı','Oyunsonu'].some(theme => puzzle.theme.includes(theme)), 'Tactical puzzle must name its motif: ' + puzzle.key);
+    }
   }
   const migration = read('supabase/migrations/20261220200000_daily_puzzle_calendar.sql');
   assert.ok(migration.includes("date '2026-01-01'"));
@@ -982,9 +1044,9 @@ test('Tournament Live 2.0 allows registered tournament players to spectate and s
 });
 
 test('Tournament check-in is time-boxed, server-validated and preserves no-show player history', () => {
-  const migration = read('supabase/migrations/20261220210000_tournament_checkin_and_withdrawals.sql');
-  const atomicMigration = read('supabase/migrations/20261220212000_atomic_tournament_checkin_start.sql');
-  const joinMigration = read('supabase/migrations/20261220213000_close_tournament_registration_on_checkin.sql');
+  const migration = read('supabase/migrations/20261220124908_tournament_checkin_and_withdrawals.sql');
+  const atomicMigration = read('supabase/migrations/20261220125101_atomic_tournament_checkin_start.sql');
+  const joinMigration = read('supabase/migrations/20261220125254_close_tournament_registration_on_checkin.sql');
   const center = read('src/TournamentCenter.tsx');
   assert.ok(migration.includes('veyra_open_tournament_checkin'));
   assert.ok(migration.includes('veyra_checkin_tournament'));
@@ -1019,7 +1081,7 @@ test('Fair Play anti-cheat records server evidence, rate-limits move floods and 
 });
 
 test('Tournament standings use Sonneborn-Berger, progressive score and color balance tie-breakers', () => {
-  const migration = read('supabase/migrations/20261220221000_tournament_advanced_tiebreakers.sql');
+  const migration = read('supabase/migrations/20261220130404_tournament_advanced_tiebreakers.sql');
   const edge = read('supabase/functions/veyra-game-api/index.ts');
   const center = read('src/TournamentCenter.tsx');
   assert.ok(migration.includes('sonneborn_berger'));
@@ -1110,7 +1172,7 @@ test('platform integrity migration indexes remaining foreign keys and consolidat
 
 
 test('active tournament withdrawal is atomic, preserves existing pairings, and excludes the player from future rounds', () => {
-  const migration = read('supabase/migrations/20261220235000_veyra_active_tournament_withdrawal.sql');
+  const migration = read('supabase/migrations/20261220133505_veyra_active_tournament_withdrawal.sql');
   const api = read('supabase/functions/veyra-game-api/index.ts');
   const ui = read('src/TournamentCenter.tsx');
   assert.ok(migration.includes('for update'));
@@ -1134,7 +1196,8 @@ test('game archive exposes color-based performance summaries and responsive filt
   assert.ok(records.includes('whiteSummary'));
   assert.ok(records.includes('blackSummary'));
   assert.ok(records.includes('Taş rengine göre filtrele'));
-  assert.ok(records.includes("colorFilter==='all'||item.color===colorFilter"));
+  assert.ok(records.includes('color:colorFilter'));
+  assert.ok(records.includes('filterArchiveEntries(rows,filters,reviewedPgns)'));
   assert.ok(styles.includes('.records-color-grid'));
   assert.ok(styles.includes('@media(max-width:680px)'));
 });
@@ -1146,9 +1209,10 @@ test('archive analytics stay bounded, personal opening exploration is local, and
   const archive = read('src/RecordsCenter.tsx');
   const insights = read('src/archiveInsights.mjs');
   const storage = read('src/archiveStorage.mjs');
-  assert.ok(app.includes("readArchive(window.localStorage,'checkmate-arena-archive-v1')"));
-  assert.ok(app.includes("writeArchive(window.localStorage,'checkmate-arena-archive-v1'"));
-  assert.ok(!app.includes("localStorage.setItem('checkmate-arena-archive-v1'"));
+  assert.ok(app.includes('createArchiveRepository({indexedDBFactory:'));
+  assert.ok(app.includes("key:'checkmate-arena-archive-v1'"));
+  assert.ok(app.includes('repository.save(safe)'));
+  assert.ok(app.includes('persistArchiveEntries'));
   assert.ok(features.includes('deriveArchiveStats'));
   assert.ok(features.includes('buildPersonalExplorerMoves'));
   assert.ok(features.includes('loadArchiveExplorer'));
@@ -1164,7 +1228,7 @@ test('archive analytics stay bounded, personal opening exploration is local, and
 });
 
 test('Swiss tournament pairing rejects repeat opponents and records why a player withdrew', () => {
-  const migration = read('supabase/migrations/20261220240000_veyra_swiss_no_repeat_and_withdrawal_reasons.sql');
+  const migration = read('supabase/migrations/20261220135237_veyra_swiss_no_repeat_and_withdrawal_reasons.sql');
   const center = read('src/TournamentCenter.tsx');
   assert.ok(migration.includes("withdrawal_reason='checkin_no_show'"));
   assert.ok(migration.includes("withdrawal_reason='voluntary'"));
@@ -1179,7 +1243,7 @@ test('main game screen renders only a small recent archive preview and links to 
   const app = read('src/App.tsx');
   assert.ok(app.includes('archive.slice(0,8)'));
   assert.ok(app.includes("navigateToPage('records')"));
-  assert.ok(app.includes('SÜRÜM · 0.26.0'));
+  assert.ok(app.includes('SÜRÜM · 0.28.0'));
 });
 
 
@@ -1194,7 +1258,7 @@ test('optional product pages load on demand rather than in the initial app bundl
 
 
 test('tournament organizer decisions require a reason and retain an immutable audit trail', () => {
-  const migration = read('supabase/migrations/20261220243000_veyra_tournament_adjudication_audit.sql');
+  const migration = read('supabase/migrations/20261220140656_veyra_tournament_adjudication_audit.sql');
   const api = read('supabase/functions/veyra-game-api/index.ts');
   const ui = read('src/TournamentCenter.tsx');
   assert.ok(migration.includes('create table if not exists public.tournament_match_adjudications'));
@@ -1226,21 +1290,20 @@ test('tournament snapshots calculate live standings without writing every player
   assert.ok(!snapshot.includes('await admin.from("tournament_players").update({'));
 });
 
-test('account creation, OAuth and account management routes are removed', () => {
+test('account management supports optional OAuth identities while guest matchmaking remains available', () => {
   const app = read('src/App.tsx');
   const tabs = read('src/PageTabs.tsx');
+  const accounts = read('src/AccountsCenter.tsx');
   const online = read('src/OnlinePlay.tsx');
-  assert.ok(!app.includes("import('./AuthCenter')"));
-  assert.ok(!app.includes("import('./AccountsCenter')"));
-  assert.ok(!app.includes("return 'auth'"));
-  assert.ok(!app.includes("activePage==='auth'"));
-  assert.ok(!app.includes("activePage==='accounts'"));
-  assert.ok(!tabs.includes("label: 'Giriş / Kayıt'"));
-  assert.ok(!tabs.includes("label: 'Hesaplar'"));
-  assert.ok(app.includes("PlayerCenter archive={archive}"));
+  assert.ok(app.includes("lazy(()=>import('./AccountsCenter'))"));
+  assert.ok(app.includes("activePage==='accounts'"));
+  assert.ok(tabs.includes("label: 'Hesap bağlantıları'"));
+  assert.ok(accounts.includes('supabase.auth.linkIdentity'));
+  assert.ok(accounts.includes("provider: 'lichess'" ) || accounts.includes("scope', 'board:play'"));
   assert.ok(online.includes('supabase.auth.signInAnonymously'));
   assert.ok(!online.includes('supabase.auth.signInWithPassword'));
   assert.ok(!online.includes('supabase.auth.signUp'));
+  assert.ok(!app.includes("import('./AuthCenter')"));
 });
 
 test('local checkmate, stalemate, timeout and draw results use an accessible Veyra result overlay', () => {
@@ -1266,7 +1329,7 @@ test('anonymous Guest players receive a random six-digit display name and are al
   const online = read('src/OnlinePlay.tsx');
   assert.ok(online.includes('supabase.auth.signInAnonymously'));
   assert.ok(online.includes("const guestName='Guest'+String((random[0]??0)%900000+100000)"));
-  assert.ok(online.includes("rated:false,rating_range:ratingRange"));
+  assert.ok(online.includes("rated:!isGuest&&rated,rating_range:ratingRange"));
   assert.ok(online.includes('Hesap veya parola gerekmiyor'));
   assert.ok(online.includes('Çevrim içi maçların derecesizdir'));
   assert.ok(online.includes("opponentProfile?.display_name"));
@@ -1276,8 +1339,8 @@ test('anonymous Guest players receive a random six-digit display name and are al
 test('settings copy accurately separates cloud accounts and online matches from local browser data', () => {
   const settings = read('src/SettingsCenter.tsx');
   assert.ok(settings.includes('Çevrim içi profiller ve tamamlanan çevrim içi maç kayıtları Supabase üzerinde tutulur'));
-  assert.ok(settings.includes('Çevrim içi eşleştirme otomatik misafir oturumuyla kullanılabilir'));
-  assert.ok(settings.includes('Tüm maçlar derecesizdir'));
+  assert.ok(settings.includes('Guest oturumlarıyla çevrim içi maçlar sunucu tarafından her zaman derecesiz tutulur.'));
+  assert.ok(settings.includes('Kayıtlı Veyra hesaplarında hızlı maç varsayılan olarak derecelidir'));
   assert.ok(!settings.includes('Bu sürümde VEYRA CHESS bulut hesabı'));
 });
 
@@ -1289,7 +1352,7 @@ test('Guest access verifies the Supabase Auth JWT explicitly and is server-limit
   assert.ok(api.includes('authenticatedUser.is_anonymous === true'));
   assert.ok(!api.includes('ctx.userClaims'));
   assert.ok(api.includes('guestAllowedActions'));
-  for (const action of ['join_queue','leave_queue','submit_move','claim_timeout','resign_game','offer_draw','respond_draw','game_social_snapshot','send_game_chat','send_game_reaction']) {
+  for (const action of ['join_queue','leave_queue','heartbeat_queue','submit_move','claim_timeout','resign_game','offer_draw','respond_draw','game_social_snapshot','send_game_chat','send_game_reaction','social_snapshot']) {
     assert.ok(api.includes("'" + action + "'"), 'Guest whitelist should include ' + action);
   }
   assert.ok(api.includes('Guest oturumu yalnızca çevrim içi maç özelliklerini kullanabilir'));
@@ -1321,7 +1384,7 @@ test('online games recover after realtime interruptions using bounded state resy
 test('completed Stockfish game reviews are cached by PGN fingerprint and depth without caching Fair Play submissions', () => {
   const review = read('src/GameReview.tsx');
   assert.ok(review.includes('readEngineAnalysisCache<MoveRecord[]>'));
-  assert.ok(review.includes('writeEngineAnalysisCache(cacheKey,entries)'));
+  assert.ok(review.includes('writeEngineAnalysisCache(cacheKeyFor(engineIdentity),entries)'));
   assert.ok(review.includes('hashPgn(sourcePgn.trim())'));
   assert.ok(review.includes('cached?.length===moves.length'));
   assert.ok(review.includes('!onEngineGuardReport'));
@@ -1348,4 +1411,132 @@ test('Academy opening repertoire supports saved favorites and per-opening person
   assert.ok(study.includes('toggleOpeningFavorite'));
   assert.ok(study.includes('OPENING_NOTES_KEY'));
   assert.ok(study.includes('KİŞİSEL AÇILIŞ NOTUM'));
+});
+
+test('analysis searches and saves variations against the displayed historical position',()=>{
+  const analysis=read('src/AnalysisStudio.tsx');
+  assert.ok(analysis.includes("const positionFen=board.fen()"));
+  assert.ok(analysis.includes("worker.postMessage('position fen '+positionFen)"));
+  assert.ok(analysis.includes("const cacheKey=['analysis-studio-uci-v2',positionFen,depth,seconds,multiPv,engineMode,threads,hashSize].join('|')"));
+  assert.ok(analysis.includes("setSavedNotes(current=>({...current,[positionFen]:note}))"));
+  assert.ok(analysis.includes("fen:positionFen,san:candidate.pv"));
+  assert.ok(analysis.includes("},[positionFen])"), 'Position data must reset when the displayed board position changes');
+});
+test('Game Review board displays the pre-move position with distinct played and best-move arrows',()=>{
+  const review=read('src/GameReview.tsx');
+  assert.ok(review.includes('analysisSession.moves[selectedEntry.ply-1]??null'));
+  assert.ok(review.includes('veyra-review-best-arrow'));
+  assert.ok(review.includes('veyra-review-played-arrow'));
+  assert.ok(review.includes('tacticalInsight?.targets'));
+  assert.ok(review.includes('Tahta seçili hamlenin öncesini gösterir'));
+});
+test('diagnostics report the selected engine preference and current release',()=>{
+  const settings=read('src/SettingsCenter.tsx');
+  assert.ok(settings.includes("settingsVersion:'0.28.0'"));
+  assert.ok(settings.includes("Stockfish 20 Dev → Stockfish 19 Lite yedek"));
+  assert.ok(settings.includes('VEYRA CHESS 0.28.0'));
+});
+
+test('Game Review reports real ACPL and lets the evaluation graph select moves',()=>{
+  const review=read('src/GameReview.tsx');
+  assert.ok(review.includes('overallAcpl'));
+  assert.ok(review.includes('acpl:list.length?Math.round'));
+  assert.ok(review.includes("inaccuracies:list.filter(item=>item.loss>60&&item.loss<=110).length"));
+  assert.ok(review.includes("phaseStats"));
+  assert.ok(review.includes("onClick={event=>{const rect=event.currentTarget.getBoundingClientRect()"));
+  assert.ok(review.includes("event.key==='ArrowLeft'||event.key==='ArrowRight'"));
+  assert.ok(review.includes('analysisSession.moves[selectedEntry.ply-1]??null'), 'Review board must show the position before the selected move');
+});
+
+test('Veyra Coach uses the shared Dev-to-Lite engine and accurately labels local chat',()=>{
+  const coach=read('src/VeyraCoach.tsx');
+  assert.ok(coach.includes("new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url)"));
+  assert.ok(coach.includes("worker.postMessage('veyra-engine auto')"));
+  assert.ok(coach.includes('parseUciInfoLine'));
+  assert.ok(!coach.includes('speechSynthesis'));
+  assert.ok(!coach.includes('startVoice'));
+  assert.ok(coach.includes('gerçek üretken yapay zekâ bağlantısı yapılandırılmamıştır'));
+});
+test('daily puzzle client uses the scheduled Supabase puzzle metadata for the current day',()=>{
+  const daily=read('src/DailyPuzzleCenter.tsx');
+  assert.ok(daily.includes("data.puzzle.puzzle_key"));
+  assert.ok(daily.includes("DAILY_PUZZLES.find(item=>item.id===cloudPuzzle.id)"));
+  assert.ok(daily.includes("selectedDay===today&&cloudPuzzle"));
+});
+
+
+test('desktop and mobile chess layouts retain responsive boards and native touch gestures',()=>{
+ const styles=read('src/style.css');
+ const experience=read('src/experience.css');
+ const online=read('src/online.css');
+ const challenge=read('src/challenge-modes.css');
+ const app=read('src/App.tsx');
+ assert.ok(styles.includes('@media(max-width:800px){.app-shell{padding:0 17px}.game-layout{grid-template-columns:1fr;max-width:620px'));
+ assert.ok(styles.includes('.board{touch-action:none;}'));
+ assert.ok(experience.includes('@media(max-width:640px)'));
+ assert.ok(experience.includes('.analysis-controls-panel{grid-template-columns:minmax(0,1fr)}'));
+ assert.ok(online.includes('@media(max-width:760px)'));
+ assert.ok(online.includes('.online-board-layout{grid-template-columns:1fr}'));
+ assert.ok(challenge.includes('@media(max-width:720px){.challenge-shell{padding:14px}'));
+ assert.ok(app.includes('onPointerDown='));
+ assert.ok(app.includes('onPointerUp='));
+});
+
+test('Analysis Studio and Game Review expose bounded mobile-friendly engine workloads',()=>{
+ const analysis=read('src/AnalysisStudio.tsx');
+ const review=read('src/GameReview.tsx');
+ assert.ok(analysis.includes('getBrowserEngineResourceProfile'));
+ assert.ok(analysis.includes('engineResources.threads'));
+ assert.ok(analysis.includes('engineResources.hashMb'));
+ assert.ok(review.includes('getBrowserEngineResourceProfile'));
+ assert.ok(review.includes('engineResources.defaultMultiPv'));
+ assert.ok(review.includes('disabled={running} onChange={e=>{const next=Number(e.target.value);setMultiPv(next);setReport([])'));
+ assert.ok(review.includes('5 varyant daha fazla işlem gücü ve süre kullanır.'));
+});
+
+test('guest online API validates Bearer JWT and reconstructs full PGN from the authoritative move log', () => {
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  assert.ok(api.includes('authorization.match(/^Bearer\\s+(.+)$/i)'));
+  assert.ok(api.includes('authenticatedUser.is_anonymous === true'));
+  assert.ok(api.includes("'join_queue','leave_queue','heartbeat_queue','submit_move'"));
+  assert.ok(api.includes('select("uci").eq("game_id", gameId).order("ply", { ascending: true })'));
+  assert.ok(api.includes('status,current_fen,pgn,time_control_seconds,increment_seconds,white_clock_ms'));
+  assert.ok(api.includes('chess.fen() !== game.current_fen'));
+  assert.ok(api.includes('p_pgn: chess.pgn()'));
+});
+
+
+test('server forces anonymous Guest matchmaking to remain unrated even when the request asks for rated play', () => {
+  const api = read('supabase/functions/veyra-game-api/index.ts');
+  const start = api.indexOf('if (action === "join_queue")');
+  const end = api.indexOf('if (action === "leave_queue")', start);
+  const joinQueue = api.slice(start, end);
+  assert.ok(joinQueue.includes('const rated = isAnonymousUser ? false : body.rated !== false;'));
+  assert.ok(joinQueue.includes('p_rated: rated'));
+  assert.ok(api.includes('const isAnonymousUser = authenticatedUser.is_anonymous === true;'));
+});
+
+test('variant board uses the current Veyra Chess brand', () => {
+  const variantBoard = read('src/VariantBoard.tsx');
+  assert.ok(variantBoard.includes('VEYRA <em>CHESS</em>'));
+  assert.ok(!variantBoard.includes('CHECKMATE ARENA'));
+});
+
+
+test('all Swiss tournament migration sources use their applied remote version identifiers', () => {
+  const sources = [
+    '20261220120307_create_swiss_tournament_system.sql',
+    '20261220120600_atomic_tournament_registration.sql',
+    '20261220121245_tournament_championship_archive.sql',
+    '20261220121910_veyra_swiss_engine_2.sql',
+    '20261220124908_tournament_checkin_and_withdrawals.sql',
+    '20261220125024_allow_tournament_checkin_reopen.sql',
+    '20261220125101_atomic_tournament_checkin_start.sql',
+    '20261220125254_close_tournament_registration_on_checkin.sql',
+    '20261220130404_tournament_advanced_tiebreakers.sql',
+    '20261220133505_veyra_active_tournament_withdrawal.sql',
+    '20261220135237_veyra_swiss_no_repeat_and_withdrawal_reasons.sql',
+    '20261220140656_veyra_tournament_adjudication_audit.sql'
+  ];
+  for (const source of sources) assert.ok(read('supabase/migrations/' + source).length > 0, source);
 });

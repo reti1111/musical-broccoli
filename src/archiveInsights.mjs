@@ -95,3 +95,53 @@ export function buildPersonalExplorerMoves(entries, fen, maxGames = 150) {
     scannedGames,
   };
 }
+
+
+/** Detailed local-only performance summaries. Missing metadata stays unknown rather than being guessed. */
+export function deriveAdvancedArchiveStats(entries) {
+  const colors = {
+    w: { games: 0, wins: 0, losses: 0, draws: 0 },
+    b: { games: 0, wins: 0, losses: 0, draws: 0 },
+  };
+  const openings = new Map();
+  let parsedGames = 0;
+  for (const entry of entries.slice(0, 500)) {
+    if (entry.color === 'w' || entry.color === 'b') {
+      const side = colors[entry.color];
+      side.games += 1;
+      if (entry.outcome === 'win') side.wins += 1;
+      else if (entry.outcome === 'loss') side.losses += 1;
+      else if (entry.outcome === 'draw') side.draws += 1;
+    }
+    if (typeof entry.pgn !== 'string' || !entry.pgn.trim() || entry.pgn.length > 80000) continue;
+    try {
+      const game = new Chess();
+      game.loadPgn(entry.pgn);
+      const headers = game.header();
+      const moves = game.history();
+      if (!moves.length) continue;
+      parsedGames += 1;
+      const label = String(headers.Opening || headers.ECO || moves.slice(0, 6).join(' ')).trim();
+      if (!label) continue;
+      const result = resolveResult(headers.Result, entry);
+      const stat = openings.get(label) ?? { name: label, games: 0, wins: 0, losses: 0, draws: 0 };
+      stat.games += 1;
+      if (result === '1-0' || result === '0-1') {
+        if (entry.outcome === 'win') stat.wins += 1;
+        else if (entry.outcome === 'loss') stat.losses += 1;
+      } else if (result === '1/2-1/2') stat.draws += 1;
+      openings.set(label, stat);
+    } catch {
+      // A malformed archive item must not break the statistics page.
+    }
+  }
+  const sideSummary = side => ({
+    ...side,
+    decisiveWinRate: side.wins + side.losses ? Math.round(side.wins / (side.wins + side.losses) * 100) : null,
+  });
+  return {
+    parsedGames,
+    colors: { white: sideSummary(colors.w), black: sideSummary(colors.b) },
+    openings: [...openings.values()].sort((left, right) => right.games - left.games || left.name.localeCompare(right.name)).slice(0, 8),
+  };
+}

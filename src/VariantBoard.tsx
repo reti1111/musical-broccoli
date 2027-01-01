@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
+import { useBoardDrag } from './boardDrag';
 import { defaultPosition, setupPosition } from 'chessops/variant';
 import type { Position } from 'chessops/chess';
 import { parseFen } from 'chessops/fen';
+import { chess960Fen } from './chess960Fen.mjs';
 import { makeSanAndPlay } from 'chessops/san';
 import { makeSquare } from 'chessops/util';
 import type { Move, Role } from 'chessops/types';
@@ -20,22 +22,9 @@ const VARIANTS:Record<VariantId,{name:string;subtitle:string;rules:string;goal:s
 const GLYPHS:Record<string,string>={white_king:'♔',white_queen:'♕',white_rook:'♖',white_bishop:'♗',white_knight:'♘',white_pawn:'♙',black_king:'♚',black_queen:'♛',black_rook:'♜',black_bishop:'♝',black_knight:'♞',black_pawn:'♟'};
 const ROLE_ORDER:Role[]=['queen','rook','bishop','knight','pawn'];
 const FILES='abcdefgh';
-function chess960Position():Position{
- let n=Math.floor(Math.random()*960),rank=Array(8).fill('');
- const light=(n%4)*2+1;n=Math.floor(n/4);const dark=(n%4)*2;n=Math.floor(n/4);
- rank[light]='B';rank[dark]='B';
- const empty=()=>rank.map((v,i)=>v? -1:i).filter(i=>i>=0);
- let slots=empty();rank[slots[n%6]]='Q';n=Math.floor(n/6);
- slots=empty();const pairs=[[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]];
- const pair=pairs[n%10];rank[slots[pair[0]]]='N';rank[slots[pair[1]]]='N';
- slots=empty();rank[slots[0]]='R';rank[slots[1]]='K';rank[slots[2]]='R';
- const left=slots[0],right=slots[2];
- const rights=String.fromCharCode(65+right)+String.fromCharCode(65+left)+String.fromCharCode(97+right)+String.fromCharCode(97+left);
- const back=rank.join(''),fen=back.toLowerCase()+'/pppppppp/8/8/8/8/PPPPPPPP/'+back+' w '+rights+' - 0 1';
- return setupPosition('chess',parseFen(fen).unwrap()).unwrap();
-}
+
 function initialPosition(variant:VariantId):Position{
- if(variant==='chess960')return chess960Position();
+ if(variant==='chess960')return setupPosition('chess',parseFen(chess960Fen(Math.floor(Math.random()*960))).unwrap()).unwrap();
  return defaultPosition(variant==='3check'?'3check':variant);
 }
 function squareName(square:number){return makeSquare(square);}
@@ -84,6 +73,7 @@ export default function VariantBoard({variant,onExit}:{variant:VariantId;onExit:
   }
   setSelected(null);setTargets([]);
  };
+ const boardDrag=useBoardDrag<number>((from,to)=>{if(finished||!position.dests(from).has(to))return;const piece=position.board.get(from);const promotes=piece?.role==='pawn'&&(to<8||to>=56);if(promotes&&piece){setPromotion({from,to,color:piece.color});setNotice('Piyon terfi ettiğinde hangi taşı istediğini seç.');return;}commitMove({from,to});},from=>{const piece=position.board.get(from);return Boolean(piece&&piece.color===position.turn&&!finished);});
  const choosePocket=(role:Role)=>{
   if(finished||!position.pockets||position.pockets[position.turn][role]<=0)return;
   setSelected(null);setSelectedPocket(role);setTargets(Array.from(position.dropDests()));setNotice(role+' taşı bırakılacak kareyi seç.');
@@ -99,14 +89,14 @@ export default function VariantBoard({variant,onExit}:{variant:VariantId;onExit:
  const pieceSymbol=(role:Role,color:'white'|'black')=>GLYPHS[color+'_'+role];
  const completePromotion=(role:Role)=>{if(!promotion)return;commitMove({from:promotion.from,to:promotion.to,promotion:role});};
  return <main className="variant-page">
-  <header className="variant-topbar"><button onClick={onExit} className="variant-back">← Ana sayfaya dön</button><div className="variant-brand">♞ CHECKMATE <em>ARENA</em></div><span className="variant-mode-label">VARYANT MODU</span></header>
+  <header className="variant-topbar"><button onClick={onExit} className="variant-back">← Ana sayfaya dön</button><div className="variant-brand">♞ VEYRA <em>CHESS</em></div><span className="variant-mode-label">VARYANT MODU</span></header>
   <div className="variant-content">
    <div className="variant-intro"><div><p className="eyebrow">YENİ KURALLAR · YENİ PLANLAR</p><h1>{info.name}</h1><p>{info.subtitle}</p></div><button onClick={()=>setOrientation(v=>v==='white'?'black':'white')} className="variant-secondary">⇅ Tahtayı çevir</button></div>
    <div className="variant-game-grid">
     <section className="variant-board-column">
      <div className="variant-player-row"><span className="variant-player-avatar">♚</span><div><b>Siyah</b><small>{position.turn==='black'?'Hamle sırası':'Yerel oyuncu'}</small></div><strong>{position.turn==='black'?'SIRA SİYAHDA':''}</strong></div>
      {variant==='crazyhouse'&&<div className="variant-pocket"><span>SIYAH YEDEKLER</span>{ROLE_ORDER.map(role=><button key={role} disabled={!position.pockets||position.pockets.black[role]===0||position.turn!=='black'} onClick={()=>choosePocket(role)} className={selectedPocket===role&&position.turn==='black'?'pocket-selected':''}>{pieceSymbol(role,'black')} <small>{position.pockets?.black[role]??0}</small></button>)}</div>}
-     <div className="variant-board-frame"><div className="variant-board" key={gameKey}>{boardSquares.map(square=>{const piece=position.board.get(square),file=square%8,rank=Math.floor(square/8),light=(file+rank)%2===1;return <button key={square} className={'variant-square '+(light?'light':'dark')+(selected===square?' selected':'')+(targets.includes(square)||dropTargets.includes(square)?' target':'')} onClick={()=>chooseSquare(square)} aria-label={squareName(square)+(piece?' '+piece.color+' '+piece.role:'')}>{((orientation==='white'&&file===0)||(orientation==='black'&&file===7))&&<small className="variant-rank">{rank+1}</small>}{((orientation==='white'&&rank===0)||(orientation==='black'&&rank===7))&&<small className="variant-file">{FILES[file]}</small>}{piece&&<span className="variant-piece">{pieceSymbol(piece.role,piece.color)}</span>}{(targets.includes(square)||dropTargets.includes(square))&&!piece&&<i/>}</button>;})}</div>{promotion&&<div className="variant-promotion-overlay" role="dialog" aria-modal="true" aria-label="Terfi taşı seçimi"><div className="variant-promotion-card"><b>Piyon hangi taşa dönüşsün?</b><div className="variant-promotion-options">{(['queen','rook','bishop','knight'] as Role[]).map(role=><button key={role} type="button" aria-label={role==='queen'?'Vezir':role==='rook'?'Kale':role==='bishop'?'Fil':'At'} onClick={()=>completePromotion(role)}>{pieceSymbol(role,promotion.color)}</button>)}</div><button type="button" className="variant-promotion-cancel" onClick={()=>setPromotion(null)}>Vazgeç</button></div></div>}</div>
+     <div className="variant-board-frame"><div className="variant-board" key={gameKey}>{boardSquares.map(square=>{const piece=position.board.get(square),file=square%8,rank=Math.floor(square/8),light=(file+rank)%2===1;return <button key={square} className={'variant-square '+(light?'light':'dark')+(selected===square?' selected':'')+(targets.includes(square)||dropTargets.includes(square)?' target':'')} {...boardDrag.squareProps(square)} onClick={()=>{if(boardDrag.shouldIgnoreClick())return;chooseSquare(square);}} aria-label={squareName(square)+(piece?' '+piece.color+' '+piece.role:'')}>{((orientation==='white'&&file===0)||(orientation==='black'&&file===7))&&<small className="variant-rank">{rank+1}</small>}{((orientation==='white'&&rank===0)||(orientation==='black'&&rank===7))&&<small className="variant-file">{FILES[file]}</small>}{piece&&<span {...boardDrag.pieceProps(square,piece.color===position.turn&&!finished)} className="variant-piece">{pieceSymbol(piece.role,piece.color)}</span>}{(targets.includes(square)||dropTargets.includes(square))&&!piece&&<i/>}</button>;})}</div>{promotion&&<div className="variant-promotion-overlay" role="dialog" aria-modal="true" aria-label="Terfi taşı seçimi"><div className="variant-promotion-card"><b>Piyon hangi taşa dönüşsün?</b><div className="variant-promotion-options">{(['queen','rook','bishop','knight'] as Role[]).map(role=><button key={role} type="button" aria-label={role==='queen'?'Vezir':role==='rook'?'Kale':role==='bishop'?'Fil':'At'} onClick={()=>completePromotion(role)}>{pieceSymbol(role,promotion.color)}</button>)}</div><button type="button" className="variant-promotion-cancel" onClick={()=>setPromotion(null)}>Vazgeç</button></div></div>}</div>
      {variant==='crazyhouse'&&<div className="variant-pocket"><span>BEYAZ YEDEKLER</span>{ROLE_ORDER.map(role=><button key={role} disabled={!position.pockets||position.pockets.white[role]===0||position.turn!=='white'} onClick={()=>choosePocket(role)} className={selectedPocket===role&&position.turn==='white'?'pocket-selected':''}>{pieceSymbol(role,'white')} <small>{position.pockets?.white[role]??0}</small></button>)}</div>}
      <div className="variant-player-row bottom"><span className="variant-player-avatar">♔</span><div><b>Beyaz</b><small>{position.turn==='white'?'Hamle sırası':'Yerel oyuncu'}</small></div><strong>{position.turn==='white'?'SIRA BEYAZDA':''}</strong></div>
     </section>

@@ -1,0 +1,90 @@
+name: Build Veyra Tactics 2.0 pack
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/lichess-board-play-and-board-themes
+    paths:
+      - .github/workflows/build-tactics-pack.yml
+      - src/lichessPuzzlePipeline.mjs
+      - scripts/import-lichess-puzzles.mjs
+      - scripts/validate-tactics-pack.mjs
+
+permissions:
+  contents: write
+
+concurrency:
+  group: veyra-tactics-pack-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Zstandard
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes zstd
+
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Download official Lichess puzzle database
+        run: |
+          curl --fail --location --retry 3 --retry-delay 5 \
+            --output "${RUNNER_TEMP}/lichess_db_puzzle.csv.zst" \
+            https://database.lichess.org/lichess_db_puzzle.csv.zst
+          ls -lh "${RUNNER_TEMP}/lichess_db_puzzle.csv.zst"
+
+      - name: Stream-import exactly 1,200 puzzles
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p public/data
+          zstd -dc "${RUNNER_TEMP}/lichess_db_puzzle.csv.zst" \
+            | node scripts/import-lichess-puzzles.mjs --limit=1200 \
+              > public/data/veyra-tactics-v1.json
+
+      - name: Validate count, legal solution trees and balance
+        run: node scripts/validate-tactics-pack.mjs public/data/veyra-tactics-v1.json --expected=1200
+
+      - name: Run regression tests
+        run: npm test
+
+      - name: Build production site
+        run: npm run build
+
+      - name: Commit verified puzzle pack to this branch
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/veyra-tactics-v1.json
+          if git diff --cached --quiet; then
+            echo "Puzzle pack is unchanged."
+          else
+            git commit -m "data: add verified balanced 1200-puzzle Tactics 2.0 pack"
+            git push origin "HEAD:${GITHUB_REF}"
+          fi
+
+      - name: Upload generated pack and validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: veyra-tactics-2.0-pack
+          path: public/data/veyra-tactics-v1.json
+          if-no-files-found: ignore
+          retention-days: 14

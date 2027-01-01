@@ -33,6 +33,9 @@ const files = [
     source: join(devPackageRoot, 'sf_dev.wasm'),
     minimumSize: 500000,
   },
+  { name: 'stockfish-19-lite.js', source: join(destination, 'stockfish-19-lite.js'), size: 33556, downloadUrl: 'https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2/stockfish-19-lite.js' },
+  { name: 'stockfish-19-lite.wasm', source: join(destination, 'stockfish-19-lite.wasm'), size: 1697617, downloadUrl: 'https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2/stockfish-19-lite.wasm' },
+  { name: 'stockfish-19-asm.js', source: join(destination, 'stockfish-19-asm.js'), size: 3155722, downloadUrl: 'https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2/stockfish-19-asm.js' },
   { name: 'StockfishWeb-COPYING.txt', source: join(packageRoot, 'LICENSE'), minimumSize: 30000 },
   { name: 'Copying.txt', source: join(packageRoot, 'LICENSE'), minimumSize: 30000 },
   { name: 'NOTICE.txt', source: join(packageRoot, 'NOTICE'), minimumSize: 1000 },
@@ -41,9 +44,18 @@ const files = [
 try {
   await mkdir(destination, { recursive: true });
   for (const file of files) {
-    const sourceBytes = await readFile(file.source);
+    let sourceBytes;
+    try { sourceBytes = await readFile(file.source); } catch (error) {
+      if (!file.downloadUrl) throw error;
+      console.log('Downloading pinned ' + file.name + ' from Stockfish.js v19.0.2…');
+      const response = await fetch(file.downloadUrl, { signal: AbortSignal.timeout(120000) });
+      if (!response.ok) throw new Error(file.name + ' download failed: HTTP ' + response.status);
+      sourceBytes = Buffer.from(await response.arrayBuffer());
+      if (sourceBytes.length !== file.size) throw new Error(file.name + ' download size mismatch: ' + sourceBytes.length);
+      await writeFile(file.source, sourceBytes);
+    }
     // The npm tarball normalizes the worker script to CRLF; restore upstream LF bytes before hash verification.
-    const bytes = file.name.endsWith('.js')
+    const bytes = file.downloadUrl ? sourceBytes : file.name.endsWith('.js')
       ? Buffer.from(sourceBytes.toString('utf8').replace(/\r\n/g, '\n'))
       : sourceBytes;
     if (file.size && bytes.length !== file.size) {

@@ -1,3 +1,4 @@
+import { dedupeArchiveEntries } from './archiveIdentity.mjs';
 const DEFAULT_MAX_ENTRIES = 1000;
 const DEFAULT_MAX_CHARACTERS = 1800000;
 const MAX_PGN_CHARACTERS = 80000;
@@ -23,14 +24,19 @@ function normalizeEntry(value) {
   if (typeof row.assisted === 'boolean') entry.assisted = row.assisted;
   if (['lichess', 'chesscom'].includes(row.provider)) entry.provider = row.provider;
   if (typeof row.externalKey === 'string') entry.externalKey = row.externalKey.slice(0, 180);
+  if (typeof row.rivalLeague === 'boolean') entry.rivalLeague = row.rivalLeague;
+  if (typeof row.opponent === 'string') entry.opponent = row.opponent.slice(0, 120);
+  if (typeof row.timeControl === 'string') entry.timeControl = row.timeControl.slice(0, 40);
+  if (typeof row.opening === 'string') entry.opening = row.opening.slice(0, 120);
   return entry;
 }
 
 export function compactArchive(entries, maxEntries = DEFAULT_MAX_ENTRIES, maxCharacters = DEFAULT_MAX_CHARACTERS) {
   if (!Array.isArray(entries)) return [];
+  const normalized = dedupeArchiveEntries(entries.map(normalizeEntry).filter(Boolean));
   const output = [];
   let used = 2;
-  for (const raw of entries) {
+  for (const raw of normalized) {
     if (output.length >= maxEntries) break;
     const entry = normalizeEntry(raw);
     if (!entry) continue;
@@ -52,17 +58,18 @@ export function readArchive(storage, key) {
 }
 
 export function writeArchive(storage, key, entries) {
+  const uniqueCount = dedupeArchiveEntries((Array.isArray(entries) ? entries : []).map(normalizeEntry).filter(Boolean)).length;
   const primary = compactArchive(entries);
   try {
     storage.setItem(key, JSON.stringify(primary));
-    return { entries: primary, persisted: true, truncated: primary.length < entries.length };
+    return { entries: primary, persisted: true, truncated: primary.length < uniqueCount };
   } catch {
     const fallback = compactArchive(entries, 350, 650000);
     try {
       storage.setItem(key, JSON.stringify(fallback));
-      return { entries: fallback, persisted: true, truncated: true };
+      return { entries: fallback, persisted: true, truncated: fallback.length < uniqueCount };
     } catch {
-      return { entries: primary, persisted: false, truncated: primary.length < entries.length };
+      return { entries: primary, persisted: false, truncated: primary.length < uniqueCount };
     }
   }
 }

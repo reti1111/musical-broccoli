@@ -65,3 +65,53 @@
 .online-history-empty,.online-history-error{margin:0;padding:12px;border:1px solid #344a3b;border-radius:9px;color:#a9b9ac;font-size:11px}
 .online-history-error{border-color:#89534d;color:#ffd8d1}
 @media(max-width:520px){.online-history-row{grid-template-columns:minmax(0,1fr) auto}.online-history-row button{grid-column:1/-1;width:100%}.online-history-result{min-width:74px}}
+
+.online-provider-switcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:760px;margin:18px auto 10px}
+.online-provider-switcher button{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:10px;padding:12px 14px;border:1px solid #34483a;border-radius:12px;background:#17231b;color:#d9e7da;text-align:left;cursor:pointer}
+.online-provider-switcher button>span{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#263a2c;color:#c4e8ad;font-size:23px}
+.online-provider-switcher button b{font-size:12px}
+.online-provider-switcher button small{margin-top:3px;color:#91a596;font-size:9px}
+.online-provider-switcher button.active{border-color:#9bcf78;background:linear-gradient(145deg,#233b29,#17271e);box-shadow:inset 0 0 0 1px #9bcf7833}
+.online-provider-switcher button.active>span{background:#b7ef74;color:#172016}
+@media(max-width:520px){.online-provider-switcher{gap:7px;margin:12px 0}.online-provider-switcher button{grid-template-columns:30px minmax(0,1fr);padding:10px 8px;column-gap:7px}.online-provider-switcher button>span{width:29px;height:29px;font-size:18px}.online-provider-switcher button b{font-size:10px}.online-provider-switcher button small{font-size:8px}}
+
+.online-match-card>.online-rated-toggle{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #3d5545;border-radius:9px;background:#101a14;color:#dce9df;font-size:12px;font-weight:750}.online-match-card>.online-rated-toggle input{width:17px;height:17px;margin:0;accent-color:#58a879;flex:0 0 auto}
+
+
+/* Live match clock telemetry and distraction-free focus layout */
+.online-game-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.online-connection-pill{display:grid;gap:3px;min-width:125px;padding:7px 10px;border:1px solid #41634b;border-radius:9px;background:#14241a;color:#d8eddd}
+.online-connection-pill b{font-size:10px;font-weight:850}
+.online-connection-pill small{color:#9db9a3;font-size:9px;font-variant-numeric:tabular-nums}
+.online-focus-mode{position:fixed!important;inset:0!important;z-index:10000!important;overflow:auto!important;overscroll-behavior:contain;background:#0b120d!important;padding:12px 20px 20px!important}
+.online-shell:has(.online-content.online-focus-mode)>.online-header,
+.online-shell:has(.online-content.online-focus-mode)>.online-provider-switcher,
+.online-shell:has(.online-content.online-focus-mode)>.online-alert:not(.error){display:none!important}
+.online-focus-mode .online-profile-bar{display:none!important}
+.online-focus-mode .online-game-card{width:min(100%,1500px);max-width:none;margin:0 auto;padding:10px 14px;border:0;border-radius:0;background:transparent;box-shadow:none}
+.online-focus-mode .online-game-top{align-items:center;margin-bottom:8px}
+.online-focus-mode .online-game-top h2{font-size:17px}
+.online-focus-mode .online-board-layout{grid-template-columns:minmax(0,min(76vh,760px)) minmax(160px,220px);justify-content:center;gap:16px;align-items:center}
+.online-focus-mode .online-board{border-width:3px}
+.online-focus-mode .online-game-info>div:not(.online-draw-pending):not(.online-draw-response){display:none}
+.online-focus-mode .online-game-info .online-report-button{display:none}
+.online-focus-mode .online-game-info{align-content:center}
+.online-focus-mode .online-game-info>button{min-height:42px}
+.online-focus-mode:fullscreen{width:100%;height:100%;background:#0b120d!important}
+.online-focus-mode:fullscreen .online-game-card{min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.online-focus-mode:fullscreen .online-board-layout{grid-template-columns:minmax(0,min(78vh,820px)) minmax(160px,230px)}
+@media(max-width:760px){
+ .online-game-top-actions{justify-content:flex-start}
+ .online-focus-mode{padding:8px!important}
+ .online-focus-mode .online-game-card{padding:6px 0}
+ .online-focus-mode .online-game-top{flex-direction:column;align-items:stretch}
+ .online-focus-mode .online-game-top-actions{display:flex;gap:6px}
+ .online-focus-mode .online-connection-pill{flex:1;min-width:0}
+ .online-focus-mode .online-board-layout{grid-template-columns:minmax(0,min(94vw,68vh));gap:8px}
+ .online-focus-mode .online-board-column{width:100%}
+ .online-focus-mode .online-game-info{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}
+ .online-focus-mode .online-game-info>button{grid-column:span 1;padding:0 8px;font-size:10px}
+ .online-focus-mode .online-draw-response{grid-column:1/-1}
+ .online-focus-mode:fullscreen .online-board-layout{grid-template-columns:minmax(0,min(94vw,68vh))}
+}
+@media(prefers-reduced-motion:reduce){.online-focus-mode{scroll-behavior:auto}}

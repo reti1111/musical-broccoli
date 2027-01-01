@@ -413,7 +413,7 @@ body.game-fallback-fullscreen{overflow:hidden!important}
 .analysis-toolbar button:hover,.analysis-move-strip button:hover,.analysis-preview-controls button:hover{border-color:#a8d5bd}
 .analysis-toolbar button:disabled,.analysis-move-strip button:disabled{opacity:.4;cursor:not-allowed}
 .analysis-board-wrap{position:relative;max-width: min(100%,680px);margin:0 auto}
-.analysis-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;overflow:hidden;border:7px solid #24352b;border-radius:12px;box-shadow:0 18px 48px #0005}
+.analysis-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;overflow:hidden;touch-action:none;border:7px solid #24352b;border-radius:12px;box-shadow:0 18px 48px #0005}
 .analysis-square{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1;border:0;padding:0;cursor:pointer}
 .analysis-square.light{background:#e6eadc}.analysis-square.dark{background:#77977e}
 .analysis-square.selected{background:#d6b879}.analysis-square.last{box-shadow:inset 0 0 0 4px #d6b87999}
@@ -536,12 +536,152 @@ html[data-background-theme="sandstone"] body{background:radial-gradient(ellipse 
 .board.board-royal .square.light{background:linear-gradient(145deg,#e9e2c4,#d1c38f)}.board.board-royal .square.dark{background:linear-gradient(145deg,#4d8060,#28533d)}.board.board-royal .square.last-move.light{background:#f0d77c}.board.board-royal .square.last-move.dark{background:#8ca85b}
 .board.board-dusk .square.light{background:linear-gradient(145deg,#e4d9ef,#c9b9dc)}.board.board-dusk .square.dark{background:linear-gradient(145deg,#78648f,#514365)}.board.board-dusk .square.last-move.light{background:#e7d58a}.board.board-dusk .square.last-move.dark{background:#a78c62}
 .board.board-walnut .light .coordinate,.board.board-marble .light .coordinate,.board.board-royal .light .coordinate,.board.board-dusk .light .coordinate{color:#344039}.board.board-walnut .dark .coordinate,.board.board-marble .dark .coordinate,.board.board-royal .dark .coordinate,.board.board-dusk .dark .coordinate{color:#fff}
-.board .piece{font-family:"DejaVu Sans","Noto Sans Symbols 2",serif;font-weight:700;transform:translateY(-1px);filter:drop-shadow(0 2px 1px #0005) drop-shadow(0 5px 3px #0002);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
-.board .white-piece{color:#fffdf5;text-shadow:0 1px 0 #6e746c,1px 0 0 #6e746c,-1px 0 0 #6e746c,0 -1px 0 #6e746c,0 3px 2px #27332688}.board .black-piece{color:#202820;text-shadow:0 1px 0 #f0f1e8,1px 0 0 #f0f1e8,-1px 0 0 #f0f1e8,0 -1px 0 #f0f1e8,0 3px 2px #10181088}
-.board.piece-set-minimal .piece{filter:none;font-weight:400;text-shadow:none;transform:none}.board.piece-set-minimal .white-piece{color:#fff}.board.piece-set-minimal .black-piece{color:#172019}
+.board .piece{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans","Arial Unicode MS",serif;font-weight:700;transform:translateY(-1px);filter:drop-shadow(0 1px 1px #0008);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-text-stroke:.45px currentColor}
+.board .white-piece{color:#fffdf5;-webkit-text-stroke:1.1px #344337;text-shadow:0 2px 2px #15201799}.board .black-piece{color:#202820;-webkit-text-stroke:.8px #f2f3e9;text-shadow:0 2px 2px #10181099}
+.board.piece-set-minimal .piece{filter:drop-shadow(0 1px 1px #0007);font-weight:600;transform:none}
+.board.piece-set-minimal .white-piece{color:#fffdf5;-webkit-text-stroke:1.5px #263a2c;text-shadow:0 1px 2px #1119}
+.board.piece-set-minimal .black-piece{color:#172019;-webkit-text-stroke:1px #f0f1e8;text-shadow:0 1px 1px #0007}
+.board.piece-set-neo .piece{filter:drop-shadow(0 2px 2px #0008);-webkit-text-stroke:.7px currentColor}
+.board.piece-set-merida .piece{font-family:"Noto Serif Symbols 2","DejaVu Serif","Segoe UI Symbol",serif;font-weight:700;filter:drop-shadow(0 1px 1px #0008)}
+.board.piece-set-pixel .piece{font-family:"Segoe UI Symbol","Noto Sans Symbols 2",monospace;font-weight:900;-webkit-text-stroke:1px currentColor;filter:drop-shadow(1px 1px 0 #0008)}
+.board.piece-set-alpha .piece{font-weight:900;-webkit-text-stroke:1.3px currentColor;filter:drop-shadow(0 2px 2px #0009)}
+.board.piece-set-classic .piece{font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols 2",serif;font-weight:700}
 .square.feedback-from{box-shadow:inset 0 0 0 4px #e8c65f,inset 0 0 22px #f0c94b66;z-index:2}.square.feedback-to{box-shadow:inset 0 0 0 4px #70d6a2,inset 0 0 26px #70d6a266;z-index:2}
-.board-feedback-toast{position:absolute;z-index:7;left:18px;right:18px;bottom:18px;display:grid;gap:5px;padding:12px 14px;border:1px solid #70d6a2aa;border-radius:12px;background:linear-gradient(135deg,#10251fef,#101a17f2);box-shadow:0 10px 30px #0008;backdrop-filter:blur(10px);color:#eff8ef;pointer-events:none}
+.board-feedback-toast{position:absolute;z-index:7;left:18px;right:18px;bottom:18px;display:grid;gap:5px;padding:12px 14px;border:1px solid #70d6a2aa;border-radius:12px;background:linear-gradient(135deg,#10251fef,#101a17f2);box-shadow:0 10px 30px #0008;color:#eff8ef;pointer-events:none}
 .board-feedback-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.board-feedback-heading b{font-size:13px;color:#9ce5b8;letter-spacing:.2px}.board-feedback-heading span{font-size:11px;color:#e0e9df}.board-feedback-toast p{margin:0;font-size:11px;line-height:1.5;color:#d0dfd2}.board-feedback-toast small{font-size:9px;color:#a8c4ad}
 .board-feedback-toast.analyzing,.board-feedback-toast.waiting,.board-feedback-toast.provisional{border-color:#d5b866aa}.board-feedback-toast.analyzing .board-feedback-heading b,.board-feedback-toast.waiting .board-feedback-heading b,.board-feedback-toast.provisional .board-feedback-heading b{color:#e8d18b}.board-feedback-toast.error{border-color:#e87970aa}.board-feedback-toast.error .board-feedback-heading b{color:#f0a39c}
 .live-feedback-panel.feedback-setting{padding:10px 12px}.live-feedback-panel.feedback-setting>small{font-size:10px}
 @media(max-width:640px){.board-feedback-toast{left:10px;right:10px;bottom:10px;padding:9px 11px}.board-feedback-toast p{font-size:10px;line-height:1.35}.board-feedback-heading b{font-size:12px}.board-feedback-heading span{font-size:10px}}
+
+
+/* Shared board interaction and rendering safeguards.
+   Keep gesture handling on the 8x8 surface only; the surrounding page remains scrollable. */
+.board,.analysis-board,.variant-board,.online-board,.lichess-live-board,
+.gambit-board,.tactics-board,.daily-puzzle-board,.endgame-board,.study-board,.rush-board,.tactics-duel-board,.training-puzzle-board,.game-review-board{
+  contain:layout paint;
+  isolation:isolate;
+}
+.square,.analysis-square,.variant-square,.online-square,.lichess-live-square,
+.gambit-square,.tactics-square,.daily-puzzle-board>button,.endgame-board>button,.study-square,.rush-board>button,.tactics-duel-board>button,.training-puzzle-board>button,.game-review-board button{
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.piece,.analysis-piece,.variant-piece,.white-piece,.black-piece{
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-user-drag:element;
+}
+@media(prefers-reduced-motion:reduce){
+  .square,.analysis-square,.variant-square,.online-square,.lichess-live-square,
+  .gambit-square,.tactics-square,.daily-puzzle-board>button,.endgame-board>button,.study-square,.rush-board>button,.tactics-duel-board>button,.training-puzzle-board>button,.game-review-board button{
+    scroll-behavior:auto;
+  }
+}
+
+
+/* Apply the selected piece treatment consistently to every board surface.
+   Use native symbol fallbacks so missing fonts never turn pieces into blank boxes. */
+html[data-piece-style] .analysis-piece,
+html[data-piece-style] .variant-piece,
+html[data-piece-style] .online-piece,
+html[data-piece-style] .lichess-live-piece,
+html[data-piece-style] .gambit-piece,
+html[data-piece-style] .tactics-piece,
+html[data-piece-style] .daily-puzzle-piece,
+html[data-piece-style] .endgame-piece,
+html[data-piece-style] .study-piece,
+html[data-piece-style] .rush-piece,
+html[data-piece-style] .tactics-duel-piece,
+html[data-piece-style] .training-piece,
+html[data-piece-style] .game-review-piece,
+html[data-piece-style] .white-piece,
+html[data-piece-style] .black-piece{
+  font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans","Arial Unicode MS",serif;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+html[data-piece-style="minimal"] .analysis-piece.white,
+html[data-piece-style="minimal"] .white-piece,
+html[data-piece-style="minimal"] .variant-square[aria-label*="white"] .variant-piece{
+  color:#fffdf5;
+  -webkit-text-stroke:1.35px #263a2c;
+  text-shadow:0 1px 2px #1119;
+  filter:drop-shadow(0 1px 1px #0007);
+}
+html[data-piece-style="minimal"] .analysis-piece.black,
+html[data-piece-style="minimal"] .black-piece,
+html[data-piece-style="minimal"] .variant-square[aria-label*="black"] .variant-piece{
+  color:#172019;
+  -webkit-text-stroke:1px #f0f1e8;
+  text-shadow:0 1px 1px #0007;
+  filter:drop-shadow(0 1px 1px #0007);
+}
+html[data-piece-style="neo"] .analysis-piece,
+html[data-piece-style="neo"] .variant-piece,
+html[data-piece-style="neo"] .online-piece,
+html[data-piece-style="neo"] .white-piece,
+html[data-piece-style="neo"] .black-piece{
+  filter:drop-shadow(0 2px 2px #0008);
+  -webkit-text-stroke:.65px currentColor;
+}
+html[data-piece-style="merida"] .analysis-piece,
+html[data-piece-style="merida"] .variant-piece,
+html[data-piece-style="merida"] .online-piece,
+html[data-piece-style="merida"] .white-piece,
+html[data-piece-style="merida"] .black-piece{
+  font-family:"Noto Serif Symbols 2","DejaVu Serif","Segoe UI Symbol",serif;
+  font-weight:700;
+}
+html[data-piece-style="pixel"] .analysis-piece,
+html[data-piece-style="pixel"] .variant-piece,
+html[data-piece-style="pixel"] .online-piece,
+html[data-piece-style="pixel"] .white-piece,
+html[data-piece-style="pixel"] .black-piece{
+  font-family:"Segoe UI Symbol","Noto Sans Symbols 2",monospace;
+  font-weight:900;
+  -webkit-text-stroke:1px currentColor;
+}
+html[data-piece-style="alpha"] .analysis-piece,
+html[data-piece-style="alpha"] .variant-piece,
+html[data-piece-style="alpha"] .online-piece,
+html[data-piece-style="alpha"] .white-piece,
+html[data-piece-style="alpha"] .black-piece{
+  font-weight:900;
+  -webkit-text-stroke:1.2px currentColor;
+  filter:drop-shadow(0 2px 2px #0009);
+}
+
+/* Keep square painting local; a clock tick or panel update should not repaint
+   the entire surrounding page. */
+.board>.square,
+.analysis-board>.analysis-square,
+.variant-board>.variant-square,
+.online-board>.online-square,
+.daily-puzzle-board>button,
+.endgame-board>button,
+.study-board>.study-square,
+.rush-board>button,
+.tactics-duel-board>button,
+.game-review-board>button{
+  contain:layout paint;
+}
+
+
+/* Settings previews mirror the six selectable Veyra piece treatments. */
+.piece-style-sample{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:#fffdf5;
+  -webkit-text-stroke:.9px #263a2c;
+  text-shadow:0 1px 2px #1119;
+  font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;
+}
+.piece-style-sample.style-minimal{font-weight:600;-webkit-text-stroke:1.5px #263a2c;filter:drop-shadow(0 1px 1px #0007)}
+.piece-style-sample.style-neo{filter:drop-shadow(0 2px 2px #0008);-webkit-text-stroke:.7px #263a2c}
+.piece-style-sample.style-merida{font-family:"Noto Serif Symbols 2","DejaVu Serif","Segoe UI Symbol",serif;font-weight:700}
+.piece-style-sample.style-pixel{font-family:"Segoe UI Symbol","Noto Sans Symbols 2",monospace;font-weight:900;-webkit-text-stroke:1px #263a2c}
+.piece-style-sample.style-alpha{font-weight:900;-webkit-text-stroke:1.3px #263a2c;filter:drop-shadow(0 2px 2px #0009)}

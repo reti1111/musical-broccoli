@@ -17,3 +17,13 @@ export function deriveArchiveStats(entries: ReadonlyArray<Pick<ArchiveInsightEnt
 export function buildPersonalExplorerMoves(entries: ReadonlyArray<ArchiveInsightEntry>, fen: string, maxGames?: number): {
   moves: PersonalExplorerMove[]; gamesAtPosition: number; scannedGames: number;
 };
+
+export type AdvancedArchiveStats = {
+  parsedGames: number;
+  colors: {
+    white: { games: number; wins: number; losses: number; draws: number; decisiveWinRate: number | null };
+    black: { games: number; wins: number; losses: number; draws: number; decisiveWinRate: number | null };
+  };
+  openings: Array<{ name: string; games: number; wins: number; losses: number; draws: number }>;
+};
+export function deriveAdvancedArchiveStats(entries: ReadonlyArray<ArchiveInsightEntry>): AdvancedArchiveStats;

@@ -164,3 +164,22 @@ test('every academy lesson has a unique id and actionable content', () => {
     assert.ok(lesson.task, lesson.title + ' is missing an exercise');
   }
 });
+
+
+test('release metadata and offline shell cache use the same package version', () => {
+  const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const settings = readFileSync(new URL('../src/SettingsCenter.tsx', import.meta.url), 'utf8');
+  const serviceWorker = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+
+  assert.ok(app.includes('SÜRÜM · ' + packageJson.version), 'home footer version must match package.json');
+  assert.ok(settings.includes('VEYRA CHESS ' + packageJson.version), 'settings diagnostics version must match package.json');
+  assert.ok(serviceWorker.includes('veyra-chess-shell-v' + packageJson.version), 'offline shell cache must rotate with the app version');
+});
+
+test('settings accurately distinguishes rated Veyra matches from unrated Guest matches', () => {
+  const settings = readFileSync(new URL('../src/SettingsCenter.tsx', import.meta.url), 'utf8');
+  assert.ok(settings.includes('Guest oturumlarıyla çevrim içi maçlar sunucu tarafından her zaman derecesiz tutulur.'));
+  assert.ok(settings.includes('Kayıtlı Veyra hesaplarında hızlı maç varsayılan olarak derecelidir'));
+  assert.ok(!settings.includes('Tüm maçlar derecesizdir'));
+});

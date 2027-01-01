@@ -1,0 +1,31 @@
+.clubs-shell{max-width:1280px;min-height:100vh;margin:0 auto;padding:28px 26px 64px;color:#edf4ee}
+.clubs-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:18px 0 28px;border-bottom:1px solid #304238}
+.clubs-header h1{margin:0;font:850 clamp(30px,5vw,48px) Manrope,sans-serif;letter-spacing:-.05em}
+.clubs-header p:not(.clubs-kicker){max-width:640px;color:#a4b6a8;font-size:13px;line-height:1.7}
+.clubs-kicker{margin:0 0 8px;color:#9bc9ad;font-size:10px;font-weight:900;letter-spacing:.16em}
+.clubs-header>button,.clubs-panel button,.club-card-actions button,.clubs-member-row button{padding:9px 13px;border:1px solid #47604d;border-radius:9px;background:#1b2c21;color:#e7f3e9;font-weight:750;cursor:pointer}
+.clubs-alert{margin:14px 0;padding:12px 14px;border:1px solid #3e7653;border-radius:9px;background:#1a3525;color:#d5f1dc;font-size:12px}
+.clubs-alert.error{border-color:#87514c;background:#38201e;color:#f7d3ce}
+.clubs-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.clubs-overview article{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid #344b3b;border-radius:12px;background:#17251c}
+.clubs-overview article>span{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:#294432;color:#c6e7ce;font-size:23px}
+.clubs-overview article div{display:grid;gap:4px}.clubs-overview small,.clubs-create-panel>div>small,.clubs-section-heading small{color:#91b99c;font-size:9px;font-weight:900;letter-spacing:.13em}.clubs-overview b{font-size:22px}
+.clubs-create-panel{display:grid;grid-template-columns:.8fr 1.2fr;gap:24px;margin:20px 0;padding:20px;border:1px solid #3b5946;border-radius:14px;background:linear-gradient(120deg,#20392a,#17251c)}
+.clubs-create-panel h2,.clubs-section-heading h2{margin:5px 0;font-size:20px}.clubs-create-panel p,.clubs-section-heading p{color:#99aa9d;font-size:11px;line-height:1.6}
+.clubs-create-panel form{display:grid;gap:11px}.clubs-create-panel label{display:grid;gap:6px;color:#afc1b3;font-size:10px;font-weight:800}
+.clubs-create-panel input,.clubs-create-panel textarea,.clubs-create-panel select,.clubs-section-heading input{width:100%;min-width:0;padding:10px 12px;border:1px solid #3d5847;border-radius:8px;background:#101a14;color:#edf4ee;font:inherit;font-size:12px}
+.clubs-create-panel textarea{resize:vertical}.clubs-create-panel form button{padding:11px;border:1px solid #6ba17b;border-radius:8px;background:#245c3a;color:#f0fff3;font-size:11px;font-weight:850;cursor:pointer}
+.clubs-section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}.clubs-section-heading input{max-width:330px}
+.clubs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.club-card{display:flex;flex-direction:column;min-height:220px;padding:16px;border:1px solid #344b3b;border-radius:13px;background:linear-gradient(145deg,#1b2a20,#141e18)}
+.club-card-top{display:flex;align-items:center;justify-content:space-between}.club-card-top>span{font-size:25px;color:#b8d7be}.club-card-top small{color:#91b99c;font-size:8px;font-weight:900;letter-spacing:.1em}
+.club-card h3{margin:12px 0 5px;font-size:17px}.club-card p{flex:1;margin:0;color:#a3b2a6;font-size:11px;line-height:1.55}
+.club-card-meta{display:flex;justify-content:space-between;gap:8px;margin:15px 0 10px;padding-top:10px;border-top:1px solid #34473a;color:#9cac9f;font-size:10px}.club-card-meta b{color:#d9e7dc}
+.club-card-actions{display:flex;gap:8px}.club-card-actions button{flex:1;padding:8px 9px;font-size:10px}.club-card-actions button:first-child,.clubs-member-row button.quiet{border-color:#465a4b;background:#202f25;color:#c5d5c8}
+.clubs-panel{margin:18px 0;padding:18px;border:1px solid #354c3d;border-radius:13px;background:#17251c}
+.clubs-members{border-color:#53785d}.clubs-member-list{display:grid;gap:0}.clubs-member-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #304237}.clubs-member-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#294432;color:#c6e7ce;font-size:19px}
+.clubs-member-row>div{display:grid;gap:3px;flex:1}.clubs-member-row>div b{font-size:11px}.clubs-member-row>div small{color:#91a495;font-size:9px}.clubs-member-row button{padding:7px 9px;font-size:9px}
+.clubs-empty{padding:18px;color:#93a397;font-size:12px}.clubs-footnote{margin:22px 0 0;color:#819287;font-size:10px;line-height:1.7}
+.clubs-panel button:disabled,.club-card-actions button:disabled,.clubs-member-row button:disabled,.clubs-create-panel button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:900px){.clubs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.clubs-shell{padding:18px 14px 52px}.clubs-overview{grid-template-columns:1fr}.clubs-create-panel{grid-template-columns:1fr}.clubs-grid{grid-template-columns:1fr}.clubs-section-heading{align-items:flex-start;flex-direction:column}.clubs-section-heading input{max-width:none}.clubs-member-row{flex-wrap:wrap}.clubs-member-row>div{min-width:45%}.clubs-member-row button{flex:1}}

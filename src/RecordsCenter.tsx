@@ -1,100 +1,88 @@
 import { useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import studyData from './studyData.json';
+import {
+  buildArchivePgnExport, buildSmartCollections, compareArchiveGames, extractArchiveMetadata,
+  filterArchiveEntries, validateArchivePgn, type ArchiveMetadata,
+} from './archiveAdvanced.mjs';
+import { getAnalyzedGameKey, readAnalyzedGameKeys } from './mistakeInsights';
+import './archive-advanced.css';
+
 type OpeningRecord={id:string;eco:string;name:string;moves:string[]};
 const OPENING_RECORDS=studyData.openings as OpeningRecord[];
-type ArchiveEntry={id:number;pgn:string;result:string;date:string;moves:number;outcome?:'win'|'loss'|'draw';mode?:'computer'|'local'|'external';color?:'w'|'b';flagged?:'w'|'b';provider?:'lichess'|'chesscom';externalKey?:string};
+type ArchiveEntry={id:number;pgn:string;result:string;date:string;moves:number;outcome?:'win'|'loss'|'draw';mode?:'computer'|'local'|'external';color?:'w'|'b';flagged?:'w'|'b';provider?:'lichess'|'chesscom';externalKey?:string;assisted?:boolean;rivalLeague?:boolean;botId?:string;opponent?:string;timeControl?:string;opening?:string};
+type ArchiveRow={entry:ArchiveEntry;metadata:ArchiveMetadata};
+type Props={archive:ArchiveEntry[];storageMode?:'loading'|'indexedDB'|'localStorage';onOpenGame:(pgn:string,flagged?:'w'|'b')=>void;onReviewGame:(pgn:string)=>void};
 
-export default function RecordsCenter({archive,onOpenGame}:{archive:ArchiveEntry[];onOpenGame:(pgn:string,flagged?:'w'|'b')=>void}){
- const [query,setQuery]=useState('');
- const [resultFilter,setResultFilter]=useState<'all'|'win'|'loss'|'draw'>('all');
- const [modeFilter,setModeFilter]=useState<'all'|'computer'|'local'|'external'>('all');
- const [colorFilter,setColorFilter]=useState<'all'|'w'|'b'>('all');
- const [page,setPage]=useState(0);
+export default function RecordsCenter({archive,storageMode='loading',onOpenGame,onReviewGame}:Props){
+ const [query,setQuery]=useState(''),[opponentQuery,setOpponentQuery]=useState(''),[openingQuery,setOpeningQuery]=useState('');
+ const [resultFilter,setResultFilter]=useState<'all'|'win'|'loss'|'draw'>('all'),[modeFilter,setModeFilter]=useState<'all'|'computer'|'local'|'external'>('all'),[colorFilter,setColorFilter]=useState<'all'|'w'|'b'>('all');
+ const [timeControlFilter,setTimeControlFilter]=useState('all'),[dateFrom,setDateFrom]=useState(''),[dateTo,setDateTo]=useState(''),[collection,setCollection]=useState('all');
+ const [page,setPage]=useState(0),[selectedIds,setSelectedIds]=useState<number[]>([]),[compareOpeningKey,setCompareOpeningKey]=useState('');
  const pageSize=30;
+ const rows=useMemo<ArchiveRow[]>(()=>archive.map(entry=>({entry,metadata:extractArchiveMetadata(entry)})),[archive]);
+ const storedReviewKeys=useMemo(()=>readAnalyzedGameKeys(),[archive]);
+ const reviewedPgns=useMemo(()=>new Set(archive.filter(item=>storedReviewKeys.has(getAnalyzedGameKey(item.pgn))).map(item=>item.pgn.trim())),[archive,storedReviewKeys]);
+ const smartCollections=useMemo(()=>buildSmartCollections(rows,reviewedPgns),[rows,reviewedPgns]);
+ const timeControls=useMemo(()=>[...new Set(rows.map(row=>row.metadata.timeControl).filter(value=>value&&value!=='Bilinmiyor'))].sort(),[rows]);
+ const openingOptions=useMemo(()=>{
+  const groups=new Map<string,{key:string;label:string;count:number}>();
+  for(const row of rows){const key=row.metadata.openingKey;if(!key)continue;const current=groups.get(key)??{key,label:row.metadata.opening+(row.metadata.eco?' · '+row.metadata.eco:''),count:0};current.count++;groups.set(key,current);}
+  return [...groups.values()].filter(item=>item.count>=2).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label));
+ },[rows]);
+ const filters={query,opponent:opponentQuery,opening:openingQuery,result:resultFilter,mode:modeFilter,color:colorFilter,timeControl:timeControlFilter,dateFrom,dateTo,collection};
+ const filteredRows=useMemo(()=>filterArchiveEntries(rows,filters,reviewedPgns) as ArchiveRow[],[rows,query,opponentQuery,openingQuery,resultFilter,modeFilter,colorFilter,timeControlFilter,dateFrom,dateTo,collection,reviewedPgns]);
+ const pageCount=Math.max(1,Math.ceil(filteredRows.length/pageSize)),currentPage=Math.min(page,pageCount-1);
+ const visibleRows=filteredRows.slice(currentPage*pageSize,(currentPage+1)*pageSize);
+ const selectedCount=selectedIds.length,selectedEntries=archive.filter(item=>selectedIds.includes(item.id));
+ const allVisibleSelected=visibleRows.length>0&&visibleRows.every(row=>selectedIds.includes(row.entry.id));
+ const comparisonRows=useMemo(()=>rows.filter(row=>row.metadata.openingKey===compareOpeningKey).sort((a,b)=>b.entry.id-a.entry.id).slice(0,2),[rows,compareOpeningKey]);
+ const comparison=useMemo(()=>{if(comparisonRows.length<2)return null;try{return compareArchiveGames(comparisonRows[0].entry.pgn,comparisonRows[1].entry.pgn);}catch{return null;}},[comparisonRows]);
  const whiteGames=archive.filter(item=>item.color==='w'),blackGames=archive.filter(item=>item.color==='b');
  const colorSummary=(items:ArchiveEntry[])=>({games:items.length,wins:items.filter(x=>x.outcome==='win').length,draws:items.filter(x=>x.outcome==='draw').length,losses:items.filter(x=>x.outcome==='loss').length});
  const whiteSummary=colorSummary(whiteGames),blackSummary=colorSummary(blackGames);
- const wins=archive.filter(item=>item.outcome==='win').length;
- const losses=archive.filter(item=>item.outcome==='loss').length;
- const draws=archive.filter(item=>item.outcome==='draw').length;
- const played=wins+losses+draws;
- const winRate=wins+losses?Math.round(wins/(wins+losses)*100):0;
- const totalMoves=archive.reduce((sum,item)=>sum+item.moves,0);
+ const wins=archive.filter(item=>item.outcome==='win').length,losses=archive.filter(item=>item.outcome==='loss').length,draws=archive.filter(item=>item.outcome==='draw').length;
+ const winRate=wins+losses?Math.round(wins/(wins+losses)*100):0,totalMoves=archive.reduce((sum,item)=>sum+item.moves,0);
  const topOpenings=useMemo(()=>{
   const openingStats=new Map<string,{opening:OpeningRecord;games:number;wins:number;draws:number;losses:number}>();
-  archive.slice(0,120).forEach(item=>{
-   try{
-    const parsed=new Chess();parsed.loadPgn(item.pgn);const san=parsed.history();
-    let match:{opening:OpeningRecord;plies:number}|null=null;
-    for(const opening of OPENING_RECORDS){
-     let plies=0;while(plies<Math.min(san.length,opening.moves.length)&&san[plies]===opening.moves[plies])plies++;
-     if(plies>=4&&(!match||plies>match.plies))match={opening,plies};
-    }
-    if(match){
-     const current=openingStats.get(match.opening.id)||{opening:match.opening,games:0,wins:0,draws:0,losses:0};
-     current.games++;if(item.outcome==='win')current.wins++;else if(item.outcome==='loss')current.losses++;else if(item.outcome==='draw')current.draws++;
-     openingStats.set(match.opening.id,current);
-    }
-   }catch{/* Ignore malformed legacy PGNs in the optional opening summary. */}
-  });
+  archive.slice(0,120).forEach(item=>{try{const parsed=new Chess();parsed.loadPgn(item.pgn);const san=parsed.history();let match:{opening:OpeningRecord;plies:number}|null=null;
+   for(const opening of OPENING_RECORDS){let plies=0;while(plies<Math.min(san.length,opening.moves.length)&&san[plies]===opening.moves[plies])plies++;if(plies>=4&&(!match||plies>match.plies))match={opening,plies};}
+   if(match){const current=openingStats.get(match.opening.id)||{opening:match.opening,games:0,wins:0,draws:0,losses:0};current.games++;if(item.outcome==='win')current.wins++;else if(item.outcome==='loss')current.losses++;else if(item.outcome==='draw')current.draws++;openingStats.set(match.opening.id,current);}
+  }catch{/* Skip malformed PGN. */}});
   return [...openingStats.values()].sort((a,b)=>b.games-a.games).slice(0,5);
  },[archive]);
- const filtered=archive.filter(item=>{
-  const haystack=[item.result,item.date,item.pgn,item.mode==='computer'?'bilgisayar':item.mode==='external'?(item.provider==='lichess'?'lichess':'chess.com'):'yerel'].join(' ').toLocaleLowerCase('tr-TR');
-  return (!query.trim()||haystack.includes(query.trim().toLocaleLowerCase('tr-TR')))
-   &&(resultFilter==='all'||item.outcome===resultFilter)
-   &&(modeFilter==='all'||item.mode===modeFilter)
-   &&(colorFilter==='all'||item.color===colorFilter);
- });
- const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));
- const currentPage=Math.min(page,pageCount-1);
- const visibleFiltered=filtered.slice(currentPage*pageSize,(currentPage+1)*pageSize);
- const download=(content:string,name:string)=>{
-  const url=URL.createObjectURL(new Blob([content],{type:'application/x-chess-pgn;charset=utf-8'}));
-  const anchor=document.createElement('a');anchor.href=url;anchor.download=name;document.body.appendChild(anchor);anchor.click();anchor.remove();
-  window.setTimeout(()=>URL.revokeObjectURL(url),1500);
- };
- const exportAll=()=>download(archive.map(item=>item.pgn.trim()).filter(Boolean).join('\n\n')+'\n','arena-oyun-arsivi.pgn');
- const exportOne=(item:ArchiveEntry)=>download(item.pgn.trim()+'\n','arena-oyun-'+item.id+'.pgn');
+ const download=(content:string,name:string)=>{const url=URL.createObjectURL(new Blob([content],{type:'application/x-chess-pgn;charset=utf-8'}));const anchor=document.createElement('a');anchor.href=url;anchor.download=name;document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);};
+ const exportAll=()=>download(buildArchivePgnExport(archive),'veyra-oyun-arsivi.pgn');
+ const exportOne=(item:ArchiveEntry)=>download(buildArchivePgnExport([item]),'veyra-oyun-'+item.id+'.pgn');
+ const exportSelected=()=>download(buildArchivePgnExport(selectedEntries),'veyra-secili-oyunlar.pgn');
+ const exportFiltered=()=>download(buildArchivePgnExport(filteredRows.map(row=>row.entry)),'veyra-filtrelenmis-oyunlar.pgn');
+ const toggleSelected=(id:number)=>setSelectedIds(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id]);
+ const toggleVisible=()=>setSelectedIds(current=>allVisibleSelected?current.filter(id=>!visibleRows.some(row=>row.entry.id===id)):[...new Set([...current,...visibleRows.map(row=>row.entry.id)])]);
+ const clearFilters=()=>{setPage(0);setQuery('');setOpponentQuery('');setOpeningQuery('');setResultFilter('all');setModeFilter('all');setColorFilter('all');setTimeControlFilter('all');setDateFrom('');setDateTo('');setCollection('all');};
+ const filtersActive=Boolean(query||opponentQuery||openingQuery||resultFilter!=='all'||modeFilter!=='all'||colorFilter!=='all'||timeControlFilter!=='all'||dateFrom||dateTo||collection!=='all');
+ const storageLabel=storageMode==='indexedDB'?'IndexedDB · geniş arşiv':storageMode==='localStorage'?'Yerel yedek · 1.000 oyun sınırı':'Arşiv hazırlanıyor…';
+
  return <main className="app-shell records-shell">
-  <header className="study-topbar"><a className="brand" href="#/records" onClick={e=>e.preventDefault()}><span className="brand-mark">♞</span><span>ARENA<span className="brand-accent"> OYUN ARŞİVİ</span></span></a><span className="study-version">OYUN DEFTERİ</span></header>
-  <section className="study-hero"><div><p className="eyebrow">PERFORMANSIN VE GEÇMİŞİN</p><h1>Oyun <em>defterin.</em></h1><p>Tamamlanan maçlarını ara, filtrele, yeniden incele veya PGN olarak dışa aktar.</p></div><div className="account-shield" aria-hidden="true">◷</div></section>
+  <header className="study-topbar"><a className="brand" href="#/records" onClick={e=>e.preventDefault()}><span className="brand-mark">♞</span><span>VEYRA<span className="brand-accent"> OYUN ARŞİVİ</span></span></a><span className="study-version">{storageLabel}</span></header>
+  <section className="study-hero"><div><p className="eyebrow">PERFORMANSIN VE GEÇMİŞİN</p><h1>Oyun <em>defterin.</em></h1><p>Tamamlanan maçlarını rakibe, tarihe, açılışa ve zaman kontrolüne göre bul; karşılaştır veya PGN olarak dışa aktar.</p></div><div className="account-shield" aria-hidden="true">◷</div></section>
   <div className="records-metrics">
-   <div><small>TAMAMLANAN OYUN</small><b>{played}</b><span>Bu cihazdaki kayıtlar</span></div>
-   <div><small>GALİBİYET</small><b>{wins}</b><span>Kayıtlı kazanımlar</span></div>
-   <div><small>MAĞLUBİYET</small><b>{losses}</b><span>Kayıtlı kayıplar</span></div>
-   <div><small>BERABERLİK</small><b>{draws}</b><span>Kayıtlı beraberlikler</span></div>
-   <div><small>GALİBİYET ORANI</small><b>{wins+losses?winRate+'%':'—'}</b><span>Beraberlikler hariç</span></div>
-   <div><small>TOPLAM YARIM HAMLE</small><b>{totalMoves}</b><span>Arşivde bulunan hamleler</span></div>
+   <div><small>KAYITLI OYUN</small><b>{archive.length}</b><span>Bu cihazdaki kayıtlar</span></div><div><small>GALİBİYET</small><b>{wins}</b><span>Kayıtlı kazanımlar</span></div><div><small>MAĞLUBİYET</small><b>{losses}</b><span>Kayıtlı kayıplar</span></div><div><small>BERABERLİK</small><b>{draws}</b><span>Kayıtlı beraberlikler</span></div><div><small>GALİBİYET ORANI</small><b>{wins+losses?winRate+'%':'—'}</b><span>Beraberlikler hariç</span></div><div><small>TOPLAM YARIM HAMLE</small><b>{totalMoves}</b><span>Arşivde bulunan hamleler</span></div>
   </div>
-  <section className="records-color-section">
-   <div className="records-list-heading"><div><p className="eyebrow">RENK BAZLI PERFORMANS</p><h2>Beyaz ve siyah</h2></div><span>Renk bilgisi kayıtlı oyunlar</span></div>
-   <div className="records-color-grid"><article><div><b>♔ Beyaz</b><strong>{whiteSummary.games} oyun</strong></div><p>{whiteSummary.wins} galibiyet · {whiteSummary.draws} beraberlik · {whiteSummary.losses} mağlubiyet</p></article><article><div><b>♚ Siyah</b><strong>{blackSummary.games} oyun</strong></div><p>{blackSummary.wins} galibiyet · {blackSummary.draws} beraberlik · {blackSummary.losses} mağlubiyet</p></article></div>
+  <section className="records-color-section"><div className="records-list-heading"><div><p className="eyebrow">RENK BAZLI PERFORMANS</p><h2>Beyaz ve siyah</h2></div><span>Renk bilgisi kayıtlı oyunlar</span></div><div className="records-color-grid"><article><div><b>♔ Beyaz</b><strong>{whiteSummary.games} oyun</strong></div><p>{whiteSummary.wins} galibiyet · {whiteSummary.draws} beraberlik · {whiteSummary.losses} mağlubiyet</p></article><article><div><b>♚ Siyah</b><strong>{blackSummary.games} oyun</strong></div><p>{blackSummary.wins} galibiyet · {blackSummary.draws} beraberlik · {blackSummary.losses} mağlubiyet</p></article></div></section>
+  <section className="records-smart-collections"><div className="records-list-heading"><div><p className="eyebrow">AKILLI KOLEKSİYONLAR</p><h2>Oyunlarını gruplandır</h2></div><span>{smartCollections.length} hazır koleksiyon</span></div><div className="records-smart-grid">{smartCollections.map(item=><button type="button" key={item.id} className={collection===item.id?'active':''} onClick={()=>{setPage(0);setCollection(item.id);}}><b>{item.count}</b><span>{item.label}</span></button>)}</div></section>
+  {topOpenings.length>0&&<section className="records-opening-section"><div className="records-list-heading"><div><p className="eyebrow">KENDİ MAÇLARINDAN</p><h2>Açılış performansın</h2></div><span>{topOpenings.reduce((sum,item)=>sum+item.games,0)} eşleşen oyun</span></div><p>Bu özet cihazındaki en yeni 120 PGN kaydını hamle dizileriyle eşleştirir. Büyükusta verisi veya genel açılış kazanma oranı değildir.</p><div className="records-opening-grid">{topOpenings.map(item=><article key={item.opening.id}><small>{item.opening.eco}</small><b>{item.opening.name}</b><strong>{item.games} oyun</strong><span>{item.wins}G · {item.draws}B · {item.losses}M</span></article>)}</div></section>}
+  <section className="records-compare-section"><div className="records-list-heading"><div><p className="eyebrow">AYNI AÇILIŞTAKİ OYUNLAR</p><h2>Oyunlarını karşılaştır</h2></div><span>İlk ayrılan hamleyi bul</span></div><select aria-label="Karşılaştırılacak açılışı seç" value={compareOpeningKey} onChange={event=>setCompareOpeningKey(event.target.value)}><option value="">Açılış seç…</option>{openingOptions.map(item=><option value={item.key} key={item.key}>{item.label} · {item.count} oyun</option>)}</select>
+   {comparisonRows.length===2&&comparison?<div className="records-compare-result"><div className="records-compare-games"><article><small>OYUN A</small><b>{comparisonRows[0].metadata.opponent}</b><span>{comparisonRows[0].metadata.dateIso||comparisonRows[0].entry.date} · {comparisonRows[0].entry.result}</span><button onClick={()=>onReviewGame(comparisonRows[0].entry.pgn)}>Analiz et</button></article><article><small>OYUN B</small><b>{comparisonRows[1].metadata.opponent}</b><span>{comparisonRows[1].metadata.dateIso||comparisonRows[1].entry.date} · {comparisonRows[1].entry.result}</span><button onClick={()=>onReviewGame(comparisonRows[1].entry.pgn)}>Analiz et</button></article></div><p>{comparison.firstDivergence?comparison.commonPlies+' yarım hamle ortak; ilk ayrılma '+comparison.firstDivergence.ply+'. yarım hamlede: '+comparison.firstDivergence.first+' / '+comparison.firstDivergence.second+'.':'İki oyunun ana çizgileri aynı.'}</p><div className="records-compare-lines"><div><b>Oyun A</b><span>{comparison.firstMoves.join(' ')}</span></div><div><b>Oyun B</b><span>{comparison.secondMoves.join(' ')}</span></div></div></div>:<p className="records-muted">Karşılaştırma için aynı açılış etiketine sahip en az iki PGN gerekir.</p>}
   </section>
-  {topOpenings.length>0&&<section className="records-opening-section">
-   <div className="records-list-heading"><div><p className="eyebrow">KENDİ MAÇLARINDAN</p><h2>Açılış performansın</h2></div><span>{topOpenings.reduce((sum,item)=>sum+item.games,0)} eşleşen oyun</span></div>
-   <p>Bu özet cihazındaki en yeni 120 PGN kaydını hamle dizileriyle eşleştirir. Büyük usta verisi veya genel açılış kazanma oranı değildir.</p>
-   <div className="records-opening-grid">{topOpenings.map(item=><article key={item.opening.id}><small>{item.opening.eco}</small><b>{item.opening.name}</b><strong>{item.games} oyun</strong><span>{item.wins}G · {item.draws}B · {item.losses}M</span></article>)}</div>
-  </section>}
-  <section className="records-list-section">
-   <div className="records-list-heading"><div><p className="eyebrow">SON MAÇLARIN</p><h2>Oyun arşivi</h2></div><div className="records-heading-actions"><span>{archive.length} kayıt</span><button onClick={exportAll} disabled={!archive.length}>Tümünü PGN indir</button></div></div>
-   <div className="records-filters">
-    <input aria-label="Arşivde ara" value={query} onChange={event=>{setPage(0);setQuery(event.target.value);}} placeholder="Rakip, tarih veya hamlelerde ara…"/>
-    <select aria-label="Sonuca göre filtrele" value={resultFilter} onChange={event=>{setPage(0);setResultFilter(event.target.value as typeof resultFilter);}}><option value="all">Tüm sonuçlar</option><option value="win">Galibiyet</option><option value="loss">Mağlubiyet</option><option value="draw">Beraberlik</option></select>
-    <select aria-label="Oyun türüne göre filtrele" value={modeFilter} onChange={event=>{setPage(0);setModeFilter(event.target.value as typeof modeFilter);}}><option value="all">Tüm oyun türleri</option><option value="computer">Bilgisayara karşı</option><option value="local">Yerel oyun</option><option value="external">Dış platform</option></select>
-    <select aria-label="Taş rengine göre filtrele" value={colorFilter} onChange={event=>{setPage(0);setColorFilter(event.target.value as typeof colorFilter);}}><option value="all">Beyaz ve siyah</option><option value="w">Beyaz taşlarla</option><option value="b">Siyah taşlarla</option></select>
-    {(query||resultFilter!=='all'||modeFilter!=='all'||colorFilter!=='all')&&<button className="records-clear-filters" onClick={()=>{setPage(0);setQuery('');setResultFilter('all');setModeFilter('all');setColorFilter('all');}}>Filtreleri temizle</button>}
+  <section className="records-list-section"><div className="records-list-heading"><div><p className="eyebrow">SON MAÇLARIN</p><h2>Oyun arşivi</h2></div><div className="records-heading-actions"><span>{archive.length} kayıt</span><button onClick={exportAll} disabled={!archive.length}>Tümünü PGN indir</button></div></div>
+   <div className="records-filters records-advanced-filters"><input aria-label="Arşivde ara" value={query} onChange={event=>{setPage(0);setQuery(event.target.value);}} placeholder="Rakip, tarih, açılış veya hamlelerde ara…"/><input aria-label="Rakibe göre filtrele" value={opponentQuery} onChange={event=>{setPage(0);setOpponentQuery(event.target.value);}} placeholder="Rakip adı"/><input aria-label="Açılışa göre filtrele" value={openingQuery} onChange={event=>{setPage(0);setOpeningQuery(event.target.value);}} placeholder="Açılış / ECO"/><label><span>Başlangıç</span><input aria-label="Başlangıç tarihi" type="date" value={dateFrom} onChange={event=>{setPage(0);setDateFrom(event.target.value);}}/></label><label><span>Bitiş</span><input aria-label="Bitiş tarihi" type="date" value={dateTo} onChange={event=>{setPage(0);setDateTo(event.target.value);}}/></label>
+    <select aria-label="Sonuca göre filtrele" value={resultFilter} onChange={event=>{setPage(0);setResultFilter(event.target.value as typeof resultFilter);}}><option value="all">Tüm sonuçlar</option><option value="win">Galibiyet</option><option value="loss">Mağlubiyet</option><option value="draw">Beraberlik</option></select><select aria-label="Oyun türüne göre filtrele" value={modeFilter} onChange={event=>{setPage(0);setModeFilter(event.target.value as typeof modeFilter);}}><option value="all">Tüm oyun türleri</option><option value="computer">Bilgisayara karşı</option><option value="local">Yerel oyun</option><option value="external">Dış platform</option></select><select aria-label="Taş rengine göre filtrele" value={colorFilter} onChange={event=>{setPage(0);setColorFilter(event.target.value as typeof colorFilter);}}><option value="all">Beyaz ve siyah</option><option value="w">Beyaz taşlarla</option><option value="b">Siyah taşlarla</option></select><select aria-label="Zaman kontrolüne göre filtrele" value={timeControlFilter} onChange={event=>{setPage(0);setTimeControlFilter(event.target.value);}}><option value="all">Tüm zaman kontrolleri</option>{timeControls.map(value=><option key={value} value={value}>{value}</option>)}</select>{filtersActive&&<button className="records-clear-filters" onClick={clearFilters}>Filtreleri temizle</button>}
    </div>
-   {filtered.length?<div className="records-list">{visibleFiltered.map(item=><article className="records-item" key={item.id}>
-     <div className={'records-result '+(item.outcome||'local')}>{item.outcome==='win'?'KAZANÇ':item.outcome==='loss'?'KAYIP':item.outcome==='draw'?'BERABERE':'OYUN'}</div>
-     <div className="records-item-main"><b>{item.result}</b><small>{item.date} · {Math.ceil(item.moves/2)} hamle · {item.mode==='computer'?'Bilgisayara karşı':item.mode==='external'?(item.provider==='lichess'?'Lichess':'Chess.com')+' · Dış platform':'Yerel oyun'}</small></div>
-     <button onClick={()=>onOpenGame(item.pgn,item.flagged)}>Oyunu incele →</button>
-     <button className="records-export-one" aria-label="Bu oyunu PGN indir" title="PGN indir" onClick={()=>exportOne(item)}>↓ PGN</button>
-   </article>)}</div>:<div className="records-empty"><span>♙</span><b>{archive.length?'Filtrelerle eşleşen oyun bulunamadı.':'Henüz kayıtlı maçın yok.'}</b><p>{archive.length?'Arama kelimesini veya filtreleri değiştir.':'Bir oyun tamamladığında buraya eklenir. Arşiv bu cihazda tutulur.'}</p></div>}
-   {filtered.length>pageSize&&<div className="records-pagination"><button disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>← Önceki</button><span>{currentPage+1} / {pageCount} sayfa · {filtered.length} maç</span><button disabled={currentPage>=pageCount-1} onClick={()=>setPage(currentPage+1)}>Sonraki →</button></div>}
+   <div className="records-bulk-toolbar"><label><input type="checkbox" checked={allVisibleSelected} onChange={toggleVisible}/> Görünen {visibleRows.length} oyunu seç</label><span>{selectedCount} seçili</span><div><button onClick={exportSelected} disabled={!selectedCount}>Seçilenleri PGN indir</button><button onClick={exportFiltered} disabled={!filteredRows.length}>Filtrelenenleri indir</button></div></div>
+   {filteredRows.length?<div className="records-list">{visibleRows.map(row=>{const item=row.entry,meta=row.metadata,integrity=validateArchivePgn(item.pgn),reviewed=reviewedPgns.has(item.pgn.trim());return <article className="records-item records-item-advanced" key={item.id}><label className="records-select-game"><input type="checkbox" aria-label={'Oyunu seç '+item.id} checked={selectedIds.includes(item.id)} onChange={()=>toggleSelected(item.id)}/></label><div className={'records-result '+(item.outcome||'local')}>{item.outcome==='win'?'KAZANÇ':item.outcome==='loss'?'KAYIP':item.outcome==='draw'?'BERABERE':'OYUN'}</div><div className="records-item-main"><b>{meta.opponent}</b><small>{meta.dateIso||item.date} · {meta.opening}{meta.eco?' · '+meta.eco:''} · {meta.timeControl} · {Math.ceil(item.moves/2)} hamle · {item.mode==='computer'?'Bilgisayara karşı':item.mode==='external'?(item.provider==='lichess'?'Lichess':'Chess.com')+' · Dış platform':'Yerel oyun'}</small><div className="records-item-badges"><span className={integrity.valid?'ok':'warn'}>{integrity.valid?'PGN doğrulandı':'PGN uyarısı'}</span><span>{integrity.comments} yorum</span><span>{integrity.nags} NAG</span><span>{integrity.ravs} varyant · derinlik {integrity.maxRavDepth}</span><span>{reviewed?'İncelendi':'İncelenmedi'}</span>{item.assisted&&<span>Yardım kullanıldı</span>}</div></div><div className="records-item-actions"><button onClick={()=>onReviewGame(item.pgn)}>Antrenman için analiz et</button><button onClick={()=>onOpenGame(item.pgn,item.flagged)}>Tekrar oyna</button><button className="records-export-one" aria-label="Bu oyunu PGN indir" title="PGN indir" onClick={()=>exportOne(item)}>↓ PGN</button></div></article>;})}</div>:<div className="records-empty"><span>♙</span><b>{archive.length?'Filtrelerle eşleşen oyun bulunamadı.':'Henüz kayıtlı maçın yok.'}</b><p>{archive.length?'Arama kelimesini veya filtreleri değiştir.':'Bir oyun tamamladığında buraya eklenir. Arşiv bu cihazda tutulur.'}</p></div>}
+   {filteredRows.length>pageSize&&<div className="records-pagination"><button disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>← Önceki</button><span>{currentPage+1} / {pageCount} sayfa · {filteredRows.length} maç</span><button disabled={currentPage>=pageCount-1} onClick={()=>setPage(currentPage+1)}>Sonraki →</button></div>}
   </section>
-  <div className="records-footnote">Toplam istatistikler bu cihazdaki kayıtlı maçlara dayanır; açılış karşılaştırması performans için en yeni 120 PGN ile sınırlıdır. Arşiv bu cihazda tutulur. Lichess ve Chess.com oyunlarını Hesaplar sayfasından içe aktarabilirsin; bulut eşitleme henüz etkin değildir.</div>
-  <footer className="study-footer"><span>ARENA · OYUN ARŞİVİ</span><span>Her maç yeni bir ders.</span></footer>
+  <div className="records-footnote">Arşiv IndexedDB ile bu cihazda saklanır; eski localStorage kayıtları ilk açılışta otomatik taşınır. PGN dışa aktarımı kaynak metni korur; yorumlar, NAG işaretleri ve iç içe varyantlar yeniden yazılmaz. “Antrenman için analiz et” seçeneği oyunu Game Review’e taşır; analiz tamamlandığında doğrulanmış hata konumları kişisel antrenman havuzuna kaydedilir. Bulut eşitleme henüz etkin değildir.</div>
+  <footer className="study-footer"><span>VEYRA · OYUN ARŞİVİ</span><span>Her maç yeni bir ders.</span></footer>
  </main>;
 }

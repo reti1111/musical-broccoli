@@ -1,0 +1,162 @@
+name: Veyra isolated database tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feature/lichess-board-play-and-board-themes]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veyra-db-isolation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  isolated-postgres:
+    name: Guest RLS and matchmaking concurrency
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: veyra_test
+          POSTGRES_INITDB_ARGS: "-c max_connections=200"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d veyra_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install PostgreSQL client and benchmark tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client postgresql-contrib
+          psql --version
+          pgbench --version
+
+      - name: Initialize isolated test schema
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/tests/fixtures/matchmaking-base.sql
+
+      - name: Apply matchmaking migrations in timestamp order
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          for migration in \
+            supabase/migrations/20261229170521_improve_matchmaking_tolerance_and_cleanup.sql \
+            supabase/migrations/20261229170711_idempotent_matchmaking_queue_retries.sql \
+            supabase/migrations/20261229170820_index_active_matchmaking_games.sql \
+            supabase/migrations/20261229171004_matchmaking_presence_lease.sql \
+            supabase/migrations/20261229171324_instant_unrated_cross_rating_matchmaking.sql \
+            supabase/migrations/20261230200012_matchmaking_partitioned_advisory_locks.sql
+          do
+            echo "Applying $migration"
+            psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
+
+      - name: Verify Guest RLS positive and negative access
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/tests/rls_guest_isolation.sql
+
+      - name: Apply least-privilege client grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261230195955_veyra_client_table_least_privilege.sql
+
+      - name: Verify message and support ticket grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/tests/messages_support_grants.sql
+
+      - name: Run stepped matchmaking concurrency benchmark
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          for clients in 1 2 4 8 16 32 64 128; do
+            echo "===== concurrent_pair_clients=$clients =====" | tee -a test-results/matchmaking-load.txt
+            psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -c "truncate public.game_moves, public.matchmaking_queue, public.games;"
+            jobs="$clients"
+            if [ "$jobs" -gt 8 ]; then jobs=8; fi
+            pgbench -h localhost -U postgres -d veyra_test \
+              -n -c "$clients" -j "$jobs" -t 1 -D run_id="$clients" -r \
+              -f supabase/tests/matchmaking-load.sql \
+              2>&1 | tee -a test-results/matchmaking-load.txt
+            expected_games=$((clients / 2))
+            expected_queue=$((clients % 2))
+            actual_games=$(psql -h localhost -U postgres -d veyra_test -Atc "select count(*) from public.games where status='in_progress';")
+            actual_queue=$(psql -h localhost -U postgres -d veyra_test -Atc "select count(*) from public.matchmaking_queue;")
+            echo "assertions: games=$actual_games expected=$expected_games queue=$actual_queue expected_queue=$expected_queue" | tee -a test-results/matchmaking-load.txt
+            test "$actual_games" -eq "$expected_games"
+            test "$actual_queue" -eq "$expected_queue"
+            duplicate_players=$(psql -h localhost -U postgres -d veyra_test -Atc "select count(*) from (select player_id from (select white_player_id as player_id from public.games where status='in_progress' union all select black_player_id from public.games where status='in_progress') p group by player_id having count(*) > 1) d;")
+            test "$duplicate_players" -eq 0
+          done
+
+      - name: Verify one identity cannot queue in multiple pools concurrently
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -c "truncate public.game_moves, public.matchmaking_queue, public.games;"
+          pgbench -h localhost -U postgres -d veyra_test -n -c 16 -j 8 -t 1 -r -f supabase/tests/matchmaking-same-player-race.sql
+          queue_rows=$(psql -h localhost -U postgres -d veyra_test -Atc "select count(*) from public.matchmaking_queue;")
+          active_games=$(psql -h localhost -U postgres -d veyra_test -Atc "select count(*) from public.games where status='in_progress';")
+          test "$queue_rows" -eq 1
+          test "$active_games" -eq 0
+
+      - name: Prepare isolated authoritative move RPC fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/tests/online-move-integrity-fixture.sql
+
+      - name: Race-test duplicate authoritative move submissions
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          pgbench -h localhost -U postgres -d veyra_test -n -c 16 -j 8 -t 1 -r -f supabase/tests/online-move-race.sql 2>&1 | tee test-results/online-move-race.txt
+
+      - name: Race a terminal move against a timeout claim
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          pgbench -h localhost -U postgres -d veyra_test -n -c 4 -j 2 -t 1 -r -f supabase/tests/online-terminal-move-race.sql > test-results/terminal-move-race.txt 2>&1 &
+          move_pid=$!
+          pgbench -h localhost -U postgres -d veyra_test -n -c 4 -j 2 -t 1 -r -f supabase/tests/online-terminal-timeout-race.sql > test-results/terminal-timeout-race.txt 2>&1 &
+          timeout_pid=$!
+          wait "$move_pid"
+          wait "$timeout_pid"
+          echo "===== terminal move client ====="
+          cat test-results/terminal-move-race.txt
+          echo "===== timeout client ====="
+          cat test-results/terminal-timeout-race.txt
+          psql -h localhost -U postgres -d veyra_test -v ON_ERROR_STOP=1 -f supabase/tests/online-move-integrity-checks.sql | tee test-results/online-move-integrity.txt
+
+      - name: Upload database test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: veyra-isolated-database-report
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 14

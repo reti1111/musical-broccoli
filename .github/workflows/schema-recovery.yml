@@ -1,0 +1,102 @@
+name: Supabase schema recovery snapshot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-and-restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Require read-only database connection secret
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Add SUPABASE_DB_URL as a GitHub Actions repository secret. Do not paste database credentials into chat."
+            exit 1
+          fi
+
+      - name: Export application schema, puzzle seed and remote migration history
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p recovery
+          docker run --rm --network host \
+            -e SUPABASE_DB_URL \
+            -v "$PWD/recovery:/recovery" \
+            postgres:17-alpine sh -ceu '
+              pg_dump "$SUPABASE_DB_URL" --schema-only --no-owner --no-privileges \
+                --schema=public --schema=private --schema=extensions \
+                --file=/recovery/current-schema.sql
+              pg_dump "$SUPABASE_DB_URL" --data-only --column-inserts \
+                --table=public.daily_puzzle_bank --table=public.daily_puzzles \
+                --file=/recovery/daily-puzzle-seed.sql
+              psql "$SUPABASE_DB_URL" -Atc \
+                "select version || E'\\t' || name from supabase_migrations.schema_migrations order by version" \
+                > /recovery/remote-migrations.tsv
+            '
+
+      - name: Prepare empty PostgreSQL database
+        run: |
+          docker run --rm --network host -e PGPASSWORD=postgres postgres:17-alpine \
+            psql -h 127.0.0.1 -p 5432 -U postgres -d postgres \
+            -v ON_ERROR_STOP=1 -c "create database veyra_clean;"
+
+      - name: Restore schema into an empty database
+        run: |
+          set -euo pipefail
+          docker run --rm --network host -e PGPASSWORD=postgres -v "$PWD:/workspace" postgres:17-alpine \
+            psql -h 127.0.0.1 -p 5432 -U postgres -d veyra_clean \
+            -v ON_ERROR_STOP=1 -f /workspace/supabase/tests/fixtures/supabase-auth-compat.sql
+          docker run --rm --network host -e PGPASSWORD=postgres -v "$PWD/recovery:/recovery" postgres:17-alpine \
+            psql -h 127.0.0.1 -p 5432 -U postgres -d veyra_clean \
+            -v ON_ERROR_STOP=1 -f /recovery/current-schema.sql
+          docker run --rm --network host -v "$PWD/recovery:/recovery" postgres:17-alpine \
+            psql -h 127.0.0.1 -p 5432 -U postgres -d veyra_clean \
+            -v ON_ERROR_STOP=1 -f /recovery/daily-puzzle-seed.sql
+
+      - name: Verify restored schema and puzzle seed
+        run: |
+          set -euo pipefail
+          docker run --rm --network host -e PGPASSWORD=postgres postgres:17-alpine \
+            psql -h 127.0.0.1 -p 5432 -U postgres -d veyra_clean -Atc \
+            "select 'tables=' || count(*) from information_schema.tables where table_schema in ('public','private') and table_type='BASE TABLE';
+             select 'daily_puzzle_bank=' || count(*) from public.daily_puzzle_bank;
+             select 'daily_puzzles=' || count(*) from public.daily_puzzles;
+             select 'rls_policies=' || count(*) from pg_policies where schemaname='public';" \
+            | tee recovery/restore-verification.txt
+          grep -q 'daily_puzzle_bank=730' recovery/restore-verification.txt
+          grep -q 'daily_puzzles=730' recovery/restore-verification.txt
+
+      - name: Audit remote migration history against checked-in files
+        run: node scripts/migration-history-audit.mjs recovery/remote-migrations.tsv
+
+      - name: Upload recovery evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: veyra-supabase-schema-recovery
+          path: recovery/
+          if-no-files-found: warn
+          retention-days: 14

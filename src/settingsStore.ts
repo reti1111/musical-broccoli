@@ -5,9 +5,9 @@ export type AppSettings={
  reducedMotion:boolean;
  highContrast:boolean;
  focusIndicators:boolean;
- boardTheme:'forest'|'classic'|'blue'|'walnut'|'marble'|'royal'|'dusk';
+ boardTheme:'forest'|'classic'|'blue'|'walnut'|'marble'|'royal'|'dusk'|'tournament'|'carbon'|'ice'|'rose';
  backgroundTheme:'forest'|'midnight'|'graphite'|'ocean'|'warm'|'aurora'|'violet'|'ember'|'sandstone';
- pieceStyle:'classic'|'minimal';
+ pieceStyle:'classic'|'minimal'|'neo'|'merida'|'pixel'|'alpha';
  showCoordinates:boolean;
  showLegalMoves:boolean;
  showLastMove:boolean;
@@ -48,18 +48,18 @@ export function normalizeSettings(value:unknown):AppSettings{
  return {...DEFAULT_SETTINGS,...saved,
   fontScale:Math.min(1.3,Math.max(.85,Number(saved.fontScale)||1)),
   soundVolume:Math.min(100,Math.max(0,Number.isFinite(Number(saved.soundVolume))?Number(saved.soundVolume):70)),
-  boardTheme:['forest','classic','blue','walnut','marble','royal','dusk'].includes(String(saved.boardTheme))?saved.boardTheme as AppSettings['boardTheme']:'forest',
+  boardTheme:['forest','classic','blue','walnut','marble','royal','dusk','tournament','carbon','ice','rose'].includes(String(saved.boardTheme))?saved.boardTheme as AppSettings['boardTheme']:'forest',
   backgroundTheme:['forest','midnight','graphite','ocean','warm','aurora','violet','ember','sandstone'].includes(String(saved.backgroundTheme))?saved.backgroundTheme as AppSettings['backgroundTheme']:'forest',
   fontFamily:saved.fontFamily==='system'?'system':'inter',
-  pieceStyle:saved.pieceStyle==='minimal'?'minimal':'classic',
+  pieceStyle:['classic','minimal','neo','merida','pixel','alpha'].includes(String(saved.pieceStyle))?saved.pieceStyle as AppSettings['pieceStyle']:'classic',
   movement:['click','drag','both'].includes(String(saved.movement))?saved.movement as AppSettings['movement']:'both',
   premoves:saved.premoves!==false,
   autoQueen:['never','when-premove','always'].includes(String(saved.autoQueen))?saved.autoQueen as AppSettings['autoQueen']:'when-premove',
   soundTheme:['default','wood','classic','soft'].includes(String(saved.soundTheme))?saved.soundTheme as AppSettings['soundTheme']:'default',
   defaultClock:[0,1,2,3,4,5].includes(Number(saved.defaultClock))?Number(saved.defaultClock):0,
   defaultColor:saved.defaultColor==='b'?'b':'w',
-  analysisDepth:[8,10,12,14,16,18,20].includes(Number(saved.analysisDepth))?Number(saved.analysisDepth):16,
-  analysisSeconds:[2,4,8,12,20].includes(Number(saved.analysisSeconds))?Number(saved.analysisSeconds):8,
+  analysisDepth:[8,10,12,14,16,18,20,22,24].includes(Number(saved.analysisDepth))?Number(saved.analysisDepth):16,
+  analysisSeconds:[2,4,8,12,20,30].includes(Number(saved.analysisSeconds))?Number(saved.analysisSeconds):8,
   multiPv:[1,2,3,4,5].includes(Number(saved.multiPv))?Number(saved.multiPv):3,
   highContrast:Boolean(saved.highContrast),focusIndicators:saved.focusIndicators!==false,
   compactMode:Boolean(saved.compactMode),reducedMotion:Boolean(saved.reducedMotion),

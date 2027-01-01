@@ -1,3 +1,16 @@
+## 0.28.0 — Analysis integrity, Clubs and critical-moment review
+
+- Add Veyra Clubs with public discovery, creation, open/approval membership, member administration, role changes and owner-only closure.
+- Harden club access with row-level security, invoker-safe public RPCs, private helper functions, membership quotas and rollback-tested membership approval.
+- Correct Analysis Studio mate-score perspective conversion for either side to move.
+- Use the shared UCI info parser in Analysis Studio; reject bounded scores and malformed principal variations.
+- Keep MultiPV candidates at one common deepest search depth and version the analysis cache namespace.
+- Load Lichess Opening Explorer and Syzygy tablebase independently so either source can succeed when the other is unavailable.
+- Add a Game Review critical-moment navigator for the largest verified evaluation swings and correct the visible Stockfish Dev → Lite fallback label.
+- Add regression coverage for score perspective, mate perspective, UCI bound rejection, MultiPV depth consistency, independent position data sources and critical-moment navigation.
+- Refresh the README and add a detailed 0.28 product/technical gap audit.
+- Keep PR #17 in draft until the latest CI run and real browser preview checks pass.
+
 ## 0.26.0 — Stockfish Dev worker and verified NNUE fallback
 
 - Add a dedicated module Worker for the pinned Stockfish Dev build `dev-20261121-1c6f497a`.
@@ -144,3 +157,29 @@
 - Connect academy, openings, analysis and settings pages to the main navigation.
 - Improve typography with Inter and Manrope, scalable text, mobile layouts and reduced-motion support.
 - Add legal SAN sequence regression checks for the curated opening repertoire.
+
+## 0.28.1 — Study, repertoire, tactics and bot behavior
+
+- Analysis Studio PGN export now attaches saved position notes as PGN comments and preserves saved study branches in portable Veyra PGN comment directives. Invalid saved branch moves stop export rather than being silently truncated. These branch directives are Veyra extensions, not standard PGN RAV.
+- Game Review adds an archive-wide personal opening repertoire summary: longest catalogue-prefix match, frequency, complete-line count and first observed deviation. A deviation is descriptive, not an engine verdict.
+- Game Review coach cards add a basic attacked/undefended-square scan and show the stored engine continuation. The scan is explicitly heuristic and does not claim to prove a material win.
+- Bot play now requests MultiPV candidates and applies bounded style preferences (center, tactical, aggressive, defensive and endgame cues) only among candidates within 55 cp of the engine's top candidate. Profiles are still one Stockfish engine with settings, not independently trained or Elo-calibrated opponents.
+- Tactics Arena adds legal multi-move knight-fork (Nc7+ Ke7 Nxa8) and absolute-pin (Rxe7+ Kd8) exercises to its rotating daily tactic set.
+- Added regression tests for PGN note/branch export, repertoire grouping, bot style candidate selection and the knight-fork line.
+- Endgame Lab now has live Syzygy-guided KBNK sparring: White moves are tablebase-checked and Black's strongest reply is automatic while the forced win remains. Richer teaching stages and live browser verification remain open. The 730 calendar puzzles remain primarily one-move mates.
+- Live online, club and physical-device mobile acceptance tests remain deployment/manual verification gates.
+
+- Endgame Lab's bishop-and-knight lesson now validates each White move against the Lichess Syzygy tablebase and automatically plays Black's strongest tablebase reply while White retains a forced win. If the move loses the tablebase win or the API is unavailable, the board remains at the prior position and explains the issue.
+
+- Expanded the bot roster to 50 distinct profiles with additional style labels; style-aware candidate selection now includes specialized cues such as fianchetto, knight outposts, pawn storms, rook activity, queen exchanges and long castling. All profiles still share one Stockfish engine and their displayed ratings are not measured Elo.
+- Added an absolute-pin queen-winning tactic (Rxe7+ followed by Kd8) to the multi-move Tactics Arena pool, with a legal-line regression test.
+
+
+## 0.29.0 development — Analysis Studio safeguards and Game Review 5.0
+
+- Harden shared touch drag input so a missing synthetic click after a drag cannot suppress the next touch gesture, including a tap on an empty square.
+- Analysis Studio now discards a Cloud Eval response if its request was aborted after the response body arrived, and rejects a result whose FEN does not match the requested position.
+- Game Review retry mode now asks the user to choose queen, rook, bishop or knight when a pawn reaches the last rank. The same promotion flow is supported by tap and drag input instead of silently forcing a queen.
+- Added regression checks for stale Cloud Eval responses, touch click-suppression recovery and all four retry promotion choices.
+- Latest verified CI for implementation commit `f31ecd81cd1f4752f8e5a07cc1c3b3781178bb4c`: **253/253 tests passed and the production build succeeded**.
+- Physical Android/iOS testing, two-profile online acceptance, OAuth, live Lichess Board API and deployed Stockfish Dev/NNUE verification remain open; the acceptance plan documents a 30-minute device run.

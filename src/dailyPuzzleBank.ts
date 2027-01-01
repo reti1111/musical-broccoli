@@ -1,4 +1,4 @@
-export type DailyPuzzle={id:number;key:string;title:string;theme:string;difficulty:string;rating:number;fen:string;solution:string};
+export type DailyPuzzle={id:number;key:string;title:string;theme:string;difficulty:string;rating:number;fen:string;solution:string;goal?:'mate'|'tactic'};
 export const DAILY_PUZZLES:DailyPuzzle[]=[
   {
     "id": 1,
@@ -7262,43 +7262,47 @@ export const DAILY_PUZZLES:DailyPuzzle[]=[
   },
   {
     "id": 727,
-    "key": "queen-mate-727",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 850,
-    "fen": "8/8/8/2Q5/8/1K6/8/1k6 w - - 0 1",
-    "solution": "c5g1"
+    "key": "knight-fork-queen-727",
+    "title": "At çatalı: veziri kazan",
+    "theme": "Çatal · Şah ve vezire çift saldırı",
+    "difficulty": "Orta",
+    "rating": 1250,
+    "fen": "8/4k3/8/8/1N6/2q5/K7/8 w - - 0 1",
+    "solution": "b4d5",
+    "goal": "tactic"
   },
   {
     "id": 728,
-    "key": "queen-mate-728",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 950,
-    "fen": "8/8/8/5Q2/8/6K1/8/6k1 w - - 0 1",
-    "solution": "f5b1"
+    "key": "absolute-pin-queen-728",
+    "title": "Mutlak açmaz: veziri kazan",
+    "theme": "Açmaz · Veziri şah hattına bağla",
+    "difficulty": "Orta",
+    "rating": 1300,
+    "fen": "4k3/4q3/8/8/1B6/8/8/4R1K1 w - - 0 1",
+    "solution": "e1e7",
+    "goal": "tactic"
   },
   {
     "id": 729,
-    "key": "queen-mate-729",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
-    "difficulty": "Kolay",
-    "rating": 1050,
-    "fen": "8/5K1k/2Q5/8/8/8/8/8 w - - 0 1",
-    "solution": "c6h1"
+    "key": "rook-skewer-queen-729",
+    "title": "Kale şişi: veziri kazan",
+    "theme": "Hat saldırısı · Şahı öne al",
+    "difficulty": "İleri",
+    "rating": 1450,
+    "fen": "8/8/8/8/4k2q/8/8/RK6 w - - 0 1",
+    "solution": "a1a4",
+    "goal": "tactic"
   },
   {
     "id": 730,
-    "key": "queen-mate-730",
-    "title": "Vezirle mat",
-    "theme": "Şah kaçış karelerini kapat",
+    "key": "pawn-promotion-mate-730",
+    "title": "Piyon terfisiyle mat",
+    "theme": "Oyunsonu · Terfi ve mat ağı",
     "difficulty": "Orta",
-    "rating": 1150,
-    "fen": "8/8/8/8/8/5Q2/k1K5/8 w - - 0 1",
-    "solution": "f3a8"
+    "rating": 1350,
+    "fen": "7k/4P3/6K1/8/8/8/8/8 w - - 0 1",
+    "solution": "e7e8q",
+    "goal": "tactic"
   }
 ];
 export const DAILY_START='2026-01-01';
