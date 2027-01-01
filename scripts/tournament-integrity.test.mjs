@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { auditTournamentSnapshot } from '../src/tournamentIntegrity.mjs';
+
+const players = ids => ids.map(user_id => ({ user_id, score: 0, wins: 0, draws: 0, losses: 0, byes: 0, buchholz: 0, sonneborn_berger: 0, progressive_score: 0, color_balance: 0 }));
+const game = (id, round, white, black, result) => ({ id, round_number: round, white_player_id: white, black_player_id: black, game_id: 'g-' + id, result: null, game_status: 'completed', game_result: result });
+
+test('valid Swiss rounds preserve one appearance per player and no repeated opponents', () => {
+  const roster = players(['a','b','c','d']);
+  const matches = [
+    game('1',1,'a','b','1-0'), game('2',1,'c','d','0-1'),
+    game('3',2,'a','c','1/2-1/2'), game('4',2,'d','b','0-1')
+  ];
+  const audited = auditTournamentSnapshot({ tournament:{status:'active',current_round:2,rounds_total:3}, players:roster, matches });
+  assert.equal(audited.valid, true);
+  assert.equal(audited.issues.length, 0);
+});
+
+test('duplicate player in one round and repeated opponents are detected', () => {
+  const roster = players(['a','b','c','d']);
+  const matches = [
+    game('1',1,'a','b','1-0'), game('2',1,'a','c','0-1'),
+    game('3',2,'b','a','1-0')
+  ];
+  const audited = auditTournamentSnapshot({ tournament:{status:'active',current_round:2,rounds_total:4}, players:roster, matches });
+  assert.equal(audited.valid, false);
+  assert.ok(audited.issues.some(issue => issue.includes('aynı turda')));
+  assert.ok(audited.issues.some(issue => issue.includes('tekrar karşılaşmış')));
+});
+
+test('BYE awards one point once and never creates a fictitious opponent', () => {
+  const roster = players(['a','b','c','d','e']);
+  const matches = [
+    { id:'bye',round_number:1,white_player_id:'e',black_player_id:null,game_id:null,result:'bye' },
+    game('1',1,'a','b','1-0'), game('2',1,'c','d','1/2-1/2')
+  ];
+  const audited = auditTournamentSnapshot({ tournament:{status:'active',current_round:1,rounds_total:3}, players:roster, matches });
+  assert.equal(audited.valid, false);
+  assert.equal(audited.standings.find(row=>row.user_id==='e')?.score,1);
+  assert.equal(audited.standings.find(row=>row.user_id==='e')?.byes,1);
+  assert.equal(audited.standings.find(row=>row.user_id==='e')?.buchholz,0);
+});
+
+test('completed game with a missing result cannot be treated as complete', () => {
+  const roster = players(['a','b']);
+  const audited = auditTournamentSnapshot({
+    tournament:{status:'completed',current_round:1,rounds_total:1},
+    players:roster,
+    matches:[{id:'1',round_number:1,white_player_id:'a',black_player_id:'b',game_id:'g1',result:null,game_status:'completed',game_result:null}]
+  });
+  assert.equal(audited.valid,false);
+  assert.ok(audited.issues.some(issue=>issue.includes('geçerli bir sonucu yok')));
+  assert.ok(audited.issues.some(issue=>issue.includes('sonuçlanmamış')));
+});
+
+test('server standings are checked against score and tie-break calculations', () => {
+  const roster = players(['a','b']);
+  roster[0].score=1;roster[0].wins=1;roster[0].color_balance=1;
+  roster[1].score=0;roster[1].losses=1;roster[1].color_balance=-1;
+  const audited = auditTournamentSnapshot({ tournament:{status:'active',current_round:1,rounds_total:1}, players:roster, matches:[game('1',1,'a','b','1-0')] });
+  assert.equal(audited.valid,true);
+  assert.equal(audited.standings.find(row=>row.user_id==='a')?.buchholz,0);
+  roster[0].score=0.5;
+  const mismatch = auditTournamentSnapshot({ tournament:{status:'active',current_round:1,rounds_total:1}, players:roster, matches:[game('1',1,'a','b','1-0')] });
+  assert.equal(mismatch.valid,false);
+  assert.ok(mismatch.issues.some(issue=>issue.includes('score')));
+});
