@@ -33,7 +33,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Install Zstandard
         run: |
@@ -41,7 +40,7 @@ jobs:
           sudo apt-get install --yes zstd
 
       - name: Install project dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Download official Lichess puzzle database
         run: |
