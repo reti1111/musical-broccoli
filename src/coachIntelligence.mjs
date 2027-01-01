@@ -110,6 +110,49 @@ export function formatEngineCandidates(candidates = [], sideToMove = 'w') {
   return lines.join('\n');
 }
 
+export function explainEngineDecision(fen, candidates = []) {
+  let game;
+  try { game = new Chess(fen); }
+  catch { return 'Konum geçersiz. Önce yasal bir FEN yükle.'; }
+  const ranked = selectDeepestCandidates(candidates);
+  const best = ranked.find(candidate => candidate.rank === 1) ?? ranked[0];
+  if (!best?.uci?.length) return 'Henüz doğrulanmış Stockfish varyantı yok. Önce konum analizini tamamla.';
+  const rootTurn = game.turn();
+  const firstUci = best.uci[0];
+  if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(firstUci)) return 'Motorun ilk hamle kodu geçersiz; açıklama üretilmedi.';
+  let move;
+  try {
+    move = game.move({
+      from: firstUci.slice(0, 2),
+      to: firstUci.slice(2, 4),
+      ...(firstUci[4] ? { promotion: firstUci[4] } : {}),
+    });
+  } catch { return 'Motor varyantının ilk hamlesi bu konumda yasal değil; açıklama üretilmedi.'; }
+  if (!move) return 'Motor varyantının ilk hamlesi bu konumda yasal değil; açıklama üretilmedi.';
+
+  const lines = [
+    'Stockfish hamle açıklaması:',
+    '• En iyi aday: ' + move.san + ' (derinlik ' + best.depth + ', ' + formatCoachScore(best.score, best.mate, rootTurn) + ').',
+  ];
+  if (move.san.includes('#')) lines.push('• Doğrudan etkisi: şah mat.');
+  else if (move.san.includes('+')) lines.push('• Doğrudan etkisi: şah çekiyor; rakibin yasal şah cevaplarını ve devam varyantını incele.');
+  else if (move.captured) lines.push('• Doğrudan etkisi: ' + (PIECE_NAMES[move.captured] ?? 'taş') + ' alıyor.');
+  else if (move.promotion) lines.push('• Doğrudan etkisi: piyon ' + (PIECE_NAMES[move.promotion] ?? 'taş') + ' terfi ediyor.');
+  else if (move.flags.includes('k') || move.flags.includes('q')) lines.push('• Doğrudan etkisi: şahı rok ile güvenli konuma taşıyor ve kaleyi oyuna bağlıyor.');
+  else lines.push('• Doğrudan etkisi: şah çekmiyor ve taş almıyor; hamlenin konumsal amacı yalnızca ilk hamle kodundan kesin çıkarılamaz.');
+
+  if (best.san?.length > 1) lines.push('• Motorun gösterdiği karşılık: ' + best.san.slice(0, 7).join(' ') + '.');
+  if (ranked.length > 1 && Number.isFinite(best.score) && Number.isFinite(ranked[1].score)
+      && !Number.isFinite(best.mate) && !Number.isFinite(ranked[1].mate)) {
+    const gap = Math.max(0, best.score - ranked[1].score);
+    lines.push('• Aynı derinlikte ikinci adaya fark: yaklaşık ' + Math.round(gap) + ' cp (' + (gap / 100).toFixed(2) + ' piyon puanı).');
+  } else if (ranked.length === 1) {
+    lines.push('• Karşılaştırma: Bu aramada yalnızca bir geçerli aday çizgisi var; alternatifler arasında güvenilir fark hesaplanmadı.');
+  }
+  lines.push('Sınır: Bu açıklama, yasal hamlenin görülebilir etkisini ve motorun verdiği varyantı özetler; motorun iç muhakemesini veya tek doğru stratejik fikri kanıtladığını iddia etmez. Daha yüksek derinlikte sonuç değişebilir.');
+  return lines.join('\\n');
+}
+
 export function formatPositionReport(fen, candidates = []) {
   let position;
   try { position = inspectCoachPosition(fen); }

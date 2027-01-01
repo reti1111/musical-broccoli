@@ -149,3 +149,25 @@ test('adaptive Coach plan does not overfit a weak or diffuse signal', async () =
   assert.equal(plan.focusCategory, null);
   assert.match(plan.sourceLabel, /güçlü bir odak/);
 });
+
+test('Coach explains the legal engine move, its concrete effect, reply line and same-depth alternative gap', async () => {
+  const { explainEngineDecision } = await import('../src/coachIntelligence.mjs');
+  const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const report = explainEngineDecision(fen, [
+    { rank: 1, depth: 16, score: 32, san: ['e4', 'e5', 'Nf3'], uci: ['e2e4', 'e7e5', 'g1f3'] },
+    { rank: 2, depth: 16, score: 14, san: ['d4', 'd5'], uci: ['d2d4', 'd7d5'] },
+    { rank: 3, depth: 15, score: 8, san: ['Nf3'], uci: ['g1f3'] },
+  ]);
+  assert.match(report, /En iyi aday: e4/);
+  assert.match(report, /Motorun gösterdiği karşılık: e4 e5 Nf3/);
+  assert.match(report, /18 cp/);
+  assert.match(report, /motorun iç muhakemesini/);
+});
+
+test('Coach refuses to explain an illegal engine principal move', async () => {
+  const { explainEngineDecision } = await import('../src/coachIntelligence.mjs');
+  const report = explainEngineDecision('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', [
+    { rank: 1, depth: 12, score: 0, san: ['Ke5'], uci: ['e1e5'] },
+  ]);
+  assert.match(report, /yasal değil/);
+});

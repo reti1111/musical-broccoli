@@ -16,3 +16,4 @@ export function formatEngineCandidates(candidates?: CoachCandidate[], sideToMove
 export function formatPositionReport(fen: string, candidates?: CoachCandidate[]): string;
 export function formatArchiveReport(summary: CoachArchiveSummary): string;
 export function selectDeepestCandidates(candidates?: CoachCandidate[]): CoachCandidate[];
+export function explainEngineDecision(fen: string, candidates?: CoachCandidate[]): string;
