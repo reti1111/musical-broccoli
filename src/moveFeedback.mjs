@@ -64,26 +64,33 @@ export function moveFeedbackSummary(lossCp, bestSan, playedSan, options = {}) {
   return `${quality}: ${bestSan} daha güçlüydü. Bu hamle yaklaşık ${Math.round(loss)} cp değerlendirme kaybına yol açtı.`;
 }
 
-// Parse one Stockfish UCI info line without mixing MultiPV ranks.
-// Scores are always from the side-to-move perspective of the searched position.
-export function parseUciInfoLine(line) {
-  if (typeof line !== 'string' || !line.startsWith('info ') || /\b(?:lowerbound|upperbound)\b/.test(line)) return null;
-  const depthMatch = line.match(/\bdepth (\d+)/);
-  const rankMatch = line.match(/\bmultipv (\d+)/);
-  const scoreMatch = line.match(/\bscore (cp|mate) (-?\d+)/);
-  const pvMatch = line.match(/\bpv (.+)$/);
-  if (!depthMatch || !scoreMatch || !pvMatch) return null;
+// Parse one Stockfish UCI score record. Bound scores are not exact evaluations.
+// Candidate lines require a legal-looking PV and positive depth; graph samples may be terminal
+// positions, where Stockfish can emit a depth-0 score without a PV.
+function parseUciScoreInfoLine(line, { requirePv = true, allowDepthZero = false } = {}) {
+  if (typeof line !== 'string' || !line.startsWith('info ') || /\\b(?:lowerbound|upperbound)\\b/.test(line)) return null;
+  const depthMatch = line.match(/\\bdepth (\\d+)/);
+  const rankMatch = line.match(/\\bmultipv (\\d+)/);
+  const scoreMatch = line.match(/\\bscore (cp|mate) (-?\\d+)/);
+  const pvMatch = line.match(/\\bpv (.+)$/);
+  if (!depthMatch || !scoreMatch || (requirePv && !pvMatch)) return null;
   const depth = Number(depthMatch[1]);
   const rank = rankMatch ? Number(rankMatch[1]) : 1;
   const raw = Number(scoreMatch[2]);
-  if (!Number.isFinite(depth) || depth < 1 || !Number.isFinite(rank) || rank < 1 || !Number.isFinite(raw)) return null;
+  if (!Number.isFinite(depth) || depth < (allowDepthZero ? 0 : 1) || !Number.isFinite(rank) || rank < 1 || !Number.isFinite(raw)) return null;
   const scoreType = scoreMatch[1];
   const mateIn = scoreType === 'mate' ? raw : null;
   const scoreCp = scoreType === 'mate' ? (raw > 0 ? 30000 : raw < 0 ? -30000 : 0) : raw;
-  const pv = pvMatch[1].trim();
-  const firstMove = pv.split(/\s+/)[0];
-  if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(firstMove)) return null;
+  const pv = pvMatch ? pvMatch[1].trim() : '';
+  const firstMove = pv ? pv.split(/\\s+/)[0] : '';
+  if (pv && !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(firstMove)) return null;
+  if (requirePv && !firstMove) return null;
   return { depth, rank, scoreCp, scoreType, mateIn, pv, firstMove };
+}
+
+// Candidate lines require a PV because the board replays their move sequence.
+export function parseUciInfoLine(line) {
+  return parseUciScoreInfoLine(line);
 }
 
 export function formatEngineScore(scoreCp, mateIn = null) {
@@ -109,8 +116,8 @@ export function mateToWhitePerspective(mate, sideToMove) {
 // Convert a validated UCI evaluation into the graph's canonical White perspective.
 // The shared parser rejects lowerbound/upperbound records so bounds are never plotted as exact scores.
 export function parseUciGraphEvaluation(line, sideToMove) {
-  const info = parseUciInfoLine(line);
-  if (!info) return null;
+  const info = parseUciScoreInfoLine(line, { requirePv: false, allowDepthZero: true });
+  if (!info || info.rank !== 1) return null;
   const score = info.scoreType === 'mate'
     ? (info.mateIn > 0 ? 1 : -1) * (30000 - Math.min(100, Math.abs(info.mateIn)) * 100)
     : info.scoreCp;
