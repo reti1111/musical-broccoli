@@ -91,7 +91,7 @@ test('analysis moves derive the complete game history from one canonical Chess s
  const analysis = read('src/AnalysisStudio.tsx');
  const history = read('src/analysisGameHistory.mjs');
  assert.ok(analysis.includes("import { replayGameWithHistory } from './analysisGameHistory.mjs'"));
- assert.ok(analysis.includes('const historyState=useMemo(()=>replayGameWithHistory(game,INITIAL_FEN),[game]);'));
+ assert.ok(analysis.includes('const analysisSession=useMemo(()=>buildAnalysisSession(game,{selectedPly:historyPreviewPly??moves.length,variations,evaluations:gameGraph.map(point=>({ply:point.ply,fen:point.fen,scoreWhite:point.score}))}),[game,historyPreviewPly,moves.length,variations,gameGraph]);'));
  assert.ok(analysis.includes('analysisSession.positions'));
  assert.ok(analysis.includes('const cloneGameWithHistory=()=>replayGameWithHistory(game,INITIAL_FEN).game;'));
  assert.ok(analysis.includes('const next=cloneGameWithHistory();'));
@@ -100,7 +100,8 @@ test('analysis moves derive the complete game history from one canonical Chess s
  assert.ok(!analysis.includes('const [past,setPast]'), 'the duplicate FEN-only history state must be removed');
  assert.ok(!analysis.includes('new Chess(game.fen())'), 'live moves must not clone from FEN alone');
  assert.ok(history.includes('game.history({ verbose: true })'));
- assert.ok(history.includes('positions.push(replay.fen())'));
+ assert.ok(history.includes('const session = buildAnalysisSession(game);'));
+ assert.ok(history.includes('const positions = session.positions;'));
 });
 test('analysis global shortcuts ignore editable controls, links and modifier-key combinations', () => {
  const analysis = read('src/AnalysisStudio.tsx');
