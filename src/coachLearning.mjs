@@ -7,7 +7,7 @@ const CATEGORY_PLANS = {
   'missed-capture': {
     title: 'Alış-veriş hesabını derinleştir',
     description: 'Bir taşı almadan önce rakibin en güçlü karşı alışını, ara hamlelerini ve alışveriş sonunda kalan materyali hesapla.',
-    task: 'Her aday alış için en az iki yarım hamlelik zorlayıcı devamı hesapla.',
+    task: 'Her aday alıştan sonra rakibin en güçlü karşı alışını ve en az iki yarım hamlelik zorlayıcı devamı hesapla.',
   },
   'missed-castle': {
     title: 'Şah güvenliği ve rok kararlarını incele',
