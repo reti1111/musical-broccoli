@@ -106,6 +106,19 @@ export function mateToWhitePerspective(mate, sideToMove) {
   return sideToMove === 'w' ? mate : -mate;
 }
 
+// Convert a validated UCI evaluation into the graph's canonical White perspective.
+// The shared parser rejects lowerbound/upperbound records so bounds are never plotted as exact scores.
+export function parseUciGraphEvaluation(line, sideToMove) {
+  const info = parseUciInfoLine(line);
+  if (!info) return null;
+  const score = info.scoreType === 'mate'
+    ? (info.mateIn > 0 ? 1 : -1) * (30000 - Math.min(100, Math.abs(info.mateIn)) * 100)
+    : info.scoreCp;
+  const scoreWhite = scoreToWhitePerspective(score, sideToMove);
+  if (scoreWhite === null) return null;
+  return { depth: info.depth, scoreWhite };
+}
+
 // Map White-perspective centipawn evaluations into the fixed 13..117 SVG plot area.
 export function evaluationToChartY(evalCp) {
   const safeCp = Number.isFinite(evalCp) ? Math.max(-800, Math.min(800, evalCp)) : 0;
