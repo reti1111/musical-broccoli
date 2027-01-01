@@ -5,6 +5,7 @@ import {
   parseCsvRow,
   puzzleQualityScore,
   selectBalancedPuzzles,
+  summarizePuzzleDistribution,
 } from '../src/lichessPuzzlePipeline.mjs';
 
 function option(name, fallback) {
@@ -21,6 +22,7 @@ const maxRating = option('max-rating', 2800);
 const minPopularity = option('min-popularity', 40);
 const minPlays = option('min-plays', 20);
 const poolPerGroup = Math.max(10, Math.min(500, option('pool-per-group', 80)));
+const allowPartial = process.argv.includes('--allow-partial');
 const input = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
 let headers = null;
 let scanned = 0;
@@ -63,15 +65,34 @@ for await (const line of input) {
 if (!headers) throw new Error('CSV başlık satırı bulunamadı.');
 const candidates = [...groups.values()].flat();
 const puzzles = selectBalancedPuzzles(candidates, limit, poolPerGroup);
+const stats = {
+  scanned,
+  accepted,
+  rejected,
+  candidatePool: candidates.length,
+  exported: puzzles.length,
+  groups: groups.size,
+  rejectionReasons,
+  distribution: summarizePuzzleDistribution(puzzles),
+};
+
+if (puzzles.length !== limit && !allowPartial) {
+  throw new Error(
+    'Tam paket üretilemedi: istenen ' + limit + ', seçilebilen ' + puzzles.length +
+    '. Kaynak CSV, filtreler ve desteklenen tema dağılımını kontrol et. Tanılama amaçlı kısmi çıktı için --allow-partial kullan. ' +
+    JSON.stringify(stats),
+  );
+}
+
 const output = {
   schemaVersion: 1,
   source: 'Lichess open puzzle database',
   sourceUrl: 'https://database.lichess.org/',
   license: 'CC0-1.0',
   generatedAt: new Date().toISOString(),
-  selection: { limit, minRating, maxRating, minPopularity, minPlays, poolPerGroup },
-  stats: { scanned, accepted, rejected, candidatePool: candidates.length, exported: puzzles.length, groups: groups.size, rejectionReasons },
+  selection: { limit, minRating, maxRating, minPopularity, minPlays, poolPerGroup, exactCountRequired: !allowPartial },
+  stats,
   puzzles,
 };
 process.stdout.write(JSON.stringify(output, null, 2) + '\n');
-console.error('Veyra Tactics import:', JSON.stringify(output.stats));
+process.stderr.write('Veyra Tactics import: ' + JSON.stringify(stats) + '\n');
