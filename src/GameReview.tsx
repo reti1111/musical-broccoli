@@ -119,8 +119,8 @@ export default function GameReview({archive,onBack,initialPgn,autoStartDepth,onE
   const runDepth=depthOverride??depth;
   let game:Chess;try{game=new Chess();game.loadPgn(sourcePgn.trim());}catch(error){setNotice('PGN okunamadı: '+String(error));return;}
   const moves=game.history({verbose:true});if(!moves.length){setNotice('Bu PGN içinde analiz edilecek hamle bulunamadı.');return;}
-  const headers=game.getHeaders();const startFen=headers.FEN||new Chess().fen();const moveList=moves.map(m=>({from:m.from as Square,to:m.to as Square,...(m.promotion?{promotion:m.promotion}:{})}));
-  const positions:string[]=[];const replay=new Chess(startFen);try{for(const move of moveList){positions.push(replay.fen());replay.move(move);}}catch(error){setNotice('PGN hamleleri doğrulanamadı: '+String(error));return;}
+  const moveList=moves.map(m=>({from:m.from as Square,to:m.to as Square,...(m.promotion?{promotion:m.promotion}:{})}));
+  let positions:string[];try{positions=buildAnalysisSession(game).positions.slice(0,-1);}catch(error){setNotice('PGN hamleleri doğrulanamadı: '+String(error));return;}
   const canResume=resume&&reportSourceRef.current===sourcePgn&&reportDepthRef.current===runDepth&&reportMultiPvRef.current===multiPv&&report.length>0&&report.length<moves.length;
   const seedEntries:MoveRecord[]=canResume?[...report]:[];
   workerRef.current?.terminate();if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);cancelRef.current=false;setReport(seedEntries);setProgress(Math.round(seedEntries.length/moves.length*100));setActivePly(Math.min(moves.length,seedEntries.length+1));setRetryGame(null);setRunning(true);setNotice(canResume?'Stockfish incelemesi kaldığı hamleden sürdürülüyor…':'Otomatik motor hazırlanıyor: Stockfish Dev (geliştirme derlemesi), gerekirse Stockfish 19 Lite…');
