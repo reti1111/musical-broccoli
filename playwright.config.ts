@@ -2,6 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL ?? process.env.BASE_URL;
 const baseURL = externalBaseURL ?? 'http://127.0.0.1:4173';
+const webServerCommand = process.env.CI
+  ? 'test -s dist/index.html || npm run build || exit $?; npm run preview -- --host 127.0.0.1 --port 4173 --strictPort'
+  : 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort';
 
 export default defineConfig({
   testDir: './e2e',
@@ -35,7 +38,7 @@ export default defineConfig({
   ],
   ...(externalBaseURL ? {} : {
     webServer: {
-      command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',
+      command: webServerCommand,
       url: baseURL,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
