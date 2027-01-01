@@ -27,5 +27,6 @@ export function auditTournamentSnapshot(input?: {
 }): {
   valid: boolean;
   issues: string[];
+  warnings: string[];
   standings: Array<TournamentPlayerSnapshot & { buchholz: number; sonneborn_berger: number; progressive_score: number; color_balance: number }>;
 };
