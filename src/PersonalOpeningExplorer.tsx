@@ -15,8 +15,6 @@ type Props = {
 };
 
 const ARCHIVE_KEY = 'checkmate-arena-archive-v1';
-const emptyStats = { scannedGames: 0, parsedGames: 0, openings: [], weaknesses: [], transpositionGroups: 0, transposedGames: 0 };
-
 export default function PersonalOpeningExplorer({ positionFen, externalResult, externalSource, onPlayMove, onStudyPgn }: Props) {
   const [entries, setEntries] = useState<StoredArchiveEntry[]>(() => {
     try { return readArchive(window.localStorage, ARCHIVE_KEY); } catch { return []; }
