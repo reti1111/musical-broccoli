@@ -8,6 +8,7 @@ import { buildStudyPgn, parseStandardPgnVariations } from './studyPgnExport.mjs'
 import { getBoardNavigationTarget } from './analysisBoardNavigation.mjs';
 import { replayGameWithHistory } from './analysisGameHistory.mjs';
 import { buildAnalysisSession, selectAnalysisSessionPly } from './analysisSession.mjs';
+import { getBrowserEngineResourceProfile } from './engineResourceProfile.mjs';
 
 type Candidate={rank:number;depth:number;score:number;mate?:number;pv:string[];uci:string[]};
 type Variation={id:string;name:string;fen:string;san:string[];createdAt:string;parentId?:string;branchPly?:number};
@@ -39,6 +40,7 @@ function cloudScoreText(pv:CloudEvalPv){if(pv.mate!==undefined)return 'Mat '+(pv
 function makeWorker(){return new Worker(new URL('./stockfish-engine.worker.ts',import.meta.url),{type:'module'});}
 
 export default function AnalysisStudio({onBack,onPlayPosition}:Props){
+ const engineResources=getBrowserEngineResourceProfile();
  const [game,setGame]=useState(()=>new Chess());
  const [selected,setSelected]=useState<Square|null>(null);
  const [flipped,setFlipped]=useState(false);
@@ -73,11 +75,11 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  const [editorCastling,setEditorCastling]=useState<string[]>(['K','Q','k','q']);
  const [editorEp,setEditorEp]=useState('-');
  const [editorTool,setEditorTool]=useState('Q');
- const [depth,setDepth]=useState(()=>loadSettings().analysisDepth);
- const [seconds,setSeconds]=useState(()=>loadSettings().analysisSeconds);
- const [multiPv,setMultiPv]=useState(()=>loadSettings().multiPv);
- const [threads,setThreads]=useState(()=>{try{return Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1,4));}catch{return 2;}});
- const [hashSize,setHashSize]=useState(()=>{try{const value=Number(localStorage.getItem('veyra-analysis-hash-mb-v1'));return [16,32,64,128,256].includes(value)?value:64;}catch{return 64;}});
+ const [depth,setDepth]=useState(()=>Math.min(loadSettings().analysisDepth,engineResources.defaultDepth));
+ const [seconds,setSeconds]=useState(()=>Math.min(loadSettings().analysisSeconds,engineResources.defaultSeconds));
+ const [multiPv,setMultiPv]=useState(()=>Math.min(loadSettings().multiPv,engineResources.defaultMultiPv));
+ const [threads,setThreads]=useState(()=>engineResources.threads);
+ const [hashSize,setHashSize]=useState(()=>{try{const value=Number(localStorage.getItem('veyra-analysis-hash-mb-v1'));return [16,32,64,128,256].includes(value)?Math.min(value,engineResources.hashMb):engineResources.hashMb;}catch{return engineResources.hashMb;}});
  const [engineMode,setEngineMode]=useState<'auto'|'lite'|'lite-mt'|'asm'>(()=>{try{const saved=localStorage.getItem('veyra-analysis-engine-mode-v1');return saved==='lite'||saved==='lite-mt'||saved==='asm'?saved:'auto';}catch{return 'auto';}});
  const [engineStatus,setEngineStatus]=useState('Motor henüz başlatılmadı.');
  const [analyzing,setAnalyzing]=useState(false);
