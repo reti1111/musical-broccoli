@@ -5,6 +5,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import './features.css';
 import { buildLichessTvEmbedUrl, LICHESS_TV_CHANNELS } from './lichessTv.mjs';
+import type { LichessTvChannel } from './lichessTv.mjs';
 
 export type VeyraFeaturePage = 'profile'|'statistics'|'messages'|'support'|'explorer'|'leaderboard'|'tv'|'vision';
 type ArchiveGame = { id:number; pgn:string; result:string; date:string; moves:number; outcome?:'win'|'loss'|'draw'; mode?:'computer'|'local'|'external'; color?:'w'|'b'; provider?:'lichess'|'chesscom' };
@@ -58,7 +59,7 @@ export default function VeyraFeatures({page,archive=[]}:{page:VeyraFeaturePage;a
  const [visionTotal,setVisionTotal]=useState(0);
  const [visionStreak,setVisionStreak]=useState(0);
  const [tvUrl,setTvUrl]=useState('');
- const [tvChannel,setTvChannel]=useState('blitz');
+ const [tvChannel,setTvChannel]=useState<LichessTvChannel>('blitz');
  const [tvVideoId,setTvVideoId]=useState('');
  const [tvError,setTvError]=useState('');
 
