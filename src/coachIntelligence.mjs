@@ -150,7 +150,7 @@ export function explainEngineDecision(fen, candidates = []) {
     lines.push('• Karşılaştırma: Bu aramada yalnızca bir geçerli aday çizgisi var; alternatifler arasında güvenilir fark hesaplanmadı.');
   }
   lines.push('Sınır: Bu açıklama, yasal hamlenin görülebilir etkisini ve motorun verdiği varyantı özetler; motorun iç muhakemesini veya tek doğru stratejik fikri kanıtladığını iddia etmez. Daha yüksek derinlikte sonuç değişebilir.');
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 
 export function formatPositionReport(fen, candidates = []) {
