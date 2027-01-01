@@ -21,6 +21,9 @@ function readGames():StoredGame[]{
  try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return [];const value=JSON.parse(raw);return Array.isArray(value)?value.filter(item=>item&&typeof item.key==='string'&&Array.isArray(item.mistakes)):[];}catch{return [];}
 }
 function hashText(value:string){let hash=2166136261;for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,16777619);}return (hash>>>0).toString(16);}
+export function getAnalyzedGameKey(pgn:string){return hashText(pgn.trim());}
+export function readAnalyzedGameKeys():Set<string>{return new Set(readGames().map(game=>game.key));}
+
 export function saveAnalyzedMistakes(pgn:string,moves:AnalyzedMove[]){
  if(typeof window==='undefined')return;
  const date=new Date().toISOString();
