@@ -29,7 +29,7 @@ export type AnalysisSession = {
 };
 export function buildAnalysisSession(
   game: Chess,
-  options?: { selectedPly?: number; report?: Array<Record<string, unknown>>; variations?: Array<Record<string, unknown>> }
+  options?: { selectedPly?: number; report?: Array<Record<string, unknown>>; variations?: Array<Record<string, unknown>>; evaluations?: Array<{ ply: number; fen: string; scoreWhite: number | null }> }
 ): AnalysisSession;
 export function selectAnalysisSessionPly(session: AnalysisSession, ply: number): AnalysisSession;
 export function analysisReportMatchesSession(session: AnalysisSession, report: Array<Record<string, unknown>>): boolean;
