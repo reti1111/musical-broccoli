@@ -1516,3 +1516,22 @@ test('variant board uses the current Veyra Chess brand', () => {
   assert.ok(variantBoard.includes('VEYRA <em>CHESS</em>'));
   assert.ok(!variantBoard.includes('CHECKMATE ARENA'));
 });
+
+
+test('all Swiss tournament migration sources use their applied remote version identifiers', () => {
+  const sources = [
+    '20261220120307_create_swiss_tournament_system.sql',
+    '20261220120600_atomic_tournament_registration.sql',
+    '20261220121245_tournament_championship_archive.sql',
+    '20261220121910_veyra_swiss_engine_2.sql',
+    '20261220124908_tournament_checkin_and_withdrawals.sql',
+    '20261220125024_allow_tournament_checkin_reopen.sql',
+    '20261220125101_atomic_tournament_checkin_start.sql',
+    '20261220125254_close_tournament_registration_on_checkin.sql',
+    '20261220130404_tournament_advanced_tiebreakers.sql',
+    '20261220133505_veyra_active_tournament_withdrawal.sql',
+    '20261220135237_veyra_swiss_no_repeat_and_withdrawal_reasons.sql',
+    '20261220140656_veyra_tournament_adjudication_audit.sql'
+  ];
+  for (const source of sources) assert.ok(read('supabase/migrations/' + source).length > 0, source);
+});
