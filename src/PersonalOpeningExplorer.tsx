@@ -74,6 +74,10 @@ export default function PersonalOpeningExplorer({ positionFen, externalResult, e
               <span><b>{selected.wins}</b> Galibiyet</span><span><b>{selected.draws}</b> Beraberlik</span><span><b>{selected.losses}</b> Mağlubiyet</span>
             </div>
             <p>{selected.games} toplam oyun · {selected.whiteGames} Beyaz · {selected.blackGames} Siyah</p>
+            <div className="personal-opening-color-split" aria-label="Renge göre sonuçlar">
+              <div><small>Beyazla</small><strong>{selected.whiteWins}G / {selected.whiteDraws}B / {selected.whiteLosses}M</strong></div>
+              <div><small>Siyahla</small><strong>{selected.blackWins}G / {selected.blackDraws}B / {selected.blackLosses}M</strong></div>
+            </div>
             <p>{selected.userGames ? 'Rengi bilinen oyunlarda' + (selected.decisiveWinRate === null ? ' yeterli sonuç yok.' : ' galibiyet oranı %' + selected.decisiveWinRate + '.') : 'Oyuncu rengi veya sonucu bilinmediği için kişisel galibiyet oranı hesaplanmadı.'}</p>
             <button type="button" className="personal-opening-primary" onClick={() => onStudyPgn(selected.examplePgn)}>Bu açılışı tahtada çalış</button>
           </article>}
