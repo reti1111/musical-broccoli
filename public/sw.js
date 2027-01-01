@@ -1,5 +1,5 @@
 const CACHE_PREFIXES = ['veyra-chess-', 'checkmate-arena-'];
-const CACHE_NAME = 'veyra-chess-shell-v0.28.1';
+const CACHE_NAME = 'veyra-chess-shell-v0.28.0';
 const MAX_CACHE_ENTRIES = 100;
 const MAX_CACHEABLE_RESPONSE_BYTES = 8 * 1024 * 1024;
 const APP_BASE = new URL('.', self.registration.scope);
