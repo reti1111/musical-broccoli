@@ -110,3 +110,12 @@ test('Stockfish bestmove parser handles legal UCI, ponder and terminal tokens',(
  assert.equal(parseUciBestMove('bestmove invalid'),null);
  assert.equal(parseUciBestMove('bestmove e2e5'),null);
 });
+
+
+test('live bot applies the parsed UCI bestmove instead of splitting with an escaped whitespace regex',async()=>{
+ const { readFile } = await import('node:fs/promises');
+ const source=await readFile(new URL('../src/App.tsx',import.meta.url),'utf8');
+ assert.ok(source.includes('const engineToken=parseUciBestMove(line)'));
+ assert.ok(source.includes("import { chooseBotStyleMove, parseUciBestMove } from './botStyleSelection.mjs'"));
+ assert.ok(!source.includes('line.split(/\\\\s+/)'));
+});
