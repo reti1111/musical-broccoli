@@ -32,13 +32,13 @@ test('bishop-and-knight lesson is a legal KBNK position with its tablebase-valid
 
 import { readFileSync } from 'node:fs';
 const endgameUi=readFileSync(new URL('../src/EndgameLab.tsx',import.meta.url),'utf8');
-test('KBNK lesson uses live Syzygy validation and an automatic best defensive reply',()=>{
-  assert.match(endgameUi,/tablebase\.lichess\.org\/standard/);
-  assert.match(endgameUi,/data\.category!=='loss'/);
+test('KBNK lesson uses the shared validated Syzygy client and best defensive reply',()=>{
+  assert.match(endgameUi,/probeSyzygy/);
+  assert.match(endgameUi,/getSyzygyCategoryInfo/);
   assert.match(endgameUi,/data\.moves\?\.\[0\]/);
-  assert.match(endgameUi,/SYZYGY DOĞRULAMALI CANLI OYUNSONU/);
+  assert.match(endgameUi,/SyzygyAssistantPanel/);
 });
-
+ 
 test('endgame lab exposes progressive hints without revealing the solution immediately',()=>{
   assert.match(endgameUi,/const LESSON_HINTS/);
   assert.match(endgameUi,/hintLevel/);
