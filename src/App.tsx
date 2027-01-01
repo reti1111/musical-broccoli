@@ -28,6 +28,7 @@ import { playChessSound } from './chessAudio';
 import { classifyMoveLoss, moveFeedbackSummary, isBrilliantSacrifice, normalizeMoveLossForBestMove } from './moveFeedback.mjs';
 import { calculateMoveLoss, scoreToCentipawns } from './liveMoveFeedback.mjs';
 import { chooseBotStyleMove } from './botStyleSelection.mjs';
+import { getBotEngineBudget } from './botEngineBudget.mjs';
 import GameEndOverlay from './GameEndOverlay';
 import { readArchive, writeArchive } from './archiveStorage.mjs';
 type Piece={type:PieceSymbol;color:Color}|null;
@@ -308,14 +309,15 @@ export default function App(){
   try{worker=createStockfishWorker();}
   catch(error){setThinking(false);setNotice('Bot başlatılamadı: '+String(error));return;}
   const skillLevel=Math.max(0,Math.min(20,activeOpponent.skill));
-  const searchDepth=Math.max(7,Math.min(16,activeOpponent.depth));
+  const deviceMemory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory;
+  const botBudget=getBotEngineBudget(activeOpponent,{hardwareConcurrency:navigator.hardwareConcurrency,deviceMemory});
   let finishedSearch=false,startedSearch=false,candidateDepth=0;
   const styleCandidates=new Map<number,{uci:string;scoreCp:number}>();
   const timeout=window.setTimeout(()=>{
    if(finishedSearch)return;
    finishedSearch=true;worker.terminate();setThinking(false);
    setNotice('Bot motoru zaman aşımına uğradı. Motor dosyaları yüklenememiş olabilir; oyunu yeniden başlatıp tekrar dene.');
-  },20000);
+  },botBudget.timeoutMs);
   const finish=()=>{window.clearTimeout(timeout);worker.terminate();setThinking(false);};
   worker.onmessage=(event:MessageEvent<string>)=>{
    const messages=String(event.data??'').split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
@@ -329,7 +331,7 @@ export default function App(){
     if(line==='readyok'&&!startedSearch){
      startedSearch=true;worker.postMessage('ucinewgame');
      worker.postMessage('position fen '+fen);
-     worker.postMessage('go movetime '+Math.min(4200,Math.max(700,searchDepth*220)));
+     worker.postMessage('go depth '+botBudget.depth+' movetime '+botBudget.moveTimeMs);
      continue;
     }
     if(line.startsWith('info ')){
