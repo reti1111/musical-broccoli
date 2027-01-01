@@ -141,3 +141,9 @@ test('the engine best move never receives artificial centipawn loss from search-
   assert.ok(review.includes('normalizeMoveLossForBestMove(scoreComparison.lossCp,uciKey(moveList[index]),bestMove)'));
   assert.ok(app.includes('normalizeMoveLossForBestMove(rawLoss,playedUci,bestUci)'));
 });
+
+test('Analysis Studio renders and exports the canonical session-validated variation tree',()=>{
+ assert.ok(analysis.includes('const validatedVariations=analysisSession.variations as Variation[]'));
+ assert.ok(analysis.includes('validatedVariations.map(item=>'));
+ assert.ok(analysis.includes('variations:validatedVariations'));
+});
