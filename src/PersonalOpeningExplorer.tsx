@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { buildPersonalExplorerMoves } from './archiveInsights.mjs';
 import { readArchive, type StoredArchiveEntry } from './archiveStorage.mjs';
 import { derivePersonalOpeningStats } from './personalOpeningExplorer.mjs';
+import { getAnalyzedGameKey, readAnalyzedMistakeRecords } from './mistakeInsights';
 import './personal-opening-explorer.css';
 
 type ExplorerMove = { uci: string; san: string; white: number; draws: number; black: number; averageRating?: number };
@@ -19,25 +20,39 @@ export default function PersonalOpeningExplorer({ positionFen, externalResult, e
   const [entries, setEntries] = useState<StoredArchiveEntry[]>(() => {
     try { return readArchive(window.localStorage, ARCHIVE_KEY); } catch { return []; }
   });
+  const [mistakeRecords, setMistakeRecords] = useState(() => readAnalyzedMistakeRecords());
   const [selectedKey, setSelectedKey] = useState('');
   const [view, setView] = useState<'repertoire' | 'position' | 'weaknesses'>('repertoire');
   const [refreshCount, setRefreshCount] = useState(0);
 
   const refreshArchive = () => {
     try { setEntries(readArchive(window.localStorage, ARCHIVE_KEY)); } catch { setEntries([]); }
+    try { setMistakeRecords(readAnalyzedMistakeRecords()); } catch { setMistakeRecords([]); }
     setRefreshCount(value => value + 1);
   };
 
   useEffect(() => {
     window.addEventListener('storage', refreshArchive);
     window.addEventListener('veyra-archive-updated', refreshArchive);
+    window.addEventListener('veyra-mistake-insights-updated', refreshArchive);
     return () => {
       window.removeEventListener('storage', refreshArchive);
       window.removeEventListener('veyra-archive-updated', refreshArchive);
+      window.removeEventListener('veyra-mistake-insights-updated', refreshArchive);
     };
   }, []);
 
-  const stats = useMemo(() => derivePersonalOpeningStats(entries), [entries, refreshCount]);
+  const earlyMistakesByGame = useMemo(() => {
+    const entryIds = new Map(entries.map(entry => [getAnalyzedGameKey(entry.pgn), String(entry.id)]));
+    const counts = new Map<string, number>();
+    for (const mistake of mistakeRecords) {
+      if (mistake.phase !== 'Açılış' && mistake.ply > 20) continue;
+      const id = entryIds.get(mistake.gameKey);
+      if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    return counts;
+  }, [entries, mistakeRecords]);
+  const stats = useMemo(() => derivePersonalOpeningStats(entries, undefined, earlyMistakesByGame), [entries, earlyMistakesByGame, refreshCount]);
   const position = useMemo(() => buildPersonalExplorerMoves(entries, positionFen, 300), [entries, positionFen, refreshCount]);
   const selected = stats.openings.find(item => item.key === selectedKey) ?? stats.openings[0] ?? null;
   const totalUserGames = stats.openings.reduce((sum, item) => sum + item.userGames, 0);
@@ -79,6 +94,7 @@ export default function PersonalOpeningExplorer({ positionFen, externalResult, e
               <div><small>Siyahla</small><strong>{selected.blackWins}G / {selected.blackDraws}B / {selected.blackLosses}M</strong></div>
             </div>
             <p>{selected.userGames ? 'Rengi bilinen oyunlarda' + (selected.decisiveWinRate === null ? ' yeterli sonuç yok.' : ' galibiyet oranı %' + selected.decisiveWinRate + '.') : 'Oyuncu rengi veya sonucu bilinmediği için kişisel galibiyet oranı hesaplanmadı.'}</p>
+            <p>{selected.earlyMistakes ? 'Game Review kayıtlarında açılışta ' + selected.earlyMistakes + ' adet 60 cp üzeri hata, ' + selected.earlyMistakeGames + ' ayrı oyunda bulundu.' : 'Erken hata verisi için bu açılışla oynadığın oyunları Game Review ile analiz et.'}</p>
             {stats.transpositionSummaries.length > 0 && <div className="personal-opening-transpositions">
               <b>Farklı hamle sıraları · aynı konum</b>
               {stats.transpositionSummaries.slice(0, 3).map((group, index) => <article key={index}>
@@ -110,7 +126,7 @@ export default function PersonalOpeningExplorer({ positionFen, externalResult, e
 
     {view === 'weaknesses' && <div className="personal-opening-body">
       {stats.weaknesses.length ? stats.weaknesses.map(item => <div className="personal-opening-weakness" key={item.key}>
-        <div><b>{item.name}</b><small>{item.userGames} renk/sonuç bilgisi olan oyun · {item.wins}G / {item.draws}B / {item.losses}M</small></div>
+        <div><b>{item.name}</b><small>{item.userGames} renk/sonuç bilgisi olan oyun · {item.wins}G / {item.draws}B / {item.losses}M · {item.earlyMistakeGames} oyunda {item.earlyMistakes} erken hata</small></div>
         <strong>{item.decisiveWinRate === null ? '—' : '%' + item.decisiveWinRate}</strong>
         <button type="button" onClick={() => { setSelectedKey(item.key); setView('repertoire'); }}>İncele</button>
       </div>) : <p className="personal-opening-empty">En az üç sonuç bilgili oyun gereklidir. Şimdilik yeterli örnek yok; düşük örneklemden zayıflık etiketi üretmiyoruz.</p>}
