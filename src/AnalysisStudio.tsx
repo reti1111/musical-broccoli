@@ -11,13 +11,14 @@ import { buildAnalysisSession, selectAnalysisSessionPly } from './analysisSessio
 import { getBrowserEngineResourceProfile } from './engineResourceProfile.mjs';
 import PersonalOpeningExplorer from './PersonalOpeningExplorer';
 import { fetchLichessExplorerJson } from './lichessExplorerClient.mjs';
+import { getSyzygyCategoryInfo, getSyzygyDtz, inspectSyzygyEligibility, judgeSyzygyMove, probeSyzygy, type SyzygyPosition } from './syzygyAssistant.mjs';
 
 type Candidate={rank:number;depth:number;score:number;mate?:number;pv:string[];uci:string[]};
 type Variation={id:string;name:string;fen:string;san:string[];createdAt:string;parentId?:string;branchPly?:number};
 type Props={onBack:()=>void;onPlayPosition?:(fen:string)=>void};
 type ExplorerMove={uci:string;san:string;white:number;draws:number;black:number;averageRating?:number};
 type ExplorerResult={opening?:{eco:string;name:string};white:number;draws:number;black:number;moves:ExplorerMove[]};
-type TablebaseResult={category:string;dtz?:number;dtm?:number;moves:Array<{uci:string;san:string;category:string;dtz?:number;dtm?:number}>};
+type TablebaseResult=SyzygyPosition;
 type CloudEvalPv={moves:string;cp?:number;mate?:number};
 type CloudEvalResult={fen:string;knodes:number;depth:number;pvs:CloudEvalPv[]};
 const FILES='abcdefgh';
@@ -124,6 +125,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  const board=useMemo(()=>{if(activeVariation){const preview=new Chess(activeVariation.fen);for(const san of activeVariation.san.slice(0,previewPly)){try{preview.move(san);}catch{break;}}return preview;}if(historyPreviewPly!==null){return new Chess(analysisSession.positions[historyPreviewPly]??game.fen());}return game;},[activeVariation,previewPly,historyPreviewPly,analysisSession,game]);
  const positionFen=board.fen();
  const positionTurn=board.turn();
+ const tablebaseEligibility=inspectSyzygyEligibility(positionFen);
  const legalTargets=useMemo(()=>selected&&!activeVariation?game.moves({square:selected,verbose:true}).map(move=>move.to as Square):[],[game,selected,activeVariation]);
  const stopAnalysis=()=>{
   if(timeoutRef.current!==null){window.clearTimeout(timeoutRef.current);timeoutRef.current=null;}
@@ -317,7 +319,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
  };
  const saveNote=()=>{setSavedNotes(current=>({...current,[positionFen]:note}));setNotice('Bu pozisyonun notu yerel olarak kaydedildi.');};
  const loadPositionData=async()=>{
-  const positionFen=board.fen(),pieceCount=board.board().flat().filter(Boolean).length;
+  const positionFen=board.fen(),tablebaseEligibility=inspectSyzygyEligibility(board.fen());
   positionDataAbortRef.current?.abort();const controller=new AbortController();positionDataAbortRef.current=controller;
   setPositionDataLoading(true);setPositionDataError('');setExplorerResult(null);setTablebaseResult(null);
   try{
@@ -333,7 +335,7 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
     }
    }
    const explorerTask=explorerSetupError?Promise.reject(new Error(explorerSetupError)):(async()=>await fetchLichessExplorerJson(explorerUrl,{headers,signal:controller.signal}) as ExplorerResult)();
-   const tablebaseTask=pieceCount<=7?(async()=>{const response=await fetch('https://tablebase.lichess.org/standard?fen='+encodeURIComponent(positionFen),{headers:{Accept:'application/json'},signal:controller.signal});if(!response.ok)throw new Error('Syzygy tablo tabanı alınamadı (HTTP '+response.status+').');return await response.json() as TablebaseResult;})():Promise.resolve(null);
+   const tablebaseTask=tablebaseEligibility.eligible?probeSyzygy(positionFen,{signal:controller.signal}).then(data=>data.eligible?data as TablebaseResult:null):Promise.resolve(null);
    const [explorerOutcome,tablebaseOutcome]=await Promise.allSettled([explorerTask,tablebaseTask]);
    if(controller.signal.aborted)return;
    const errors:string[]=[];
@@ -512,8 +514,8 @@ export default function AnalysisStudio({onBack,onPlayPosition}:Props){
       {explorerResult.moves?.slice(0,10).map(move=><div className="analysis-explorer-move" key={move.uci}><button onClick={()=>playExplorerMove(move.uci)} disabled={editMode||!!activeVariation||historyPreviewPly!==null}>{move.san}</button><span>{move.white} / {move.draws} / {move.black}</span><small>{move.averageRating?('Ort. '+move.averageRating):''}</small></div>)}
       <small>Veri kaynağı: {explorerSource==='masters'?'Lichess Masters Opening Explorer':'Lichess Opening Explorer · dereceli oyunlar'}.</small>
      </div>}
-     {tablebaseResult&&<div className="analysis-tablebase-results"><b>Syzygy tablo tabanı · {tablebaseResult.category}</b><small>{tablebaseResult.dtz!==undefined?'DTZ '+tablebaseResult.dtz:''} {tablebaseResult.dtm!==undefined?'· DTM '+tablebaseResult.dtm:''}</small>{tablebaseResult.moves?.slice(0,8).map(move=><div className="analysis-explorer-move" key={move.uci}><button onClick={()=>playExplorerMove(move.uci)} disabled={editMode||!!activeVariation||historyPreviewPly!==null}>{move.san}</button><span>{move.category}</span><small>{move.dtz!==undefined?'DTZ '+move.dtz:''}</small></div>)}</div>}
-     {!tablebaseResult&&explorerResult&&board.board().flat().filter(Boolean).length>7&&<small>Tablo tabanı yalnızca 7 veya daha az taş bulunan konumlarda sorgulanır.</small>}
+     {tablebaseResult&&<div className="analysis-tablebase-results"><b>Syzygy · {getSyzygyCategoryInfo(tablebaseResult.category).label}</b><small>{getSyzygyDtz(tablebaseResult)?'DTZ50 '+(getSyzygyDtz(tablebaseResult)!.value>0?'+':'')+getSyzygyDtz(tablebaseResult)!.value+' ply'+(getSyzygyDtz(tablebaseResult)!.precise?' · kesin':' · yuvarlanmış'): 'DTZ50 bilgisi yok'} {Number.isInteger(tablebaseResult.dtm)?'· DTM '+(tablebaseResult.dtm!>0?'+':'')+tablebaseResult.dtm+' ply':''}</small>{tablebaseResult.moves?.slice(0,8).map(move=>{const verdict=judgeSyzygyMove(tablebaseResult,move.uci);const moveDtz=getSyzygyDtz(move);return <div className="analysis-explorer-move" key={move.uci}><button onClick={()=>playExplorerMove(move.uci)} disabled={editMode||!!activeVariation||historyPreviewPly!==null}>{move.san}</button><span>{verdict.status==='kept'?'Sonucu korur':verdict.status==='lost-win'?'Kazancı kaçırır':verdict.status==='lost-draw'?'Beraberliği kaybeder':verdict.status==='improved'?'İyileştirir':getSyzygyCategoryInfo(move.category).label}</span><small>{moveDtz?'DTZ '+moveDtz.value:''}{move.zeroing?' · Sayaç sıfırlar':''}</small></div>})}<small>DTZ50 sıfırlama hamlesine, DTM mata uzaklığı gösterir. Hamle kategorisi hamleden sonraki tarafın perspektifindedir.</small></div>}
+     {!tablebaseEligibility.eligible&&<small>{tablebaseEligibility.message}</small>}
     </section>
     <PersonalOpeningExplorer positionFen={positionFen} externalResult={explorerResult} externalSource={explorerSource} onPlayMove={playExplorerMove} onStudyPgn={loadPgn}/>
     <section className="analysis-card">
