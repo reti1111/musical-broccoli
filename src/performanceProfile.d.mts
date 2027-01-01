@@ -17,4 +17,4 @@ export function getPerformanceCapabilities(
   navigatorLike?: { hardwareConcurrency?: number; deviceMemory?: number; connection?: { effectiveType?: string; saveData?: boolean } },
   environment?: { usedJSHeapSize?: number; totalJSHeapSize?: number; jsHeapSizeLimit?: number; crossOriginIsolated?: boolean; sharedArrayBuffer?: boolean; webAssembly?: boolean; worker?: boolean }
 ): PerformanceCapabilities;
-export function getHeapSnapshot(performanceLike?: { memory?: { usedJSHeapSize: number; totalJSHeapSize: number; jsHeapSizeLimit: number } }): HeapSnapshot | null;
+export function getHeapSnapshot(performanceLike?: unknown): HeapSnapshot | null;
