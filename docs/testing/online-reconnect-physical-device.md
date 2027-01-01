@@ -1,10 +1,10 @@
 # Veyra Chess — Physical Device Online Acceptance
 
-> This run is deliberately performed on two real phones. Pixel 7 Playwright emulation is useful regression coverage, but it is not evidence of physical-device behavior.
+> At least one client must be a real Android phone. The second independent client can be a desktop browser on the PC running Vite; a second phone is optional. Pixel 7 Playwright emulation is useful regression coverage, but it is not evidence of physical-device behavior.
 
 ## Recommended test setup: local Wi-Fi preview (no Vercel or production deployment)
 
-A separate hosted preview is not required. Vite already binds to `0.0.0.0`, so a PC and two phones on the same trusted Wi-Fi network can use the feature branch directly.
+A separate hosted preview is not required. Vite already binds to `0.0.0.0`, so one Android phone and the PC's own browser can use the feature branch directly. Both are independent Guest clients.
 
 ### On the Windows PC
 
@@ -21,12 +21,13 @@ A separate hosted preview is not required. Vite already binds to `0.0.0.0`, so a
 3. Keep the PowerShell window open. Vite should report that it is listening on port 5173.
 4. Run `ipconfig` in a second PowerShell window. Find the IPv4 address of the Wi-Fi adapter (for example, `192.168.1.24`). Do not use the loopback address `127.0.0.1`.
 5. If Windows Firewall asks, allow Node.js on **Private networks only**. Do not expose the development server on public networks.
-6. Connect both phones to the same trusted Wi-Fi network. Avoid guest Wi-Fi or access-point isolation, which can prevent devices from reaching the PC.
+6. Connect the Android phone and PC to the same trusted Wi-Fi network. Avoid guest Wi-Fi or access-point isolation, which can prevent devices from reaching the PC.
 
-### On both phones
+### On the PC browser and Android phone
 
-- Open `http://<PC-WI-FI-IP>:5173/#/online` in the phone browser, replacing the placeholder with the PC's IPv4 address.
-- Use two independent browser profiles/devices so each gets a separate Guest identity.
+- On the PC, open `http://localhost:5173/#/online` in a normal browser window. This is Guest client B.
+- On the Android phone, open `http://<PC-WI-FI-IP>:5173/#/online`, replacing the placeholder with the PC's IPv4 address. This is Guest client A.
+- Use separate browser sessions so each client gets a separate Guest identity.
 - Confirm both pages load and each shows a different Guest name.
 - Start an unrated **3 + 2** match. Guest games should be unrated.
 - Record the exact feature-branch commit being tested. The test is only valid for the commit currently checked out on the PC.
@@ -120,7 +121,7 @@ If mobile data is available:
 
 ## Evidence to record
 
-| Field | Device A | Device B |
+| Field | Device A — Android | Device B — PC browser |
 |---|---|---|
 | Model | | |
 | OS version | | |
@@ -142,5 +143,5 @@ Also record:
 ## Current coverage boundary
 
 - Automated Playwright coverage: desktop and Pixel 7 Chromium emulation, including clock drift, RTT, focus layout, pending-move reconciliation and near-zero timeout delegation.
-- Physical-device coverage: **not yet executed**. It requires the user's two actual phones and a PC running the feature branch on the same Wi-Fi.
+- Physical-device coverage: **not yet executed**. It requires the user's Android phone and a PC running the feature branch on the same trusted Wi-Fi; a second phone is optional.
 - No Vercel preview, GitHub Pages production deployment, or production Supabase change is required for the local Wi-Fi run.
